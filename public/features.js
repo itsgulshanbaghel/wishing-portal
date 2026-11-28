@@ -10296,16 +10296,21 @@
                         display: flex;
                         flex-direction: column;
                         align-items: center;
-                        justify-content: space-between;
-                        padding: 16px 14px 22px;
+                        justify-content: center;
+                        gap: 10px;
+                        padding: 14px 14px 18px;
                         box-sizing: border-box;
-                        overflow: hidden;
+                        overflow-x: hidden;
+                        overflow-y: auto;
                         user-select: none;
                         -webkit-user-select: none;
                     }
                     .magic-butter-piece {
                         cursor: grab;
                         touch-action: none;
+                        user-select: none;
+                        -webkit-user-select: none;
+                        -webkit-user-drag: none;
                         transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.22s;
                         filter: drop-shadow(0 8px 18px rgba(0,0,0,0.55));
                     }
@@ -10354,6 +10359,8 @@
 
             section.appendChild(card);
             insertSectionBeforeFinal(d, section);
+            const scrollFn = (w && w.scrollToElement) || (w && w.parent && w.parent.scrollToElement) || (typeof scrollToElement === 'function' ? scrollToElement : null);
+            if (scrollFn) scrollFn(d, section);
 
             // Web Audio API Chimes (Harmonic Bells)
             const playChime = (step) => {
@@ -10489,7 +10496,7 @@
 
                 gate.innerHTML = `
                     <!-- Header Bar -->
-                    <div style="width: 100%; max-width: 480px; display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; background: rgba(255,255,255,0.06); border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <div style="width: 100%; max-width: 480px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; background: rgba(255,255,255,0.06); border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <span style="font-size: 1.3rem;">💖</span>
                             <div>
@@ -10506,11 +10513,11 @@
                     </div>
 
                     <!-- Top Floating Tray -->
-                    <div id="magic-heart-tray-top" style="width: 100%; max-width: 440px; height: 90px; display: flex; align-items: center; justify-content: space-around; position: relative; padding: 0 4px;"></div>
+                    <div id="magic-heart-tray-top" style="width: 100%; max-width: 460px; height: ${pieceCount === 6 ? '88px' : '98px'}; flex-shrink: 0; display: flex; align-items: center; justify-content: space-around; position: relative; z-index: 2; padding: 0 4px;"></div>
 
                     <!-- Center Target Frame (The Heart Sanctuary) -->
-                    <div id="magic-heart-stage" style="width: 260px; height: 260px; position: relative; display: flex; align-items: center; justify-content: center; border-radius: 36px; background: radial-gradient(circle, rgba(255, 64, 129, 0.08) 0%, transparent 72%); filter: drop-shadow(0 20px 50px rgba(0,0,0,0.7));">
-                        <svg viewBox="0 0 320 320" style="width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; overflow: visible;">
+                    <div id="magic-heart-stage" style="width: 256px; height: 256px; flex-shrink: 0; position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; border-radius: 36px; background: radial-gradient(circle, rgba(255, 64, 129, 0.08) 0%, transparent 72%); filter: drop-shadow(0 20px 50px rgba(0,0,0,0.7));">
+                        <svg viewBox="24 36 272 272" style="width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; overflow: visible;">
                             <defs>
                                 <clipPath id="butter-full-heart">
                                     <path d="${heartSvgPath}" />
@@ -10532,13 +10539,13 @@
                         <div id="magic-heart-snapped-container" style="width: 100%; height: 100%; position: absolute; inset: 0;"></div>
 
                         <!-- Animated Liquid-Gold Kintsugi Seams SVG -->
-                        <svg id="magic-heart-kintsugi-svg" viewBox="0 0 320 320" style="width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none;">
+                        <svg id="magic-heart-kintsugi-svg" viewBox="24 36 272 272" style="width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none;">
                             ${paths.map(p => `<path d="${p}" fill="none" stroke="#ffd700" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray: 400; animation: kintsugiFlow 1.3s forwards ease-in-out;" />`).join('')}
                         </svg>
                     </div>
 
                     <!-- Bottom Floating Tray -->
-                    <div id="magic-heart-tray-bottom" style="width: 100%; max-width: 440px; height: 90px; display: flex; align-items: center; justify-content: space-around; position: relative; padding: 0 4px;"></div>
+                    <div id="magic-heart-tray-bottom" style="width: 100%; max-width: 460px; height: ${pieceCount === 6 ? '88px' : '98px'}; flex-shrink: 0; display: flex; align-items: center; justify-content: space-around; position: relative; z-index: 2; padding: 0 4px;"></div>
 
                     <!-- Frosted Celebration Reveal Modal -->
                     <div id="magic-heart-reveal-modal" style="display: none; position: absolute; inset: 0; background: rgba(12, 6, 22, 0.88); z-index: 25; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(12px);">
@@ -10586,26 +10593,36 @@
                         };
                     }
 
+                // Crop each piece's tray SVG tightly (164x164 viewBox) and scale smoothly up to 1:1 slot size on drag
+                const pieceViewBoxes = pieceCount === 6
+                    ? ['18 24 164 164', '138 24 164 164', '16 83 164 164', '140 83 164 164', '38 138 164 164', '118 138 164 164']
+                    : ['18 24 164 164', '138 24 164 164', '18 114 164 164', '138 114 164 164'];
+                const pieceBoxSize = pieceCount === 6 ? 86 : 98;
+
                 // Build Butter Puzzle Pieces
                 paths.forEach((pathD, idx) => {
                     const isTop = idx < Math.ceil(totalPieces / 2);
                     const tray = isTop ? trayTop : trayBottom;
+                    const floatAnim = `${idx % 2 === 0 ? 'butterFloatA' : 'butterFloatB'} ${3 + (idx % 3) * 0.4}s infinite ease-in-out ${idx * 0.18}s`;
 
                     const pieceEl = d.createElement('div');
                     pieceEl.className = 'magic-butter-piece';
                     pieceEl.style.cssText = `
-                        width: 78px;
-                        height: 78px;
+                        width: ${pieceBoxSize}px;
+                        height: ${pieceBoxSize}px;
                         position: relative;
                         display: inline-block;
-                        animation: ${idx % 2 === 0 ? 'butterFloatA' : 'butterFloatB'} ${3 + (idx % 3) * 0.4}s infinite ease-in-out;
-                        animation-delay: ${idx * 0.18}s;
+                        touch-action: none;
+                        user-select: none;
+                        -webkit-user-select: none;
+                        animation: ${floatAnim};
                         filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));
                     `;
+                    pieceEl.ondragstart = (ev) => { ev.preventDefault(); return false; };
 
                     const svg = d.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                    svg.setAttribute('viewBox', '0 0 320 320');
-                    svg.style.cssText = 'width: 100%; height: 100%; overflow: visible; display: block;';
+                    svg.setAttribute('viewBox', pieceViewBoxes[idx] || '0 0 320 320');
+                    svg.style.cssText = 'width: 100%; height: 100%; overflow: visible; display: block; pointer-events: none;';
 
                     const clipId = `butter-hclip-${Date.now()}-${idx}`;
                     svg.innerHTML = `
@@ -10626,7 +10643,7 @@
                             }
                         </g>
                         <!-- Delicate Golden Shard Edge -->
-                        <path d="${pathD}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" />
+                        <path d="${pathD}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" />
                     `;
 
                     pieceEl.appendChild(svg);
@@ -10636,10 +10653,12 @@
                         if (pieceEl.classList.contains('snapped')) return;
                         pieceEl.classList.add('snapped');
                         pieceEl.style.animation = 'none';
+                        tray.style.zIndex = '2';
 
-                        // Clone to stage snapped container with unique clipId (guarantees top pieces never lose clipPath)
+                        // Clone into cropped center heart coordinate space with unique clipId
                         const placedSvg = svg.cloneNode(true);
-                        placedSvg.style.cssText = 'width: 100%; height: 100%; position: absolute; inset: 0;';
+                        placedSvg.setAttribute('viewBox', '24 36 272 272');
+                        placedSvg.style.cssText = 'width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none;';
                         const placedClipId = 'butter-placed-' + idx + '-' + Date.now();
                         const cp = placedSvg.querySelector('clipPath');
                         if (cp) cp.id = placedClipId;
@@ -10656,42 +10675,71 @@
 
                         snappedCount++;
                         playChime(snappedCount - 1);
-                        if (navigator.vibrate) navigator.vibrate(35);
+                        if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(35);
 
                         if (snappedCount === totalPieces) {
                             triggerClimax();
                         }
                     };
 
-                    // Butter-Smooth Touch & Drag Handler
+                    // Butter-Smooth Drag & Tap Handler (clears keyframe transform lock while dragging)
                     let startX = 0, startY = 0, isDragging = false, moved = false;
+                    const hostWin = w || window;
+                    const readXY = (ev) => {
+                        const pt = (ev && ev.touches && ev.touches[0]) || (ev && ev.changedTouches && ev.changedTouches[0]) || ev || {};
+                        return { x: typeof pt.clientX === 'number' ? pt.clientX : 0, y: typeof pt.clientY === 'number' ? pt.clientY : 0 };
+                    };
 
                     const onPointerDown = (e) => {
-                        if (pieceEl.classList.contains('snapped')) return;
+                        if (isDragging || pieceEl.classList.contains('snapped')) return;
+                        if (typeof e.preventDefault === 'function' && e.cancelable !== false) e.preventDefault();
                         isDragging = true;
                         moved = false;
-                        startX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
-                        startY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+                        const p0 = readXY(e);
+                        startX = p0.x;
+                        startY = p0.y;
+                        // Stop CSS float keyframe animation so inline translate3d moves the piece freely
+                        pieceEl.style.animation = 'none';
                         pieceEl.style.transition = 'none';
-                        pieceEl.style.zIndex = '60';
+                        pieceEl.style.zIndex = '90';
+                        tray.style.zIndex = '80';
+                        try {
+                            if (typeof e.pointerId === 'number' && pieceEl.setPointerCapture) {
+                                pieceEl.setPointerCapture(e.pointerId);
+                            }
+                        } catch (_) {}
 
                         const onPointerMove = (ev) => {
                             if (!isDragging) return;
-                            const curX = ev.clientX || (ev.touches && ev.touches[0].clientX) || 0;
-                            const curY = ev.clientY || (ev.touches && ev.touches[0].clientY) || 0;
-                            const dx = curX - startX;
-                            const dy = curY - startY;
+                            const p = readXY(ev);
+                            const dx = p.x - startX;
+                            const dy = p.y - startY;
                             if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
-                            pieceEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.15) rotate(-2deg)`;
+                            pieceEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.38)`;
+                        };
+
+                        const cleanupDrag = () => {
+                            d.removeEventListener('pointermove', onPointerMove);
+                            d.removeEventListener('pointerup', onPointerUp);
+                            d.removeEventListener('pointercancel', onPointerUp);
+                            if (hostWin && hostWin !== d) {
+                                hostWin.removeEventListener('pointermove', onPointerMove);
+                                hostWin.removeEventListener('pointerup', onPointerUp);
+                                hostWin.removeEventListener('pointercancel', onPointerUp);
+                            }
+                            d.removeEventListener('touchmove', onPointerMove);
+                            d.removeEventListener('touchend', onPointerUp);
+                            try {
+                                if (typeof e.pointerId === 'number' && pieceEl.hasPointerCapture?.(e.pointerId)) {
+                                    pieceEl.releasePointerCapture(e.pointerId);
+                                }
+                            } catch (_) {}
                         };
 
                         const onPointerUp = () => {
                             if (!isDragging) return;
                             isDragging = false;
-                            d.removeEventListener('pointermove', onPointerMove);
-                            d.removeEventListener('pointerup', onPointerUp);
-                            d.removeEventListener('touchmove', onPointerMove);
-                            d.removeEventListener('touchend', onPointerUp);
+                            cleanupDrag();
 
                             // Tap-to-Glide
                             if (!moved) {
@@ -10700,7 +10748,7 @@
                                 return;
                             }
 
-                            // Magnetic Distance Check
+                            // Magnetic Distance Check against center heart stage
                             const stageRect = stage.getBoundingClientRect();
                             const pieceRect = pieceEl.getBoundingClientRect();
                             const pCenterX = pieceRect.left + pieceRect.width / 2;
@@ -10709,23 +10757,40 @@
                             const sCenterY = stageRect.top + stageRect.height / 2;
                             const dist = Math.hypot(pCenterX - sCenterX, pCenterY - sCenterY);
 
-                            if (dist < 125) {
+                            if (dist < 145) {
                                 snapPiece();
                             } else {
                                 // Butter Spring Back
                                 pieceEl.style.transition = 'transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1)';
                                 pieceEl.style.transform = 'translate3d(0, 0, 0)';
                                 pieceEl.style.zIndex = '1';
+                                tray.style.zIndex = '2';
+                                setTimeout(() => {
+                                    if (!isDragging && !pieceEl.classList.contains('snapped')) {
+                                        pieceEl.style.animation = floatAnim;
+                                    }
+                                }, 330);
                             }
                         };
 
                         d.addEventListener('pointermove', onPointerMove);
                         d.addEventListener('pointerup', onPointerUp);
-                        d.addEventListener('touchmove', onPointerMove);
-                        d.addEventListener('touchend', onPointerUp);
+                        d.addEventListener('pointercancel', onPointerUp);
+                        if (hostWin && hostWin !== d) {
+                            hostWin.addEventListener('pointermove', onPointerMove);
+                            hostWin.addEventListener('pointerup', onPointerUp);
+                            hostWin.addEventListener('pointercancel', onPointerUp);
+                        }
+                        if (e.type === 'touchstart') {
+                            d.addEventListener('touchmove', onPointerMove, { passive: false });
+                            d.addEventListener('touchend', onPointerUp);
+                        }
                     };
 
                     pieceEl.addEventListener('pointerdown', onPointerDown);
+                    if (typeof (hostWin && hostWin.PointerEvent) === 'undefined') {
+                        pieceEl.addEventListener('touchstart', onPointerDown, { passive: false });
+                    }
                 });
 
                 // Auto-Assemble Button
@@ -10746,7 +10811,7 @@
 
                     // Seamless full heart transition (photo or glowing crystal ruby gem)
                     const fullSvg = d.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                    fullSvg.setAttribute('viewBox', '0 0 320 320');
+                    fullSvg.setAttribute('viewBox', '24 36 272 272');
                     fullSvg.style.cssText = 'width: 100%; height: 100%; position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; z-index: 5; pointer-events: none;';
 
                     const climaxGemCore = 'butter-climax-gem-core-' + Date.now();
@@ -10962,6 +11027,1177 @@
             }
             d && d.getElementById('magic-assemble-heart-section') && d.getElementById('magic-assemble-heart-section').remove();
             d && d.getElementById('magic-assemble-heart-gate') && d.getElementById('magic-assemble-heart-gate').remove();
+        }
+    };
+
+    // ══════════════════════════════════════════════════════════════════
+    // 💍 PROPOSE ON KNEES – PRO 3D Interactive Chibi Proposal Feature
+    // ══════════════════════════════════════════════════════════════════
+    featureMap.proposeOnKnees = {
+        enable: function (d, w, userName, customConfig) {
+            if (!d || !w) return;
+            injectFontsIfNeeded(d);
+
+            // Clean up any prior instance & WebGL context before re-mounting
+            try { featureMap.proposeOnKnees.disable(d); } catch (_) {}
+
+            if (!d.getElementById('magic-pk-fonts')) {
+                const fl = d.createElement('link');
+                fl.id = 'magic-pk-fonts';
+                fl.rel = 'stylesheet';
+                fl.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&display=swap';
+                (d.head || d.body)?.appendChild(fl);
+            }
+
+            if (!d.getElementById('magic-pk-styles')) {
+                const st = d.createElement('style');
+                st.id = 'magic-pk-styles';
+                st.textContent = `
+                    .pk-card {
+                        width: 92%; max-width: 600px; margin: 28px auto;
+                        background: radial-gradient(circle at 20% 10%, rgba(232,111,147,0.18), transparent 55%),
+                                    linear-gradient(155deg, #1b112b 0%, #2a173d 55%, #150c22 100%);
+                        border: 1.5px solid rgba(214, 178, 94, 0.55);
+                        border-radius: 26px; padding: 18px 16px 20px;
+                        box-shadow: 0 22px 54px rgba(16, 8, 28, 0.42), 0 0 28px rgba(214,178,94,0.12) inset;
+                        color: #fff6ed; font-family: 'Outfit', system-ui, sans-serif;
+                        box-sizing: border-box; position: relative; overflow: hidden; text-align: center;
+                    }
+                    .pk-top-row {
+                        display: flex; align-items: center; justify-content: space-between;
+                        gap: 8px; margin-bottom: 10px;
+                    }
+                    .pk-badge {
+                        display: inline-flex; align-items: center; gap: 6px;
+                        padding: 4px 11px; border-radius: 999px; font-size: 0.68rem;
+                        letter-spacing: 0.12em; text-transform: uppercase; font-weight: 800;
+                        background: rgba(214,178,94,0.16); color: #ffd9a0;
+                        border: 1px solid rgba(214,178,94,0.38);
+                    }
+                    .pk-fs-btn {
+                        border: 1px solid rgba(255,244,210,0.35); background: rgba(255,255,255,0.09);
+                        color: #fff6ed; border-radius: 999px; padding: 5px 11px;
+                        font-size: 0.72rem; font-weight: 700; cursor: pointer;
+                        display: inline-flex; align-items: center; gap: 5px;
+                        transition: transform 0.15s ease, background 0.15s ease;
+                    }
+                    .pk-fs-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-1px); }
+                    .pk-title {
+                        font-family: 'Cormorant Garamond', Georgia, serif;
+                        font-size: clamp(1.38rem, 3vw, 1.85rem); font-weight: 700;
+                        color: #ffefd9; margin: 2px 0 10px; line-height: 1.22;
+                    }
+                    .pk-viewport {
+                        position: relative; width: 100%; height: 330px;
+                        border-radius: 18px; overflow: hidden;
+                        border: 1px solid rgba(255,236,214,0.22);
+                        background: radial-gradient(circle at 50% 45%, #2b1d45 0%, #100b1d 100%);
+                        cursor: grab; touch-action: pan-y;
+                    }
+                    .pk-viewport:active { cursor: grabbing; }
+                    .pk-viewport canvas { width: 100%; height: 100%; display: block; }
+                    .pk-hint {
+                        position: absolute; top: 8px; left: 10px; z-index: 4;
+                        padding: 3px 9px; border-radius: 999px; font-size: 0.66rem;
+                        background: rgba(12,8,20,0.58); color: rgba(255,245,235,0.85);
+                        border: 1px solid rgba(255,255,255,0.14); pointer-events: none;
+                    }
+                    .pk-controls {
+                        margin-top: 12px; display: flex; flex-direction: column;
+                        align-items: center; gap: 9px; min-height: 54px;
+                    }
+                    .pk-btn-row {
+                        display: flex; flex-wrap: wrap; align-items: center;
+                        justify-content: center; gap: 9px; position: relative;
+                    }
+                    .pk-btn {
+                        border: none; border-radius: 999px; padding: 11px 22px;
+                        font-family: inherit; font-size: 0.88rem; font-weight: 700;
+                        cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+                        transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+                    }
+                    .pk-btn:hover { transform: translateY(-2px); }
+                    .pk-btn:active { transform: scale(0.96); }
+                    .pk-btn-gold {
+                        background: linear-gradient(135deg, #d4a449, #f5d47e);
+                        color: #261606; box-shadow: 0 8px 22px rgba(212,164,73,0.42);
+                    }
+                    .pk-btn-rose {
+                        background: linear-gradient(135deg, #e84f7f, #ff8569);
+                        color: #fff; box-shadow: 0 8px 24px rgba(232,79,127,0.45);
+                    }
+                    .pk-btn-ghost {
+                        background: rgba(255,255,255,0.12); color: #fff4e8;
+                        border: 1px solid rgba(255,255,255,0.26);
+                    }
+                    .pk-question {
+                        font-family: 'Cormorant Garamond', Georgia, serif;
+                        font-style: italic; font-size: clamp(1.16rem, 2.5vw, 1.44rem);
+                        color: #ffe8cd; line-height: 1.45; margin: 2px 0;
+                    }
+                    .pk-celeb-note {
+                        font-family: 'Great Vibes', cursive;
+                        font-size: clamp(1.75rem, 4vw, 2.35rem);
+                        color: #ffdf9a; text-shadow: 0 0 18px rgba(255,140,175,0.6);
+                    }
+                    .pk-overlay {
+                        position: fixed; inset: 0; z-index: 2147483640;
+                        background: radial-gradient(circle at 50% 40%, #26143b 0%, #0d0717 100%);
+                        display: flex; flex-direction: column; justify-content: space-between;
+                        padding: 14px; box-sizing: border-box; font-family: 'Outfit', sans-serif; color: #fff6ed;
+                    }
+                    .pk-ov-viewport {
+                        position: relative; flex: 1; min-height: 260px; width: 100%; max-width: 980px;
+                        margin: 8px auto; border-radius: 22px; overflow: hidden;
+                        border: 1.5px solid rgba(214,178,94,0.42); cursor: grab;
+                    }
+                    .pk-ov-viewport canvas { width: 100%; height: 100%; display: block; }
+                    @media (max-width: 600px) { .pk-viewport { height: 280px; } }
+                `;
+                (d.head || d.body)?.appendChild(st);
+            }
+
+            const cfgObj = (typeof customConfig === 'object' && customConfig !== null)
+                ? customConfig
+                : (typeof customConfig === 'string' && customConfig.trim() ? { question: customConfig } : {});
+            const recipient = (userName && String(userName).trim()) || 'My Love';
+            const lang = (w && w.currentLang) || (typeof window !== 'undefined' && window.currentLang) || 'en';
+            const isHi = lang === 'hi';
+
+            const cast = ['boy-girl', 'girl-boy', 'girl-girl', 'boy-boy'].includes(cfgObj.cast) ? cfgObj.cast : 'boy-girl';
+            const mood = ['golden', 'twilight', 'sunny'].includes(cfgObj.mood) ? cfgObj.mood : 'sunny';
+            const outfit = ['gala', 'casual'].includes(cfgObj.outfit) ? cfgObj.outfit : 'gala';
+            const dodgeNo = cfgObj.dodgeNo !== false;
+            const questionText = (cfgObj.question && cfgObj.question.trim())
+                ? cfgObj.question.trim()
+                : (isHi ? `क्या तुम हमेशा के लिए मेरी बनोगी / बनोगे, ${recipient}? 💍` : `Will you be mine forever, ${recipient}? 💍`);
+            const celebText = (cfgObj.celebrationMsg && cfgObj.celebrationMsg.trim())
+                ? cfgObj.celebrationMsg.trim()
+                : (isHi ? `हमेशा का सफ़र आज से शुरू! 💖` : `Forever starts right now! 💖`);
+
+            let stage = 'standing'; // 'standing' | 'kneeling' | 'celebrating'
+            let activeRendererDispose = null;
+            let currentStageApi = null;
+
+            const playChord = (kind) => {
+                try {
+                    const targetWin = w || window;
+                    const AC = targetWin.AudioContext || targetWin.webkitAudioContext;
+                    if (!AC) return;
+                    if (!targetWin.__pkAudioCtx) targetWin.__pkAudioCtx = new AC();
+                    const ac = targetWin.__pkAudioCtx;
+                    if (ac.state === 'suspended') ac.resume().catch(() => {});
+                    const notes = kind === 'yes'
+                        ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+                        : [440, 554.37, 659.25, 880];
+                    notes.forEach((freq, idx) => {
+                        const now = ac.currentTime + idx * 0.08;
+                        const osc = ac.createOscillator();
+                        const gain = ac.createGain();
+                        osc.type = kind === 'yes' ? 'triangle' : 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+                        osc.connect(gain); gain.connect(ac.destination);
+                        osc.start(now); osc.stop(now + 0.72);
+                    });
+                } catch (_) {}
+            };
+
+            const loadThree = () => {
+                const hostWin = w || window;
+                if (!hostWin.__greeterThreeModulePromise) {
+                    hostWin.__greeterThreeModulePromise = import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+                }
+                return hostWin.__greeterThreeModulePromise;
+            };
+
+            const mountPropose3DStage = async (viewportEl) => {
+                if (activeRendererDispose) { try { activeRendererDispose(); } catch (_) {} activeRendererDispose = null; }
+                let cancelled = false;
+                let rafId = 0;
+                let renderer = null;
+                let ro = null;
+                let removePtrListeners = null;
+
+                const cleanup = () => {
+                    cancelled = true;
+                    if (rafId) cancelAnimationFrame(rafId);
+                    if (ro) try { ro.disconnect(); } catch (_) {}
+                    if (removePtrListeners) try { removePtrListeners(); } catch (_) {}
+                    if (renderer) {
+                        try { renderer.dispose(); } catch (_) {}
+                    }
+                    viewportEl.innerHTML = '<span class="pk-hint">✨ Drag to orbit 3D · Lakefront Pavilion</span>';
+                };
+                activeRendererDispose = cleanup;
+
+                let THREE;
+                try {
+                    THREE = await loadThree();
+                } catch (err) {
+                    if (!cancelled) {
+                        viewportEl.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;padding:16px;"><div style="font-size:3rem;">💍✨</div><div style="font-size:0.9rem;opacity:0.85;">3D Stage Preview</div></div>`;
+                    }
+                    return;
+                }
+                if (cancelled || !viewportEl.isConnected) return;
+
+                const width = Math.max(240, viewportEl.clientWidth || 480);
+                const height = Math.max(220, viewportEl.clientHeight || 320);
+
+                const canvas = d.createElement('canvas');
+                viewportEl.innerHTML = '<span class="pk-hint">✨ Drag to rotate · Tap actions below</span>';
+                viewportEl.appendChild(canvas);
+
+                try {
+                    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+                } catch (e) {
+                    viewportEl.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;"><div style="font-size:3.2rem;">💍💖</div></div>`;
+                    return;
+                }
+                renderer.setPixelRatio(Math.min((w || window).devicePixelRatio || 1, 2));
+                renderer.setSize(width, height, false);
+                renderer.outputColorSpace = THREE.SRGBColorSpace;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1.02;
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+                const scene = new THREE.Scene();
+                const MOOD_PRESETS = {
+                    golden:   { top: '#4b6ca1', mid: '#d89872', hor: '#f5cc94', sun: '#ffd08f', sunI: 2.1, hemiS: '#ffe2bd', hemiG: '#4f5e3b', pavI: 1.3 },
+                    twilight: { top: '#0e1535', mid: '#2a225a', hor: '#663f76', sun: '#9ab4ff', sunI: 1.05, hemiS: '#7b8bd4', hemiG: '#202636', pavI: 2.1 },
+                    sunny:    { top: '#4688db', mid: '#8bc3f5', hor: '#d9edff', sun: '#fff8ea', sunI: 2.3, hemiS: '#d8eeff', hemiG: '#586d42', pavI: 0.4 }
+                };
+                const mp = MOOD_PRESETS[mood] || MOOD_PRESETS.sunny;
+
+                const skyDome = new THREE.Mesh(
+                    new THREE.SphereGeometry(42, 24, 16),
+                    new THREE.ShaderMaterial({
+                        side: THREE.BackSide, depthWrite: false,
+                        uniforms: {
+                            uTop: { value: new THREE.Color(mp.top) },
+                            uMid: { value: new THREE.Color(mp.mid) },
+                            uHor: { value: new THREE.Color(mp.hor) }
+                        },
+                        vertexShader: `varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+                        fragmentShader: `uniform vec3 uTop,uMid,uHor; varying vec3 vW; void main(){ float h = normalize(vW).y; vec3 c = mix(uHor, uMid, smoothstep(-0.05, 0.28, h)); c = mix(c, uTop, smoothstep(0.28, 0.78, h)); gl_FragColor = vec4(c, 1.0); }`
+                    })
+                );
+                scene.add(skyDome);
+
+                const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 70);
+                let camYaw = 0.24;
+                let dragging = false, lastPx = 0;
+
+                const onPtrDown = (e) => { dragging = true; lastPx = e.clientX || (e.touches && e.touches[0]?.clientX) || 0; };
+                const onPtrMove = (e) => {
+                    if (!dragging) return;
+                    const cx = e.clientX || (e.touches && e.touches[0]?.clientX) || 0;
+                    camYaw = THREE.MathUtils.clamp(camYaw - (cx - lastPx) * 0.008, -1.15, 1.15);
+                    lastPx = cx;
+                };
+                const onPtrUp = () => { dragging = false; };
+                canvas.addEventListener('pointerdown', onPtrDown);
+                canvas.addEventListener('pointermove', onPtrMove);
+                (w || window).addEventListener('pointerup', onPtrUp);
+                removePtrListeners = () => {
+                    canvas.removeEventListener('pointerdown', onPtrDown);
+                    canvas.removeEventListener('pointermove', onPtrMove);
+                    (w || window).removeEventListener('pointerup', onPtrUp);
+                };
+
+                // Lighting
+                scene.add(new THREE.HemisphereLight(mp.hemiS, mp.hemiG, 0.78));
+                const sunLight = new THREE.DirectionalLight(mp.sun, mp.sunI);
+                sunLight.position.set(4.5, 6.2, 4.0);
+                sunLight.castShadow = true;
+                sunLight.shadow.mapSize.set(1024, 1024);
+                sunLight.shadow.camera.near = 1; sunLight.shadow.camera.far = 16;
+                sunLight.shadow.camera.left = -2.8; sunLight.shadow.camera.right = 2.8;
+                sunLight.shadow.camera.top = 2.8; sunLight.shadow.camera.bottom = -2.8;
+                scene.add(sunLight);
+                const rimLight = new THREE.DirectionalLight('#ffb6d0', 0.65);
+                rimLight.position.set(-4.0, 3.2, -3.5);
+                scene.add(rimLight);
+                const pavLight = new THREE.PointLight('#ffbf75', mp.pavI, 7.5, 2.0);
+                pavLight.position.set(0, 2.45, -0.3);
+                scene.add(pavLight);
+
+                const marbleMat = new THREE.MeshStandardMaterial({ color: '#f3ece2', roughness: 0.35, metalness: 0.06 });
+                const goldMat = new THREE.MeshStandardMaterial({ color: '#d6b25e', roughness: 0.25, metalness: 0.78 });
+                const floralMat = new THREE.MeshStandardMaterial({ color: '#f398b6', roughness: 0.6 });
+                const floralAltMat = new THREE.MeshStandardMaterial({ color: '#fff2f6', roughness: 0.6 });
+                const lanternMat = new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffbe6b', emissiveIntensity: 1.65 });
+
+                // Surrounding Lake Water & Distant Hills
+                const lakeMesh = new THREE.Mesh(
+                    new THREE.PlaneGeometry(60, 48),
+                    new THREE.MeshStandardMaterial({ color: mood === 'twilight' ? '#16273c' : '#2a5a75', roughness: 0.14, metalness: 0.32 })
+                );
+                lakeMesh.rotation.x = -Math.PI / 2; lakeMesh.position.set(0, -0.18, -14);
+                scene.add(lakeMesh);
+
+                // Two-Tier Marble Dais + Semi-Circular Floral Pavilion Arch Behind Couple
+                const dais1 = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.45, 0.14, 24), marbleMat);
+                dais1.position.y = -0.09; dais1.receiveShadow = true; scene.add(dais1);
+                const dais2 = new THREE.Mesh(new THREE.CylinderGeometry(1.98, 2.06, 0.08, 24), marbleMat);
+                dais2.position.y = -0.02; dais2.receiveShadow = true; scene.add(dais2);
+                const daisTrim = new THREE.Mesh(new THREE.TorusGeometry(1.98, 0.024, 8, 36), goldMat);
+                daisTrim.rotation.x = Math.PI / 2; daisTrim.position.y = 0.02; scene.add(daisTrim);
+
+                [-1.38, -0.68, 0.68, 1.38].forEach((px, idx) => {
+                    const pz = idx === 0 || idx === 3 ? -0.95 : -1.52;
+                    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 2.25, 14), marbleMat);
+                    col.position.set(px, 1.14, pz); col.castShadow = true; scene.add(col);
+                    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 0.12, 12), marbleMat);
+                    cap.position.set(px, 2.28, pz); scene.add(cap);
+                    for (let b = 0; b < 5; b++) {
+                        const bl = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), b % 2 === 0 ? floralMat : floralAltMat);
+                        bl.position.set(px + Math.cos(b * 1.4) * 0.11, 0.45 + b * 0.42, pz + Math.sin(b * 1.4) * 0.11);
+                        scene.add(bl);
+                    }
+                });
+                const archBeam = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.032, 8, 28, Math.PI), goldMat);
+                archBeam.rotation.y = 0; archBeam.position.set(0, 2.25, -1.28); scene.add(archBeam);
+                for (let f = 0; f <= 8; f++) {
+                    const a = (f / 8) * Math.PI;
+                    const fx = Math.cos(a) * 1.52, fy = 2.25 + Math.sin(a) * 1.52 * 0.36;
+                    const orb = new THREE.Mesh(new THREE.SphereGeometry(f % 2 === 0 ? 0.08 : 0.055, 8, 6), f % 3 === 0 ? lanternMat : floralMat);
+                    orb.position.set(fx, fy - (f > 0 && f < 8 ? 0 : 0), -1.28);
+                    scene.add(orb);
+                }
+
+                // Exact Chibi Rig & PBR Textures ported from scratch/chibi-park-3d.html
+                function createNoiseTexture(size, drawFn, repeatX = 1, repeatY = 1, isColor = true) {
+                    const c = d.createElement('canvas');
+                    c.width = size; c.height = size;
+                    const cx = c.getContext('2d');
+                    drawFn(cx, size);
+                    const tex = new THREE.CanvasTexture(c);
+                    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+                    tex.repeat.set(repeatX, repeatY);
+                    if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+                    tex.needsUpdate = true;
+                    return tex;
+                }
+
+                const textures = {
+                    fabricBump: createNoiseTexture(256, (cx, s) => {
+                        cx.fillStyle = '#808080'; cx.fillRect(0, 0, s, s);
+                        for (let y = 0; y < s; y += 2) {
+                            cx.fillStyle = (y % 4 === 0) ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
+                            cx.fillRect(0, y, s, 1);
+                        }
+                        for (let x = 0; x < s; x += 2) {
+                            cx.fillStyle = (x % 4 === 0) ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)';
+                            cx.fillRect(x, 0, 1, s);
+                        }
+                    }, 6, 6, false),
+                    hairBump: createNoiseTexture(256, (cx, s) => {
+                        cx.fillStyle = '#808080'; cx.fillRect(0, 0, s, s);
+                        for (let i = 0; i < 650; i++) {
+                            const x = Math.random() * s;
+                            const v = Math.random() > 0.5 ? 200 : 65;
+                            cx.strokeStyle = `rgba(${v},${v},${v},0.22)`;
+                            cx.lineWidth = 1 + Math.random() * 1.4;
+                            cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x + (Math.random() - 0.5) * 8, s); cx.stroke();
+                        }
+                    }, 3, 2, false),
+                    skinBump: createNoiseTexture(128, (cx, s) => {
+                        cx.fillStyle = '#808080'; cx.fillRect(0, 0, s, s);
+                        for (let i = 0; i < 900; i++) {
+                            const v = 115 + Math.floor(Math.random() * 26);
+                            cx.fillStyle = `rgb(${v},${v},${v})`;
+                            cx.fillRect(Math.random() * s, Math.random() * s, 1.5, 1.5);
+                        }
+                    }, 3, 3, false)
+                };
+
+                function createFaceTextureController(options) {
+                    const { skinHex = '#f5d1bc', eyeColor = '#4e2c17', hasLashes = true, browStyle = 'soft' } = options;
+                    const fc = d.createElement('canvas');
+                    fc.width = 1024; fc.height = 512;
+                    const fctx = fc.getContext('2d');
+                    const tex = new THREE.CanvasTexture(fc);
+                    tex.colorSpace = THREE.SRGBColorSpace;
+                    tex.anisotropy = 4;
+
+                    const state = { skinHex, expression: 'normal', blink: 0, blushLevel: 0.25 };
+
+                    function drawEye(cx, cy, eyeW, eyeH, side, closedAmt, expr) {
+                        fctx.save();
+                        fctx.translate(cx, cy);
+                        if (expr === 'happy' || closedAmt > 0.72) {
+                            fctx.strokeStyle = '#2d1810';
+                            fctx.lineWidth = expr === 'happy' ? 7.5 : 5.5;
+                            fctx.lineCap = 'round';
+                            fctx.beginPath();
+                            if (expr === 'happy') fctx.arc(0, 8, eyeW * 0.85, Math.PI * 1.15, Math.PI * 1.85);
+                            else fctx.arc(0, -6, eyeW * 0.82, Math.PI * 0.15, Math.PI * 0.85);
+                            fctx.stroke();
+                            if (hasLashes) {
+                                fctx.lineWidth = 4.5;
+                                fctx.beginPath();
+                                fctx.moveTo(side * eyeW * 0.78, expr === 'happy' ? -2 : 4);
+                                fctx.lineTo(side * (eyeW * 0.96), expr === 'happy' ? -10 : 0);
+                                fctx.stroke();
+                            }
+                            fctx.restore();
+                            return;
+                        }
+                        fctx.scale(1, Math.max(0.12, 1 - closedAmt));
+                        fctx.fillStyle = '#fff9f5';
+                        fctx.beginPath(); fctx.ellipse(0, 0, eyeW, eyeH, 0, 0, Math.PI * 2); fctx.fill();
+
+                        const grad = fctx.createLinearGradient(0, -eyeH, 0, eyeH);
+                        grad.addColorStop(0, '#241209'); grad.addColorStop(0.45, eyeColor); grad.addColorStop(1, '#8c532c');
+                        fctx.fillStyle = grad;
+                        fctx.beginPath(); fctx.ellipse(0, 1, eyeW * 0.84, eyeH * 0.90, 0, 0, Math.PI * 2); fctx.fill();
+
+                        fctx.fillStyle = '#180c07';
+                        fctx.beginPath(); fctx.ellipse(0, 1, eyeW * 0.44, eyeH * 0.48, 0, 0, Math.PI * 2); fctx.fill();
+
+                        fctx.fillStyle = '#ffffff';
+                        fctx.beginPath(); fctx.ellipse(-eyeW * 0.30, -eyeH * 0.34, eyeW * 0.27, eyeH * 0.25, -0.25, 0, Math.PI * 2); fctx.fill();
+                        fctx.beginPath(); fctx.arc(eyeW * 0.28, eyeH * 0.32, eyeW * 0.13, 0, Math.PI * 2); fctx.fill();
+
+                        fctx.strokeStyle = '#21100a';
+                        fctx.lineWidth = hasLashes ? 7.5 : 5.5;
+                        fctx.lineCap = 'round';
+                        fctx.beginPath(); fctx.arc(0, 2, eyeW * 0.96, Math.PI * 1.08, Math.PI * 1.92); fctx.stroke();
+                        if (hasLashes) {
+                            fctx.lineWidth = 4.2;
+                            fctx.beginPath();
+                            fctx.moveTo(side * eyeW * 0.86, -eyeH * 0.34); fctx.lineTo(side * eyeW * 1.15, -eyeH * 0.62);
+                            fctx.moveTo(side * eyeW * 0.94, -eyeH * 0.08); fctx.lineTo(side * eyeW * 1.20, -eyeH * 0.22);
+                            fctx.stroke();
+                        }
+                        fctx.restore();
+                    }
+
+                    function redraw() {
+                        fctx.fillStyle = state.skinHex;
+                        fctx.fillRect(0, 0, 1024, 512);
+
+                        const cheekColor = (state.expression === 'blush' || state.blushLevel > 0.45)
+                            ? 'rgba(244, 118, 134, 0.52)'
+                            : 'rgba(242, 136, 146, 0.24)';
+
+                        for (const sx of [-1, 1]) {
+                            const bx = 512 + sx * 68, by = 307;
+                            const rg = fctx.createRadialGradient(bx, by, 2, bx, by, 30);
+                            rg.addColorStop(0, cheekColor); rg.addColorStop(1, 'rgba(244, 118, 134, 0)');
+                            fctx.fillStyle = rg;
+                            fctx.beginPath(); fctx.ellipse(bx, by, 30, 19, 0, 0, Math.PI * 2); fctx.fill();
+                        }
+                        if (state.expression === 'blush' || state.blushLevel > 0.6) {
+                            fctx.strokeStyle = 'rgba(224, 82, 106, 0.55)';
+                            fctx.lineWidth = 2.6; fctx.lineCap = 'round';
+                            for (const sx of [-1, 1]) {
+                                const bx = 512 + sx * 66;
+                                for (let k = -1; k <= 1; k++) {
+                                    fctx.beginPath(); fctx.moveTo(bx + k * 8 - 3, 311); fctx.lineTo(bx + k * 8 + 3, 301); fctx.stroke();
+                                }
+                            }
+                        }
+                        fctx.strokeStyle = '#2a1812';
+                        fctx.lineWidth = browStyle === 'soft' ? 4.4 : 5.6;
+                        fctx.lineCap = 'round';
+                        for (const sx of [-1, 1]) {
+                            fctx.beginPath();
+                            const ex = 512 + sx * 48, ey = 247;
+                            fctx.moveTo(ex - 14, ey + (state.expression === 'blush' ? 2 : 0));
+                            fctx.quadraticCurveTo(ex, ey - 6, ex + 14, ey + (state.expression === 'blush' ? -1 : 1));
+                            fctx.stroke();
+                        }
+                        const rightClosed = state.expression === 'wink' ? 1 : state.blink;
+                        drawEye(512 - 49, 280, 22, 24, -1, state.blink, state.expression);
+                        drawEye(512 + 49, 280, 22, 24, 1, rightClosed, state.expression);
+
+                        fctx.strokeStyle = '#9c4f49';
+                        fctx.lineWidth = 4.2; fctx.lineCap = 'round';
+                        fctx.beginPath();
+                        if (state.expression === 'happy') {
+                            fctx.fillStyle = '#e06c75';
+                            fctx.beginPath(); fctx.arc(512, 326, 11, 0, Math.PI); fctx.fill(); fctx.stroke();
+                        } else if (state.expression === 'blush') {
+                            fctx.arc(512, 328, 7.5, 0.25, Math.PI - 0.25); fctx.stroke();
+                        } else {
+                            fctx.arc(512, 326, 9.5, 0.2, Math.PI - 0.2); fctx.stroke();
+                        }
+                        tex.needsUpdate = true;
+                    }
+
+                    redraw();
+                    return {
+                        texture: tex,
+                        setSkin(hex) { if (state.skinHex !== hex) { state.skinHex = hex; redraw(); } },
+                        setState(expression, blink, blushLevel) {
+                            const b = Math.round(blink * 20) / 20;
+                            const bl = Math.round(blushLevel * 10) / 10;
+                            if (state.expression !== expression || state.blink !== b || state.blushLevel !== bl) {
+                                state.expression = expression; state.blink = b; state.blushLevel = bl;
+                                redraw();
+                            }
+                        }
+                    };
+                }
+
+                function buildPleatedSkirtGeometry(topR, bottomR, height, radialSegs = 64, heightSegs = 14, pleats = 14) {
+                    const geo = new THREE.CylinderGeometry(topR, bottomR, height, radialSegs, heightSegs, false);
+                    geo.translate(0, -height / 2, 0);
+                    const pos = geo.attributes.position;
+                    for (let i = 0; i < pos.count; i++) {
+                        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+                        const r = Math.hypot(x, z);
+                        if (r < 0.001) continue;
+                        const t = Math.min(1, Math.max(0, -y / height));
+                        const angle = Math.atan2(z, x);
+                        const bell = 1 + 0.14 * Math.sin(t * Math.PI * 0.65);
+                        const pleatWave = Math.sin(angle * pleats) * (0.014 * Math.pow(t, 1.15));
+                        const scale = (r * bell + pleatWave) / r;
+                        pos.setX(i, x * scale); pos.setZ(i, z * scale);
+                    }
+                    geo.computeVertexNormals();
+                    return geo;
+                }
+
+                function createLimb(length, rTop, rBot, mat) {
+                    const group = new THREE.Group();
+                    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, length, 20), mat);
+                    cyl.position.y = -length / 2; cyl.castShadow = true; cyl.receiveShadow = true;
+                    const capTop = new THREE.Mesh(new THREE.SphereGeometry(rTop, 16, 12), mat); capTop.castShadow = true;
+                    const capBot = new THREE.Mesh(new THREE.SphereGeometry(rBot, 16, 12), mat); capBot.position.y = -length; capBot.castShadow = true;
+                    group.add(cyl, capTop, capBot);
+                    return group;
+                }
+
+                function createRingBoxMesh() {
+                    const g = new THREE.Group();
+                    g.name = 'ProposalRingBox';
+                    const velvet = new THREE.MeshStandardMaterial({ color: '#5c0e28', roughness: 0.85 });
+                    const ringGoldMat = new THREE.MeshStandardMaterial({ color: '#e6c15a', roughness: 0.22, metalness: 0.9 });
+                    const diamondMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', emissive: '#dff4ff', emissiveIntensity: 0.65, roughness: 0.05, metalness: 0.1, clearcoat: 1 });
+                    const base = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.042, 0.085), velvet);
+                    base.castShadow = true; g.add(base);
+                    const lid = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.025, 0.085), velvet);
+                    lid.position.set(0, 0.055, -0.038); lid.rotation.x = -1.25; g.add(lid);
+                    const band = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.004, 8, 18), ringGoldMat);
+                    band.position.set(0, 0.028, 0); g.add(band);
+                    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.012, 0), diamondMat);
+                    gem.position.set(0, 0.049, 0); g.add(gem);
+                    g.userData.gem = gem;
+                    return g;
+                }
+
+                const chibiColors = {
+                    skin1: '#f5d1bc',
+                    skin2: '#f5d1bc',
+                    hair1: '#1b1312',
+                    hair2: '#1b1312',
+                    shirt: '#f4f3f6',
+                    pants: '#121e3e',
+                    dress: '#ea6d97',
+                    ribbon: '#f9dce6'
+                };
+
+                function createHumanRig(role, outfitStyle, rigTextures, colors, slotIndex = 0) {
+                    const isGirl = role === 'girl';
+                    const isGala = outfitStyle === 'gala';
+                    const root = new THREE.Group();
+                    root.name = isGirl ? `ChibiGirl_${slotIndex}` : `ChibiBoy_${slotIndex}`;
+
+                    const skinHex = slotIndex === 0 ? colors.skin1 : colors.skin2;
+                    const hairHex = slotIndex === 0 ? colors.hair1 : colors.hair2;
+
+                    const skinMat = new THREE.MeshPhysicalMaterial({
+                        color: '#ffffff', bumpMap: rigTextures.skinBump, bumpScale: 0.0018,
+                        roughness: 0.62, sheen: 0.28, sheenRoughness: 0.65, sheenColor: new THREE.Color('#ffbaa8')
+                    });
+                    const limbSkinMat = new THREE.MeshPhysicalMaterial({
+                        color: skinHex, bumpMap: rigTextures.skinBump, bumpScale: 0.0018,
+                        roughness: 0.62, sheen: 0.28, sheenRoughness: 0.65, sheenColor: new THREE.Color('#ffbaa8')
+                    });
+                    const hairMat = new THREE.MeshPhysicalMaterial({
+                        color: hairHex, bumpMap: rigTextures.hairBump, bumpScale: 0.004,
+                        roughness: 0.26, metalness: 0.04, clearcoat: 0.42, clearcoatRoughness: 0.24
+                    });
+                    const primaryClothMat = new THREE.MeshPhysicalMaterial({
+                        color: isGirl ? colors.dress : colors.shirt,
+                        bumpMap: rigTextures.fabricBump, bumpScale: 0.0035,
+                        roughness: isGala ? 0.56 : 0.78, sheen: 0.42, sheenRoughness: 0.65, sheenColor: new THREE.Color('#ffffff')
+                    });
+                    const secondaryMat = new THREE.MeshPhysicalMaterial({
+                        color: isGirl ? colors.ribbon : colors.pants,
+                        bumpMap: rigTextures.fabricBump, bumpScale: 0.0035,
+                        roughness: isGirl ? 0.48 : 0.80, sheen: 0.35
+                    });
+                    const shoeMat = new THREE.MeshStandardMaterial({
+                        color: isGirl ? (isGala ? '#e6c57a' : '#b54a72') : (isGala ? '#191920' : '#7c3f1c'),
+                        roughness: 0.32, metalness: isGala ? 0.2 : 0.06
+                    });
+
+                    const faceCtrl = createFaceTextureController({
+                        skinHex, eyeColor: isGirl ? '#5b3119' : '#3a2216',
+                        hasLashes: isGirl, browStyle: isGirl ? 'soft' : 'firm'
+                    });
+                    skinMat.map = faceCtrl.texture;
+
+                    const pelvis = new THREE.Group();
+                    pelvis.position.y = 0.46;
+                    root.add(pelvis);
+
+                    const torso = new THREE.Group();
+                    pelvis.add(torso);
+
+                    const galaAccentMat = new THREE.MeshStandardMaterial({ color: '#1b1d28', roughness: 0.55 });
+                    const goldMetalMat = new THREE.MeshStandardMaterial({ color: '#e6c46a', roughness: 0.34, metalness: 0.72, envMapIntensity: 0.5 });
+
+                    let skirtWrap = null;
+                    if (isGirl) {
+                        const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.135, 0.31, 28), primaryClothMat);
+                        bodice.position.y = 0.175; bodice.castShadow = true; bodice.receiveShadow = true; torso.add(bodice);
+
+                        const chestCap = new THREE.Mesh(new THREE.SphereGeometry(0.122, 24, 16), primaryClothMat);
+                        chestCap.scale.set(1.06, 0.65, 0.92); chestCap.position.y = 0.31; chestCap.castShadow = true; torso.add(chestCap);
+
+                        const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.138, 0.016, 12, 36), secondaryMat);
+                        ribbon.rotation.x = Math.PI / 2; ribbon.position.y = 0.03; ribbon.castShadow = true; torso.add(ribbon);
+
+                        const skirtH = isGala ? 0.44 : 0.39;
+                        const skirtBotR = isGala ? 0.34 : 0.30;
+                        const skirtGeo = buildPleatedSkirtGeometry(0.14, skirtBotR, skirtH, 64, 14, isGala ? 18 : 14);
+                        const skirtMat = primaryClothMat.clone();
+                        skirtMat.side = THREE.DoubleSide;
+                        skirtWrap = new THREE.Group();
+                        skirtWrap.position.y = 0.04;
+                        pelvis.add(skirtWrap);
+                        const skirt = new THREE.Mesh(skirtGeo, skirtMat);
+                        skirt.castShadow = true; skirt.receiveShadow = true;
+                        skirtWrap.add(skirt);
+                        root.userData.skirtMat = skirtMat;
+
+                        if (isGala) {
+                            const pearlRing = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.008, 8, 24), new THREE.MeshStandardMaterial({ color: '#fffaf4', roughness: 0.2, metalness: 0.1 }));
+                            pearlRing.rotation.x = Math.PI / 2 + 0.18; pearlRing.position.set(0, 0.34, 0.04); torso.add(pearlRing);
+                            const sashBow = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), secondaryMat);
+                            sashBow.scale.set(1.5, 0.85, 0.7); sashBow.position.set(0, 0.03, -0.145); torso.add(sashBow);
+                            const hemTrim = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.014, 10, 36), goldMetalMat);
+                            hemTrim.rotation.x = Math.PI / 2; hemTrim.position.y = -(skirtH - 0.01); skirtWrap.add(hemTrim);
+                        }
+                    } else {
+                        const bodyMat = isGala ? galaAccentMat : primaryClothMat;
+                        const shirtBody = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.142, 0.33, 28), bodyMat);
+                        shirtBody.position.y = 0.185; shirtBody.scale.set(1.06, 1, 0.88); shirtBody.castShadow = true; shirtBody.receiveShadow = true; torso.add(shirtBody);
+
+                        const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.138, 24, 16), bodyMat);
+                        shoulderCap.scale.set(1.06, 0.55, 0.88); shoulderCap.position.y = 0.33; shoulderCap.castShadow = true; torso.add(shoulderCap);
+
+                        if (isGala) {
+                            const placket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.03), primaryClothMat);
+                            placket.position.set(0, 0.22, 0.118); torso.add(placket);
+                            const bowtie = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.026, 0.02), new THREE.MeshStandardMaterial({ color: '#991b3a', roughness: 0.4 }));
+                            bowtie.position.set(0, 0.34, 0.128); torso.add(bowtie);
+                            const pocketSq = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.024, 0.015), goldMetalMat);
+                            pocketSq.position.set(0.075, 0.25, 0.118); torso.add(pocketSq);
+                        } else {
+                            for (const s of [-1, 1]) {
+                                const collar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.03, 0.065), primaryClothMat);
+                                collar.position.set(s * 0.038, 0.365, 0.03);
+                                collar.rotation.z = -s * 0.25; collar.rotation.y = s * 0.28; torso.add(collar);
+                            }
+                        }
+
+                        const belt = new THREE.Mesh(
+                            new THREE.CylinderGeometry(0.145, 0.146, 0.038, 28),
+                            new THREE.MeshStandardMaterial({ color: isGala ? '#111' : '#4a2918', roughness: 0.45 })
+                        );
+                        belt.scale.set(1.06, 1, 0.88); belt.position.y = 0.02; belt.castShadow = true; torso.add(belt);
+                        const buckleMat = new THREE.MeshStandardMaterial({ color: '#c49b45', roughness: 0.48, metalness: 0.55 });
+                        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.026, 0.014), buckleMat);
+                        buckle.position.set(0, 0.02, 0.128); torso.add(buckle);
+
+                        const hipBlock = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 16), secondaryMat);
+                        hipBlock.scale.set(1.04, 0.68, 0.86); hipBlock.position.y = -0.02; hipBlock.castShadow = true; pelvis.add(hipBlock);
+                    }
+
+                    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.06, 16), limbSkinMat);
+                    neck.position.y = 0.38; torso.add(neck);
+
+                    const head = new THREE.Group();
+                    head.position.y = 0.65; torso.add(head);
+
+                    const headGeo = new THREE.SphereGeometry(0.285, 56, 42, -Math.PI / 2, Math.PI * 2);
+                    const headMesh = new THREE.Mesh(headGeo, skinMat);
+                    headMesh.scale.set(1.05, 0.96, 1.0); headMesh.castShadow = true; headMesh.receiveShadow = true;
+                    head.add(headMesh);
+
+                    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.020, 16, 12), limbSkinMat);
+                    nose.scale.set(1.05, 0.85, 1.0); nose.position.set(0, -0.062, 0.278); head.add(nose);
+
+                    for (const s of [-1, 1]) {
+                        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 14), limbSkinMat);
+                        ear.scale.set(0.55, 1.0, 0.78); ear.position.set(s * 0.292, -0.02, -0.01); ear.castShadow = true; head.add(ear);
+                        if (isGirl) {
+                            const earring = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 10), goldMetalMat);
+                            earring.scale.set(0.8, 1.5, 0.8); earring.position.set(s * 0.295, -0.072, -0.005); head.add(earring);
+                        }
+                    }
+
+                    const hairGroup = new THREE.Group(); head.add(hairGroup);
+                    const hairDome = new THREE.Mesh(new THREE.SphereGeometry(0.304, 48, 36, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
+                    hairDome.scale.set(1.06, 0.98, 1.03); hairDome.rotation.x = -0.45; hairDome.position.set(0, 0.018, -0.02);
+                    hairGroup.add(hairDome);
+
+                    const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.296, 36, 28), hairMat);
+                    backHair.scale.set(1.03, 0.92, 0.82); backHair.position.set(0, -0.015, -0.072); backHair.castShadow = true;
+                    hairGroup.add(backHair);
+
+                    if (isGirl) {
+                        const bangSpecs = [
+                            { x: -0.14, y: 0.145, z: 0.22, sx: 0.085, sy: 0.068, sz: 0.07, rz: 0.2 },
+                            { x: -0.05, y: 0.155, z: 0.252, sx: 0.082, sy: 0.072, sz: 0.075, rz: 0.06 },
+                            { x: 0.045, y: 0.158, z: 0.254, sx: 0.085, sy: 0.074, sz: 0.075, rz: -0.05 },
+                            { x: 0.135, y: 0.145, z: 0.222, sx: 0.082, sy: 0.068, sz: 0.07, rz: -0.2 }
+                        ];
+                        for (const b of bangSpecs) {
+                            const puff = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), hairMat);
+                            puff.scale.set(b.sx, b.sy, b.sz); puff.position.set(b.x, b.y, b.z); puff.rotation.z = b.rz;
+                            hairGroup.add(puff);
+                        }
+                        for (const s of [-1, 1]) {
+                            const temple = new THREE.Mesh(new THREE.SphereGeometry(0.072, 18, 14), hairMat);
+                            temple.scale.set(0.75, 1.55, 0.85); temple.position.set(s * 0.245, 0.03, 0.11);
+                            hairGroup.add(temple);
+                        }
+                        const ponySpecs = [
+                            { x: 0, y: -0.15, z: -0.29, sx: 0.11, sy: 0.13, sz: 0.09 },
+                            { x: -0.06, y: -0.25, z: -0.27, sx: 0.095, sy: 0.12, sz: 0.085 },
+                            { x: 0.065, y: -0.26, z: -0.26, sx: 0.095, sy: 0.12, sz: 0.085 },
+                            { x: 0, y: -0.35, z: -0.24, sx: 0.085, sy: 0.10, sz: 0.075 }
+                        ];
+                        for (const p of ponySpecs) {
+                            const curl = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), hairMat);
+                            curl.scale.set(p.sx, p.sy, p.sz); curl.position.set(p.x, p.y, p.z); curl.castShadow = true;
+                            hairGroup.add(curl);
+                        }
+                        if (isGala) {
+                            const tiaraGroup = new THREE.Group();
+                            tiaraGroup.position.set(0, 0.22, 0.165);
+                            tiaraGroup.rotation.x = -0.35;
+                            const tiaraBand = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.007, 8, 22, Math.PI), goldMetalMat);
+                            tiaraGroup.add(tiaraBand);
+                            const jewelMat = new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#e0f4ff', emissiveIntensity: 0.7 });
+                            const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.017, 0), jewelMat);
+                            jewel.position.set(0, 0.114, 0.004);
+                            tiaraGroup.add(jewel);
+                            [-0.034, 0.034].forEach((tx) => {
+                                const sideGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.01, 0), jewelMat);
+                                sideGem.position.set(tx, 0.106, 0.003);
+                                tiaraGroup.add(sideGem);
+                            });
+                            hairGroup.add(tiaraGroup);
+                        }
+                    } else {
+                        const boyBangs = [
+                            { x: -0.16, y: 0.14, z: 0.225, sx: 0.095, sy: 0.078, sz: 0.085, rz: 0.25 },
+                            { x: -0.055, y: 0.165, z: 0.258, sx: 0.105, sy: 0.078, sz: 0.088, rz: 0.12 },
+                            { x: 0.065, y: 0.155, z: 0.252, sx: 0.105, sy: 0.082, sz: 0.088, rz: -0.14 },
+                            { x: 0.175, y: 0.125, z: 0.21, sx: 0.092, sy: 0.084, sz: 0.082, rz: -0.26 }
+                        ];
+                        for (const b of boyBangs) {
+                            const tuft = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), hairMat);
+                            tuft.scale.set(b.sx, b.sy, b.sz); tuft.position.set(b.x, b.y, b.z); tuft.rotation.z = b.rz;
+                            hairGroup.add(tuft);
+                        }
+                        for (const s of [-1, 1]) {
+                            const sideburn = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), hairMat);
+                            sideburn.scale.set(0.6, 1.45, 0.8); sideburn.position.set(s * 0.265, 0.04, 0.09); hairGroup.add(sideburn);
+                        }
+                    }
+
+                    const shoulderY = isGirl ? 0.31 : 0.33;
+                    const shoulderX = isGirl ? 0.142 : 0.162;
+
+                    function makeArm(side) {
+                        const shoulder = new THREE.Group();
+                        shoulder.position.set(side * shoulderX, shoulderY, 0);
+                        torso.add(shoulder);
+
+                        const sleeveMat = (!isGirl && isGala) ? galaAccentMat : primaryClothMat;
+                        const sleeve = new THREE.Mesh(new THREE.SphereGeometry(isGirl ? 0.066 : 0.064, 20, 16), sleeveMat);
+                        sleeve.scale.set(1.0, 1.28, 1.0); sleeve.position.set(side * 0.01, -0.045, 0); sleeve.castShadow = true;
+                        shoulder.add(sleeve);
+
+                        const upperMat = (!isGirl && isGala) ? galaAccentMat : limbSkinMat;
+                        const upperArm = createLimb(0.15, 0.036, 0.033, upperMat);
+                        upperArm.position.set(side * 0.015, -0.03, 0);
+                        shoulder.add(upperArm);
+
+                        const elbow = new THREE.Group();
+                        elbow.position.y = -0.15;
+                        upperArm.add(elbow);
+
+                        const foreMat = (!isGirl && isGala) ? galaAccentMat : limbSkinMat;
+                        const forearm = createLimb(0.14, 0.032, 0.028, foreMat);
+                        elbow.add(forearm);
+
+                        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.036, 16, 12), limbSkinMat);
+                        hand.scale.set(0.92, 1.12, 0.85); hand.position.y = -0.155; hand.castShadow = true;
+                        elbow.add(hand);
+
+                        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 8), limbSkinMat);
+                        thumb.position.set(-side * 0.024, -0.145, 0.018);
+                        elbow.add(thumb);
+
+                        const handMount = new THREE.Group();
+                        handMount.position.set(0, -0.165, 0.02);
+                        elbow.add(handMount);
+
+                        return { shoulder, elbow, hand, handMount };
+                    }
+
+                    const leftArm = makeArm(1);
+                    const rightArm = makeArm(-1);
+
+                    function makeLeg(side) {
+                        const hip = new THREE.Group();
+                        hip.position.set(side * 0.072, -0.03, 0);
+                        pelvis.add(hip);
+                        const legMat = isGirl ? limbSkinMat : secondaryMat;
+                        const rTop = isGirl ? 0.044 : 0.058;
+                        const rMid = isGirl ? 0.039 : 0.052;
+                        const rBot = isGirl ? 0.034 : 0.046;
+                        const thigh = createLimb(0.18, rTop, rMid, legMat);
+                        hip.add(thigh);
+                        const knee = new THREE.Group();
+                        knee.position.y = -0.18;
+                        hip.add(knee);
+                        const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(rMid, 14, 12), legMat);
+                        knee.add(kneeCap);
+                        const shin = createLimb(0.18, rMid, rBot, legMat);
+                        knee.add(shin);
+                        const foot = new THREE.Group();
+                        foot.position.y = -0.19; knee.add(foot);
+                        const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 16), shoeMat);
+                        shoe.scale.set(0.88, 0.68, 1.38); shoe.position.set(0, -0.022, 0.026);
+                        shoe.castShadow = true; shoe.receiveShadow = true; foot.add(shoe);
+                        return { hip, knee, foot };
+                    }
+                    const leftLeg = makeLeg(1);
+                    const rightLeg = makeLeg(-1);
+
+                    const heldRingBox = createRingBoxMesh();
+                    heldRingBox.visible = false;
+                    heldRingBox.rotation.x = 0.9;
+                    rightArm.handMount.add(heldRingBox);
+
+                    scene.add(root);
+                    return {
+                        role, root, pelvis, torso, head, skirtWrap, leftArm, rightArm, leftLeg, rightLeg,
+                        faceCtrl, heldRingBox
+                    };
+                }
+
+                const [roleA, roleB] = cast.split('-');
+                const proposer = createHumanRig(roleA === 'girl' ? 'girl' : 'boy', outfit, textures, chibiColors, 0);
+                const partner = createHumanRig(roleB === 'boy' ? 'boy' : 'girl', outfit, textures, chibiColors, 1);
+                proposer.root.position.set(-0.48, 0.02, 0.12);
+                proposer.root.rotation.y = Math.PI / 2;
+                partner.root.position.set(0.48, 0.02, 0.12);
+                partner.root.rotation.y = -Math.PI / 2;
+
+                // Celebration Particle Pool
+                const particles = [];
+                const pGeo = new THREE.SphereGeometry(0.032, 6, 6);
+                const spawnBurst = (origin, colors, count, spd) => {
+                    for (let i = 0; i < count; i++) {
+                        const c = colors[i % colors.length];
+                        const m = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.6, transparent: true, opacity: 1 }));
+                        m.position.copy(origin);
+                        scene.add(m);
+                        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+                        const v = spd * (0.5 + Math.random() * 0.7);
+                        particles.push({ m, vx: Math.sin(ph)*Math.cos(th)*v, vy: Math.cos(ph)*v + 2.0, vz: Math.sin(ph)*Math.sin(th)*v, life: 1.6, max: 1.6 });
+                    }
+                };
+
+                const damp = (a, b, lam, dt) => THREE.MathUtils.lerp(a, b, 1 - Math.exp(-lam * dt));
+                const poseRig = (rig, isProp, t, dt) => {
+                    const isGirl = (isProp ? roleA : roleB) === 'girl';
+                    let py = 0.46 + Math.sin(t * 2.1 + (isGirl ? 1 : 0)) * 0.008;
+                    let tP = 0, tR = 0, hP = 0.04, hY = 0;
+                    let lSX = 0.03, lSZ = isGirl ? 0.16 : 0.14, lEX = -0.14;
+                    let rSX = 0.03, rSZ = isGirl ? -0.16 : -0.14, rEX = -0.14;
+                    let lHX = 0, lKX = 0, rHX = 0, rKX = 0;
+                    rig.heldRingBox.visible = isProp && stage === 'kneeling';
+
+                    if (stage === 'standing') {
+                        if (isProp) { lSX = -0.24; lSZ = 0.52; lEX = -0.25; }
+                        else        { rSX = -0.24; rSZ = -0.52; rEX = -0.25; }
+                        rig.faceCtrl.setState('normal', (t % 4.1) > 3.94 ? 1 : 0, 0.35);
+                    } else if (stage === 'kneeling') {
+                        if (isProp) {
+                            py = 0.28; tP = 0.08;
+                            lHX = -1.25; lKX = 1.25;
+                            rHX = 0.12;  rKX = 1.42;
+                            rSX = -1.32; rSZ = 0.14; rEX = -0.32;
+                            lSX = -0.58; lSZ = -0.22; lEX = -1.25;
+                            hP = -0.22;
+                            if (rig.heldRingBox.userData.gem) rig.heldRingBox.userData.gem.rotation.y = t * 2.5;
+                            rig.faceCtrl.setState('happy', (t % 4.1) > 3.94 ? 1 : 0, 0.75);
+                        } else {
+                            tP = 0.04;
+                            lSX = -0.92; lSZ = -0.24; lEX = -1.32;
+                            rSX = -0.92; rSZ =  0.24; rEX = -1.32;
+                            hP = 0.16;
+                            rig.faceCtrl.setState('blush', ((t + 1.3) % 3.7) > 3.54 ? 1 : 0, 0.85);
+                        }
+                    } else {
+                        const wave = Math.sin(t * 7.2 + (isGirl ? 0.6 : 0));
+                        const jump = Math.abs(Math.sin(t * 5.6 + (isGirl ? 0.45 : 0)));
+                        py = 0.46 + jump * 0.044; tP = -0.06; tR = wave * 0.07;
+                        lSX = -2.42 + wave * 0.28; lSZ = 0.52; lEX = -0.35 + wave * 0.15;
+                        rSX = -2.42 - wave * 0.28; rSZ = -0.52; rEX = -0.35 - wave * 0.15;
+                        lHX = -jump * 0.18; rHX = -jump * 0.18; lKX = jump * 0.34; rKX = jump * 0.34;
+                        hP = -0.20;
+                        rig.faceCtrl.setState('happy', 0, 0.9);
+                    }
+
+                    if (rig.skirtWrap) {
+                        const kRatio = (isProp && stage === 'kneeling') ? 1 : 0;
+                        rig.skirtWrap.scale.y = damp(rig.skirtWrap.scale.y, kRatio ? 0.52 : 1.0, 10, dt);
+                        rig.skirtWrap.scale.z = damp(rig.skirtWrap.scale.z, kRatio ? 1.18 : 1.0, 10, dt);
+                        rig.skirtWrap.scale.x = damp(rig.skirtWrap.scale.x, kRatio ? 1.08 : 1.0, 10, dt);
+                        rig.skirtWrap.position.y = damp(rig.skirtWrap.position.y, kRatio ? 0.08 : 0.04, 10, dt);
+                    }
+
+                    rig.pelvis.position.y = damp(rig.pelvis.position.y, py, 12, dt);
+                    rig.torso.rotation.x = damp(rig.torso.rotation.x, tP, 10, dt);
+                    rig.torso.rotation.z = damp(rig.torso.rotation.z, tR, 10, dt);
+                    rig.head.rotation.x = damp(rig.head.rotation.x, hP, 8, dt);
+                    rig.head.rotation.y = damp(rig.head.rotation.y, hY, 8, dt);
+                    rig.leftArm.shoulder.rotation.x = damp(rig.leftArm.shoulder.rotation.x, lSX, 12, dt);
+                    rig.leftArm.shoulder.rotation.z = damp(rig.leftArm.shoulder.rotation.z, lSZ, 12, dt);
+                    rig.leftArm.elbow.rotation.x = damp(rig.leftArm.elbow.rotation.x, lEX, 12, dt);
+                    rig.rightArm.shoulder.rotation.x = damp(rig.rightArm.shoulder.rotation.x, rSX, 12, dt);
+                    rig.rightArm.shoulder.rotation.z = damp(rig.rightArm.shoulder.rotation.z, rSZ, 12, dt);
+                    rig.rightArm.elbow.rotation.x = damp(rig.rightArm.elbow.rotation.x, rEX, 12, dt);
+                    rig.leftLeg.hip.rotation.x = damp(rig.leftLeg.hip.rotation.x, lHX, 14, dt);
+                    rig.leftLeg.knee.rotation.x = damp(rig.leftLeg.knee.rotation.x, lKX, 14, dt);
+                    rig.rightLeg.hip.rotation.x = damp(rig.rightLeg.hip.rotation.x, rHX, 14, dt);
+                    rig.rightLeg.knee.rotation.x = damp(rig.rightLeg.knee.rotation.x, rKX, 14, dt);
+                };
+
+                currentStageApi = {
+                    triggerCeleb() {
+                        spawnBurst(new THREE.Vector3(0, 1.15, 0.2), ['#ff79a8', '#ffd86b', '#ffffff', '#b59cff'], 34, 2.8);
+                        setTimeout(() => !cancelled && spawnBurst(new THREE.Vector3(-0.9, 2.3, -2.2), ['#ffd86b', '#ff85b3', '#8ce3ff'], 30, 3.2), 280);
+                        setTimeout(() => !cancelled && spawnBurst(new THREE.Vector3(0.9, 2.4, -2.2), ['#ff85b3', '#ffffff', '#ffd86b'], 30, 3.2), 560);
+                    },
+                    triggerRingSpark() {
+                        spawnBurst(new THREE.Vector3(-0.18, 0.64, 0.24), ['#ffffff', '#aee8ff', '#ffd86b'], 18, 1.3);
+                    }
+                };
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    ro = new ResizeObserver(() => {
+                        if (cancelled) return;
+                        const nw = Math.max(240, viewportEl.clientWidth || 480);
+                        const nh = Math.max(220, viewportEl.clientHeight || 320);
+                        camera.aspect = nw / nh; camera.updateProjectionMatrix();
+                        renderer.setSize(nw, nh, false);
+                    });
+                    ro.observe(viewportEl);
+                }
+
+                const clock = new THREE.Clock();
+                let burstTimer = 0;
+                const loop = () => {
+                    if (cancelled) return;
+                    rafId = requestAnimationFrame(loop);
+                    const dt = Math.min(clock.getDelta(), 0.05);
+                    const t = clock.elapsedTime;
+
+                    poseRig(proposer, true, t, dt);
+                    poseRig(partner, false, t, dt);
+
+                    if (stage === 'celebrating') {
+                        burstTimer += dt;
+                        if (burstTimer > 1.35) {
+                            burstTimer = 0;
+                            spawnBurst(new THREE.Vector3((Math.random() - 0.5) * 2.2, 2.1 + Math.random() * 0.7, -2.2), ['#ff85b3', '#ffd86b', '#8ce3ff', '#ffffff'], 24, 2.6);
+                        }
+                    }
+
+                    for (let i = particles.length - 1; i >= 0; i--) {
+                        const p = particles[i];
+                        p.life -= dt; p.vy -= 4.2 * dt;
+                        p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
+                        p.m.material.opacity = Math.max(0, p.life / p.max);
+                        if (p.life <= 0) { scene.remove(p.m); p.m.material.dispose(); particles.splice(i, 1); }
+                    }
+
+                    const dist = stage === 'kneeling' ? 2.65 : (stage === 'celebrating' ? 3.25 : 2.95);
+                    const camY = stage === 'kneeling' ? 1.24 : (stage === 'celebrating' ? 1.62 : 1.38);
+                    const tgtY = stage === 'kneeling' ? 0.72 : (stage === 'celebrating' ? 0.88 : 0.82);
+                    const effYaw = camYaw + Math.sin(t * 0.45) * 0.08;
+                    camera.position.x = damp(camera.position.x, Math.sin(effYaw) * dist, 5, dt);
+                    camera.position.z = damp(camera.position.z, Math.cos(effYaw) * dist, 5, dt);
+                    camera.position.y = damp(camera.position.y, camY, 5, dt);
+                    camera.lookAt(0, tgtY, 0.06);
+
+                    renderer.render(scene, camera);
+                };
+                loop();
+            };
+
+            // Build inline card
+            const section = d.createElement('section');
+            section.id = 'magic-propose-knees-section';
+            section.style.cssText = 'width:100%; display:flex; justify-content:center;';
+
+            const card = d.createElement('div');
+            card.className = 'pk-card';
+            card.innerHTML = `
+                <div class="pk-top-row">
+                    <span class="pk-badge">💍 ${isHi ? 'प्रपोज़ मोमेंट · 3D' : 'PROPOSE ON KNEES · 3D'}</span>
+                    <button type="button" class="pk-fs-btn" id="pk-expand-btn">⛶ ${isHi ? 'फुल स्क्रीन' : 'Full Screen'}</button>
+                </div>
+                <h3 class="pk-title">${escapeHtml(isHi ? `${recipient} के लिए एक ख़ास पल ✨` : `A Special Question For ${recipient} ✨`)}</h3>
+                <div class="pk-viewport" id="pk-inline-viewport">
+                    <span class="pk-hint">✨ Drag to rotate</span>
+                </div>
+                <div class="pk-controls" id="pk-inline-controls"></div>
+            `;
+            section.appendChild(card);
+            insertSectionBeforeFinal(d, section);
+
+            const renderControls = (ctrlHost, isFullscreen) => {
+                if (!ctrlHost) return;
+                if (stage === 'standing') {
+                    ctrlHost.innerHTML = `
+                        <p class="pk-question">${escapeHtml(isHi ? 'नीचे टैप करके देखें दिल की सबसे ख़ास बात...' : 'Tap below when your heart is ready...')}</p>
+                        <div class="pk-btn-row">
+                            <button type="button" class="pk-btn pk-btn-gold pk-go-kneel">💍 ${isHi ? 'घुटनों पर प्रपोज़ करें' : 'Tap to Propose'}</button>
+                        </div>
+                    `;
+                    ctrlHost.querySelector('.pk-go-kneel').onclick = () => {
+                        stage = 'kneeling';
+                        playChord('propose');
+                        currentStageApi?.triggerRingSpark();
+                        syncBothControls();
+                    };
+                } else if (stage === 'kneeling') {
+                    ctrlHost.innerHTML = `
+                        <p class="pk-question">${escapeHtml(questionText)}</p>
+                        <div class="pk-btn-row">
+                            <button type="button" class="pk-btn pk-btn-rose pk-say-yes">💖 ${isHi ? 'हाँ, हमेशा के लिए! 💍' : 'YES, Forever! 💍'}</button>
+                            ${dodgeNo ? `<button type="button" class="pk-btn pk-btn-ghost pk-dodge-btn">${isHi ? '🙈 सोचने दो' : 'Not Yet 🙈'}</button>` : `<button type="button" class="pk-btn pk-btn-ghost pk-say-yes">✨ ${isHi ? 'बिल्कुल हाँ!' : 'Of Course! ✨'}</button>`}
+                        </div>
+                    `;
+                    ctrlHost.querySelectorAll('.pk-say-yes').forEach(b => {
+                        b.onclick = () => {
+                            stage = 'celebrating';
+                            playChord('yes');
+                            currentStageApi?.triggerCeleb();
+                            ensureConfetti((cfn) => {
+                                cfn && cfn({ particleCount: 95, spread: 85, origin: { y: 0.6 }, colors: ['#ff79a8', '#ffd86b', '#ffffff', '#b59cff'] });
+                            });
+                            syncBothControls();
+                        };
+                    });
+                    const dodgeBtn = ctrlHost.querySelector('.pk-dodge-btn');
+                    if (dodgeBtn) {
+                        const dodgeMove = (ev) => {
+                            ev.stopPropagation();
+                            const dx = (Math.random() > 0.5 ? 1 : -1) * (55 + Math.random() * 55);
+                            const dy = (Math.random() - 0.5) * 44;
+                            dodgeBtn.style.transform = `translate(${dx}px, ${dy}px) scale(0.92)`;
+                        };
+                        dodgeBtn.addEventListener('mouseenter', dodgeMove);
+                        dodgeBtn.addEventListener('touchstart', (e) => { e.preventDefault(); dodgeMove(e); }, { passive: false });
+                        dodgeBtn.addEventListener('click', dodgeMove);
+                    }
+                } else {
+                    ctrlHost.innerHTML = `
+                        <div class="pk-celeb-note">${escapeHtml(celebText)}</div>
+                        <div class="pk-btn-row">
+                            <button type="button" class="pk-btn pk-btn-ghost pk-replay-btn">↺ ${isHi ? 'फिर से देखें' : 'Replay Moment'}</button>
+                            ${isFullscreen ? `<button type="button" class="pk-btn pk-btn-gold pk-close-fs">✓ ${isHi ? 'वापस जाएं' : 'Back to Surprise'}</button>` : ''}
+                        </div>
+                    `;
+                    ctrlHost.querySelector('.pk-replay-btn').onclick = () => {
+                        stage = 'standing';
+                        syncBothControls();
+                    };
+                    ctrlHost.querySelector('.pk-close-fs')?.addEventListener('click', closeFullscreen);
+                }
+            };
+
+            const inlineViewport = card.querySelector('#pk-inline-viewport');
+            const inlineCtrlHost = card.querySelector('#pk-inline-controls');
+            let overlayEl = null;
+
+            function syncBothControls() {
+                renderControls(inlineCtrlHost, false);
+                if (overlayEl) renderControls(overlayEl.querySelector('#pk-ov-controls'), true);
+            }
+
+            const closeFullscreen = () => {
+                if (!overlayEl) return;
+                if (activeRendererDispose) { try { activeRendererDispose(); } catch (_) {} activeRendererDispose = null; }
+                overlayEl.remove();
+                overlayEl = null;
+                mountPropose3DStage(inlineViewport);
+                syncBothControls();
+            };
+
+            const openFullscreen = () => {
+                if (overlayEl) return;
+                overlayEl = d.createElement('div');
+                overlayEl.id = 'magic-pk-overlay';
+                overlayEl.className = 'pk-overlay';
+                overlayEl.innerHTML = `
+                    <div class="pk-top-row" style="max-width:980px; width:100%; margin:0 auto;">
+                        <span class="pk-badge">💍 ${isHi ? 'स्पेशल प्रपोज़ल · 3D' : 'SPECIAL PROPOSAL · 3D'}</span>
+                        <button type="button" class="pk-fs-btn" id="pk-ov-close">✕ ${isHi ? 'बंद करें' : 'Close'}</button>
+                    </div>
+                    <div class="pk-ov-viewport" id="pk-ov-viewport"></div>
+                    <div class="pk-controls" id="pk-ov-controls" style="max-width:680px; width:100%; margin:6px auto 8px;"></div>
+                `;
+                d.body.appendChild(overlayEl);
+                overlayEl.querySelector('#pk-ov-close').onclick = closeFullscreen;
+                mountPropose3DStage(overlayEl.querySelector('#pk-ov-viewport'));
+                syncBothControls();
+            };
+
+            card.querySelector('#pk-expand-btn').onclick = openFullscreen;
+
+            section.__proposeCleanup = () => {
+                if (activeRendererDispose) { try { activeRendererDispose(); } catch (_) {} activeRendererDispose = null; }
+                if (overlayEl) { overlayEl.remove(); overlayEl = null; }
+            };
+
+            syncBothControls();
+            mountPropose3DStage(inlineViewport);
+
+            const scrollFn = w.scrollToElement || (w.parent && w.parent.scrollToElement);
+            if (scrollFn) scrollFn(d, section);
+
+            return { cleanup: () => featureMap.proposeOnKnees.disable(d) };
+        },
+        disable: function (d) {
+            if (!d) return;
+            const sec = d.getElementById('magic-propose-knees-section');
+            if (sec && typeof sec.__proposeCleanup === 'function') {
+                try { sec.__proposeCleanup(); } catch (_) {}
+            }
+            sec?.remove();
+            d.getElementById('magic-pk-overlay')?.remove();
         }
     };
 

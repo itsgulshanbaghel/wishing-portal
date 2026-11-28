@@ -3785,6 +3785,7 @@
         const customUrlRow = document.getElementById('featCustomUrl');
         const virtualCakeRow = document.getElementById('featVirtualCake');
         const virtualHugRow = document.getElementById('featVirtualHug');
+        const proposeRow = document.getElementById('featProposeOnKnees');
         const prioritySupportRow = document.getElementById('featPrioritySupport');
 
         // Priority Customer Support is included in ALL paid plans (Starter, Pro, Pro+, Infinity)
@@ -3815,8 +3816,14 @@
             const note = virtualHugRow.querySelector('.feat-exclusion-note');
             if (note) note.style.display = 'block';
           }
+          if (proposeRow) {
+            const icon = proposeRow.querySelector('.fa-check-circle, .fa-times-circle');
+            if (icon) icon.className = 'fas fa-times-circle fi-no';
+            const note = proposeRow.querySelector('.feat-exclusion-note');
+            if (note) note.style.display = 'block';
+          }
         } else {
-          // Pro, Pro+, and Infinity: INCLUDE Custom URL, Virtual Cake & Virtual Hug
+          // Pro, Pro+, and Infinity: INCLUDE Custom URL, Virtual Cake, Virtual Hug & Propose on Knees
           if (customUrlRow) {
             const icon = customUrlRow.querySelector('.fa-check-circle, .fa-times-circle');
             if (icon) icon.className = 'fas fa-check-circle fi-yes';
@@ -3833,6 +3840,12 @@
             const icon = virtualHugRow.querySelector('.fa-check-circle, .fa-times-circle');
             if (icon) icon.className = 'fas fa-check-circle fi-yes';
             const note = virtualHugRow.querySelector('.feat-exclusion-note');
+            if (note) note.style.display = 'none';
+          }
+          if (proposeRow) {
+            const icon = proposeRow.querySelector('.fa-check-circle, .fa-times-circle');
+            if (icon) icon.className = 'fas fa-check-circle fi-yes';
+            const note = proposeRow.querySelector('.feat-exclusion-note');
             if (note) note.style.display = 'none';
           }
         }

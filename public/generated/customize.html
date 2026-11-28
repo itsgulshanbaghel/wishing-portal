@@ -54,7 +54,7 @@
   </script>
   <script src="/assets/config.js"></script>
   <script src="/assets/js/greeter-lock-screens.js"></script>
-  <script src="/features.js"></script>
+  <script src="/features.js?v=1795898000000"></script>
 
   <style>
     /* ---------- MEDIA / ANIMATION THEME PRESET SELECTOR ---------- */
@@ -4258,6 +4258,18 @@
                 <i class="fas fa-info-circle"
                   style="margin-left: auto; opacity: 0.45; font-size: 0.8rem; margin-top: 2px;"></i>
               </li>
+              <li class="feat-item star" id="featProposeOnKnees" style="align-items: flex-start;">
+                <i class="fas fa-check-circle fi-yes" style="color: #7b5df6; margin-top: 2px;"></i>
+                <div style="flex: 1;">
+                  <span>💍 Interactive 3D Propose on Knees Ceremony</span>
+                  <div class="feat-exclusion-note"
+                    style="display:none; font-size:0.75rem; color:#ef4444; font-weight:600; margin-top:3px;">
+                    <i class="fas fa-lock"></i> (Included in Pro / Pro+ / Infinity)
+                  </div>
+                </div>
+                <i class="fas fa-info-circle"
+                  style="margin-left: auto; opacity: 0.45; font-size: 0.8rem; margin-top: 2px;"></i>
+              </li>
               <li class="feat-item star" id="featPrioritySupport" style="display: flex; align-items: center;">
                 <i class="fas fa-check-circle fi-yes" style="color: #7b5df6;"></i> <span>⚡ Priority Customer
                   Support</span>
@@ -4782,7 +4794,8 @@
           flowerBouquet: currentLang === 'hi' ? '💐 फ्लावर बुके (Flower Bouquet)' : '💐 Flower Bouquet',
           namedBirthdayCard: currentLang === 'hi' ? '🎀 क्यूट बर्थडे पोस्टर (Cute Birthday Poster)' : '🎀 Cute Birthday Poster',
           floatingPolaroids: currentLang === 'hi' ? '📷 फ्लोटिंग तस्वीरें (Floating Memories)' : '📷 Floating Memories',
-          instantCamera: currentLang === 'hi' ? '📸 इंस्टेंट कैमरा (Instant Camera)' : '📸 Instant Camera Snapshot'
+          instantCamera: currentLang === 'hi' ? '📸 इंस्टेंट कैमरा (Instant Camera)' : '📸 Instant Camera Snapshot',
+          proposeOnKnees: currentLang === 'hi' ? '💍 घुटनों पर प्रपोज़ (Propose on Knees)' : '💍 Propose on Knees'
         };
 
         const listItems = activatedFeatures.map(f => `<li style="margin-bottom: 6px; font-weight:700;">${featureNames[f] || f}</li>`).join('');
@@ -4850,7 +4863,7 @@
       };
 
       window.disablePremiumFeaturesAndClose = () => {
-        const premiumFeatures = ['addMusicSection', 'voiceNote', 'countdown', 'virtualCake', 'virtualHug', 'flowerBouquet', 'namedBirthdayCard', 'floatingPolaroids', 'instantCamera'];
+        const premiumFeatures = ['addMusicSection', 'voiceNote', 'countdown', 'virtualCake', 'virtualHug', 'flowerBouquet', 'namedBirthdayCard', 'floatingPolaroids', 'instantCamera', 'proposeOnKnees'];
         premiumFeatures.forEach(id => {
           activeFeatureStates.set(id, false);
           applyFeature(id, false);
@@ -5086,7 +5099,7 @@
           featBombExplosion: "\uD83D\uDCA3 Bomb", featGiftBoxOpen: "\uD83C\uDF81 Gift Box", featTextFormation: "\u270D\uFE0F Typing Card",
           featScratchReveal: "\uD83C\uDFAB Scratch Card", featMemoryTimeline: "\uD83D\uDCDC Timeline", featHeartsOnScroll: "\uD83D\uDC96 Hearts Scroll",
           featOldPaperLetter: "\u2709\uFE0F Secret Letter", featHugSkyLetter: "\uD83E\uDD17 Hug + Sky Letter", featInstantCamera: "📸 Instant Camera Snapshot", featFloatingPolaroids: "\uD83D\uDCF7 Floating Memories",
-          featImageExplosion: "\uD83D\uDCA5 Magic Photo", featFinalSurprise: "\uD83C\uDF89 Final Message", featBalloonReveal: "🎈 Balloon Word Reveal", featAssembleHeart: "💖 Assemble the Heart",
+          featImageExplosion: "\uD83D\uDCA5 Magic Photo", featFinalSurprise: "\uD83C\uDF89 Final Message", featBalloonReveal: "🎈 Balloon Word Reveal", featAssembleHeart: "💖 Assemble the Heart", featProposeOnKnees: "💍 Propose on Knees",
           featVirtualCake: "🎂 Cake Celebration", featVirtualHug: "🤗 Virtual Hug", featNamedBirthdayCard: "🐼 Cute Birthday Poster",
           featAddMusicSection: "\uD83C\uDFB5 Add Music", featMagicMusic: "🎵 Background Music", featVoiceNote: "🎙️ Voice Note", featCountdown: "⏳ Surprise Countdown", placeholderText: "Customize message / text", placeholderEmoji: "Custom emoji(s)",
           uploadImages: "\uD83D\uDCF7 Upload Images", alertCopy: "Link copied!", alertGenerateFirst: "Generate the link first!",
@@ -5168,7 +5181,7 @@
           featBombExplosion: "💣 बम धमाका", featGiftBoxOpen: "🎁 गिफ्ट बॉक्स", featTextFormation: "✍️ टाइपिंग कार्ड",
           featScratchReveal: "🎫 स्क्रैच कार्ड", featMemoryTimeline: "📜 यादों की टाइमलाइन", featHeartsOnScroll: "💖 स्क्रॉल पर दिल",
           featOldPaperLetter: "✉️ पुराना पत्र", featHugSkyLetter: "🤗 आसमानी पत्र", featInstantCamera: "📸 इंस्टेंट कैमरा (Instant Camera)", featFloatingPolaroids: "📷 फ्लोटिंग तस्वीरें",
-          featImageExplosion: "💥 मैजिक फोटो", featFinalSurprise: "🎉 आखिरी सरप्राइज़", featBalloonReveal: "🎈 बैलून मैसेज रिवील", featAssembleHeart: "💖 दिल जोड़ें (Assemble Heart)",
+          featImageExplosion: "💥 मैजिक फोटो", featFinalSurprise: "🎉 आखिरी सरप्राइज़", featBalloonReveal: "🎈 बैलून मैसेज रिवील", featAssembleHeart: "💖 दिल जोड़ें (Assemble Heart)", featProposeOnKnees: "💍 घुटनों पर प्रपोज़ (Propose on Knees)",
           featVirtualCake: "🎂 वर्चुअल केक सेलिब्रेशन", featVirtualHug: "🤗 वर्चुअल हग (Virtual Hug)", featNamedBirthdayCard: "🐼 नाम वाला बर्थडे पोस्टर",
           featAddMusicSection: "🎧 गाना लगाए", featMagicMusic: "🎵 बैकग्राउंड म्यूजिक", featVoiceNote: "🎙️ वॉइस नोट", featCountdown: "⏳ सरप्राइज़ काउंटडाउन", placeholderText: "अपना संदेश / टेक्स्ट लिखें", placeholderEmoji: "कस्टम इमोजी (एक या अधिक)",
           uploadImages: "📷 तस्वीरें अपलोड करें", alertCopy: "लिंक कॉपी हो गया!", alertGenerateFirst: "पहले लिंक जेनरेट करें!",
@@ -6848,6 +6861,8 @@
                   applyFeature(id, true, name, data.text || "", data.images || [], data.emoji || "", data.audio || "", data.spotifyEmbedUrl || "", data.youtubeEmbedUrl || "", data.instagramEmbedUrl || "");
                 } else if (id === 'finalSurprise') {
                   applyFeature(id, true, name, data.text || "", data.images || [], data.emoji || "", data.audio || "", "", "", "", data.mediaUrl || "");
+                } else if (id === 'proposeOnKnees' || id === 'assembleHeart' || id === 'balloonReveal') {
+                  applyFeature(id, true, name, data);
                 } else {
                   applyFeature(id, true, name, data.text || "", data.images || [], data.emoji || "", data.audio || "");
                 }
@@ -6890,6 +6905,9 @@
           } else if (id === 'assembleHeart') {
             const effCfg = (typeof text === 'object' && text !== null) ? text : curData;
             applyFeature(id, true, userName, effCfg, images);
+          } else if (id === 'proposeOnKnees') {
+            const effCfg = (typeof text === 'object' && text !== null) ? text : curData;
+            applyFeature(id, true, userName, effCfg);
           } else if (id === 'countdown') {
             const effText = (typeof text === 'object' && text !== null) ? text : { text: (typeof text === 'string' ? text : (curData.text || "")), title: (curData.title || "") };
             const effEmoji = (typeof emoji === 'string' && emoji) ? emoji : (curData.title || "");
@@ -6960,6 +6978,7 @@
           (featureId === 'namedbirthdaycard' && elementId === 'magic-named-birthday-card-section') ||
           (featureId === 'balloonreveal' && elementId === 'magic-balloon-reveal-section') ||
           (featureId === 'instantcamera' && elementId === 'magic-instant-camera-section') ||
+          (featureId === 'proposeonknees' && elementId === 'magic-propose-knees-section') ||
           (featureId === 'giftboxopen' && elementId === 'magic-gift-section')
         );
 
@@ -7761,7 +7780,7 @@
       }
 
       const FEATURES_CATALOG = [
-        { id: "lock", nameKey: "featLock" }, { id: "curtainReveal", nameKey: "featCurtainReveal" }, { id: "welcomeTyping", nameKey: "featWelcomeTyping" }, { id: "fireworksText", nameKey: "featFireworksText" }, { id: "flowerRain", nameKey: "featFlowerRain" }, { id: "flyingSwans", nameKey: "featFlyingSwans" }, { id: "flowerBouquet", nameKey: "featFlowerBouquet" }, { id: "balloonParty", nameKey: "featBalloonParty" }, { id: "virtualCake", nameKey: "featVirtualCake" }, { id: "virtualHug", nameKey: "featVirtualHug" }, { id: "namedBirthdayCard", nameKey: "featNamedBirthdayCard" }, { id: "floatingBalloonsNamed", nameKey: "featFloatingBalloonsNamed" }, { id: "fireworksClick", nameKey: "featFireworksClick" }, { id: "bombExplosion", nameKey: "featBombExplosion" }, { id: "giftBoxOpen", nameKey: "featGiftBoxOpen" }, { id: "textFormation", nameKey: "featTextFormation" }, { id: "scratchReveal", nameKey: "featScratchReveal" }, { id: "instantCamera", nameKey: "featInstantCamera" }, { id: "memoryTimeline", nameKey: "featMemoryTimeline" }, { id: "heartsOnScroll", nameKey: "featHeartsOnScroll" }, { id: "oldPaperLetter", nameKey: "featOldPaperLetter" }, { id: "hugSkyLetter", nameKey: "featHugSkyLetter" }, { id: "floatingPolaroids", nameKey: "featFloatingPolaroids" }, { id: "imageExplosion", nameKey: "featImageExplosion" }, { id: "finalSurprise", nameKey: "featFinalSurprise" }, { id: "addMusicSection", nameKey: "featAddMusicSection" }, { id: "magicMusic", nameKey: "featMagicMusic" }, { id: "voiceNote", nameKey: "featVoiceNote" }, { id: "countdown", nameKey: "featCountdown" }, { id: "balloonReveal", nameKey: "featBalloonReveal" }, { id: "assembleHeart", nameKey: "featAssembleHeart" }
+        { id: "lock", nameKey: "featLock" }, { id: "curtainReveal", nameKey: "featCurtainReveal" }, { id: "welcomeTyping", nameKey: "featWelcomeTyping" }, { id: "fireworksText", nameKey: "featFireworksText" }, { id: "flowerRain", nameKey: "featFlowerRain" }, { id: "flyingSwans", nameKey: "featFlyingSwans" }, { id: "flowerBouquet", nameKey: "featFlowerBouquet" }, { id: "balloonParty", nameKey: "featBalloonParty" }, { id: "virtualCake", nameKey: "featVirtualCake" }, { id: "virtualHug", nameKey: "featVirtualHug" }, { id: "namedBirthdayCard", nameKey: "featNamedBirthdayCard" }, { id: "floatingBalloonsNamed", nameKey: "featFloatingBalloonsNamed" }, { id: "fireworksClick", nameKey: "featFireworksClick" }, { id: "bombExplosion", nameKey: "featBombExplosion" }, { id: "giftBoxOpen", nameKey: "featGiftBoxOpen" }, { id: "textFormation", nameKey: "featTextFormation" }, { id: "scratchReveal", nameKey: "featScratchReveal" }, { id: "instantCamera", nameKey: "featInstantCamera" }, { id: "memoryTimeline", nameKey: "featMemoryTimeline" }, { id: "heartsOnScroll", nameKey: "featHeartsOnScroll" }, { id: "oldPaperLetter", nameKey: "featOldPaperLetter" }, { id: "hugSkyLetter", nameKey: "featHugSkyLetter" }, { id: "floatingPolaroids", nameKey: "featFloatingPolaroids" }, { id: "imageExplosion", nameKey: "featImageExplosion" }, { id: "finalSurprise", nameKey: "featFinalSurprise" }, { id: "addMusicSection", nameKey: "featAddMusicSection" }, { id: "magicMusic", nameKey: "featMagicMusic" }, { id: "voiceNote", nameKey: "featVoiceNote" }, { id: "countdown", nameKey: "featCountdown" }, { id: "balloonReveal", nameKey: "featBalloonReveal" }, { id: "assembleHeart", nameKey: "featAssembleHeart" }, { id: "proposeOnKnees", nameKey: "featProposeOnKnees" }
       ];
       const noCustomizeIds = new Set(["curtainReveal", "fireworksClick", "bombExplosion", "addMusicSection"]);
 
@@ -7794,6 +7813,11 @@
               const cfg = (typeof customText === 'object' && customText !== null) ? customText : curData;
               const imgs = (images && Array.isArray(images) && images.length > 0) ? images : (cfg.image ? [cfg.image] : []);
               feature.enable(doc, win, userName, cfg, imgs);
+            }
+            else if (id === "proposeOnKnees") {
+              const curData = (typeof customData !== 'undefined' && customData.get) ? (customData.get('proposeOnKnees') || {}) : {};
+              const cfg = (typeof customText === 'object' && customText !== null) ? customText : curData;
+              feature.enable(doc, win, userName, cfg);
             }
             else if (id === "scratchReveal" || id === "giftBoxOpen" || id === "memoryTimeline" || id === "hugSkyLetter" || id === "floatingPolaroids" || id === "imageExplosion" || id === "instantCamera") feature.enable(doc, win, userName, customText, images);
             else if (id === "addMusicSection") feature.enable(doc, win, userName, customText, spotifyEmbedUrl, youtubeEmbedUrl, instagramEmbedUrl);
@@ -7845,6 +7869,10 @@
             if (balloonSection && (window.shouldScrollToFeatureId === 'balloonReveal' || window.shouldScrollToFeatureId === 'balloonreveal')) {
               window.scrollToElement(doc, balloonSection);
             }
+            const assembleSection = doc.getElementById('magic-assemble-heart-section');
+            if (assembleSection && (window.shouldScrollToFeatureId === 'assembleHeart' || window.shouldScrollToFeatureId === 'assembleheart')) {
+              window.scrollToElement(doc, assembleSection);
+            }
           }
         }
         adjustIframePadding(activeFeatureStates);
@@ -7868,7 +7896,7 @@
           [t.catFloral]: ["flowerRain", "flyingSwans", "flowerBouquet"],
           [t.catPlayful]: ["balloonParty", "floatingBalloonsNamed", "balloonReveal", "imageExplosion", "virtualCake", "fireworksClick", "bombExplosion", "giftBoxOpen", "scratchReveal", "namedBirthdayCard", "virtualHug"],
           [t.catMemories]: ["instantCamera", "floatingPolaroids", "memoryTimeline", "oldPaperLetter"],
-          [t.catHeart]: ["assembleHeart", "textFormation", "heartsOnScroll", "hugSkyLetter"],
+          [t.catHeart]: ["proposeOnKnees", "assembleHeart", "textFormation", "heartsOnScroll", "hugSkyLetter"],
           [t.catFinale]: ["magicMusic", "voiceNote", "addMusicSection", "finalSurprise"]
         };
         for (let [catName, ids] of Object.entries(actualCategories)) {
@@ -7884,7 +7912,7 @@
             const hasCustom = !noCustomizeIds.has(id);
             const labelSpan = document.createElement("span"); labelSpan.className = "toggle-label"; labelSpan.innerText = featName;
 
-            if (['virtualCake', 'virtualHug', 'addMusicSection', 'flowerBouquet', 'namedBirthdayCard', 'floatingPolaroids', 'instantCamera'].includes(id)) {
+            if (['virtualCake', 'virtualHug', 'addMusicSection', 'flowerBouquet', 'namedBirthdayCard', 'floatingPolaroids', 'instantCamera', 'proposeOnKnees'].includes(id)) {
               const proBadge = document.createElement("span");
               proBadge.className = "pro-badge-pill";
               proBadge.innerHTML = `<span style="font-size: 0.72rem;">👑</span> <span style="font-size: 0.65rem; font-weight: 900; letter-spacing: 0.5px; color: #fff;">PRO</span>`;
@@ -8206,6 +8234,118 @@
               customPanel.appendChild(brWrap);
             }
 
+
+            // ── PROPOSE ON KNEES 3D custom panel ──
+            if (id === "proposeOnKnees" && hasCustom) {
+              const evData = (typeof getEventData === 'function' ? getEventData() : {}) || {};
+              const smartDefaultCast = (evData.proposalFor === 'boyfriend' || evData.proposalFor === 'husband') ? 'girl-boy' : 'boy-girl';
+              const existingPk = customData.get('proposeOnKnees') || {};
+              const nameValInit = getUserName();
+              let pkCast = ['boy-girl', 'girl-boy', 'girl-girl', 'boy-boy'].includes(existingPk.cast) ? existingPk.cast : smartDefaultCast;
+              let pkMood = ['twilight', 'golden', 'sunny'].includes(existingPk.mood) ? existingPk.mood : 'sunny';
+              let pkOutfit = ['gala', 'casual'].includes(existingPk.outfit) ? existingPk.outfit : 'gala';
+              let pkDodge = existingPk.dodgeNo !== false;
+              let pkQuestion = existingPk.question || (currentLang === 'hi'
+                ? `क्या तुम हमेशा के लिए मेरी बनोगी / बनोगे, ${nameValInit}? 💍`
+                : `Will you be mine forever, ${nameValInit}? 💍`);
+              let pkCelebMsg = existingPk.celebrationMsg || (currentLang === 'hi'
+                ? 'हमेशा का सफ़र आज से शुरू! 💖'
+                : 'Forever starts right now! 💖');
+
+              const pkWrap = document.createElement('div');
+              pkWrap.style.cssText = 'background:#ffffff; border:1.5px solid rgba(214,178,94,0.35); border-radius:14px; padding:11px; display:flex; flex-direction:column; gap:9px; margin-top:6px; box-shadow:0 4px 14px rgba(123,93,246,0.06);';
+
+              const makeLabel = (txt) => {
+                const l = document.createElement('div');
+                l.style.cssText = 'font-size:0.71rem; font-weight:800; text-transform:uppercase; letter-spacing:0.7px; color:#7b5df6;';
+                l.innerText = txt;
+                return l;
+              };
+
+              const buildSegRow = (opts, curVal, onPick) => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px;';
+                opts.forEach(o => {
+                  const b = document.createElement('button');
+                  b.type = 'button';
+                  b.innerText = o.label;
+                  const paint = (act) => {
+                    b.style.cssText = 'padding:6px 7px; font-size:0.73rem; font-weight:700; border-radius:8px; cursor:pointer; transition:all 0.15s; ' +
+                      (act ? 'background:linear-gradient(135deg,#7b5df6,#e83a59); color:#fff; border:none; box-shadow:0 2px 8px rgba(123,93,246,0.28);' : 'background:#f7f5fc; color:#444; border:1px solid rgba(0,0,0,0.08);');
+                  };
+                  paint(curVal === o.id);
+                  b.onclick = (e) => {
+                    e.stopPropagation();
+                    row.querySelectorAll('button').forEach((x, xi) => {
+                      const act = opts[xi].id === o.id;
+                      x.style.background = act ? 'linear-gradient(135deg,#7b5df6,#e83a59)' : '#f7f5fc';
+                      x.style.color = act ? '#fff' : '#444';
+                      x.style.border = act ? 'none' : '1px solid rgba(0,0,0,0.08)';
+                      x.style.boxShadow = act ? '0 2px 8px rgba(123,93,246,0.28)' : 'none';
+                    });
+                    onPick(o.id);
+                  };
+                  row.appendChild(b);
+                });
+                return row;
+              };
+
+              pkWrap.appendChild(makeLabel(currentLang === 'hi' ? 'कपल चुनें (कौन घुटनों पर बैठेगा)' : 'Couple Pose (Proposer -> Partner)'));
+              pkWrap.appendChild(buildSegRow([
+                { id: 'boy-girl', label: currentLang === 'hi' ? '👦 लड़का → 👧 लड़की' : '👦 Boy → 👧 Girl' },
+                { id: 'girl-boy', label: currentLang === 'hi' ? '👧 लड़की → 👦 लड़का' : '👧 Girl → 👦 Boy' },
+                { id: 'girl-girl', label: currentLang === 'hi' ? '👧 लड़की → 👧 लड़की' : '👧 Girl → 👧 Girl' },
+                { id: 'boy-boy', label: currentLang === 'hi' ? '👦 लड़का → 👦 लड़का' : '👦 Boy → 👦 Boy' }
+              ], pkCast, (v) => { pkCast = v; savePkAndRefresh(); }));
+
+              pkWrap.appendChild(makeLabel(currentLang === 'hi' ? 'आउटफिट स्टाइल' : 'Outfit Style'));
+              pkWrap.appendChild(buildSegRow([
+                { id: 'gala', label: currentLang === 'hi' ? '✨ इवनिंग गाला' : '✨ Evening Gala' },
+                { id: 'casual', label: currentLang === 'hi' ? '🌸 कैज़ुअल' : '🌸 Casual Chic' }
+              ], pkOutfit, (v) => { pkOutfit = v; savePkAndRefresh(); }));
+
+              pkWrap.appendChild(makeLabel(currentLang === 'hi' ? 'माहौल / लाइटिंग' : 'Scene Lighting Mood'));
+              const moodRow = buildSegRow([
+                { id: 'sunny', label: currentLang === 'hi' ? '☀️ सनी' : '☀️ Sunny' },
+                { id: 'golden', label: currentLang === 'hi' ? '🌅 गोल्डन' : '🌅 Golden' },
+                { id: 'twilight', label: currentLang === 'hi' ? '✨ ट्विलाइट' : '✨ Twilight' }
+              ], pkMood, (v) => { pkMood = v; savePkAndRefresh(); });
+              moodRow.style.gridTemplateColumns = 'repeat(3,minmax(0,1fr))';
+              pkWrap.appendChild(moodRow);
+
+              pkWrap.appendChild(makeLabel(currentLang === 'hi' ? 'प्रपोज़ल सवाल' : 'Proposal Question'));
+              const qInp = document.createElement('textarea');
+              qInp.style.cssText = 'width:100%; height:48px; border:1px solid rgba(0,0,0,0.14); border-radius:8px; padding:6px 8px; font-size:0.78rem; font-family:inherit; resize:none; box-sizing:border-box;';
+              qInp.value = pkQuestion;
+              qInp.oninput = () => { pkQuestion = qInp.value; savePkAndRefresh(); };
+              pkWrap.appendChild(qInp);
+
+              pkWrap.appendChild(makeLabel(currentLang === 'hi' ? '"हाँ" कहने पर संदेश' : '"Said YES!" Celebration Message'));
+              const cInp = document.createElement('input');
+              cInp.type = 'text';
+              cInp.style.cssText = 'width:100%; border:1px solid rgba(0,0,0,0.14); border-radius:8px; padding:7px 9px; font-size:0.78rem; font-family:inherit; box-sizing:border-box;';
+              cInp.value = pkCelebMsg;
+              cInp.oninput = () => { pkCelebMsg = cInp.value; savePkAndRefresh(); };
+              pkWrap.appendChild(cInp);
+
+              const dodgeLabel = document.createElement('label');
+              dodgeLabel.style.cssText = 'display:flex; align-items:center; gap:7px; font-size:0.76rem; font-weight:600; color:#444; cursor:pointer; padding-top:2px;';
+              const dodgeCb = document.createElement('input');
+              dodgeCb.type = 'checkbox'; dodgeCb.checked = pkDodge;
+              dodgeCb.onchange = () => { pkDodge = dodgeCb.checked; savePkAndRefresh(); };
+              dodgeLabel.append(dodgeCb, document.createTextNode(currentLang === 'hi' ? 'शरारती भागने वाला "Not Yet 🙈" बटन दिखाएं' : 'Include playful dodging "Not Yet 🙈" button'));
+              pkWrap.appendChild(dodgeLabel);
+
+              function savePkAndRefresh() {
+                const nv = getUserName();
+                const cfg = { cast: pkCast, mood: pkMood, outfit: pkOutfit, question: pkQuestion, celebrationMsg: pkCelebMsg, dodgeNo: pkDodge, name: nv };
+                customData.set('proposeOnKnees', cfg);
+                autoSaveState();
+                refreshFeatureIfActive('proposeOnKnees', nv, cfg);
+              }
+
+              customPanel.appendChild(pkWrap);
+            }
 
             // ── ASSEMBLE THE HEART custom panel ──
             if (id === "assembleHeart" && hasCustom) {
@@ -10864,6 +11004,20 @@
                   }
                   existingBR.name = nameVal;
                   customData.set('balloonReveal', existingBR);
+                } else if (id === 'proposeOnKnees') {
+                  const evData = (typeof getEventData === 'function' ? getEventData() : {}) || {};
+                  const existingPk = customData.get('proposeOnKnees') || {};
+                  const defCast = (evData.proposalFor === 'boyfriend' || evData.proposalFor === 'husband') ? 'girl-boy' : 'boy-girl';
+                  const pkObj = Object.assign({
+                    cast: defCast,
+                    mood: 'sunny',
+                    outfit: 'gala',
+                    question: currentLang === 'hi' ? `क्या तुम हमेशा के लिए मेरी बनोगी / बनोगे, ${nameVal}? 💍` : `Will you be mine forever, ${nameVal}? 💍`,
+                    celebrationMsg: currentLang === 'hi' ? 'हमेशा का सफ़र आज से शुरू! 💖' : 'Forever starts right now! 💖',
+                    dodgeNo: true
+                  }, existingPk);
+                  pkObj.name = nameVal;
+                  customData.set('proposeOnKnees', pkObj);
                 } else {
                   const storeData = { text: customText, images, emoji: emojiVal, audio, spotifyEmbedUrl, youtubeEmbedUrl, instagramEmbedUrl, mediaUrl };
                   customData.set(id, storeData);
@@ -10876,6 +11030,8 @@
                   applyFeature(id, true, nameVal, customText, images, emojiVal, audio, "", "", "", mediaUrl);
                 } else if (id === 'balloonReveal') {
                   applyFeature(id, true, nameVal, customData.get('balloonReveal'));
+                } else if (id === 'proposeOnKnees') {
+                  applyFeature(id, true, nameVal, customData.get('proposeOnKnees'));
                 } else {
                   applyFeature(id, true, nameVal, customText, images, emojiVal, audio);
                 }
@@ -11786,7 +11942,7 @@
           (viewId && sessionStorage.getItem(`pro_plan_${viewId}`) === 'true') ||
           isPremium; // Any paid/premium user has full PRO access
 
-        const proFeatures = ['virtualCake', 'virtualHug', 'addMusicSection', 'flowerBouquet', 'namedBirthdayCard', 'floatingPolaroids', 'instantCamera'];
+        const proFeatures = ['virtualCake', 'virtualHug', 'addMusicSection', 'flowerBouquet', 'namedBirthdayCard', 'floatingPolaroids', 'instantCamera', 'proposeOnKnees'];
         const basicPremiumFeatures = ['voiceNote', 'countdown'];
 
         // Feature compliance is validated during Stage 3 Plan Selection (checkFeatureCompliance)
@@ -12286,10 +12442,14 @@
             feature.enable(document, window, emoji);
           } else if (id === "flowerBouquet" || id === "virtualCake") {
             feature.enable(document, window, name, text, images, emoji);
-          } else if (id === "balloonReveal") {
-            const curData = (typeof customData !== 'undefined' && customData.get) ? (customData.get('balloonReveal') || {}) : {};
+          } else if (id === "balloonReveal" || id === "proposeOnKnees") {
+            const curData = (typeof customData !== 'undefined' && customData.get) ? (customData.get(id) || {}) : {};
             const cfg = (typeof text === 'object' && text !== null) ? text : curData;
             feature.enable(document, window, name, cfg);
+          } else if (id === "assembleHeart") {
+            const curData = (typeof customData !== 'undefined' && customData.get) ? (customData.get('assembleHeart') || {}) : {};
+            const cfg = (typeof text === 'object' && text !== null) ? text : curData;
+            feature.enable(document, window, name, cfg, images);
           } else if (["scratchReveal", "giftBoxOpen", "memoryTimeline", "hugSkyLetter", "floatingPolaroids", "imageExplosion", "instantCamera", "addImages"].includes(id)) {
             feature.enable(document, window, name, text, images);
           } else if (id === "magicMusic" || id === "voiceNote") {
@@ -12981,7 +13141,7 @@
 
       window.getActivePremiumFeatures = function () {
         const active = [];
-        const proFeatures = ['virtualCake', 'virtualHug', 'addMusicSection', 'flowerBouquet', 'namedBirthdayCard', 'floatingPolaroids', 'instantCamera'];
+        const proFeatures = ['virtualCake', 'virtualHug', 'addMusicSection', 'flowerBouquet', 'namedBirthdayCard', 'floatingPolaroids', 'instantCamera', 'proposeOnKnees'];
         const basicPremiumFeatures = ['voiceNote', 'countdown', 'lock', 'gallery', 'customUrl'];
 
         if (typeof activeFeatureStates !== 'undefined') {
@@ -13068,7 +13228,7 @@
 
       window.checkFeatureCompliance = function (planKey) {
         const activeFeatures = getActivePremiumFeatures();
-        const proFeatures = ['virtualCake', 'virtualHug', 'addMusicSection', 'flowerBouquet', 'namedBirthdayCard', 'floatingPolaroids', 'instantCamera'];
+        const proFeatures = ['virtualCake', 'virtualHug', 'addMusicSection', 'flowerBouquet', 'namedBirthdayCard', 'floatingPolaroids', 'instantCamera', 'proposeOnKnees'];
         const activePro = activeFeatures.filter(f => proFeatures.includes(f));
 
         const featureLabelMap = {
@@ -13080,6 +13240,7 @@
           namedBirthdayCard: '🎀 Cute Birthday Poster (PRO feature)',
           floatingPolaroids: '📷 Floating Memories (PRO feature)',
           instantCamera: '📸 Instant Camera Snapshot (PRO feature)',
+          proposeOnKnees: '💍 Propose on Knees (PRO feature)',
           voiceNote: '🎙️ Voice Note',
           countdown: '⏳ Midnight Surprise Countdown',
           lock: '🔒 Passcode Lock',
@@ -13319,7 +13480,7 @@
           const magicRaw = window._magicRaw || '';
           const magicRuntime = `
 <scr` + `ipt src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></scr` + `ipt>
-<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1793974913242"></scr` + `ipt>
+<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1795898000000"></scr` + `ipt>
 <scr` + `ipt>
 (function() {
   window.APP_CONFIG = window.APP_CONFIG || {};
@@ -13546,8 +13707,10 @@
                   window.FEATURE_MAP[id].enable(document, window, data.emoji || "");
                 } else if (id === "flowerBouquet" || id === "virtualCake") {
                   window.FEATURE_MAP[id].enable(document, window, userName, data.text || "", data.images || [], data.emoji || "");
-                } else if (id === "balloonReveal") {
+                } else if (id === "balloonReveal" || id === "proposeOnKnees") {
                   window.FEATURE_MAP[id].enable(document, window, userName, data);
+                } else if (id === "assembleHeart") {
+                  window.FEATURE_MAP[id].enable(document, window, userName, data, data.image ? [data.image] : (data.images || []));
                 } else if (["scratchReveal", "giftBoxOpen", "memoryTimeline", "hugSkyLetter", "floatingPolaroids", "imageExplosion", "instantCamera", "addImages"].includes(id)) {
                   window.FEATURE_MAP[id].enable(document, window, userName, data.text || "", data.images || []);
                 } else if (id === "magicMusic" || id === "voiceNote") {
@@ -13761,8 +13924,8 @@
                 if (typeof showFeatureNoticeModal === 'function') {
                   showFeatureNoticeModal(
                     '👑 Pro Feature Locked',
-                    errData.activeProFeatures || ['🎂 Cake Celebration', '🤗 Virtual Hug'],
-                    errData.error || 'This website is on a Starter plan. To use Virtual Cake & Virtual Hug, please upgrade your website to Pro.',
+                    errData.activeProFeatures || ['🎂 Cake Celebration', '🤗 Virtual Hug', '💍 Propose on Knees'],
+                    errData.error || 'This website is on a Starter plan. PRO features require upgrading your website to Pro.',
                     true
                   );
                 }
@@ -14423,6 +14586,19 @@
               if (note) note.style.display = 'none';
             }
           }
+
+          const proposeRow = document.getElementById('featProposeOnKnees');
+          if (proposeRow) {
+            const icon = proposeRow.querySelector('i');
+            const note = proposeRow.querySelector('.feat-exclusion-note');
+            if (planKey === 'starter') {
+              if (icon) { icon.className = 'fas fa-times-circle'; icon.style.color = '#6b7280'; }
+              if (note) note.style.display = 'block';
+            } else {
+              if (icon) { icon.className = 'fas fa-check-circle fi-yes'; icon.style.color = '#7b5df6'; }
+              if (note) note.style.display = 'none';
+            }
+          }
         }
       }
 
@@ -14904,7 +15080,7 @@
             // Inject early bootstrap runtime into storedHtml before document.write
             const bootstrapScript = `
 <scr` + `ipt src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></scr` + `ipt>
-<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1793974913242"></scr` + `ipt>
+<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1795898000000"></scr` + `ipt>
 <scr` + `ipt>
 (function() {
   window.APP_CONFIG = window.APP_CONFIG || {};
@@ -15134,8 +15310,10 @@
                   window.FEATURE_MAP[id].enable(document, window, data.emoji || "");
                 } else if (id === "flowerBouquet" || id === "virtualCake") {
                   window.FEATURE_MAP[id].enable(document, window, userName, data.text || "", data.images || [], data.emoji || "");
-                } else if (id === "balloonReveal") {
+                } else if (id === "balloonReveal" || id === "proposeOnKnees") {
                   window.FEATURE_MAP[id].enable(document, window, userName, data);
+                } else if (id === "assembleHeart") {
+                  window.FEATURE_MAP[id].enable(document, window, userName, data, data.image ? [data.image] : (data.images || []));
                 } else if (["scratchReveal", "giftBoxOpen", "memoryTimeline", "hugSkyLetter", "floatingPolaroids", "imageExplosion", "instantCamera", "addImages"].includes(id)) {
                   window.FEATURE_MAP[id].enable(document, window, userName, data.text || "", data.images || []);
                 } else if (id === "magicMusic" || id === "voiceNote") {

@@ -499,7 +499,7 @@ app.post('/api/config', async (req, res) => {
 
     // Strict Pro feature enforcement for Starter plan websites
     const resolvedPlan = paidPlan || (existingMeta && existingMeta.plan) || null;
-    const PRO_FEATURES = ['virtualCake', 'virtualHug', 'addMusicSection'];
+    const PRO_FEATURES = ['virtualCake', 'virtualHug', 'addMusicSection', 'proposeOnKnees'];
     const activeFeaturesList = (config && Array.isArray(config.activeFeatures))
       ? config.activeFeatures.map(f => Array.isArray(f) ? f[0] : f)
       : (config && config.features && Array.isArray(config.features) ? config.features : []);
@@ -508,7 +508,7 @@ app.post('/api/config', async (req, res) => {
     if (resolvedPlan === 'starter' && activeProFeatures.length > 0) {
       if (req.body.isPremium === true && !isExplicitDraftForUpgrade) {
         return res.status(403).json({
-          error: 'This website is on a Starter plan. Features like Virtual Cake, Virtual Hug, and Music Section require upgrading to the Pro plan.',
+          error: 'This website is on a Starter plan. Features like Virtual Cake, Virtual Hug, Propose on Knees, and Music Section require upgrading to the Pro plan.',
           code: 'PLAN_UPGRADE_REQUIRED',
           requiredPlan: 'pro',
           activeProFeatures
