@@ -12318,7 +12318,8 @@
           container.insertBefore(s1, container.firstChild);
           container.insertBefore(s2, container.firstChild);
 
-          // Append CTA at the absolute end of body
+          // Append CTA at the absolute end of body (deduplicating any pre-existing container)
+          doc2.querySelectorAll('#magic-cta-section').forEach(el => el.remove());
           const ctaContainer = doc2.createElement('div');
           ctaContainer.id = 'magic-cta-section';
           ctaContainer.innerHTML = ctaHtml;
@@ -15431,7 +15432,7 @@
 
   function ensureViralCtaLoop() {
     try {
-      if (!document.body) return;
+      if (document.readyState === 'loading' || !document.body) return;
       var sp = new URLSearchParams(window.location.search);
       var hideCta = sp.get('hide_cta') === '1' || sp.get('preview') === '1';
       var oldNudge = document.getElementById('create-nudge-popup');
@@ -15500,11 +15501,42 @@
             legacyEl.remove();
           }
         });
+        var allCtaRoots = document.querySelectorAll('#magic-cta-section');
+        if (allCtaRoots.length > 1) {
+          for (var ci = 0; ci < allCtaRoots.length - 1; ci++) {
+            if (allCtaRoots[ci] && allCtaRoots[ci].parentNode) {
+              allCtaRoots[ci].parentNode.removeChild(allCtaRoots[ci]);
+            }
+          }
+        }
         var ctaRoot = document.getElementById('magic-cta-section');
         if (!ctaRoot) {
           ctaRoot = document.createElement('div');
           ctaRoot.id = 'magic-cta-section';
           document.body.appendChild(ctaRoot);
+        } else {
+          var hasContentAfter = false;
+          var sib = ctaRoot.nextElementSibling;
+          while (sib) {
+            var tag = sib.tagName;
+            if (tag !== 'SCRIPT' && tag !== 'STYLE' && tag !== 'LINK' &&
+                sib.id !== 'lock-overlay' &&
+                sib.id !== 'magic-curtain-reveal-root' &&
+                sib.id !== 'magic-countdown-overlay' &&
+                sib.id !== 'magic-welcome-typing-root' &&
+                sib.id !== 'magic-vh-overlay' &&
+                sib.id !== 'namePopupOverlay' &&
+                sib.id !== 'persoLoader' &&
+                sib.id !== 'create-nudge-popup' &&
+                window.getComputedStyle(sib).position !== 'fixed') {
+              hasContentAfter = true;
+              break;
+            }
+            sib = sib.nextElementSibling;
+          }
+          if (ctaRoot.parentNode !== document.body || hasContentAfter) {
+            document.body.appendChild(ctaRoot);
+          }
         }
         ctaRoot.style.removeProperty('display');
         if (!ctaRoot.querySelector('.greeter-cta-section')) {
@@ -15535,21 +15567,22 @@
 
   let initialized = false;
   function triggerInit() {
+    if (document.readyState === 'loading') return;
     if (initialized) return;
     initialized = true;
     initSharedPageFeatures();
     restoreSharedCustomDom();
+    setTimeout(restoreSharedCustomDom, 120);
+    setTimeout(restoreSharedCustomDom, 350);
+    setTimeout(restoreSharedCustomDom, 800);
   }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', triggerInit);
+  } else {
+    triggerInit();
   }
   window.addEventListener('load', triggerInit);
-  setTimeout(triggerInit, 60);
-  setTimeout(triggerInit, 250);
-  setTimeout(restoreSharedCustomDom, 120);
-  setTimeout(restoreSharedCustomDom, 350);
-  setTimeout(restoreSharedCustomDom, 800);
 })();
 </` + `script>
 `;
