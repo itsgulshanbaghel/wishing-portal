@@ -54,7 +54,7 @@
   </script>
   <script src="/assets/config.js"></script>
   <script src="/assets/js/greeter-lock-screens.js"></script>
-  <script src="/features.js?v=1795898000000"></script>
+  <script src="/features.js?v=1795901000000"></script>
 
   <style>
     /* ---------- MEDIA / ANIMATION THEME PRESET SELECTOR ---------- */
@@ -5284,6 +5284,7 @@
         localStorage.setItem('greeter_lang', lang);
         const frame = document.getElementById('frame');
         if (frame && frame.src) {
+          cleanupIframeMagicAudio();
           isFrameLoaded = false;
           const url = new URL(frame.src);
           url.searchParams.set('lang', lang);
@@ -5328,6 +5329,7 @@
         // Update preview iframe theme
         const previewFrame = document.getElementById('frame');
         if (previewFrame && previewFrame.src) {
+          cleanupIframeMagicAudio();
           isFrameLoaded = false;
           const url = new URL(previewFrame.src);
           url.searchParams.set('theme', isDark ? 'dark' : 'light');
@@ -6364,6 +6366,7 @@
 
             const frame = document.getElementById("frame");
             if (frame) {
+              cleanupIframeMagicAudio();
               const separator = resolvedTemplate.includes('?') ? '&' : '?';
               const targetSrc = `${resolvedTemplate}${separator}v=${Date.now()}&_nocache=${Date.now()}&mode=edit&lang=${currentLang}`;
               // Always load or reload iframe with fresh server-loaded userData and template
@@ -6701,6 +6704,99 @@
         saveCustomizationState(saveId);
       }
       function getIframeDocument() { try { const f = document.getElementById("frame"); if (f?.contentDocument) return f.contentDocument; if (f?.contentWindow) return f.contentWindow.document; } catch (e) { } return null; }
+      function cleanupIframeMagicAudio() {
+        try {
+          const f = document.getElementById("frame");
+          const win = f ? f.contentWindow : null;
+          const doc = getIframeDocument();
+          if (doc && typeof FEATURE_MAP !== 'undefined') {
+            try { FEATURE_MAP.magicMusic?.disable?.(doc, win); } catch (e) { }
+            try { FEATURE_MAP.voiceNote?.disable?.(doc, win); } catch (e) { }
+          }
+          if (doc) {
+            try { doc.__magicAudioCoord?.destroy?.(); } catch (e) { }
+            doc.querySelectorAll('#magic-bg-audio, #magic-voice-note-audio').forEach(a => {
+              try {
+                a._stagePaused = false;
+                a._pausedByStageSwitch = false;
+                a.pause();
+                a.removeAttribute('src');
+                a.load();
+                a.remove();
+              } catch (e) { }
+            });
+          }
+        } catch (e) { }
+      }
+      function isBgmAudioElement(a) {
+        return !!(a && (a.id === 'magic-bg-audio' || a.id === 'bgMusic' || a.id === 'song'));
+      }
+      function pausePreviewAudioForStage() {
+        try {
+          if (typeof pausePanelPresetVideos === 'function' && typeof openPanelId !== 'undefined' && openPanelId) {
+            pausePanelPresetVideos(openPanelId);
+          }
+          const doc = getIframeDocument();
+          if (!doc) return;
+          doc.querySelectorAll('audio').forEach(a => {
+            try {
+              if (isBgmAudioElement(a)) {
+                a._stagePaused = true;
+              }
+              if (!a.paused) {
+                a._pausedByStageSwitch = true;
+                a.pause();
+              }
+            } catch (e) { }
+          });
+          doc.querySelectorAll('video').forEach(v => {
+            try {
+              if (!v.paused) {
+                v._pausedByStageSwitch = true;
+                v.pause();
+              }
+            } catch (e) { }
+          });
+        } catch (e) { }
+      }
+      function resumePreviewAudioForStage() {
+        try {
+          const doc = getIframeDocument();
+          if (!doc) return;
+          // Resume non-BGM audio first so BGM yields cleanly if Voice Note / other audio is active
+          const audios = Array.from(doc.querySelectorAll('audio')).sort((a, b) => (isBgmAudioElement(a) ? 1 : 0) - (isBgmAudioElement(b) ? 1 : 0));
+          audios.forEach(a => {
+            try {
+              if (isBgmAudioElement(a)) {
+                a._stagePaused = false;
+              }
+              if (a._pausedByStageSwitch) {
+                a._pausedByStageSwitch = false;
+                if (a._userManuallyPaused) return;
+                if (isBgmAudioElement(a)) {
+                  if (doc.__magicAudioCoord && typeof doc.__magicAudioCoord.hasActiveInterrupt === 'function' && doc.__magicAudioCoord.hasActiveInterrupt()) {
+                    doc.__magicAudioCoord.checkAndPlay();
+                    return;
+                  }
+                  const vn = doc.getElementById('magic-voice-note-audio');
+                  if (vn && !vn.paused) return;
+                }
+                const p = a.play();
+                if (p && p.catch) p.catch(() => { });
+              }
+            } catch (e) { }
+          });
+          doc.querySelectorAll('video').forEach(v => {
+            try {
+              if (v._pausedByStageSwitch) {
+                v._pausedByStageSwitch = false;
+                const p = v.play();
+                if (p && p.catch) p.catch(() => { });
+              }
+            } catch (e) { }
+          });
+        } catch (e) { }
+      }
       function escapeHtml(str) { return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m] || m)); }
       window.escapeHtml = escapeHtml;
       function injectFontsIfNeeded(doc) { if (!doc || doc.getElementById('greeter-google-fonts')) return; const link = doc.createElement('link'); link.id = 'greeter-google-fonts'; link.rel = 'stylesheet'; link.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500;700&display=swap'; doc.head.appendChild(link); const faLink = doc.createElement('link'); faLink.rel = 'stylesheet'; faLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css'; doc.head.appendChild(faLink); }
@@ -6708,6 +6804,10 @@
       function debouncedRefreshAll() {
         if (refreshDebounceTimer) clearTimeout(refreshDebounceTimer);
         refreshDebounceTimer = setTimeout(() => {
+          if (window.currentStage && window.currentStage !== 1 && !document.body.classList.contains('stage-screen2')) {
+            window._needsStage1Refresh = true;
+            return;
+          }
           const name = getUserName();
           const lockActive = activeFeatureStates.get('lock');
           const curtainActive = activeFeatureStates.get('curtainReveal');
@@ -6872,6 +6972,13 @@
           };
 
           runStages();
+          try {
+            const doc = getIframeDocument();
+            const win = document.getElementById("frame")?.contentWindow || null;
+            if (doc && typeof FEATURE_MAP !== 'undefined' && typeof FEATURE_MAP._syncBgmCoordinator === 'function') {
+              FEATURE_MAP._syncBgmCoordinator(doc, win);
+            }
+          } catch (e) { }
           if (window.isPageInitializing) {
             setTimeout(() => {
               window.isPageInitializing = false;
@@ -6950,41 +7057,78 @@
           }
         }
       }
+      const FEATURE_DOM_ID_MAP = {
+        scratchreveal: 'magic-scratch-section',
+        welcometyping: 'magic-welcome-typing-root',
+        lock: 'lock-overlay',
+        curtainreveal: 'magic-curtain-reveal-root',
+        addmusicsection: 'magic-music-section',
+        fireworkstext: 'magic-fireworks-section',
+        memorytimeline: 'magic-timeline-section',
+        hugskyletter: 'magic-hug-section',
+        floatingpolaroids: 'magic-polaroids-section',
+        finalsurprise: 'magic-final-surprise-section',
+        imageexplosion: 'magic-image-explosion-section',
+        voicenote: 'magic-voice-note-section',
+        virtualcake: 'magic-virtual-cake-section',
+        virtualhug: 'magic-virtual-hug-section',
+        namedbirthdaycard: 'magic-named-birthday-card-section',
+        balloonreveal: 'magic-balloon-reveal-section',
+        instantcamera: 'magic-instant-camera-section',
+        proposeonknees: 'magic-propose-knees-section',
+        giftboxopen: 'magic-gift-section'
+      };
+      function matchesFeatureElementId(featureIdRaw, elementIdRaw) {
+        const elementId = (elementIdRaw || "").toLowerCase();
+        const featureId = (featureIdRaw || "").toLowerCase();
+        if (!elementId || !featureId) return false;
+        const mappedId = FEATURE_DOM_ID_MAP[featureId];
+        if (mappedId && elementId === mappedId) return true;
+        return (
+          elementId.includes(featureId) ||
+          elementId.replace(/-/g, '').includes(featureId) ||
+          featureId.includes(elementId.replace(/-/g, ''))
+        );
+      }
       function scrollToElement(doc, element) {
         if (window.isPageInitializing) return;
         if (!element) return;
         if (!window.shouldScrollToFeatureId) return;
 
-        const elementId = (element.id || "").toLowerCase();
-        const featureId = window.shouldScrollToFeatureId.toLowerCase();
-        const matches = (
-          elementId.includes(featureId) ||
-          elementId.replace(/-/g, '').includes(featureId) ||
-          featureId.includes(elementId.replace(/-/g, '')) ||
-          (featureId === 'scratchreveal' && elementId === 'magic-scratch-section') ||
-          (featureId === 'welcometyping' && elementId === 'magic-welcome-typing-root') ||
-          (featureId === 'lock' && elementId === 'lock-overlay') ||
-          (featureId === 'curtainreveal' && elementId === 'magic-curtain-reveal-root') ||
-          (featureId === 'addmusicsection' && elementId === 'magic-music-section') ||
-          (featureId === 'fireworkstext' && elementId === 'magic-fireworks-section') ||
-          (featureId === 'memorytimeline' && elementId === 'magic-timeline-section') ||
-          (featureId === 'hugskyletter' && elementId === 'magic-hug-section') ||
-          (featureId === 'floatingpolaroids' && elementId === 'magic-polaroids-section') ||
-          (featureId === 'finalsurprise' && elementId === 'magic-final-surprise-section') ||
-          (featureId === 'imageexplosion' && elementId === 'magic-image-explosion-section') ||
-          (featureId === 'voicenote' && elementId === 'magic-voice-note-section') ||
-          (featureId === 'virtualcake' && elementId === 'magic-virtual-cake-section') ||
-          (featureId === 'virtualhug' && elementId === 'magic-virtual-hug-section') ||
-          (featureId === 'namedbirthdaycard' && elementId === 'magic-named-birthday-card-section') ||
-          (featureId === 'balloonreveal' && elementId === 'magic-balloon-reveal-section') ||
-          (featureId === 'instantcamera' && elementId === 'magic-instant-camera-section') ||
-          (featureId === 'proposeonknees' && elementId === 'magic-propose-knees-section') ||
-          (featureId === 'giftboxopen' && elementId === 'magic-gift-section')
-        );
-
-        if (matches) {
+        if (matchesFeatureElementId(window.shouldScrollToFeatureId, element.id)) {
           window.shouldScrollToFeatureId = null;
           setTimeout(() => element.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+        }
+      }
+      function scrollToFeatureById(id) {
+        if (window.isPageInitializing || !id) return;
+        const doc = getIframeDocument();
+        if (!doc) return;
+        const featureId = String(id).toLowerCase();
+        const mappedId = FEATURE_DOM_ID_MAP[featureId];
+        let target = mappedId ? doc.getElementById(mappedId) : null;
+        if (!target) {
+          const magicEls = doc.querySelectorAll('[id^="magic-"], #lock-overlay');
+          for (const el of magicEls) {
+            if (matchesFeatureElementId(featureId, el.id)) {
+              target = el;
+              break;
+            }
+          }
+        }
+        if (!target) {
+          const allIds = doc.querySelectorAll('[id]');
+          for (const el of allIds) {
+            const eid = (el.id || '').toLowerCase();
+            if (eid.includes(featureId) || eid.replace(/-/g, '').includes(featureId)) {
+              target = el;
+              break;
+            }
+          }
+        }
+        if (target) {
+          window.shouldScrollToFeatureId = null;
+          setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
         }
       }
 
@@ -7011,95 +7155,6 @@
           }
           window._magicRaw = data.magic; // Preserve raw base64 for standalone injection
           FEATURE_MAP = new Function('return ' + decoded)();
-          // Add balloon pop sound
-          if (FEATURE_MAP.ballonParty) {
-            const originalEnable = FEATURE_MAP.ballonParty.enable;
-            FEATURE_MAP.ballonParty.enable = function (doc, win, userName, customText, images, emoji) {
-              originalEnable.call(this, doc, win, userName, customText, images, emoji);
-              // Preload pop audio
-              const existingPop = doc.getElementById('magic-balloon-pop-audio');
-              const popAudio = existingPop || doc.createElement('audio');
-              popAudio.id = 'magic-balloon-pop-audio';
-              popAudio.src = '/assets/sounds/balloon-pop.mp3';
-              popAudio.volume = 0.5;
-              popAudio.preload = 'auto';
-              popAudio.style.display = 'none';
-              if (!existingPop) doc.body.appendChild(popAudio);
-              // Use MutationObserver to attach listeners to dynamically added balloons
-              const observer = new MutationObserver((mutations) => {
-                mutations.forEach((mutation) => {
-                  mutation.addedNodes.forEach((node) => {
-                    if (node.nodeType === Node.ELEMENT_NODE) {
-                      const balloons = node.querySelectorAll ? node.querySelectorAll('.balloon, [class*="balloon"]') : [];
-                      if (node.classList && (node.classList.contains('balloon') || node.className.includes('balloon'))) balloons.push(node);
-                      balloons.forEach(balloon => {
-                        balloon.addEventListener('click', () => {
-                          console.log('Balloon clicked');
-                          popAudio.currentTime = 0;
-                          popAudio.play().catch(e => console.log('Balloon pop audio failed:', e));
-                        });
-                      });
-                    }
-                  });
-                });
-              });
-              observer.observe(doc.body, { childList: true, subtree: true });
-              // Also check existing balloons
-              const existingBalloons = doc.querySelectorAll('.balloon, [class*="balloon"]');
-              console.log('Found existing balloons:', existingBalloons.length);
-              existingBalloons.forEach(balloon => {
-                balloon.addEventListener('click', () => {
-                  console.log('Existing balloon clicked');
-                  popAudio.currentTime = 0;
-                  popAudio.play().catch(e => console.log('Balloon pop audio failed:', e));
-                });
-              });
-            };
-          }
-          if (FEATURE_MAP.floatingBalloonsNamed) {
-            const originalEnable = FEATURE_MAP.floatingBalloonsNamed.enable;
-            FEATURE_MAP.floatingBalloonsNamed.enable = function (doc, win, userName, customText, images, emoji) {
-              originalEnable.call(this, doc, win, userName, customText, images, emoji);
-              // Preload pop audio
-              const existingPop = doc.getElementById('magic-named-balloon-audio');
-              const popAudio = existingPop || doc.createElement('audio');
-              popAudio.id = 'magic-named-balloon-audio';
-              popAudio.src = '/assets/sounds/balloon-pop.mp3';
-              popAudio.volume = 0.5;
-              popAudio.preload = 'auto';
-              popAudio.style.display = 'none';
-              if (!existingPop) doc.body.appendChild(popAudio);
-              // Use MutationObserver to attach listeners to dynamically added named balloons
-              const observer = new MutationObserver((mutations) => {
-                mutations.forEach((mutation) => {
-                  mutation.addedNodes.forEach((node) => {
-                    if (node.nodeType === Node.ELEMENT_NODE) {
-                      const balloons = node.querySelectorAll ? node.querySelectorAll('.balloon, [class*="balloon"]') : [];
-                      if (node.classList && (node.classList.contains('balloon') || node.className.includes('balloon'))) balloons.push(node);
-                      balloons.forEach(balloon => {
-                        balloon.addEventListener('click', () => {
-                          console.log('Named balloon clicked');
-                          popAudio.currentTime = 0;
-                          popAudio.play().catch(e => console.log('Balloon pop audio failed:', e));
-                        });
-                      });
-                    }
-                  });
-                });
-              });
-              observer.observe(doc.body, { childList: true, subtree: true });
-              // Also check existing named balloons
-              const existingBalloons = doc.querySelectorAll('.balloon, [class*="balloon"]');
-              console.log('Found existing named balloons:', existingBalloons.length);
-              existingBalloons.forEach(balloon => {
-                balloon.addEventListener('click', () => {
-                  console.log('Existing named balloon clicked');
-                  popAudio.currentTime = 0;
-                  popAudio.play().catch(e => console.log('Balloon pop audio failed:', e));
-                });
-              });
-            };
-          }
           magicLoaded = true;
           window._magicReady = true;
           if (typeof debouncedRefreshAll === 'function') debouncedRefreshAll();
@@ -7726,14 +7781,22 @@
 
           if (preset.type === 'video') {
             const vid = document.createElement("video");
-            vid.src = preset.url;
+            vid.className = "lazy-preset-video";
+            vid.dataset.src = preset.url;
             vid.muted = true;
             vid.loop = true;
             vid.playsInline = true;
-            vid.preload = 'metadata';
-            vid.play().catch(() => { });
-            card.onmouseenter = () => vid.play().catch(() => { });
-            card.onmouseleave = () => vid.play().catch(() => { });
+            vid.preload = 'none';
+            card.onmouseenter = () => {
+              if (!vid.getAttribute('src') && vid.dataset.src) {
+                vid.preload = 'auto';
+                vid.src = vid.dataset.src;
+              }
+              vid.play().catch(() => { });
+            };
+            card.onmouseleave = () => {
+              try { vid.pause(); } catch (e) { }
+            };
             thumbWrap.appendChild(vid);
           } else if (preset.type === 'image') {
             const img = document.createElement("img");
@@ -7766,6 +7829,17 @@
             e.stopPropagation();
             grid.querySelectorAll('.media-preset-card').forEach(c => c.classList.remove('active'));
             card.classList.add('active');
+            grid.querySelectorAll('video.lazy-preset-video').forEach(v => {
+              if (card.contains(v)) {
+                if (!v.getAttribute('src') && v.dataset.src) {
+                  v.preload = 'auto';
+                  v.src = v.dataset.src;
+                }
+                v.play().catch(() => { });
+              } else {
+                try { v.pause(); } catch (err) { }
+              }
+            });
             activeUrl = preset.url;
             if (typeof onSelect === 'function') {
               onSelect(preset.url);
@@ -7878,8 +7952,26 @@
         adjustIframePadding(activeFeatureStates);
       }
 
+      function activatePanelPresetVideos(panelEl) {
+        if (!panelEl) return;
+        panelEl.querySelectorAll('video.lazy-preset-video').forEach(vid => {
+          try {
+            if (!vid.getAttribute('src') && vid.dataset.src) {
+              vid.preload = 'metadata';
+              vid.src = vid.dataset.src;
+            }
+          } catch (e) { }
+        });
+      }
+      function pausePanelPresetVideos(panelEl) {
+        if (!panelEl) return;
+        panelEl.querySelectorAll('video.lazy-preset-video').forEach(vid => {
+          try { vid.pause(); } catch (e) { }
+        });
+      }
       function closeOpenPanel() {
         if (openPanelId?.style) {
+          pausePanelPresetVideos(openPanelId);
           openPanelId.style.display = "none";
           const parentRow = openPanelId.previousElementSibling;
           if (parentRow?.querySelector('.chevron')) parentRow.querySelector('.chevron').innerText = parentRow.classList.contains('active') ? "▲" : "▼";
@@ -10901,18 +10993,20 @@
             }
             if (customPanel) { customPanel.style.display = "none"; grid.appendChild(toggleRow); grid.appendChild(customPanel); }
             else { grid.appendChild(toggleRow); }
-            let panelVisible = false;
             if (chevron) {
               chevron.onclick = (e) => {
                 e.stopPropagation();
                 if (openPanelId && openPanelId !== customPanel) closeOpenPanel();
-                panelVisible = !panelVisible;
+                const panelVisible = customPanel.style.display !== "block";
                 customPanel.style.display = panelVisible ? "block" : "none";
                 chevron.innerText = panelVisible ? "▲" : "▼";
                 openPanelId = panelVisible ? customPanel : null;
                 if (panelVisible) {
+                  activatePanelPresetVideos(customPanel);
                   window.shouldScrollToFeatureId = id;
-                  debouncedRefreshAll();
+                  scrollToFeatureById(id);
+                } else {
+                  pausePanelPresetVideos(customPanel);
                 }
               };
             }
@@ -12895,6 +12989,13 @@
         window.currentStage = stageNum;
         // Auto-disable pencil editing tool when leaving editor (Stage 1)
         if (stageNum !== 1) {
+          if (typeof refreshDebounceTimer !== 'undefined' && refreshDebounceTimer) {
+            clearTimeout(refreshDebounceTimer);
+            refreshDebounceTimer = null;
+          }
+          if (typeof pausePreviewAudioForStage === 'function') {
+            pausePreviewAudioForStage();
+          }
           if (typeof window.disableEditMode === 'function') {
             window.disableEditMode();
           } else if (typeof window.toggleEditMode === 'function') {
@@ -12931,7 +13032,15 @@
           }
         }
 
-        if (stageNum === 2) {
+        if (stageNum === 1) {
+          if (window._needsStage1Refresh) {
+            window._needsStage1Refresh = false;
+            if (typeof debouncedRefreshAll === 'function') debouncedRefreshAll();
+          }
+          if (typeof resumePreviewAudioForStage === 'function') {
+            resumePreviewAudioForStage();
+          }
+        } else if (stageNum === 2) {
           updateHubSummary();
         } else if (stageNum === 3) {
           const inlineCheckout = document.getElementById('inlineCheckout');
@@ -13098,6 +13207,9 @@
         const bodyEl = document.body;
         const topBar = document.getElementById('fullPreviewTopBar');
         if (screenNum === 2) {
+          if (typeof pausePanelPresetVideos === 'function' && typeof openPanelId !== 'undefined' && openPanelId) {
+            pausePanelPresetVideos(openPanelId);
+          }
           bodyEl.classList.add('stage-screen2');
           if (topBar) topBar.style.display = 'flex';
           const stage1 = document.getElementById('stage1Editor');
@@ -13108,6 +13220,12 @@
           if (stage3) stage3.style.display = 'none';
           window.scrollTo({ top: 0, behavior: 'smooth' });
 
+          if (doc) {
+            doc.querySelectorAll('audio, video').forEach(m => {
+              m._stagePaused = false;
+              m._pausedByStageSwitch = false;
+            });
+          }
           // Re-trigger animations smoothly on the current DOM without destroying user text edits via iframe reload
           if (typeof debouncedRefreshAll === 'function') {
             debouncedRefreshAll();
@@ -13116,6 +13234,12 @@
           bodyEl.classList.remove('stage-screen2');
           if (topBar) topBar.style.display = 'none';
           showStage(1);
+          if (doc) {
+            doc.querySelectorAll('audio, video').forEach(m => {
+              m._stagePaused = false;
+              m._pausedByStageSwitch = false;
+            });
+          }
 
           const countdownActive = (typeof activeFeatureStates !== 'undefined' && activeFeatureStates.get) ? activeFeatureStates.get('countdown') : false;
           const lockActive = (typeof activeFeatureStates !== 'undefined' && activeFeatureStates.get) ? activeFeatureStates.get('lock') : false;
@@ -13481,7 +13605,7 @@
           const magicRaw = window._magicRaw || '';
           const magicRuntime = `
 <scr` + `ipt src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></scr` + `ipt>
-<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1795898000000"></scr` + `ipt>
+<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1795901000000"></scr` + `ipt>
 <scr` + `ipt>
 (function() {
   window.APP_CONFIG = window.APP_CONFIG || {};
@@ -15081,7 +15205,7 @@
             // Inject early bootstrap runtime into storedHtml before document.write
             const bootstrapScript = `
 <scr` + `ipt src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></scr` + `ipt>
-<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1795898000000"></scr` + `ipt>
+<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1795901000000"></scr` + `ipt>
 <scr` + `ipt>
 (function() {
   window.APP_CONFIG = window.APP_CONFIG || {};

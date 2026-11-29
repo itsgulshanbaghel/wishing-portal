@@ -53,6 +53,464 @@
         }
     }
 
+    // Shared per-document coordinator: pauses active BGM (#magic-bg-audio or template #bgMusic/#song)
+    // whenever any audible <audio>, visible unmuted <video>, or YouTube/Spotify embed plays.
+    const TEMPLATE_BGM_IDS = ['bgMusic', 'song'];
+    const TEMPLATE_SILENCE_IDS = ['bgMusic', 'song', 'drumRoll'];
+    const SHORT_SFX_IDS = new Set([
+        'magic-balloon-pop-audio',
+        'magic-named-balloon-audio',
+        'magic-balloon-reveal-pop',
+        'magic-balloon-reveal-final',
+        'magic-blast-audio',
+        'magic-bomb-audio',
+        'magic-named-card-audio',
+        'finalSurpriseAudio',
+        'vc-audio',
+        'crackersAudio',
+        'letterClickAudio',
+        'boomSound'
+    ]);
+    const SHORT_SFX_SRC_RE = /\/assets\/sounds\/(balloon-pop|click-blast|bomb-blast|gift-box|letter-click|crackers-mini|scratch|unlocked|wrong-input|final-revel)\.mp3/i;
+    const LONG_RESUME_DELAY_MS = 250;
+    const SFX_COOLDOWN_MS = 1000;
+
+    function getDocParentWindow() {
+        try {
+            if (typeof window !== 'undefined' && window.parent && window.parent !== window && window.parent.document) {
+                return window.parent;
+            }
+        } catch (e) { }
+        return null;
+    }
+
+    function isShortSfxMedia(el) {
+        if (!el || el.tagName !== 'AUDIO') return false;
+        if (el.id && SHORT_SFX_IDS.has(el.id)) return true;
+        const src = (el.getAttribute && el.getAttribute('src')) || el.src || '';
+        return SHORT_SFX_SRC_RE.test(src);
+    }
+
+    function isMediaElementHidden(el, doc) {
+        if (!el) return true;
+        if (el.style && el.style.display === 'none') return true;
+        try {
+            const view = doc?.defaultView || (typeof window !== 'undefined' ? window : null);
+            if (view && typeof view.getComputedStyle === 'function') {
+                const cs = view.getComputedStyle(el);
+                if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return true;
+            }
+        } catch (e) { }
+        return false;
+    }
+
+    function getOrCreateAudioCoordinator(d, w) {
+        if (!d) return null;
+        if (d.__magicAudioCoord) {
+            if (w && !d.__magicAudioCoord._win) d.__magicAudioCoord._win = w;
+            return d.__magicAudioCoord;
+        }
+
+        let bgEl = null;
+        let bgMode = 'template'; // 'magic' | 'template'
+        let customIsBlocked = () => false;
+        let customGetManualPaused = () => false;
+        let customSetManualPaused = null;
+        let onStartPlaybackOk = null;
+        let templateUserPaused = false;
+        let wasPlayingBeforeInterrupt = false;
+        let resumeTimer = null;
+        let resumeAt = 0;
+        const activeOtherMedias = new Set();
+
+        const getParentDoc = () => {
+            try {
+                const pWin = getDocParentWindow();
+                if (pWin && pWin.document && pWin.document !== d) return pWin.document;
+            } catch (e) { }
+            return null;
+        };
+
+        const isInterruptingMedia = (el, sourceDoc) => {
+            if (!el || el === bgEl) return false;
+            if (el.id === 'magic-bg-audio') return false;
+            if (bgMode === 'template' && TEMPLATE_BGM_IDS.includes(el.id)) return false;
+            if (el.dataset && el.dataset.magicSilenced === '1') return false;
+            if (el.muted || el.volume === 0) return false;
+
+            if (el.tagName === 'AUDIO') return true;
+            if (el.tagName === 'VIDEO') {
+                if (el.id === 'webcam' || el.srcObject) return false;
+                if (el.classList && el.classList.contains('lazy-preset-video')) return false;
+                if (el.closest && el.closest('.media-preset-card')) return false;
+                if (isMediaElementHidden(el, sourceDoc || el.ownerDocument || d)) return false;
+                return true;
+            }
+            return false;
+        };
+
+        const hasAnyActiveInterrupt = () => {
+            for (const item of activeOtherMedias) {
+                if (typeof item === 'string') return true;
+                if (item && item.isConnected && !item.paused && !item.ended && isInterruptingMedia(item, item.ownerDocument)) {
+                    return true;
+                }
+                activeOtherMedias.delete(item);
+            }
+            const docs = [d];
+            const pDoc = getParentDoc();
+            if (pDoc) docs.push(pDoc);
+            for (const docItem of docs) {
+                try {
+                    const medias = docItem.querySelectorAll('audio, video');
+                    for (const m of medias) {
+                        if (isInterruptingMedia(m, docItem) && !m.paused && !m.ended) {
+                            return true;
+                        }
+                    }
+                } catch (e) { }
+            }
+            return false;
+        };
+
+        const isManualPaused = () => {
+            if (!bgEl) return true;
+            if (bgMode === 'magic') return !!customGetManualPaused() || !!bgEl._userManuallyPaused;
+            return !!templateUserPaused || !!bgEl._userManuallyPaused;
+        };
+
+        let lastSfxCooldownUntil = 0;
+
+        const pauseBgWithFlag = () => {
+            if (!bgEl || bgEl.paused) return;
+            bgEl._magicCoordExpectedPlays = 0;
+            bgEl._magicCoordExpectedPauses = (bgEl._magicCoordExpectedPauses || 0) + 1;
+            bgEl._magicCoordPauseUntil = Date.now() + 250;
+            bgEl._pausedByInterrupt = true;
+            try { bgEl.pause(); } catch (e) { }
+        };
+
+        const playBgSafe = () => {
+            if (!bgEl) return;
+            if (bgEl._stagePaused || customIsBlocked() || isManualPaused()) return;
+            if (hasAnyActiveInterrupt()) {
+                wasPlayingBeforeInterrupt = true;
+                return;
+            }
+            bgEl._magicCoordExpectedPauses = 0;
+            bgEl._magicCoordExpectedPlays = (bgEl._magicCoordExpectedPlays || 0) + 1;
+            bgEl._magicCoordPlayUntil = Date.now() + 250;
+            bgEl._pausedByInterrupt = false;
+            try {
+                const p = bgEl.play();
+                if (p && typeof p.then === 'function') {
+                    p.then(() => {
+                        if (onStartPlaybackOk) onStartPlaybackOk();
+                    }).catch(() => { });
+                } else if (onStartPlaybackOk) {
+                    onStartPlaybackOk();
+                }
+            } catch (e) { }
+        };
+
+        const scheduleCheckResume = (delayMs = LONG_RESUME_DELAY_MS) => {
+            const targetAt = Math.max(Date.now() + Math.max(0, delayMs), lastSfxCooldownUntil);
+            if (resumeTimer && resumeAt >= targetAt) return;
+            if (resumeTimer) clearTimeout(resumeTimer);
+            resumeAt = targetAt;
+            resumeTimer = setTimeout(() => {
+                resumeTimer = null;
+                resumeAt = 0;
+                if (!bgEl) {
+                    wasPlayingBeforeInterrupt = false;
+                    return;
+                }
+                if (hasAnyActiveInterrupt()) return;
+                if (wasPlayingBeforeInterrupt && !isManualPaused() && !bgEl._stagePaused && !customIsBlocked()) {
+                    playBgSafe();
+                }
+                wasPlayingBeforeInterrupt = false;
+            }, Math.max(0, targetAt - Date.now()));
+        };
+
+        const pauseBgForSound = (otherMedia) => {
+            if (!bgEl || !isInterruptingMedia(otherMedia)) return;
+            if (resumeTimer) {
+                clearTimeout(resumeTimer);
+                resumeTimer = null;
+                resumeAt = 0;
+            }
+            if (!bgEl.paused) {
+                wasPlayingBeforeInterrupt = true;
+                pauseBgWithFlag();
+            }
+            activeOtherMedias.add(otherMedia);
+        };
+
+        const checkAndPlay = () => {
+            if (!bgEl) return;
+            if (!customIsBlocked() && !isManualPaused() && !bgEl._stagePaused) {
+                if (hasAnyActiveInterrupt()) {
+                    wasPlayingBeforeInterrupt = true;
+                    return;
+                }
+                playBgSafe();
+            }
+        };
+
+        const detachBgListeners = () => {
+            if (!bgEl || !bgEl._coordHandlers) return;
+            const h = bgEl._coordHandlers;
+            try { bgEl.removeEventListener('play', h.onBgPlay); } catch (e) { }
+            try { bgEl.removeEventListener('pause', h.onBgPause); } catch (e) { }
+            try { bgEl.removeEventListener('seeked', h.onBgSeeked); } catch (e) { }
+            delete bgEl._coordHandlers;
+        };
+
+        const attachBgListeners = (targetBg) => {
+            if (!targetBg || targetBg._coordHandlers) return;
+            const onBgPlay = () => {
+                if (targetBg !== bgEl) return;
+                const isCoordPlay = (targetBg._magicCoordExpectedPlays || 0) > 0 && Date.now() <= (targetBg._magicCoordPlayUntil || 0);
+                if (isCoordPlay) {
+                    targetBg._magicCoordExpectedPlays--;
+                } else {
+                    if (bgMode === 'template') templateUserPaused = false;
+                    targetBg._pausedByInterrupt = false;
+                }
+                if (hasAnyActiveInterrupt() && !targetBg._stagePaused) {
+                    wasPlayingBeforeInterrupt = true;
+                    pauseBgWithFlag();
+                }
+            };
+            const onBgPause = () => {
+                if (targetBg !== bgEl) return;
+                const isCoordPause = (targetBg._magicCoordExpectedPauses || 0) > 0 && Date.now() <= (targetBg._magicCoordPauseUntil || 0);
+                if (isCoordPause) {
+                    targetBg._magicCoordExpectedPauses--;
+                    return;
+                }
+                if (!targetBg._pausedByStageSwitch) {
+                    if (bgMode === 'template') templateUserPaused = true;
+                    targetBg._pausedByInterrupt = false;
+                    wasPlayingBeforeInterrupt = false;
+                }
+            };
+            const onBgSeeked = () => {
+                if (targetBg !== bgEl) return;
+                const isCoordPause = (targetBg._magicCoordExpectedPauses || 0) > 0 && Date.now() <= (targetBg._magicCoordPauseUntil || 0);
+                // Template scripts reset stopped audio via pause() + currentTime = 0 (e.g. lightOffVideo.ended / explodeBomb)
+                if (targetBg.paused && targetBg.currentTime === 0 && !isCoordPause && !targetBg._pausedByStageSwitch) {
+                    if (bgMode === 'template') templateUserPaused = true;
+                    targetBg._pausedByInterrupt = false;
+                    wasPlayingBeforeInterrupt = false;
+                }
+            };
+            targetBg.addEventListener('play', onBgPlay);
+            targetBg.addEventListener('pause', onBgPause);
+            targetBg.addEventListener('seeked', onBgSeeked);
+            targetBg._coordHandlers = { onBgPlay, onBgPause, onBgSeeked };
+        };
+
+        const onOtherMediaPlay = (e) => {
+            const target = e.target;
+            if (!target || target === bgEl || target.id === 'magic-bg-audio') return;
+            if (bgMode === 'magic' && ((target.dataset && target.dataset.magicSilenced === '1') || TEMPLATE_SILENCE_IDS.includes(target.id))) {
+                target.muted = true;
+                try { target.pause(); } catch (err) { }
+                return;
+            }
+            if (isInterruptingMedia(target)) {
+                pauseBgForSound(target);
+            }
+        };
+
+        const onOtherMediaFinish = (e) => {
+            const target = e.target;
+            if (!target || target === bgEl || target.id === 'magic-bg-audio') return;
+            if (activeOtherMedias.has(target) || isInterruptingMedia(target)) {
+                activeOtherMedias.delete(target);
+                const isSfx = isShortSfxMedia(target);
+                if (isSfx) lastSfxCooldownUntil = Date.now() + SFX_COOLDOWN_MS;
+                scheduleCheckResume(isSfx ? SFX_COOLDOWN_MS : LONG_RESUME_DELAY_MS);
+            }
+        };
+
+        const onOtherMediaVolumeChange = (e) => {
+            const target = e.target;
+            if (!target || target === bgEl || target.id === 'magic-bg-audio') return;
+            if (!target.paused && !target.ended && isInterruptingMedia(target)) {
+                pauseBgForSound(target);
+            } else if (activeOtherMedias.has(target) && (target.muted || target.volume === 0 || target.paused || target.ended)) {
+                activeOtherMedias.delete(target);
+                const isSfx = isShortSfxMedia(target);
+                if (isSfx) lastSfxCooldownUntil = Date.now() + SFX_COOLDOWN_MS;
+                scheduleCheckResume(isSfx ? SFX_COOLDOWN_MS : LONG_RESUME_DELAY_MS);
+            }
+        };
+
+        const onToggleBtnClick = (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest('#musicToggle, #musicCtrl, .ctrl[onclick*="toggleMusic"]') : null;
+            if (!btn || bgMode !== 'template' || !bgEl) return;
+            // If user taps template music button while paused by interrupt, prevent surprise auto-resume
+            if (bgEl._pausedByInterrupt && bgEl.paused) {
+                templateUserPaused = true;
+                bgEl._pausedByInterrupt = false;
+                wasPlayingBeforeInterrupt = false;
+            }
+        };
+
+        const onWindowMessage = (e) => {
+            if (!bgEl) return;
+            let data = e.data;
+            if (typeof data === 'string') {
+                try { data = JSON.parse(data); } catch (err) { return; }
+            }
+            if (!data || typeof data !== 'object') return;
+
+            const isYtPlay = (data.event === 'onStateChange' && (data.info === 1 || data.info === 3)) ||
+                (data.event === 'infoDelivery' && data.info && (data.info.playerState === 1 || data.info.playerState === 3));
+            const isYtPause = (data.event === 'onStateChange' && (data.info === 2 || data.info === 0)) ||
+                (data.event === 'infoDelivery' && data.info && (data.info.playerState === 2 || data.info.playerState === 0));
+            const isSpotifyPlay = data.type === 'playback_update' && data.data && data.data.is_paused === false;
+            const isSpotifyPause = data.type === 'playback_update' && data.data && data.data.is_paused === true;
+
+            if (isYtPlay || isSpotifyPlay) {
+                if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; resumeAt = 0; }
+                if (!bgEl.paused) {
+                    wasPlayingBeforeInterrupt = true;
+                    pauseBgWithFlag();
+                }
+                activeOtherMedias.add(isYtPlay ? 'youtube' : 'spotify');
+            } else if (isYtPause || isSpotifyPause) {
+                activeOtherMedias.delete(isYtPause ? 'youtube' : 'spotify');
+                scheduleCheckResume(LONG_RESUME_DELAY_MS);
+            }
+        };
+
+        const attachDocListeners = (targetDoc) => {
+            if (!targetDoc) return;
+            targetDoc.addEventListener('play', onOtherMediaPlay, true);
+            targetDoc.addEventListener('pause', onOtherMediaFinish, true);
+            targetDoc.addEventListener('ended', onOtherMediaFinish, true);
+            targetDoc.addEventListener('error', onOtherMediaFinish, true);
+            targetDoc.addEventListener('volumechange', onOtherMediaVolumeChange, true);
+        };
+
+        const detachDocListeners = (targetDoc) => {
+            if (!targetDoc) return;
+            targetDoc.removeEventListener('play', onOtherMediaPlay, true);
+            targetDoc.removeEventListener('pause', onOtherMediaFinish, true);
+            targetDoc.removeEventListener('ended', onOtherMediaFinish, true);
+            targetDoc.removeEventListener('error', onOtherMediaFinish, true);
+            targetDoc.removeEventListener('volumechange', onOtherMediaVolumeChange, true);
+        };
+
+        attachDocListeners(d);
+        d.addEventListener('click', onToggleBtnClick, true);
+        const pDoc = getParentDoc();
+        if (pDoc) attachDocListeners(pDoc);
+
+        const msgTargets = [];
+        const pWin = getDocParentWindow();
+        if (w) msgTargets.push(w);
+        if (typeof window !== 'undefined' && !msgTargets.includes(window)) msgTargets.push(window);
+        if (pWin && !msgTargets.includes(pWin)) msgTargets.push(pWin);
+        msgTargets.forEach(tgt => {
+            try { tgt.addEventListener('message', onWindowMessage); } catch (e) { }
+        });
+
+        const resetTimersAndActive = () => {
+            if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; resumeAt = 0; }
+            wasPlayingBeforeInterrupt = false;
+            activeOtherMedias.clear();
+        };
+
+        const coord = {
+            _win: w,
+            setBgTrack(el, opts = {}) {
+                if (bgEl && bgEl !== el) detachBgListeners();
+                resetTimersAndActive();
+                bgEl = el || null;
+                bgMode = opts.mode || 'magic';
+                customIsBlocked = opts.isBlocked || (() => false);
+                customGetManualPaused = opts.getManualPaused || (() => false);
+                customSetManualPaused = opts.setManualPaused || null;
+                onStartPlaybackOk = opts.onStartPlaybackOk || null;
+                if (bgMode === 'template') templateUserPaused = false;
+                if (bgEl) {
+                    bgEl._checkAndPlay = checkAndPlay;
+                    bgEl._isBlocked = customIsBlocked;
+                    attachBgListeners(bgEl);
+                }
+            },
+            useTemplateBgmIfPresent() {
+                const tmpl = d.getElementById('bgMusic') || d.getElementById('song');
+                if (tmpl && tmpl.tagName === 'AUDIO') {
+                    this.setBgTrack(tmpl, { mode: 'template' });
+                    return true;
+                }
+                this.setBgTrack(null, { mode: 'template' });
+                return false;
+            },
+            clearMagicTrack() {
+                if (bgMode === 'magic') {
+                    if (!this.useTemplateBgmIfPresent()) {
+                        if (bgEl) detachBgListeners();
+                        resetTimersAndActive();
+                        bgEl = null;
+                    }
+                }
+            },
+            checkAndPlay,
+            hasActiveInterrupt: hasAnyActiveInterrupt,
+            markManualPause(paused) {
+                if (bgMode === 'template') templateUserPaused = !!paused;
+                if (customSetManualPaused) customSetManualPaused(!!paused);
+                if (bgEl) {
+                    bgEl._userManuallyPaused = !!paused;
+                    bgEl._pausedByInterrupt = false;
+                }
+                if (paused) wasPlayingBeforeInterrupt = false;
+            },
+            destroy() {
+                resetTimersAndActive();
+                detachBgListeners();
+                bgEl = null;
+                detachDocListeners(d);
+                d.removeEventListener('click', onToggleBtnClick, true);
+                const parentDocNow = getParentDoc();
+                if (parentDocNow) detachDocListeners(parentDocNow);
+                msgTargets.forEach(tgt => {
+                    try { tgt.removeEventListener('message', onWindowMessage); } catch (e) { }
+                });
+                const winRef = coord._win || (typeof window !== 'undefined' ? window : null);
+                try { winRef?.removeEventListener('pagehide', onUnloadCleanup); } catch (e) { }
+                try { winRef?.removeEventListener('unload', onUnloadCleanup); } catch (e) { }
+                if (d.__magicAudioCoord === coord) d.__magicAudioCoord = null;
+            }
+        };
+
+        const onUnloadCleanup = () => coord.destroy();
+        try { (w || window).addEventListener('pagehide', onUnloadCleanup); } catch (e) { }
+        try { (w || window).addEventListener('unload', onUnloadCleanup); } catch (e) { }
+
+        d.__magicAudioCoord = coord;
+        return coord;
+    }
+
+    function syncTemplateBgmCoordinator(d, w) {
+        if (!d) return null;
+        if (d.getElementById('magic-bg-audio')) {
+            return d.__magicAudioCoord || null;
+        }
+        const tmpl = d.getElementById('bgMusic') || d.getElementById('song');
+        if (!tmpl || tmpl.tagName !== 'AUDIO') return null;
+        const coord = getOrCreateAudioCoordinator(d, w);
+        coord.useTemplateBgmIfPresent();
+        return coord;
+    }
+
     // Helper to inject Google Fonts if needed
     function injectFontsIfNeeded(doc) {
         if (!doc) return;
@@ -3637,6 +4095,7 @@
                 root.innerHTML = `<div id="magic-bomb-body" style="font-size:80px; position:relative; animation: bombWobble 0.5s infinite alternate ease-in-out;">\uD83D\uDCA3<div id="magic-bomb-fuse" style="position:absolute; top:5px; right:15px; width:8px; height:8px; background:#ff4500; border-radius:50%; box-shadow:0 0 10px #ff0, 0 0 20px #ff4500; animation: fuseSpark 0.1s infinite;"></div></div>`;
                 d.body.appendChild(root);
                 const bombAudio = d.createElement('audio');
+                bombAudio.id = 'magic-bomb-audio';
                 bombAudio.src = '/assets/sounds/bomb-blast.mp3';
                 bombAudio.volume = 0.5;
                 bombAudio.preload = 'auto';
@@ -4303,10 +4762,14 @@
                 // Web Audio Shutter Sound Synthesizer
                 function playShutterAudio() {
                     try {
-                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        const targetWin = w || window;
+                        const AudioCtx = targetWin.AudioContext || targetWin.webkitAudioContext;
                         if (!AudioCtx) return;
-                        const ctx = new AudioCtx();
-                        if (ctx.state === 'suspended') ctx.resume();
+                        if (!targetWin.__shutterAudioCtx) {
+                            targetWin.__shutterAudioCtx = new AudioCtx();
+                        }
+                        const ctx = targetWin.__shutterAudioCtx;
+                        if (ctx.state === 'suspended') ctx.resume().catch(() => { });
 
                         // Shutter click transient
                         const osc = ctx.createOscillator();
@@ -4812,28 +5275,45 @@
 
         magicMusic: {
             enable(d, w, userName, customText, audio) {
-                if (d.getElementById("magic-bg-audio")) {
-                    this.disable(d, w);
-                }
                 const DEFAULT_BG_AUDIO = "/assets/Happy Birthday short.mp3";
                 let srcUrl = audio || customText;
                 if (typeof srcUrl === 'string' && srcUrl.startsWith('blob:') && typeof window !== 'undefined' && window.__IS_GENERATED_PAGE__) {
                     srcUrl = null;
                 }
+                const effectiveSrc = (srcUrl && typeof srcUrl === 'string' && srcUrl.trim().length > 0) ? srcUrl.trim() : DEFAULT_BG_AUDIO;
+
+                const existingAudio = d.getElementById("magic-bg-audio");
+                if (existingAudio) {
+                    const existingAttrSrc = existingAudio.getAttribute("data-magic-src") || "";
+                    if (existingAttrSrc === effectiveSrc && d.getElementById("magic-music-widget")) {
+                        if (typeof existingAudio._syncTemplateAudio === 'function') {
+                            existingAudio._syncTemplateAudio();
+                        }
+                        if (existingAudio.paused && !existingAudio._userManuallyPaused && !existingAudio._stagePaused && typeof existingAudio._checkAndPlay === 'function') {
+                            existingAudio._checkAndPlay();
+                        }
+                        return { cleanup: d.__magicMusicCleanup || (() => { }) };
+                    }
+                    this.disable(d, w);
+                }
+
                 const a = d.createElement("audio");
                 a.id = "magic-bg-audio";
                 a.loop = true;
                 a.volume = 0.4;
                 a.autoplay = false;
+                a.preload = "auto";
+                a.setAttribute("playsinline", "");
+                a.setAttribute("data-magic-src", effectiveSrc);
 
-                if (srcUrl && typeof srcUrl === 'string' && srcUrl.trim().length > 0) {
-                    a.src = srcUrl.trim();
+                if (effectiveSrc !== DEFAULT_BG_AUDIO) {
+                    a.src = effectiveSrc;
                     a.onerror = () => {
                         console.warn("Custom background music failed to load. Falling back to default birthday music.");
                         a.onerror = null;
                         a.src = DEFAULT_BG_AUDIO;
                         a.load();
-                        if (!a.paused) {
+                        if (!a.paused && !a._stagePaused) {
                             a.play().catch(() => { });
                         }
                     };
@@ -4841,6 +5321,43 @@
                     a.src = DEFAULT_BG_AUDIO;
                 }
                 d.body.appendChild(a);
+
+                // Silence any template built-in background audio so two music tracks never clash or interrupt
+                const silenceTemplateAudio = () => {
+                    TEMPLATE_SILENCE_IDS.forEach(tId => {
+                        const tAud = d.getElementById(tId);
+                        if (tAud && tAud.tagName === 'AUDIO') {
+                            if (tAud.dataset.magicSilenced !== '1') {
+                                tAud._magicPrevMuted = tAud.muted;
+                                tAud.dataset.magicSilenced = '1';
+                            }
+                            tAud.muted = true;
+                            try { if (!tAud.paused) tAud.pause(); } catch (e) { }
+                        }
+                    });
+                    d.querySelectorAll('#musicToggle, #musicCtrl, .ctrl[onclick*="toggleMusic"]').forEach(btn => {
+                        if (btn.dataset.magicHidden !== '1') {
+                            btn.dataset.magicPrevDisplay = btn.style.display || '';
+                            btn.dataset.magicHidden = '1';
+                            btn.style.display = 'none';
+                        }
+                    });
+                };
+                const restoreTemplateAudio = () => {
+                    TEMPLATE_SILENCE_IDS.forEach(tId => {
+                        const tAud = d.getElementById(tId);
+                        if (tAud && tAud.dataset && tAud.dataset.magicSilenced === '1') {
+                            tAud.muted = !!tAud._magicPrevMuted;
+                            delete tAud.dataset.magicSilenced;
+                        }
+                    });
+                    d.querySelectorAll('[data-magic-hidden="1"]').forEach(btn => {
+                        btn.style.display = btn.dataset.magicPrevDisplay || '';
+                        delete btn.dataset.magicHidden;
+                        delete btn.dataset.magicPrevDisplay;
+                    });
+                };
+                silenceTemplateAudio();
 
                 // Checks if any of the overlays are still active/blocking
                 const isBlocked = () => {
@@ -4895,6 +5412,7 @@
 
                 // Glassmorphic sliding tooltip
                 const tooltip = d.createElement("div");
+                tooltip.id = "magic-music-tooltip";
                 tooltip.style.cssText = "position: fixed; top: 28px; right: 74px; z-index: 10000; background: rgba(123, 93, 246, 0.9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: white; padding: 6px 12px; border-radius: 10px; font-family: 'Poppins', sans-serif; font-size: 0.68rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; transform: translateX(10px); box-shadow: 0 4px 12px rgba(123, 93, 246, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); white-space: nowrap;";
                 tooltip.innerText = w.currentLang === 'hi' ? 'संगीत बंद/चालू करें' : 'Tap to mute music';
                 d.body.appendChild(tooltip);
@@ -4955,17 +5473,46 @@
                     }
                 });
 
-                // User manual pause tracker
+                // User manual pause tracker & shared interruption coordinator
                 let userManuallyPaused = false;
+                a._userManuallyPaused = false;
+                const coord = getOrCreateAudioCoordinator(d, w);
+
+                const playAudio = () => {
+                    if (isBlocked() || a._stagePaused) return;
+                    checkAndPlay();
+                };
+
+                const removeUnlockListeners = () => {
+                    d.removeEventListener('click', playAudio);
+                    d.removeEventListener('keydown', playAudio);
+                    try {
+                        const pWin = getDocParentWindow();
+                        if (pWin && pWin.document && pWin.document !== d) {
+                            pWin.document.removeEventListener('click', playAudio);
+                            pWin.document.removeEventListener('keydown', playAudio);
+                        }
+                    } catch (err) { }
+                };
+
+                coord.setBgTrack(a, {
+                    mode: 'magic',
+                    isBlocked,
+                    getManualPaused: () => userManuallyPaused,
+                    setManualPaused: (v) => { userManuallyPaused = !!v; },
+                    onStartPlaybackOk: removeUnlockListeners
+                });
+
+                const checkAndPlay = () => coord.checkAndPlay();
+                a._syncTemplateAudio = silenceTemplateAudio;
+
                 widget.onclick = () => {
-                    if (isBlocked()) return;
+                    if (isBlocked() || a._stagePaused) return;
                     if (a.paused) {
-                        userManuallyPaused = false;
-                        wasPlayingBeforeInterrupt = false;
-                        a.play().catch(() => { });
+                        coord.markManualPause(false);
+                        checkAndPlay();
                     } else {
-                        userManuallyPaused = true;
-                        wasPlayingBeforeInterrupt = false;
+                        coord.markManualPause(true);
                         a.pause();
                     }
                 };
@@ -4981,89 +5528,6 @@
                     widget.style.boxShadow = "0 8px 24px rgba(0, 0, 0, 0.08)";
                     tooltip.style.opacity = "0";
                     tooltip.style.transform = "translateX(10px)";
-                };
-
-                // Track interrupting sound effects and gracefully pause background music
-                const activeOtherAudios = new Set();
-                let wasPlayingBeforeInterrupt = false;
-                let resumeTimer = null;
-
-                const pauseBgMusicForSound = (otherAudio) => {
-                    if (!otherAudio || otherAudio === a || otherAudio.id === "magic-bg-audio") return;
-
-                    if (resumeTimer) {
-                        clearTimeout(resumeTimer);
-                        resumeTimer = null;
-                    }
-
-                    // Remember if background music was actively playing prior to this interruption
-                    if (!a.paused) {
-                        wasPlayingBeforeInterrupt = true;
-                        a.pause();
-                    }
-
-                    activeOtherAudios.add(otherAudio);
-
-                    const onSoundFinish = () => {
-                        activeOtherAudios.delete(otherAudio);
-                        otherAudio.removeEventListener('ended', onSoundFinish);
-                        otherAudio.removeEventListener('pause', onSoundFinish);
-                        otherAudio.removeEventListener('error', onSoundFinish);
-                        scheduleCheckResume();
-                    };
-
-                    otherAudio.addEventListener('ended', onSoundFinish);
-                    otherAudio.addEventListener('pause', onSoundFinish);
-                    otherAudio.addEventListener('error', onSoundFinish);
-                };
-
-                const scheduleCheckResume = () => {
-                    if (resumeTimer) clearTimeout(resumeTimer);
-                    // 200ms buffer to seamlessly bridge overlapping or rapid sounds without audio stutter
-                    resumeTimer = setTimeout(() => {
-                        for (const aud of activeOtherAudios) {
-                            if (aud.paused || aud.ended) {
-                                activeOtherAudios.delete(aud);
-                            }
-                        }
-
-                        // Verify no active audio is currently playing in document or parent document
-                        const inDocPlaying = Array.from(d.querySelectorAll('audio')).some(aud => aud !== a && aud.id !== 'magic-bg-audio' && !aud.paused && !aud.ended);
-                        let inParentPlaying = false;
-                        try {
-                            if (window.parent && window.parent.document && window.parent.document !== d) {
-                                inParentPlaying = Array.from(window.parent.document.querySelectorAll('audio')).some(aud => aud !== a && aud.id !== 'magic-bg-audio' && !aud.paused && !aud.ended);
-                            }
-                        } catch (e) { }
-
-                        if (activeOtherAudios.size === 0 && !inDocPlaying && !inParentPlaying) {
-                            if (wasPlayingBeforeInterrupt && !userManuallyPaused && !isBlocked()) {
-                                a.play().catch(() => { });
-                            }
-                            wasPlayingBeforeInterrupt = false;
-                        }
-                    }, 200);
-                };
-
-                // Auto play logic after conditions are met
-                const checkAndPlay = () => {
-                    if (!isBlocked() && !userManuallyPaused) {
-                        // Only play if no other sound effects are currently playing
-                        const anyOtherPlaying = Array.from(d.querySelectorAll('audio')).some(aud => aud !== a && aud.id !== 'magic-bg-audio' && !aud.paused && !aud.ended);
-                        if (anyOtherPlaying || activeOtherAudios.size > 0) {
-                            wasPlayingBeforeInterrupt = true;
-                            return;
-                        }
-                        a.play().then(() => {
-                            // Cleanup doc listeners once started successfully
-                            d.removeEventListener('click', playAudio);
-                            d.removeEventListener('keydown', playAudio);
-                            try {
-                                window.parent.document.removeEventListener('click', playAudio);
-                                window.parent.document.removeEventListener('keydown', playAudio);
-                            } catch (err) { }
-                        }).catch(e => { });
-                    }
                 };
 
                 // Listen to DOM mutations to automatically trigger once overlays are removed
@@ -5085,122 +5549,22 @@
                 try { (w || window).addEventListener('welcomeTypingFinished', checkAndPlay); } catch (e) { }
                 try { (w || window).addEventListener('countdownFinished', checkAndPlay); } catch (e) { }
 
-                const playAudio = () => {
-                    if (isBlocked()) return;
-                    checkAndPlay();
-                };
                 d.addEventListener('click', playAudio);
                 d.addEventListener('keydown', playAudio);
                 try {
-                    window.parent.document.addEventListener('click', playAudio);
-                    window.parent.document.addEventListener('keydown', playAudio);
-                } catch (err) { }
-
-                const onOtherAudioPlay = (e) => {
-                    pauseBgMusicForSound(e.target);
-                };
-                const onOtherAudioPauseOrEnd = (e) => {
-                    if (e.target === a || e.target?.id === 'magic-bg-audio') return;
-                    activeOtherAudios.delete(e.target);
-                    scheduleCheckResume();
-                };
-
-                d.addEventListener('play', onOtherAudioPlay, true);
-                d.addEventListener('pause', onOtherAudioPauseOrEnd, true);
-                d.addEventListener('ended', onOtherAudioPauseOrEnd, true);
-                try {
-                    window.parent.document.addEventListener('play', onOtherAudioPlay, true);
-                    window.parent.document.addEventListener('pause', onOtherAudioPauseOrEnd, true);
-                    window.parent.document.addEventListener('ended', onOtherAudioPauseOrEnd, true);
-                } catch (err) { }
-
-                // Listen for YouTube & Spotify iframe postMessages to auto-pause background music
-                const onWindowMessage = (e) => {
-                    let data = e.data;
-                    if (typeof data === 'string') {
-                        try { data = JSON.parse(data); } catch (err) { return; }
+                    const pWin = getDocParentWindow();
+                    if (pWin && pWin.document && pWin.document !== d) {
+                        pWin.document.addEventListener('click', playAudio);
+                        pWin.document.addEventListener('keydown', playAudio);
                     }
-                    if (!data || typeof data !== 'object') return;
-
-                    // YouTube onStateChange or infoDelivery playerState
-                    // 1: PLAYING, 3: BUFFERING, 2: PAUSED, 0: ENDED
-                    const isYtPlay = (data.event === 'onStateChange' && (data.info === 1 || data.info === 3)) ||
-                        (data.event === 'infoDelivery' && data.info && (data.info.playerState === 1 || data.info.playerState === 3));
-
-                    const isYtPause = (data.event === 'onStateChange' && (data.info === 2 || data.info === 0)) ||
-                        (data.event === 'infoDelivery' && data.info && (data.info.playerState === 2 || data.info.playerState === 0));
-
-                    // Spotify playback updates
-                    const isSpotifyPlay = data.type === 'playback_update' && data.data && data.data.is_paused === false;
-                    const isSpotifyPause = data.type === 'playback_update' && data.data && data.data.is_paused === true;
-
-                    if (isYtPlay || isSpotifyPlay) {
-                        if (resumeTimer) {
-                            clearTimeout(resumeTimer);
-                            resumeTimer = null;
-                        }
-                        if (!a.paused) {
-                            wasPlayingBeforeInterrupt = true;
-                            a.pause();
-                        }
-                        activeOtherAudios.add(isYtPlay ? 'youtube' : 'spotify');
-                    } else if (isYtPause || isSpotifyPause) {
-                        activeOtherAudios.delete(isYtPause ? 'youtube' : 'spotify');
-                        scheduleCheckResume();
-                    }
-                };
-
-                const msgTargets = [w, window];
-                try {
-                    if (window.parent && window.parent !== window) msgTargets.push(window.parent);
-                } catch (e) { }
-
-                msgTargets.forEach(tgt => {
-                    try { tgt.addEventListener('message', onWindowMessage); } catch (e) { }
-                });
-
-                // Synchronously intercept HTMLAudioElement.prototype.play in window and parent window
-                const winTargets = [w, window];
-                try {
-                    if (window.parent && window.parent !== window) winTargets.push(window.parent);
-                } catch (e) { }
-
-                const originalPlayMap = new Map();
-                winTargets.forEach(winObj => {
-                    try {
-                        if (winObj && winObj.HTMLAudioElement && winObj.HTMLAudioElement.prototype && !winObj.HTMLAudioElement.__magicAudioIntercepted) {
-                            const origPlay = winObj.HTMLAudioElement.prototype.play;
-                            originalPlayMap.set(winObj, origPlay);
-                            winObj.HTMLAudioElement.__magicAudioIntercepted = true;
-                            winObj.HTMLAudioElement.prototype.play = function () {
-                                if (this !== a && this.id !== 'magic-bg-audio') {
-                                    pauseBgMusicForSound(this);
-                                }
-                                return origPlay.apply(this, arguments);
-                            };
-                        }
-                    } catch (e) { }
-                });
+                } catch (err) { }
 
                 // Try to play initially (will only succeed if not blocked and browser allows)
                 checkAndPlay();
 
                 const cleanupFn = () => {
-                    if (resumeTimer) {
-                        clearTimeout(resumeTimer);
-                        resumeTimer = null;
-                    }
-                    winTargets.forEach(winObj => {
-                        try {
-                            if (winObj && winObj.HTMLAudioElement && originalPlayMap.has(winObj)) {
-                                winObj.HTMLAudioElement.prototype.play = originalPlayMap.get(winObj);
-                                delete winObj.HTMLAudioElement.__magicAudioIntercepted;
-                            }
-                        } catch (e) { }
-                    });
-                    msgTargets.forEach(tgt => {
-                        try { tgt.removeEventListener('message', onWindowMessage); } catch (e) { }
-                    });
+                    restoreTemplateAudio();
+                    coord.clearMagicTrack();
                     try {
                         a.pause();
                         a.currentTime = 0;
@@ -5219,20 +5583,14 @@
                     try { (w || window).removeEventListener('curtainOpened', checkAndPlay); } catch (e) { }
                     try { (w || window).removeEventListener('welcomeTypingFinished', checkAndPlay); } catch (e) { }
                     try { (w || window).removeEventListener('countdownFinished', checkAndPlay); } catch (e) { }
-                    d.removeEventListener('click', playAudio);
-                    d.removeEventListener('keydown', playAudio);
-                    d.removeEventListener('play', onOtherAudioPlay, true);
-                    d.removeEventListener('pause', onOtherAudioPauseOrEnd, true);
-                    d.removeEventListener('ended', onOtherAudioPauseOrEnd, true);
-                    try {
-                        window.parent.document.removeEventListener('click', playAudio);
-                        window.parent.document.removeEventListener('keydown', playAudio);
-                        window.parent.document.removeEventListener('play', onOtherAudioPlay, true);
-                        window.parent.document.removeEventListener('pause', onOtherAudioPauseOrEnd, true);
-                        window.parent.document.removeEventListener('ended', onOtherAudioPauseOrEnd, true);
-                    } catch (err) { }
+                    try { (w || window).removeEventListener('pagehide', cleanupFn); } catch (e) { }
+                    try { (w || window).removeEventListener('unload', cleanupFn); } catch (e) { }
+                    removeUnlockListeners();
                     if (d) d.__magicMusicCleanup = null;
                 };
+
+                try { (w || window).addEventListener('pagehide', cleanupFn); } catch (e) { }
+                try { (w || window).addEventListener('unload', cleanupFn); } catch (e) { }
 
                 if (d) d.__magicMusicCleanup = cleanupFn;
 
@@ -5379,6 +5737,8 @@
                 section.appendChild(playerContainer);
 
                 const audioObj = d.createElement("audio");
+                audioObj.id = "magic-voice-note-audio";
+                audioObj.dataset.magicInterrupt = "true";
                 audioObj.src = srcUrl;
                 audioObj.preload = "metadata";
                 audioObj.onerror = () => {
@@ -5547,10 +5907,31 @@
                     container.appendChild(section);
                 }
                 scrollToElement(d, section);
-                return { cleanup: () => { section.remove(); } };
+                const cleanupVoice = () => {
+                    isPlaying = false;
+                    if (animId) cancelAnimationFrame(animId);
+                    try {
+                        audioObj.pause();
+                        audioObj.currentTime = 0;
+                        audioObj.src = "";
+                        audioObj.load();
+                    } catch (e) { }
+                    section.remove();
+                };
+                section._cleanupVoiceNote = cleanupVoice;
+                return { cleanup: cleanupVoice };
             },
             disable(d) {
-                d?.getElementById("magic-voice-note-section")?.remove();
+                const sec = d?.getElementById("magic-voice-note-section");
+                if (sec && typeof sec._cleanupVoiceNote === 'function') {
+                    try { sec._cleanupVoiceNote(); return; } catch (e) { }
+                }
+                const aud = d?.getElementById("magic-voice-note-audio");
+                if (aud) {
+                    try { aud.pause(); aud.currentTime = 0; aud.src = ""; aud.load(); } catch (e) { }
+                    aud.remove();
+                }
+                sec?.remove();
             }
         },
 
@@ -6084,6 +6465,7 @@
                 // Audio elements
                 const unlockAudio = d.createElement('audio');
                 unlockAudio.src = '/assets/sounds/unlocked.mp3';
+                unlockAudio.preload = 'auto';
                 unlockAudio.volume = 0.5;
                 overlay.appendChild(unlockAudio);
 
@@ -10073,10 +10455,22 @@
                 }
             }
 
-            // State & Sound handling
+            // State & Sound handling (mounted in DOM so BGM coordinator tracks playback cleanly)
             let poppedCount = 0;
-            const popSound = (typeof Audio !== 'undefined') ? new Audio('/assets/sounds/balloon-pop.mp3') : null;
-            const finalSound = (typeof Audio !== 'undefined') ? new Audio('/assets/sounds/final-revel.mp3') : null;
+            const createRevealAudio = (id, src) => {
+                let el = d.getElementById(id);
+                if (!el) {
+                    el = d.createElement('audio');
+                    el.id = id;
+                    el.src = src;
+                    el.preload = 'auto';
+                    el.style.display = 'none';
+                    (d.body || d.head)?.appendChild(el);
+                }
+                return el;
+            };
+            const popSound = createRevealAudio('magic-balloon-reveal-pop', '/assets/sounds/balloon-pop.mp3');
+            const finalSound = createRevealAudio('magic-balloon-reveal-final', '/assets/sounds/final-revel.mp3');
 
             const progressBar = section.querySelector('#mbr-progress-bar');
             const countLabel = section.querySelector('#mbr-count-label');
@@ -10205,6 +10599,13 @@
             d && d.getElementById('magic-balloon-reveal-section') && d.getElementById('magic-balloon-reveal-section').remove();
             const s = d && d.getElementById('magic-mbr-styles');
             if (s) s.remove();
+            ['magic-balloon-reveal-pop', 'magic-balloon-reveal-final'].forEach(audId => {
+                const aud = d && d.getElementById(audId);
+                if (aud) {
+                    try { aud.pause(); aud.currentTime = 0; aud.src = ''; aud.load(); } catch (e) { }
+                    aud.remove();
+                }
+            });
         }
     };
 
@@ -12262,6 +12663,19 @@
 
         // Attach capture-phase listener to catch clicks anywhere in DOM
         document.addEventListener('click', handleGlobalInteraction, true);
+    }
+
+    featureMap._syncBgmCoordinator = syncTemplateBgmCoordinator;
+
+    if (typeof document !== 'undefined') {
+        const initOwnBgmCoordinator = () => {
+            try { syncTemplateBgmCoordinator(document, typeof window !== 'undefined' ? window : null); } catch (e) { }
+        };
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initOwnBgmCoordinator, { once: true });
+        } else {
+            initOwnBgmCoordinator();
+        }
     }
 
     if (typeof window !== 'undefined') {
