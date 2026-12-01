@@ -56,7 +56,7 @@ function renderPage(cfg) {
         applicationCategory: 'MultimediaApplication',
         offers: {
           '@type': 'Offer',
-          price: '59.00',
+          price: '79.00',
           priceCurrency: 'INR'
         }
       },

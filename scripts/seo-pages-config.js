@@ -662,7 +662,7 @@ module.exports = [
     faqs: [
       { q: 'क्या पूरी वेबसाइट और संदेश हिन्दी में बन सकते हैं?', a: 'हाँ! स्टूडियो में हिन्दी टॉगल या हमारे हिन्दी लिंक का उपयोग करने पर फॉर्म, प्री-रिटन संदेश, AI जनरेशन और टेम्पलेट्स हिन्दी में काम करते हैं।' },
       { q: 'क्या सामने वाले को देखने के लिए कोई ऐप डाउनलोड करना होगा?', a: 'बिल्कुल नहीं। लिंक किसी भी मोबाइल ब्राउज़र या WhatsApp इन-ऐप ब्राउज़र में तुरंत खुल जाता है।' },
-      { q: 'क्या मैं भारत में UPI से भुगतान कर सकता हूँ?', a: 'हाँ, भारत के यूज़र्स के लिए UPI, कार्ड और नेटबैंकिंग द्वारा आसान वन-टाइम पेमेंट (₹59 से शुरू) उपलब्ध है।' }
+      { q: 'क्या मैं भारत में UPI से भुगतान कर सकता हूँ?', a: 'हाँ, भारत के यूज़र्स के लिए UPI, कार्ड और नेटबैंकिंग द्वारा आसान वन-टाइम पेमेंट (₹79 से शुरू) उपलब्ध है।' }
     ],
     relatedPages: [
       { title: 'Birthday Website for Mom', url: '/birthday-wishes-for-mom', desc: 'माँ के लिए दिल छू लेने वाला जन्मदिन सरप्राइज़।' },
@@ -702,7 +702,7 @@ module.exports = [
       introHeading: 'Why an Interactive Online Birthday Card Beats Generic E-Cards',
       introParagraphs: [
         'Traditional online e-cards show a one-size-fits-all GIF surrounded by banner ads. An interactive online birthday card on TheGreeter feels like a tiny private website crafted specifically around your shared memories, favorite inside jokes, and music.',
-        'Because nothing needs to ship or download, it works effortlessly for long-distance partners, college friends in another city, or busy last-minute surprises that still feel deeply personal. You can build and preview everything free before choosing a one-time plan starting at ₹59 (no subscriptions).'
+        'Because nothing needs to ship or download, it works effortlessly for long-distance partners, college friends in another city, or busy last-minute surprises that still feel deeply personal. You can build and preview everything free before choosing a one-time plan starting at ₹79 (no subscriptions).'
       ],
       ideasHeading: 'What Makes an Online Birthday Card Unforgettable',
       ideas: [
@@ -723,7 +723,7 @@ module.exports = [
     faqs: [
       { q: 'How is an online birthday card on TheGreeter different from Canva or Paperless Post?', a: 'Canva creates static images or PDFs. TheGreeter builds a live interactive webpage with clickable blow-candle cakes, background music playback, virtual hugs, countdowns, and scratch reveals.' },
       { q: 'Is the online birthday card ad-free for my friend?', a: 'Yes, 100%. Recipient surprise links never show banner ads, popups, or third-party clutter.' },
-      { q: 'How much does it cost to publish?', a: 'Designing and live previewing is free. One-time publishing starts at ₹59 in India (Starter 14 days), ₹99 (Pro 30 days with custom URL, QR code & virtual cake), ₹149 (Pro+ 100 days), or ₹299 (Infinity Lifetime).' }
+      { q: 'How much does it cost to publish?', a: 'Designing and live previewing is free. One-time publishing starts at ₹79 in India (Starter 14 days), ₹149 (Pro 30 days with custom URL, QR code & virtual cake), ₹249 (Pro+ 100 days), or ₹399 (Infinity Lifetime).' }
     ],
     relatedPages: [
       { title: 'Birthday Card With Music', url: '/birthday-card-with-music', desc: 'Add favorite songs or personal voice notes.' },
@@ -763,7 +763,7 @@ module.exports = [
       introHeading: 'Why Adding Music Transforms a Digital Birthday Card',
       introParagraphs: [
         'Paper musical greeting cards usually play a tinny 8-second beep and break after a week. Building a digital birthday card with music lets you attach a full atmosphere — an emotional track for your partner or mom, a nostalgic Bollywood/pop anthem for your best friend, or your own recorded birthday wish.',
-        'In TheGreeter customizer, background music and voice notes are available right from the Starter plan (₹59 one-time), and you can audition every track inside the live preview before publishing.'
+        'In TheGreeter customizer, background music and voice notes are available right from the Starter plan (₹79 one-time), and you can audition every track inside the live preview before publishing.'
       ],
       ideasHeading: 'Best Audio Ideas for Different Recipients',
       ideas: [
@@ -783,7 +783,7 @@ module.exports = [
     },
     faqs: [
       { q: 'Can I upload my own custom song or MP3 recording?', a: 'Yes! You can pick from TheGreeter’s built-in curated music library or upload your own MP3/audio track or voice note directly inside the customizer.' },
-      { q: 'Does background music work on starter and pro plans?', a: 'Yes, background music and voice notes are included across Starter (₹59), Pro (₹99), Pro+ (₹149), and Infinity Lifetime (₹299).' },
+      { q: 'Does background music work on starter and pro plans?', a: 'Yes, background music and voice notes are included across Starter (₹79), Pro (₹149), Pro+ (₹249), and Infinity Lifetime (₹399).' },
       { q: 'Will audio play on both iPhone and Android?', a: 'Yes, interactive tap-to-open curtains, lock screens, or player controls trigger clean audio playback across iOS Safari, Android Chrome, and desktop browsers.' }
     ],
     relatedPages: [
@@ -818,7 +818,7 @@ module.exports = [
       { icon: '🎁', title: 'Scratch & Gift-Box Reveals', desc: 'Hide memorable photos inside gift boxes or scratch cards for playful interaction.' },
       { icon: '✨', title: 'Fast Mobile Optimization', desc: 'Uploaded photos are compressed automatically so galleries load quickly even on mobile data.' },
       { icon: '✏️', title: 'Add or Swap Photos Anytime', desc: 'Forgot a group picture? Log in via your Edit PIN and update photos without breaking the link.' },
-      { icon: '♾️', title: 'Option to Keep Memories Forever', desc: 'Choose Infinity Lifetime hosting (₹299 one-time) to preserve the photo site permanently.' }
+      { icon: '♾️', title: 'Option to Keep Memories Forever', desc: 'Choose Infinity Lifetime hosting (₹399 one-time) to preserve the photo site permanently.' }
     ],
     article: {
       introHeading: 'Turn Scattered Photos Into a Story They Can Scroll Through',
@@ -899,13 +899,13 @@ module.exports = [
         'Type the birthday person’s name in the quick-start bar above or open Create.',
         'Pick Birthday and choose your mood (Romantic, Happy, Emotional, Funny, or Roast).',
         'Customize template visuals, music, virtual cake, and photos with instant mobile preview.',
-        'Publish once (from ₹59 in India / regional pricing globally) and share immediately.'
+        'Publish once (from ₹79 in India / regional pricing globally) and share immediately.'
       ],
       relatedBlog: { title: 'Read: Why Digital Wishes Beat Traditional Paper Cards', url: '/blog/why-digital-wishes-beat-traditional-cards' }
     },
     faqs: [
       { q: 'Does the recipient need any app to open my digital birthday card?', a: 'No app or sign-up needed. Clicking the link or scanning your QR code opens the interactive page directly in any mobile or desktop browser.' },
-      { q: 'Which plan includes virtual cake cutting and custom URLs?', a: 'Starter (₹59) covers ad-free photos, music, and countdowns; Pro (₹99), Pro+ (₹149), and Infinity Lifetime (₹299) unlock custom vanity URLs, printable QR codes, virtual cake cutting, and virtual hugs.' },
+      { q: 'Which plan includes virtual cake cutting and custom URLs?', a: 'Starter (₹79) covers ad-free photos, music, and countdowns; Pro (₹149), Pro+ (₹249), and Infinity Lifetime (₹399) unlock custom vanity URLs, printable QR codes, virtual cake cutting, and virtual hugs.' },
       { q: 'Are there recurring monthly fees?', a: 'Never. Every plan on TheGreeter is a transparent one-time payment.' }
     ],
     relatedPages: [

@@ -3588,14 +3588,14 @@
       const step1Card = document.getElementById('step1Card');
       const step2Card = document.getElementById('step2Card');
 
-      let activePlan = { plan: 'pro', price: 2.99, days: 365, label: '1 Year' };
+      let activePlan = { plan: 'pro', price: 6.99, days: 30, label: 'Pro (30 Days)' };
       let selectedCurrency = 'USD';
-      let selectedAmount = 2.99;
+      let selectedAmount = 6.99;
       let selectedGateway = 'paypal';
 
       // Geo-based pricing configuration (matches server-side PRICING_MAP)
       const geoPricing = {
-        'IN': { currency: 'INR', amount: 99, symbol: '₹', region: 'India' },
+        'IN': { currency: 'INR', amount: 149, symbol: '₹', region: 'India' },
         'US': { currency: 'USD', amount: 4.99, symbol: '$', region: 'United States' },
         'GB': { currency: 'GBP', amount: 3.99, symbol: '£', region: 'United Kingdom' },
         'CA': { currency: 'CAD', amount: 6.99, symbol: 'CA$', region: 'Canada' },
@@ -3655,7 +3655,7 @@
             else if (activePlan.plan === 'forever') planName = 'Infinity';
           }
 
-          const priceVal = (typeof activePlan !== 'undefined' && activePlan) ? activePlan.price : (selectedAmount || 99);
+          const priceVal = (typeof activePlan !== 'undefined' && activePlan) ? activePlan.price : (selectedAmount || (selectedCurrency === 'INR' ? 149 : 6.99));
           if (unifiedLabel) unifiedLabel.textContent = `Continue with ${planName} – ${currentSymbol}${priceVal}`;
           const premMobileLabel = document.getElementById('premCardProceedBtnLabel');
           if (premMobileLabel) {
@@ -3695,10 +3695,10 @@
         let starterPrice, proPrice, proPlusPrice, foreverPrice;
 
         if (selectedCurrency === 'INR') {
-          starterPrice = 59;
-          proPrice = 99;
-          proPlusPrice = 149;
-          foreverPrice = 299;
+          starterPrice = 79;
+          proPrice = 149;
+          proPlusPrice = 249;
+          foreverPrice = 399;
         } else if (selectedCurrency === 'GBP') {
           starterPrice = 2.49;
           proPrice = 5.99;
@@ -3753,7 +3753,7 @@
           if (priceEl) priceEl.textContent = `${symbol}${adjustedPrice}`;
         });
 
-        // Default selected plan is Pro ($1.99 / ₹99)
+        // Default selected plan is Pro ($6.99 / ₹149)
         activePlan = {
           plan: 'pro',
           price: proPrice,
