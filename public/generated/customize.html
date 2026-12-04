@@ -11121,6 +11121,10 @@
                   }
                 }
                 if (id === 'curtainReveal') window.curtainOpened = false;
+                if (id === 'welcomeTyping') window.welcomeFinished = false;
+                toggleRow.classList.add("active");
+                if (chevron) chevron.innerText = "▼";
+                activeFeatureStates.set(id, true);
                 window.shouldScrollToFeatureId = id;
                 const nameVal = getUserName();
                 const existingData = customData.get(id) || {};
