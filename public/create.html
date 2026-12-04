@@ -1921,7 +1921,6 @@
       <div class="form-card" id="step1Card">
         <h1 id="mainTitle">Create Your Surprise</h1>
         <div class="subhead" id="subheadText">Design beautiful websites for your loved ones ✨</div>
-        <div id="createAuthOfferStrip" style="display:none; margin:0 auto 18px; padding:10px 16px; border-radius:14px; font-size:0.86rem; font-weight:700; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;"></div>
 
         <div class="grid-2">
           <div>
@@ -3927,44 +3926,6 @@
           }
         } catch (_) {}
       });
-
-      function updateCreateAuthStrip() {
-        const strip = document.getElementById('createAuthOfferStrip');
-        if (!strip) return;
-        if (window.GreeterAuth?.isSignedIn()) {
-          const offer = window.GreeterAuth.getWelcomeOffer();
-          if (offer?.eligible) {
-            strip.style.display = 'flex';
-            strip.style.background = 'rgba(16, 185, 129, 0.11)';
-            strip.style.border = '1px solid rgba(16, 185, 129, 0.35)';
-            strip.style.color = '#059669';
-            strip.innerHTML = `<span>🎁 <strong>25% OFF First Wish</strong> active! Drafts auto-save to your Google account.</span><span style="font-size:0.8rem;">Ends in <span data-gt-offer-timer>${window.GreeterAuth.formatRemainingTime(offer.remainingMs)}</span></span>`;
-          } else {
-            strip.style.display = 'flex';
-            strip.style.background = 'rgba(123, 93, 246, 0.08)';
-            strip.style.border = '1px solid rgba(123, 93, 246, 0.22)';
-            strip.style.color = 'var(--text-primary)';
-            strip.innerHTML = `<span>☁️ Signed in as <strong>${(window.GreeterAuth.getUser()?.name || '').replace(/[<>]/g, '')}</strong> — drafts auto-sync across devices</span><a href="/dashboard" style="color:#7b5df6;font-weight:800;text-decoration:none;">My Dashboard →</a>`;
-          }
-        } else {
-          strip.style.display = 'flex';
-          strip.style.background = 'rgba(123, 93, 246, 0.08)';
-          strip.style.border = '1px dashed rgba(123, 93, 246, 0.35)';
-          strip.style.color = 'var(--text-primary)';
-          strip.innerHTML = `<span>🎁 Sign in with Google to save drafts &amp; get <strong>25% OFF</strong> your first wish (48h)</span><button type="button" onclick="window.GreeterAuth && window.GreeterAuth.openSignInModal()" style="padding:6px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#7b5df6,#ff7a2f);color:#fff;font-weight:800;font-size:0.8rem;cursor:pointer;">Continue with Google</button>`;
-        }
-      }
-
-      window.addEventListener('greeterAuthChanged', () => {
-        updateCreateAuthStrip();
-        try {
-          const localDraft = JSON.parse(localStorage.getItem('create_form_draft') || 'null');
-          if (localDraft && (localDraft.name || localDraft.story || localDraft.wishes)) {
-            syncCreateDraftToCloud(localDraft);
-          }
-        } catch (_) {}
-      });
-      setTimeout(updateCreateAuthStrip, 200);
 
       const formFieldsToTrack = [
         eventSelect, moodSelect, nameInput, creatingForInput,

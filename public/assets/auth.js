@@ -313,7 +313,7 @@
         .navbar .nav-links a { font-size: 0.9rem !important; }
       }
       @media (max-width: 980px) {
-        .navbar { padding: 10px 16px !important; }
+        .navbar { padding: 10px 16px !important; z-index: 10001 !important; }
         .navbar .mobile-menu-btn { display: inline-flex !important; }
         .navbar .nav-links {
           display: none !important;
