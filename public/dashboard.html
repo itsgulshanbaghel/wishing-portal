@@ -659,17 +659,48 @@
         }
         grid.innerHTML = list.map(w => {
           const ev = formatEventMeta(w.eventType);
-          const badge = w.isPremium
-            ? `<span class="badge badge-pro">${esc((w.planName || w.plan || 'PRO').toUpperCase())}</span>`
-            : `<span class="badge badge-draft">FREE</span>`;
-          let validityText = '⏳ 36h Free';
+          const isPaid = Boolean(w.isPremium && !w.isPendingPayment);
+          if (!isPaid) {
+            const payUrl = w.checkoutUrl || (w.editUrl + '&stage=3');
+            return `
+              <div class="site-card">
+                <div>
+                  <div class="site-top">
+                    <div class="site-top-left">
+                      <div class="site-event-icon" aria-hidden="true">${ev.icon}</div>
+                      <div class="site-top-main">
+                        <div class="site-title">${esc(w.recipientName || 'Special Recipient')}</div>
+                      </div>
+                    </div>
+                    <span class="badge badge-draft">${currentLang === 'hi' ? 'अप्रकाशित' : 'UNPAID'}</span>
+                  </div>
+                  <div class="site-sub" style="cursor:default; color:var(--text-secondary); background:rgba(245,158,11,0.08);"><i class="fas fa-lock" style="font-size:0.68rem; color:#d97706;"></i><span>${currentLang === 'hi' ? 'भुगतान के बाद लिंक सक्रिय होगा' : 'Complete payment to publish link'}</span></div>
+                  <div class="site-meta" style="margin-top:12px;">
+                    <span class="site-stat-pill">${ev.icon} ${esc(ev.label)}</span>
+                    <span class="site-stat-pill is-warn">💳 ${currentLang === 'hi' ? 'पेमेंट बाकी' : 'Payment Pending'}</span>
+                  </div>
+                </div>
+                <div class="site-actions-wrap">
+                  <div class="site-actions">
+                    <a href="${esc(payUrl)}" class="primary"><i class="fas fa-bolt"></i> ${currentLang === 'hi' ? 'पे करें और पब्लिश करें' : 'Pay & Publish'}</a>
+                    <a href="${esc(w.editUrl)}"><i class="fas fa-pen"></i> ${esc(t('editBtn'))}</a>
+                  </div>
+                  <div class="site-actions" style="grid-template-columns: 1fr;">
+                    <button type="button" class="btn-delete-icon" style="gap:6px; padding:0 12px;" data-delete-site-id="${esc(w.id)}" data-delete-site-name="${esc(w.recipientName || 'this website')}" title="Delete website" aria-label="Delete website"><i class="fas fa-trash"></i> <span>${currentLang === 'hi' ? 'हटाएं' : 'Delete'}</span></button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          const badge = `<span class="badge badge-pro">${esc((w.planName || w.plan || 'PRO').toUpperCase())}</span>`;
+          let validityText = '👑 Lifetime';
           let validityClass = '';
           if (w.isLifetime) {
             validityText = '👑 Lifetime';
           } else if (w.isExpired) {
             validityText = '⚠️ Expired';
             validityClass = ' is-expired';
-          } else if (w.isPremium && typeof w.daysRemaining === 'number') {
+          } else if (typeof w.daysRemaining === 'number') {
             if (w.daysRemaining === 0) {
               validityText = '⏳ Expires today';
               validityClass = ' is-warn';

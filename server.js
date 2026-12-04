@@ -1765,11 +1765,12 @@ app.get('/api/account/dashboard', auth.requireAuthMiddleware, async (req, res) =
       const isLifetime = ['forever', 'infinity', 'lifetime'].includes(planLower) ||
         ['forever', 'infinity', 'lifetime'].includes(planNameLower) ||
         days >= 9000;
+      const isPaidSite = Boolean(w.isPremium && !w.isPendingPayment);
       const baseDate = w.paidAt || w.createdAt;
       let expiresAt = null;
       let daysRemaining = null;
       let isExpired = false;
-      if (w.isPremium && !isLifetime && baseDate) {
+      if (isPaidSite && !isLifetime && baseDate) {
         const expMs = new Date(baseDate).getTime() + days * 24 * 60 * 60 * 1000;
         expiresAt = new Date(expMs).toISOString();
         daysRemaining = Math.max(0, Math.ceil((expMs - Date.now()) / (24 * 60 * 60 * 1000)));
@@ -1778,12 +1779,15 @@ app.get('/api/account/dashboard', auth.requireAuthMiddleware, async (req, res) =
       const tplQuery = w.templateName ? `&template=${encodeURIComponent(w.templateName)}` : '';
       return {
         ...w,
+        isPremium: isPaidSite,
+        isPendingPayment: !isPaidSite,
         isLifetime,
         expiresAt,
         daysRemaining,
         isExpired,
         shareUrl: w.slug ? `${siteOrigin}/${w.slug}` : `${siteOrigin}/generated/customize.html?view=${encodeURIComponent(w.id)}&_v=c`,
-        editUrl: `/generated/customize.html?restore=${encodeURIComponent(w.id)}${tplQuery}&fresh=1&src=dashboard`
+        editUrl: `/generated/customize.html?restore=${encodeURIComponent(w.id)}${tplQuery}&fresh=1&src=dashboard`,
+        checkoutUrl: `/generated/customize.html?restore=${encodeURIComponent(w.id)}${tplQuery}&fresh=1&src=dashboard&stage=3`
       };
     });
 

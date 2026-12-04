@@ -956,6 +956,7 @@ async function getWebsitesByUser(userId, email) {
           eventType: row.event_type || meta?.eventType || nestedMeta?.eventType || meta?.config?.userData?.event || 'birthday',
           templateName: row.template_name || meta?.templateName || nestedMeta?.templateName || 'birthday1',
           isPremium: Boolean(row.is_premium),
+          isPendingPayment: (meta?.paymentStatus === 'pending_payment' || nestedMeta?.paymentStatus === 'pending_payment'),
           views: Number(row.views || 0),
           slug: row.slug || meta?.slug || nestedMeta?.slug || null,
           plan: meta?.plan || nestedMeta?.plan || (row.is_premium ? 'pro' : null),

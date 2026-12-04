@@ -6318,6 +6318,10 @@
             window._existingSlug = serverData.slug || serverData.metadata.slug;
           }
           if (typeof window.updateHubSummary === 'function') window.updateHubSummary();
+          const initStageParams = new URLSearchParams(window.location.search);
+          if (initStageParams.get('stage') === '3' && typeof window.showStage === 'function') {
+            setTimeout(() => window.showStage(3), 250);
+          }
           if (typeof updatePricingUI === 'function') updatePricingUI();
 
           // Restore userData from config, ensuring websiteId is firmly attached
@@ -11117,10 +11121,6 @@
                   }
                 }
                 if (id === 'curtainReveal') window.curtainOpened = false;
-                if (id === 'welcomeTyping') window.welcomeFinished = false;
-                toggleRow.classList.add("active");
-                if (chevron) chevron.innerText = "▼";
-                activeFeatureStates.set(id, true);
                 window.shouldScrollToFeatureId = id;
                 const nameVal = getUserName();
                 const existingData = customData.get(id) || {};
@@ -14972,6 +14972,10 @@
         }
 
         if (typeof window.updateHubSummary === 'function') window.updateHubSummary();
+        const initStageParams = new URLSearchParams(window.location.search);
+        if (initStageParams.get('stage') === '3' && typeof window.showStage === 'function') {
+          setTimeout(() => window.showStage(3), 250);
+        }
 
         // Stage 3 Pricing Plan Switcher Pills
         const switcher = document.getElementById('planSwitcher');
@@ -15929,7 +15933,7 @@
                 sessionStorage.removeItem('final_magic_' + viewId);
                 sessionStorage.removeItem('magic_config_' + viewId);
                 sessionStorage.removeItem('premium_' + viewId);
-              } catch (_) {}
+              } catch (_) { }
               document.body.innerHTML = '<div style="text-align:center; margin-top:20vh; font-family:Inter,sans-serif; color:#fff; padding:20px;"><div style="font-size:48px; margin-bottom:16px;">🔍</div><h2 style="font-size:24px; font-weight:800; margin-bottom:10px;">Website Not Found</h2><p style="font-size:15px; color:#cbd5e1; max-width:440px; margin:0 auto 24px; line-height:1.6;">The website link you visited could not be found or has expired.</p><a href="/" style="display:inline-block; background:linear-gradient(135deg,#7b5df6,#5b36f5); color:#fff; text-decoration:none; padding:12px 28px; border-radius:50px; font-size:15px; font-weight:700;">Create a Website</a></div>';
               return;
             }
