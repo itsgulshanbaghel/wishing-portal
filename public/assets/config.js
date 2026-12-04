@@ -51,7 +51,7 @@ window.APP_CONFIG = CONFIG;
     if (isCustomizeRecipientView || window.self !== window.top) return;
     if (!document.querySelector('script[src*="/assets/auth.js"]')) {
       const authScript = document.createElement('script');
-      authScript.src = '/assets/auth.js?v=23';
+      authScript.src = '/assets/auth.js?v=25';
       authScript.defer = true;
       document.head.appendChild(authScript);
     }

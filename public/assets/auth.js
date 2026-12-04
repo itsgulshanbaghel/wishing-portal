@@ -626,8 +626,6 @@
       state.welcomeOffer = data.welcomeOffer || state.welcomeOffer;
       closeSignInModal();
       emitStateChange();
-      await syncLocalWebsites();
-
       if (typeof window._gtTrackEvent === 'function') {
         window._gtTrackEvent(data.isNewUser ? 'google_signup_success' : 'google_login_success', { method: 'gis_popup' });
       }
@@ -1454,9 +1452,7 @@
     emitStateChange();
     readyResolve({ ...state });
 
-    if (state.authenticated) {
-      syncLocalWebsites();
-    } else {
+    if (!state.authenticated) {
       setTimeout(maybePromptOneTap, 1800);
     }
   }

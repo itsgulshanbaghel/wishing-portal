@@ -3861,7 +3861,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
   extensions: ['html'],
   maxAge: '7d',
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
+    if (filePath.endsWith('.html') || filePath.endsWith('config.js') || filePath.endsWith('auth.js')) {
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     } else if (filePath.match(/\.(js|css|webp|png|jpg|jpeg|gif|svg|woff2|woff|ttf|mp3|webm|mp4|mov|ico|avif)$/)) {
       res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');

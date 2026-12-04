@@ -52,7 +52,7 @@
       }
     })();
   </script>
-  <script src="/assets/config.js"></script>
+  <script src="/assets/config.js?v=24"></script>
   <script src="/assets/js/greeter-lock-screens.js"></script>
   <script src="/features.js?v=1795901000000"></script>
 
@@ -11121,7 +11121,12 @@
                 toggleRow.classList.add("active");
                 if (chevron) chevron.innerText = "▼";
                 activeFeatureStates.set(id, true);
+                window.shouldScrollToFeatureId = id;
+                const nameVal = getUserName();
+                const existingData = customData.get(id) || {};
+                let customText = textarea ? textarea.value : (existingData.text || "");
                 if (id === "countdown" && !customText) {
+                  const d = new Date();
                   d.setDate(d.getDate() + 1);
                   d.setHours(0, 0, 0, 0);
                   const pad = (n) => n.toString().padStart(2, '0');
