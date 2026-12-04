@@ -1042,6 +1042,9 @@
         <div class="mode-toggle" id="modeToggle" title="Toggle Theme">
           <i class="fas fa-sun" id="themeIcon"></i>
         </div>
+        <button class="btn-outline" id="signinBtn" type="button" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:30px;border:1.5px solid var(--card-border);background:var(--pill-bg);color:var(--text-primary);font-weight:700;cursor:pointer;">
+          <i class="far fa-user-circle"></i> <span>Sign in</span>
+        </button>
         <a href="create" class="btn-create-nav" id="navCreateBtn">
           <i class="fas fa-magic"></i> <span>Create Wish</span>
         </a>
@@ -1060,6 +1063,14 @@
       <p class="hero-subtitle" id="heroSubtitle">
         One-time payment. Zero subscriptions. Choose how long you want your personalized surprise website to stay live, interactive, and ad-free.
       </p>
+      <div id="pricingWelcomeOfferBanner" style="display:none; margin:18px auto 0; max-width:540px; padding:12px 18px; border-radius:16px; background:rgba(16,185,129,0.12); border:1.5px solid rgba(16,185,129,0.38); color:#059669; font-weight:800; font-size:0.92rem; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <span>🎁 25% OFF First Wish Applied!</span>
+        <span style="font-size:0.82rem; opacity:0.9;">Ends in <span data-gt-offer-timer>48:00:00</span></span>
+      </div>
+      <div id="pricingSignInPromoBanner" style="display:none; margin:18px auto 0; max-width:560px; padding:12px 18px; border-radius:16px; background:rgba(123,93,246,0.09); border:1.5px dashed rgba(123,93,246,0.38); font-size:0.9rem; font-weight:700; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <span>🎁 New to TheGreeter? Sign in with Google for <strong>25% OFF</strong> your first wish (48h)!</span>
+        <button type="button" onclick="window.GreeterAuth && window.GreeterAuth.openSignInModal()" style="padding:7px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#7b5df6,#ff7a2f);color:#fff;font-weight:800;cursor:pointer;">Sign in with Google</button>
+      </div>
     </section>
 
     <!-- ========== 4-TIER PRICING GRID ========== -->
@@ -1670,6 +1681,28 @@
         foreverPrice = 19.99; foreverOrig = '$34.99';
       }
 
+      const offerState = window.GreeterAuth ? window.GreeterAuth.getWelcomeOffer() : null;
+      const isWelcomeEligible = Boolean(window.GreeterAuth?.isSignedIn() && offerState?.eligible);
+
+      const activeBanner = document.getElementById('pricingWelcomeOfferBanner');
+      const promoBanner = document.getElementById('pricingSignInPromoBanner');
+      if (activeBanner && promoBanner) {
+        if (isWelcomeEligible) {
+          activeBanner.style.display = 'inline-flex';
+          promoBanner.style.display = 'none';
+        } else if (!window.GreeterAuth?.isSignedIn()) {
+          activeBanner.style.display = 'none';
+          promoBanner.style.display = 'inline-flex';
+        } else {
+          activeBanner.style.display = 'none';
+          promoBanner.style.display = 'none';
+        }
+      }
+
+      const calcPrice = (val) => isWelcomeEligible && window.GreeterAuth
+        ? window.GreeterAuth.applyDiscountClient(val, selectedCurrency)
+        : val;
+
       const elStarterVal = document.getElementById('priceStarterVal');
       const elStarterOrig = document.getElementById('priceStarterOrig');
       if (elStarterVal) elStarterVal.innerText = `${symbol}${starterPrice}`;
@@ -1677,19 +1710,21 @@
 
       const elProVal = document.getElementById('priceProVal');
       const elProOrig = document.getElementById('priceProOrig');
-      if (elProVal) elProVal.innerText = `${symbol}${proPrice}`;
-      if (elProOrig) elProOrig.innerText = proOrig;
+      if (elProVal) elProVal.innerText = `${symbol}${calcPrice(proPrice)}`;
+      if (elProOrig) elProOrig.innerText = isWelcomeEligible ? `${symbol}${proPrice}` : proOrig;
 
       const elProPlusVal = document.getElementById('priceProPlusVal');
       const elProPlusOrig = document.getElementById('priceProPlusOrig');
-      if (elProPlusVal) elProPlusVal.innerText = `${symbol}${proPlusPrice}`;
-      if (elProPlusOrig) elProPlusOrig.innerText = proPlusOrig;
+      if (elProPlusVal) elProPlusVal.innerText = `${symbol}${calcPrice(proPlusPrice)}`;
+      if (elProPlusOrig) elProPlusOrig.innerText = isWelcomeEligible ? `${symbol}${proPlusPrice}` : proPlusOrig;
 
       const elForeverVal = document.getElementById('priceForeverVal');
       const elForeverOrig = document.getElementById('priceForeverOrig');
-      if (elForeverVal) elForeverVal.innerText = `${symbol}${foreverPrice}`;
-      if (elForeverOrig) elForeverOrig.innerText = foreverOrig;
+      if (elForeverVal) elForeverVal.innerText = `${symbol}${calcPrice(foreverPrice)}`;
+      if (elForeverOrig) elForeverOrig.innerText = isWelcomeEligible ? `${symbol}${foreverPrice}` : foreverOrig;
     }
+
+    window.addEventListener('greeterAuthChanged', updatePricingUI);
 
     // ---------- FAQ ACCORDION INTERACTIVITY ----------
     document.querySelectorAll('.faq-question').forEach(header => {

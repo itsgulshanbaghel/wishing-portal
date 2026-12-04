@@ -2040,7 +2040,7 @@
       }
     }
   </style>
-  <script src="/assets/config.js"></script>
+  <script src="/assets/config.js?v=23"></script>
   <script src="/assets/tracker.js" defer></script>
 
   <!-- Placeholder for dynamic OG meta tags (will be populated by JavaScript) -->
@@ -2840,16 +2840,18 @@
       const mobileBtn = document.getElementById('mobileMenuBtn'), navLinksDiv = document.getElementById('navLinks');
       mobileBtn.addEventListener('click', (e) => { e.stopPropagation(); navLinksDiv.classList.toggle('show'); const icon = mobileBtn.querySelector('i'); if (navLinksDiv.classList.contains('show')) icon.classList.replace('fa-bars', 'fa-times'); else icon.classList.replace('fa-times', 'fa-bars'); });
       document.addEventListener('click', (e) => { if (!navLinksDiv.contains(e.target) && !mobileBtn.contains(e.target) && navLinksDiv.classList.contains('show')) { navLinksDiv.classList.remove('show'); mobileBtn.querySelector('i').classList.replace('fa-times', 'fa-bars'); } });
-      document.getElementById('signinBtn').addEventListener('click', () => alert(translations[currentLang].signinAlert));
+      document.getElementById('signinBtn').addEventListener('click', () => {
+        if (window.GreeterAuth?.openSignInModal) window.GreeterAuth.openSignInModal();
+      });
 
       // ----- QR Code Generation (New Styled Version) -----
-      const qrCodeSection = document.getElementById('qrCodeSection');
-      const qrCodeContainer = document.getElementById('qrCodeCanvas');
-      const downloadQrBtn = document.getElementById('downloadQrBtn');
-      const qrFullscreenModal = document.getElementById('qrFullscreenModal');
-      const qrFullscreenImage = document.getElementById('qrFullscreenImage');
-      const qrFullscreenClose = document.getElementById('qrFullscreenClose');
-      let qrCode;
+      var qrCodeSection = document.getElementById('qrCodeSection');
+      var qrCodeContainer = document.getElementById('qrCodeCanvas');
+      var downloadQrBtn = document.getElementById('downloadQrBtn');
+      var qrFullscreenModal = document.getElementById('qrFullscreenModal');
+      var qrFullscreenImage = document.getElementById('qrFullscreenImage');
+      var qrFullscreenClose = document.getElementById('qrFullscreenClose');
+      var qrCode;
 
       function generateQRCode() {
         console.log('=== generateQRCode (Styled) START ===');

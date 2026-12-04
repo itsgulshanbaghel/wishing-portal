@@ -46,89 +46,27 @@ function sanitizeConfigResponse(payload) {
   );
   out.hasEditPin = hasPin;
   delete out.editPinHash;
+  delete out.ownerEmail;
+  delete out.ownerUserId;
   if (out.metadata) {
     out.metadata.hasEditPin = hasPin;
     delete out.metadata.editPinHash;
+    delete out.metadata.ownerEmail;
+    delete out.metadata.ownerUserId;
   }
   return out;
 }
 
 const storage = require('./storage');
-const cloudinary = storage.cloudinary;
-const mongoose = require('mongoose');
-const { Website, Feedback, CustomSlug, Payment, Event, CumulativeStats } = require('./models');
 const analytics = require('./analytics');
 const health = require('./health');
-const cockroach = require('./cockroach');
+const d1 = require('./d1');
+const auth = require('./auth');
 const { generateOGImage, generateOGMetaTags, saveOGImage } = require('./og-image-generator');
 const helmet = require('helmet');
 const compression = require('compression');
 
 console.log('__dirname:', __dirname);
-
-
-
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
-
-// MongoDB Connection Manager (Lazy)
-const defaultMongoUri = ['mongodb+srv://', 'gulshanbaghel', ':', 'greetly06', '@thegreeter', '.eu9o9le.mongodb.net/thegreeter?appName=TheGreeter'].join('');
-const MONGODB_URI = process.env.MONGODB_URI || defaultMongoUri;
-let mongoConnected = false;
-let connectionPromise = null;
-
-async function connectToMongo() {
-  // If already connected, return immediately
-  if (mongoose.connection.readyState === 1) {
-    mongoConnected = true;
-    return true;
-  }
-
-  // If connection is in progress, wait for it
-  if (connectionPromise) {
-    try {
-      await connectionPromise;
-      if (mongoose.connection.readyState === 1) {
-        mongoConnected = true;
-        return true;
-      }
-    } catch (e) {
-      connectionPromise = null;
-    }
-  }
-
-  // Start new serverless-optimized connection
-  const uri = process.env.MONGODB_URI || defaultMongoUri;
-  connectionPromise = mongoose.connect(uri, {
-    serverSelectionTimeoutMS: 10000,
-    connectTimeoutMS: 20000,
-    maxPoolSize: 10,
-    bufferCommands: false
-  });
-
-  try {
-    await connectionPromise;
-    console.log('[Server] Connected to MongoDB Atlas');
-    mongoConnected = true;
-    return true;
-  } catch (err) {
-    console.error('[Server] MongoDB connection error:', err.message);
-    mongoConnected = false;
-    connectionPromise = null;
-    return false;
-  }
-}
-
-// Helper function to ensure MongoDB is connected before operations
-async function ensureMongoConnected() {
-  if (!mongoConnected) {
-    await connectToMongo();
-  }
-  return mongoConnected;
-}
 
 
 
@@ -171,18 +109,19 @@ app.use(cors(corsOptions));
 
 // Security headers with Helmet
 app.use(helmet({
+  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://js.stripe.com", "https://checkout.razorpay.com", "https://cdn.cashfree.com", "https://sdk.cashfree.com", "https://www.paypal.com", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://pagead2.googlesyndication.com", "https://www.instagram.com", "https://platform.instagram.com", "https://www.youtube.com", "https://s.ytimg.com"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://accounts.google.com", "https://apis.google.com", "https://translate.google.com", "https://translate.googleapis.com", "https://translate-pa.googleapis.com", "https://www.googletagmanager.com", "https://js.stripe.com", "https://checkout.razorpay.com", "https://cdn.cashfree.com", "https://sdk.cashfree.com", "https://www.paypal.com", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://pagead2.googlesyndication.com", "https://www.instagram.com", "https://platform.instagram.com", "https://www.youtube.com", "https://s.ytimg.com"],
       scriptSrcAttr: ["'unsafe-inline'"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://accounts.google.com", "https://translate.googleapis.com", "https://www.gstatic.com", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
       styleSrcAttr: ["'unsafe-inline'"],
       fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com"],
       imgSrc: ["'self'", "data:", "https:", "blob:"],
       mediaSrc: ["'self'", "https:", "data:", "blob:"],
       connectSrc: ["'self'", "https:", "wss:", "blob:"],
-      frameSrc: ["'self'", "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://open.spotify.com", "https://www.instagram.com", "https://instagram.com", "https://checkout.razorpay.com", "https://www.paypal.com", "https://sandbox.cashfree.com", "https://api.cashfree.com", "https://payments.cashfree.com", "https://sdk.cashfree.com"],
+      frameSrc: ["'self'", "https://accounts.google.com", "https://translate.google.com", "https://translate.googleapis.com", "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://open.spotify.com", "https://www.instagram.com", "https://instagram.com", "https://checkout.razorpay.com", "https://www.paypal.com", "https://sandbox.cashfree.com", "https://api.cashfree.com", "https://payments.cashfree.com", "https://sdk.cashfree.com"],
       objectSrc: ["'none'"],
       upgradeInsecureRequests: []
     }
@@ -372,13 +311,13 @@ app.get(['/health', '/api/health'], (req, res) => {
 
 
 // Save shared config + HTML
-app.post('/api/config', async (req, res) => {
+app.post('/api/config', auth.optionalAuthMiddleware, async (req, res) => {
   try {
     const { html, config, isPremium, websiteId } = req.body;
     const rawId = websiteId || req.body.id || Math.random().toString(36).substring(2, 12);
     const id = String(rawId).replace(/[^a-z0-9]/gi, '') || Math.random().toString(36).substring(2, 12);
 
-    // Validate photo limits on server: max 9 photos across interactive features
+    // Validate photo limits on server: max 20 photos across interactive features
     if (config && config.customData && typeof config.customData === 'object') {
       let totalPhotos = 0;
       const photoFeatures = ["memoryTimeline", "scratchReveal", "giftBoxOpen", "floatingPolaroids", "imageExplosion", "instantCamera"];
@@ -387,8 +326,8 @@ app.post('/api/config', async (req, res) => {
           totalPhotos += featVal.images.length;
         }
       }
-      if (totalPhotos > 9) {
-        return res.status(400).json({ error: 'Photo limit exceeded. You can use only up to 9 photos.' });
+      if (totalPhotos > 20) {
+        return res.status(400).json({ error: 'Photo limit exceeded. You can use only up to 20 photos.' });
       }
     }
 
@@ -417,82 +356,84 @@ app.post('/api/config', async (req, res) => {
       });
     }
 
-    // High-speed payment & custom slug verification via parallel indexed lookups
+    // High-speed payment & custom slug verification via parallel indexed lookups (Cloudflare D1)
     let effectiveIsPremium = false;
     let existingSlugForResponse = null;
     let paidPlan = null;
     try {
-      const [crPayment, crSlug] = await Promise.all([
-        cockroach.getPaymentByWebsiteId(id).catch(() => null),
-        cockroach.getCustomSlug(id).catch(() => null)
+      const [d1Payment, d1Slug] = await Promise.all([
+        d1.getPaymentByWebsiteId(id).catch(() => null),
+        d1.getCustomSlugByWebsiteId(id).catch(() => null)
       ]);
-      if (crSlug && (crSlug.slug || crSlug.websiteId)) {
-        existingSlugForResponse = crSlug.slug || null;
+      if (d1Slug && (d1Slug.slug || d1Slug.websiteId)) {
+        existingSlugForResponse = d1Slug.slug || null;
       }
-      if (crPayment && (crPayment.status === 'PAID' || crPayment.status === 'COMPLETED')) {
+      if (d1Payment && (d1Payment.status === 'PAID' || d1Payment.status === 'COMPLETED')) {
         effectiveIsPremium = true;
-        paidPlan = (crPayment.plan || '').toLowerCase().trim();
-      } else if (crSlug) {
+        paidPlan = (d1Payment.plan || '').toLowerCase().trim();
+      } else if (d1Slug) {
         effectiveIsPremium = true;
-        paidPlan = (crSlug.plan || '').toLowerCase().trim();
-      } else if (mongoose.connection && mongoose.connection.readyState === 1) {
-        const paidCheck = await Payment.findOne({ websiteId: id, status: 'PAID' }).lean().catch(() => null);
-        if (paidCheck) {
-          effectiveIsPremium = true;
-          paidPlan = (paidCheck.plan || '').toLowerCase().trim();
-        }
+        paidPlan = (d1Slug.plan || '').toLowerCase().trim();
       }
     } catch (e) { }
 
     // Verify Creator Edit PIN Authorization if website already exists
     let existingRecord = null;
     try {
-      existingRecord = await cockroach.getRecord(id);
+      existingRecord = await d1.getRecord(id);
     } catch (_) {}
     if (!existingRecord) {
       try {
         existingRecord = await storage.readWebsiteConfig(id);
       } catch (_) {}
     }
-    if (!existingRecord && mongoose.connection && mongoose.connection.readyState === 1) {
-      try {
-        const mDoc = await Website.findOne({ id }).lean();
-        if (mDoc) existingRecord = mDoc.metadata || mDoc;
-      } catch (_) {}
-    }
 
     const existingMeta = existingRecord?.metadata || existingRecord;
     const existingPinHash = existingMeta?.editPinHash || existingRecord?.editPinHash || null;
+    const existingOwnerId = existingMeta?.ownerUserId || existingRecord?.ownerUserId || null;
+    const existingOwnerEmail = existingMeta?.ownerEmail || existingRecord?.ownerEmail || null;
     const incomingPin = req.headers['x-edit-pin'] || req.body.editPin || req.body.pin || null;
+    const isVerifiedOwner = !!(req.authUser && existingOwnerId && existingOwnerId === req.authUser.id);
 
     let finalPinHash = null;
+    let resolvedOwnerId = existingOwnerId || req.authUser?.id || null;
+    let resolvedOwnerEmail = existingOwnerEmail || req.authUser?.email || null;
 
-    if (existingPinHash) {
-      // Existing website IS protected by a PIN
-      if (!incomingPin || !verifyEditPin(incomingPin, existingPinHash)) {
-        console.warn(`[Server] Unauthorized /api/config attempt for ${id}: Missing or incorrect Edit PIN.`);
+    if (existingRecord && (existingPinHash || existingOwnerId)) {
+      const pinMatches = !!(existingPinHash && incomingPin && verifyEditPin(incomingPin, existingPinHash));
+      if (!isVerifiedOwner && !pinMatches) {
+        console.warn(`[Server] Unauthorized /api/config attempt for ${id}: Missing or incorrect Edit PIN / Owner Session.`);
         return res.status(403).json({
-          error: 'Unauthorized: This website is protected by an Edit PIN. Please enter the correct PIN to make changes.',
+          error: existingOwnerId && !existingPinHash
+            ? 'Unauthorized: Sign in with the owner Google account to edit this website.'
+            : 'Unauthorized: This website is protected by an Edit PIN. Please enter the correct PIN or sign in as owner.',
           code: 'PIN_REQUIRED'
         });
       }
-      // PIN matches! Check if creator wants to update PIN
-      const newPin = req.body.newEditPin || req.body.newPin;
+      if (pinMatches && req.authUser && !existingOwnerId) {
+        resolvedOwnerId = req.authUser.id;
+        resolvedOwnerEmail = req.authUser.email;
+      }
+      const newPin = req.body.newEditPin || req.body.newPin || (!existingPinHash ? incomingPin : null);
       if (newPin && /^\d{4,6}$/.test(String(newPin).trim())) {
         finalPinHash = hashEditPin(newPin);
       } else {
         finalPinHash = existingPinHash;
       }
     } else {
-      // New website OR existing website without PIN - Creator PIN is mandatory
-      if (!incomingPin || !/^\d{4,6}$/.test(String(incomingPin).trim())) {
+      // New website OR legacy website without PIN/Owner
+      if (incomingPin && /^\d{4,6}$/.test(String(incomingPin).trim())) {
+        finalPinHash = hashEditPin(incomingPin);
+      } else if (req.authUser) {
+        // Signed-in Google owners can publish without a mandatory PIN (PIN remains optional backup)
+        finalPinHash = null;
+      } else {
         console.warn(`[Server] Rejected /api/config for ${id}: Missing or invalid mandatory Edit PIN.`);
         return res.status(400).json({
-          error: 'Creator Edit PIN is required (must be 4–6 numeric digits).',
+          error: 'Creator Edit PIN is required (must be 4–6 numeric digits) or sign in with Google.',
           code: 'PIN_REQUIRED'
         });
       }
-      finalPinHash = hashEditPin(incomingPin);
     }
 
     const isExplicitDraftForUpgrade = (req.body.isPremium === false || req.body.paymentStatus === 'pending_payment' || req.body.isUpgradeDraft === true);
@@ -538,6 +479,8 @@ app.post('/api/config', async (req, res) => {
       plan: resolvedPlan || (effectiveIsPremium ? 'pro' : null),
       createdAt: existingMeta?.createdAt || new Date().toISOString(),
       creatorGeo,
+      ownerUserId: resolvedOwnerId,
+      ownerEmail: resolvedOwnerEmail,
       editPinHash: finalPinHash,
       hasEditPin: !!finalPinHash
     };
@@ -545,45 +488,30 @@ app.post('/api/config', async (req, res) => {
     const dataObj = { html, config, metadata };
     const dataBuffer = Buffer.from(JSON.stringify(dataObj), 'utf8');
 
-    // 1 & 2. Save CockroachDB record and Supabase Storage JSON in PARALLEL for maximum speed
+    // 1 & 2. Save Cloudflare D1 record and Cloudflare R2 JSON in PARALLEL for maximum speed
     await Promise.all([
-      cockroach.saveRecord(id, metadata, effectiveIsPremium).catch(crErr => {
-        console.warn('[Server] CockroachDB save warning:', crErr.message);
+      d1.saveRecord(id, metadata, effectiveIsPremium).catch(d1Err => {
+        console.warn('[Server] Cloudflare D1 save warning:', d1Err.message);
       }),
       storage.uploadMedia(dataBuffer, `${id}.json`, 'application/json', effectiveIsPremium).catch(uploadErr => {
-        console.warn('[Server] Supabase storage upload warning:', uploadErr?.message || uploadErr);
+        console.warn('[Server] Cloudflare R2 upload warning:', uploadErr?.message || uploadErr);
       })
     ]);
 
-    // 3. Fast background operations (swallows errors without blocking client response)
+    // 3. Fast background counter updates (swallows errors without blocking client response)
     (async () => {
       try {
-        if (mongoose.connection && mongoose.connection.readyState === 1) {
-          await Website.findOneAndUpdate(
-            { id },
-            {
-              $set: {
-                id,
-                recipientName: metadata.recipientName,
-                eventType: metadata.eventType,
-                templateName: metadata.templateName,
-                metadata: dataObj
-              }
-            },
-            { upsert: true, returnDocument: 'after', strict: false }
-          ).catch(() => { });
-        }
         await analytics.incrementPersistentCounter('website_created', effectiveIsPremium).catch(() => {});
         await analytics.registerWebsite(req, metadata).catch(() => {});
-        analytics.trackEvent(req, { type: 'website_created', details: { id, eventType: metadata.eventType } });
-      } catch (bgErr) {}
+      } catch (_) {}
     })();
 
     // Return response immediately without waiting for background telemetry
     res.json({
       id,
       slug: existingSlugForResponse || undefined,
-      hasEditPin: !!finalPinHash
+      hasEditPin: !!finalPinHash,
+      isOwner: !!(req.authUser && resolvedOwnerId && resolvedOwnerId === req.authUser.id)
     });
   } catch (err) {
     console.error('Error saving config:', err);
@@ -591,23 +519,17 @@ app.post('/api/config', async (req, res) => {
   }
 });
 
-// Verify Creator Edit PIN Endpoint
-app.post('/api/verify-pin/:id', async (req, res) => {
+// Verify Creator Edit PIN Endpoint (supports verified Google Owner bypass)
+app.post('/api/verify-pin/:id', auth.optionalAuthMiddleware, async (req, res) => {
   try {
     const rawId = req.params.id;
     const safeId = String(rawId || '').replace(/[^a-z0-9]/gi, '');
     if (!safeId) return res.status(400).json({ valid: false, error: 'Invalid website ID' });
 
     let existing = null;
-    try { existing = await cockroach.getRecord(safeId); } catch (_) {}
+    try { existing = await d1.getRecord(safeId); } catch (_) {}
     if (!existing) {
       try { existing = await storage.readWebsiteConfig(safeId); } catch (_) {}
-    }
-    if (!existing && mongoose.connection && mongoose.connection.readyState === 1) {
-      try {
-        const mDoc = await Website.findOne({ id: safeId }).lean();
-        if (mDoc) existing = mDoc.metadata || mDoc;
-      } catch (_) {}
     }
 
     if (!existing) {
@@ -616,9 +538,16 @@ app.post('/api/verify-pin/:id', async (req, res) => {
 
     const meta = existing.metadata || existing;
     const storedHash = meta.editPinHash || existing.editPinHash || null;
+    const ownerUserId = existing.ownerUserId || meta.ownerUserId || null;
+
+    if (req.authUser && ownerUserId && ownerUserId === req.authUser.id) {
+      return res.json({ valid: true, ownerBypass: true, hasEditPin: !!storedHash });
+    }
 
     if (!storedHash) {
-      // Legacy unprotected website
+      if (ownerUserId) {
+        return res.status(403).json({ valid: false, hasEditPin: false, ownerProtected: true, error: 'Please sign in with the Google account that owns this website.' });
+      }
       return res.json({ valid: true, hasEditPin: false, message: 'Website is not PIN-protected' });
     }
 
@@ -639,45 +568,36 @@ app.post('/api/verify-pin/:id', async (req, res) => {
   }
 });
 
-// Server-Side Payment Verification Helper (fast targeted lookups, no full-table scans)
+// Server-Side Payment Verification Helper (Cloudflare D1 + R2)
 async function verifyWebsitePaymentStatus(id) {
   if (!id) return false;
   const safeId = String(id).replace(/[^a-z0-9]/gi, '');
   if (!safeId) return false;
 
-  // 1. Check CockroachDB Payments table (targeted indexed query by websiteId)
+  // 1. Check Cloudflare D1 Payments table
   try {
-    const crPayment = await cockroach.getPaymentByWebsiteId(safeId);
-    if (crPayment) return true;
+    const d1Payment = await d1.getPaymentByWebsiteId(safeId);
+    if (d1Payment) return true;
   } catch (e) { }
 
-  // 2. Check CockroachDB Record (isPremium flag)
+  // 2. Check Cloudflare D1 Record (isPremium flag)
   try {
-    const crRecord = await cockroach.getRecord(safeId);
-    if (crRecord && (crRecord.isPremium || crRecord.is_premium)) {
+    const d1Record = await d1.getRecord(safeId);
+    if (d1Record && (d1Record.isPremium || d1Record.is_premium)) {
       return true;
     }
   } catch (e) { }
 
-  // 3. Check CockroachDB Custom Slugs by websiteId (reverse lookup)
+  // 3. Check Cloudflare D1 Custom Slugs by websiteId
   try {
-    const crSlug = await cockroach.getCustomSlugByWebsiteId(safeId);
-    if (crSlug) return true;
+    const d1Slug = await d1.getCustomSlugByWebsiteId(safeId);
+    if (d1Slug) return true;
   } catch (e) { }
 
-  // 4. Check MongoDB Payments collection
+  // 4. Check Cloudflare R2 JSON payload metadata
   try {
-    const mongoReady = await ensureMongoConnected();
-    if (mongoReady) {
-      const paidCheck = await Payment.findOne({ websiteId: safeId, status: 'PAID' }).lean();
-      if (paidCheck) return true;
-    }
-  } catch (e) { }
-
-  // 5. Check Supabase JSON payload metadata
-  try {
-    const sbConfig = await storage.readWebsiteConfig(safeId);
-    if (sbConfig && (sbConfig.isPremium || (sbConfig.metadata && sbConfig.metadata.isPremium))) {
+    const r2Config = await storage.readWebsiteConfig(safeId);
+    if (r2Config && (r2Config.isPremium || (r2Config.metadata && r2Config.metadata.isPremium))) {
       return true;
     }
   } catch (e) { }
@@ -706,8 +626,8 @@ app.get('/api/config/:id', async (req, res) => {
     let hasConfirmedPayment = false;
     try {
       const [slugRecord, paymentRecord] = await Promise.all([
-        cockroach.getCustomSlugByWebsiteId(safeName).catch(() => null),
-        cockroach.getPaymentByWebsiteId(safeName).catch(() => null)
+        d1.getCustomSlugByWebsiteId(safeName).catch(() => null),
+        d1.getPaymentByWebsiteId(safeName).catch(() => null)
       ]);
       if (slugRecord && slugRecord.slug) existingSlug = slugRecord.slug;
       if (paymentRecord && (paymentRecord.status === 'PAID' || paymentRecord.status === 'COMPLETED')) {
@@ -716,94 +636,52 @@ app.get('/api/config/:id', async (req, res) => {
       }
     } catch (lookupErr) { }
 
-    if (!hasConfirmedPayment) {
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          const mPay = await Payment.findOne({ websiteId: safeName, status: { $in: ['PAID', 'COMPLETED'] } }).lean();
-          if (mPay) {
-            paidPlan = (mPay.plan || '').toLowerCase().trim();
-            hasConfirmedPayment = true;
-          }
-        }
-      } catch (mErr) { }
-    }
-
-    // 1. Fetch full JSON payload from Supabase Storage (Single Source of Truth)
-    let sbConfig = null;
+    // 1. Fetch full JSON payload from Cloudflare R2 Storage (Single Source of Truth)
+    let r2Config = null;
     try {
-      sbConfig = await storage.readWebsiteConfig(safeName);
-    } catch (sbErr) {
-      console.warn('[Server] Supabase config fetch warning:', sbErr.message);
+      r2Config = await storage.readWebsiteConfig(safeName);
+    } catch (r2Err) {
+      console.warn('[Server] R2 config fetch warning:', r2Err.message);
     }
 
-    if (sbConfig && sbConfig.html) {
-      const isPending = (sbConfig.paymentStatus === 'pending_payment' || sbConfig.metadata?.paymentStatus === 'pending_payment');
-      const isActualPaid = hasConfirmedPayment || (!!sbConfig.isPremium && !isPending);
+    if (r2Config && r2Config.html) {
+      const isPending = (r2Config.paymentStatus === 'pending_payment' || r2Config.metadata?.paymentStatus === 'pending_payment');
+      const isActualPaid = hasConfirmedPayment || (!!r2Config.isPremium && !isPending);
 
-      sbConfig.isPremium = isActualPaid;
-      sbConfig.paymentStatus = isActualPaid ? 'paid' : 'pending_payment';
-      if (existingSlug) sbConfig.slug = existingSlug;
-      sbConfig.plan = isActualPaid ? (paidPlan || sbConfig.plan || sbConfig.metadata?.plan || 'pro') : null;
-      if (typeof sbConfig.metadata === 'object' && sbConfig.metadata !== null) {
-        sbConfig.metadata.isPremium = isActualPaid;
-        sbConfig.metadata.paymentStatus = isActualPaid ? 'paid' : 'pending_payment';
-        if (existingSlug) sbConfig.metadata.slug = existingSlug;
-        sbConfig.metadata.plan = isActualPaid ? (paidPlan || sbConfig.metadata.plan || 'pro') : null;
+      r2Config.isPremium = isActualPaid;
+      r2Config.paymentStatus = isActualPaid ? 'paid' : 'pending_payment';
+      if (existingSlug) r2Config.slug = existingSlug;
+      r2Config.plan = isActualPaid ? (paidPlan || r2Config.plan || r2Config.metadata?.plan || 'pro') : null;
+      if (typeof r2Config.metadata === 'object' && r2Config.metadata !== null) {
+        r2Config.metadata.isPremium = isActualPaid;
+        r2Config.metadata.paymentStatus = isActualPaid ? 'paid' : 'pending_payment';
+        if (existingSlug) r2Config.metadata.slug = existingSlug;
+        r2Config.metadata.plan = isActualPaid ? (paidPlan || r2Config.metadata.plan || 'pro') : null;
       }
-      return res.json(sanitizeConfigResponse(sbConfig));
+      if (req.query.pv === '1') {
+        d1.incrementWebsiteView(safeName).catch(() => {});
+      }
+      return res.json(sanitizeConfigResponse(r2Config));
     }
 
-    // 2. Check CockroachDB Primary DB
-    let crRecord = null;
+    // 2. Fallback to Cloudflare D1 Record metadata
+    let d1Record = null;
     try {
-      crRecord = await cockroach.getRecord(safeName);
-    } catch (crErr) { }
+      d1Record = await d1.getRecord(safeName);
+    } catch (_) { }
 
-    if (crRecord && crRecord.metadata && crRecord.metadata.html) {
-      const resObj = Object.assign({}, crRecord.metadata);
+    if (d1Record && d1Record.metadata && d1Record.metadata.html) {
+      const resObj = Object.assign({}, d1Record.metadata);
       const isPending = (resObj.paymentStatus === 'pending_payment');
-      const isActualPaid = hasConfirmedPayment || (!!crRecord.is_premium && !isPending);
+      const isActualPaid = hasConfirmedPayment || (!!d1Record.is_premium && !isPending);
       resObj.isPremium = isActualPaid;
       resObj.paymentStatus = isActualPaid ? 'paid' : 'pending_payment';
       if (existingSlug) resObj.slug = existingSlug;
       resObj.plan = isActualPaid ? (paidPlan || resObj.plan || 'pro') : null;
+      if (req.query.pv === '1') {
+        d1.incrementWebsiteView(safeName).catch(() => {});
+      }
       return res.json(sanitizeConfigResponse(resObj));
-    }
-
-    // 3. Try fetching from MongoDB Website collection
-    try {
-      const mongoReady = await ensureMongoConnected();
-      if (mongoReady) {
-        const doc = await Website.findOne({ id: safeName }).lean();
-        if (doc && doc.metadata && doc.metadata.html) {
-          const resObj = Object.assign({}, doc.metadata);
-          const isPending = (resObj.paymentStatus === 'pending_payment' || doc.paymentStatus === 'pending_payment');
-          const isActualPaid = hasConfirmedPayment || (!!doc.isPremium && !isPending);
-          resObj.isPremium = isActualPaid;
-          resObj.paymentStatus = isActualPaid ? 'paid' : 'pending_payment';
-          if (existingSlug) resObj.slug = existingSlug;
-          resObj.plan = isActualPaid ? (paidPlan || resObj.plan || 'pro') : null;
-          return res.json(sanitizeConfigResponse(resObj));
-        }
-      }
-    } catch (dbErr) {
-      console.warn('[Server] DB config fetch warning:', dbErr.message);
-    }
-
-    // 4. Try Cloudinary fallback (legacy links)
-    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-    if (cloudName) {
-      const url = `https://res.cloudinary.com/${cloudName}/raw/upload/configs/${safeName}`;
-      const response = await fetch(url);
-      if (response.ok) {
-        const data = await response.text();
-        try {
-          const json = JSON.parse(data);
-          json.isPremium = hasConfirmedPayment || !!json.isPremium;
-          return res.json(sanitizeConfigResponse(json));
-        } catch (err) { }
-      }
     }
 
     return res.status(404).json({ error: 'Config not found' });
@@ -841,35 +719,15 @@ app.get('/api/resolve/:identifier', async (req, res) => {
     let websiteId = null;
     let customSlug = null;
 
-    // 1. Try resolving as custom slug first via CockroachDB
+    // 1. Try resolving as custom slug first via Cloudflare D1
     if (sanitizedSlug) {
       try {
-        const slugEntry = await cockroach.getCustomSlug(sanitizedSlug);
+        const slugEntry = await d1.getCustomSlug(sanitizedSlug);
         if (slugEntry && slugEntry.websiteId) {
           websiteId = slugEntry.websiteId;
           customSlug = slugEntry.slug;
         }
       } catch (e) { }
-
-      // Fallback: MongoDB CustomSlug collection or Paid Payment
-      if (!websiteId) {
-        try {
-          const mongoReady = await ensureMongoConnected();
-          if (mongoReady) {
-            const mEntry = await CustomSlug.findOne({ slug: sanitizedSlug }).lean();
-            if (mEntry && mEntry.websiteId) {
-              websiteId = mEntry.websiteId;
-              customSlug = mEntry.slug;
-            } else {
-              const paidP = await Payment.findOne({ slug: sanitizedSlug, status: 'PAID' }).lean();
-              if (paidP && paidP.websiteId) {
-                websiteId = paidP.websiteId;
-                customSlug = paidP.slug;
-              }
-            }
-          }
-        } catch (e) { }
-      }
     }
 
     // 2. If not found via slug, treat as direct website ID
@@ -884,85 +742,54 @@ app.get('/api/resolve/:identifier', async (req, res) => {
     // 3. Look up associated custom slug for this websiteId if not already resolved
     if (!customSlug) {
       try {
-        const slugRec = await cockroach.getCustomSlugByWebsiteId(websiteId);
+        const slugRec = await d1.getCustomSlugByWebsiteId(websiteId);
         if (slugRec && slugRec.slug) customSlug = slugRec.slug;
       } catch (e) { }
-
-      if (!customSlug) {
-        try {
-          const mongoReady = await ensureMongoConnected();
-          if (mongoReady) {
-            const mSlug = await CustomSlug.findOne({ websiteId }).lean();
-            if (mSlug && mSlug.slug) customSlug = mSlug.slug;
-          }
-        } catch (e) { }
-      }
     }
 
-    // 4. Fetch website config and metadata across Supabase Storage, CockroachDB, and MongoDB
-    let sbConfig = null;
-    let crRecord = null;
-    let mongoDoc = null;
+    // 4. Fetch website config and metadata across Cloudflare R2 and Cloudflare D1
+    let r2Config = null;
+    let d1Record = null;
     let metadata = null;
     let features = [];
     let isPremium = false;
 
-    // A. Supabase Storage (Primary store for rich website JSON config)
+    // A. Cloudflare R2 Storage (Primary store for rich website JSON config)
     try {
-      sbConfig = await storage.readWebsiteConfig(websiteId);
-      if (sbConfig) {
-        metadata = sbConfig.metadata || {};
-        isPremium = !!sbConfig.isPremium;
-        if (sbConfig.config) {
-          if (Array.isArray(sbConfig.config.activeFeatures)) {
-            features = sbConfig.config.activeFeatures
+      r2Config = await storage.readWebsiteConfig(websiteId);
+      if (r2Config) {
+        metadata = r2Config.metadata || {};
+        isPremium = !!r2Config.isPremium;
+        if (r2Config.config) {
+          if (Array.isArray(r2Config.config.activeFeatures)) {
+            features = r2Config.config.activeFeatures
               .filter(f => Array.isArray(f) ? f[1] : true)
               .map(f => Array.isArray(f) ? f[0] : f);
-          } else if (Array.isArray(sbConfig.config.features)) {
-            features = sbConfig.config.features;
+          } else if (Array.isArray(r2Config.config.features)) {
+            features = r2Config.config.features;
           }
         }
       }
     } catch (e) { }
 
-    // B. CockroachDB Primary Records
+    // B. Cloudflare D1 Primary Records
     try {
-      crRecord = await cockroach.getRecord(websiteId);
-      if (crRecord) {
-        const parsedCrMeta = typeof crRecord.metadata === 'object' ? crRecord.metadata : (typeof crRecord.metadata === 'string' ? JSON.parse(crRecord.metadata) : {});
+      d1Record = await d1.getRecord(websiteId);
+      if (d1Record) {
+        const parsedMeta = typeof d1Record.metadata === 'object' ? d1Record.metadata : (typeof d1Record.metadata === 'string' ? JSON.parse(d1Record.metadata) : {});
         metadata = metadata || {};
-        metadata.recipientName = metadata.recipientName || parsedCrMeta.recipientName || crRecord.recipient_name;
-        metadata.eventType = metadata.eventType || parsedCrMeta.eventType || crRecord.event_type;
-        metadata.templateName = metadata.templateName || parsedCrMeta.templateName || crRecord.template_name;
-        if (parsedCrMeta.features && Array.isArray(parsedCrMeta.features) && !features.length) {
-          features = parsedCrMeta.features;
+        metadata.recipientName = metadata.recipientName || parsedMeta.recipientName || d1Record.recipient_name;
+        metadata.eventType = metadata.eventType || parsedMeta.eventType || d1Record.event_type;
+        metadata.templateName = metadata.templateName || parsedMeta.templateName || d1Record.template_name;
+        if (parsedMeta.features && Array.isArray(parsedMeta.features) && !features.length) {
+          features = parsedMeta.features;
         }
-        isPremium = isPremium || !!crRecord.is_premium;
+        isPremium = isPremium || !!d1Record.is_premium;
       }
     } catch (e) { }
-
-    // C. MongoDB Website document fallback
-    if (!metadata || !metadata.recipientName) {
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          mongoDoc = await Website.findOne({ id: websiteId }).lean();
-          if (mongoDoc) {
-            const mMeta = mongoDoc.metadata?.metadata || mongoDoc.metadata || {};
-            metadata = metadata || {};
-            metadata.recipientName = metadata.recipientName || mongoDoc.recipientName || mMeta.recipientName;
-            metadata.eventType = metadata.eventType || mongoDoc.eventType || mMeta.eventType;
-            metadata.templateName = metadata.templateName || mongoDoc.templateName || mMeta.templateName;
-            if (mMeta.features && Array.isArray(mMeta.features) && !features.length) {
-              features = mMeta.features;
-            }
-          }
-        }
-      } catch (e) { }
-    }
 
     // Verify website existence
-    const exists = !!(sbConfig || crRecord || mongoDoc);
+    const exists = !!(r2Config || d1Record);
     if (!exists && !features.length) {
       const verified = await verifyWebsitePaymentStatus(websiteId);
       if (!verified) {
@@ -971,9 +798,9 @@ app.get('/api/resolve/:identifier', async (req, res) => {
     }
 
     // Extract consolidated values
-    const recipientName = metadata?.recipientName || metadata?.name || sbConfig?.config?.userName || sbConfig?.config?.recipientName || sbConfig?.config?.name || 'Special Person';
-    const eventType = metadata?.eventType || metadata?.category || sbConfig?.config?.eventType || sbConfig?.config?.category || 'wishing';
-    const resolvedTemplateName = metadata?.templateName || metadata?.template || sbConfig?.config?.templateName || sbConfig?.config?.template || (eventType ? `${eventType}1` : 'birthday1');
+    const recipientName = metadata?.recipientName || metadata?.name || r2Config?.config?.userName || r2Config?.config?.recipientName || r2Config?.config?.name || 'Special Person';
+    const eventType = metadata?.eventType || metadata?.category || r2Config?.config?.eventType || r2Config?.config?.category || 'wishing';
+    const resolvedTemplateName = metadata?.templateName || metadata?.template || r2Config?.config?.templateName || r2Config?.config?.template || (eventType ? `${eventType}1` : 'birthday1');
     const templateQuery = resolvedTemplateName ? `&template=${encodeURIComponent(resolvedTemplateName)}` : '';
 
     const host = req.get('host') || 'thegreeter.in';
@@ -982,39 +809,26 @@ app.get('/api/resolve/:identifier', async (req, res) => {
 
     const hasEditPin = !!(
       metadata?.editPinHash ||
-      sbConfig?.metadata?.editPinHash ||
-      sbConfig?.editPinHash ||
-      crRecord?.metadata?.editPinHash ||
+      r2Config?.metadata?.editPinHash ||
+      r2Config?.editPinHash ||
+      d1Record?.metadata?.editPinHash ||
       metadata?.hasEditPin ||
-      sbConfig?.hasEditPin
+      r2Config?.hasEditPin
     );
 
     let paidPlan = null;
     let isPaymentConfirmed = false;
     try {
-      const paymentRec = await cockroach.getPaymentByWebsiteId(websiteId).catch(() => null);
+      const paymentRec = await d1.getPaymentByWebsiteId(websiteId).catch(() => null);
       if (paymentRec && (paymentRec.status === 'PAID' || paymentRec.status === 'COMPLETED')) {
         paidPlan = (paymentRec.plan || '').toLowerCase().trim();
         isPaymentConfirmed = true;
       }
     } catch (pe) { }
 
-    if (!isPaymentConfirmed) {
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          const paidP = await Payment.findOne({ websiteId, status: { $in: ['PAID', 'COMPLETED'] } }).lean();
-          if (paidP) {
-            paidPlan = (paidP.plan || '').toLowerCase().trim();
-            isPaymentConfirmed = true;
-          }
-        }
-      } catch (me) {}
-    }
-
-    const isPending = (metadata?.paymentStatus === 'pending_payment' || sbConfig?.paymentStatus === 'pending_payment' || sbConfig?.metadata?.paymentStatus === 'pending_payment');
+    const isPending = (metadata?.paymentStatus === 'pending_payment' || r2Config?.paymentStatus === 'pending_payment' || r2Config?.metadata?.paymentStatus === 'pending_payment');
     const finalIsPremium = isPaymentConfirmed || (!!isPremium && !isPending);
-    const finalPlan = isPaymentConfirmed ? paidPlan : (finalIsPremium ? (paidPlan || metadata?.plan || sbConfig?.plan || 'pro') : null);
+    const finalPlan = isPaymentConfirmed ? paidPlan : (finalIsPremium ? (paidPlan || metadata?.plan || r2Config?.plan || 'pro') : null);
 
     res.set('Cache-Control', 'public, max-age=60, s-maxage=300');
     return res.json({
@@ -1029,7 +843,7 @@ app.get('/api/resolve/:identifier', async (req, res) => {
       plan: finalPlan,
       paymentStatus: finalIsPremium ? 'paid' : 'pending_payment',
       hasEditPin,
-      createdAt: metadata?.createdAt || crRecord?.created_at || null,
+      createdAt: metadata?.createdAt || d1Record?.created_at || null,
       shareUrl: customSlug ? `${baseUrl}/${customSlug}` : `${baseUrl}/generated/customize.html?view=${websiteId}&_v=c`,
       editUrl: `/generated/customize.html?restore=${encodeURIComponent(websiteId)}${templateQuery}&fresh=1&src=edit&t=${Date.now()}`
     });
@@ -1194,26 +1008,12 @@ app.post('/api/feedback', async (req, res) => {
       return res.status(400).json({ error: 'Responses are required' });
     }
 
-    // Save feedback to CockroachDB Primary DB
-    await cockroach.saveFeedback({
+    // Save feedback to Cloudflare D1 Primary DB
+    await d1.saveFeedback({
       websiteId,
       responses,
       ip: req.ip
     });
-
-    // Optional non-blocking MongoDB write attempt
-    try {
-      const mongoReady = await ensureMongoConnected();
-      if (mongoReady) {
-        const feedback = new Feedback({
-          websiteId,
-          responses,
-          ip: req.ip,
-          geo: {}
-        });
-        await feedback.save().catch(() => { });
-      }
-    } catch (e) { }
 
     res.json({ success: true, message: 'Feedback submitted successfully' });
   } catch (err) {
@@ -1250,24 +1050,16 @@ app.post('/api/custom-url', async (req, res) => {
       return res.status(400).json({ error: 'This custom URL is reserved. Please choose another.' });
     }
 
-    // Save to CockroachDB Primary DB
-    const crExisting = await cockroach.getCustomSlug(sanitized);
-    if (crExisting) {
-      if (crExisting.websiteId === websiteId) {
+    // Save to Cloudflare D1 Primary DB
+    const existingSlug = await d1.getCustomSlug(sanitized);
+    if (existingSlug) {
+      if (existingSlug.websiteId === websiteId) {
         return res.status(200).json({ success: true, message: 'Custom URL already claimed', slug: sanitized });
       }
       return res.status(409).json({ error: 'This custom URL is already taken. Try another one.' });
     }
 
-    await cockroach.saveCustomSlug(sanitized, websiteId);
-
-    // Mirror to MongoDB fallback
-    try {
-      const mongoReady = await ensureMongoConnected();
-      if (mongoReady) {
-        await CustomSlug.create({ slug: sanitized, websiteId }).catch(() => { });
-      }
-    } catch (e) { }
+    await d1.saveCustomSlug(sanitized, websiteId);
 
     return res.json({ success: true, message: 'Custom URL created successfully', slug: sanitized });
   } catch (err) {
@@ -1286,20 +1078,11 @@ app.get('/api/custom-url/check/:slug', async (req, res) => {
       return res.json({ available: false, reserved: true, message: 'This word is reserved' });
     }
 
-    // 1. Check CockroachDB Primary DB
-    const crExisting = await cockroach.getCustomSlug(sanitized);
-    if (crExisting) {
+    // Check Cloudflare D1 Primary DB
+    const existingSlug = await d1.getCustomSlug(sanitized);
+    if (existingSlug) {
       return res.json({ available: false, message: 'This custom URL is already taken' });
     }
-
-    // 2. Fallback to MongoDB
-    try {
-      const mongoReady = await ensureMongoConnected();
-      if (mongoReady) {
-        const existing = await CustomSlug.findOne({ slug: sanitized }).lean();
-        if (existing) return res.json({ available: false });
-      }
-    } catch (e) { }
 
     res.json({ available: true });
   } catch (err) {
@@ -1588,32 +1371,16 @@ async function capturePayPalOrder(paypalOrderId) {
 
 /**
  * Centralized Payment Finalizer
- * Activates custom slug, upgrades website to premium, and syncs CockroachDB and MongoDB
+ * Activates custom slug, upgrades website to premium, and persists in Cloudflare D1 & R2
  */
 async function finalizePaymentSuccess(orderIdOrPayPalId, paymentMethod = 'paypal', captureId = null, extraMeta = {}) {
   try {
     if (!orderIdOrPayPalId) return null;
 
-    // 1. Look up in CockroachDB primary DB
     let payment = null;
     try {
-      payment = await cockroach.getPaymentByOrderId(orderIdOrPayPalId);
+      payment = await d1.getPaymentByOrderId(orderIdOrPayPalId);
     } catch (e) { }
-
-    // 2. Look up in MongoDB fallback
-    if (!payment) {
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          payment = await Payment.findOne({
-            $or: [
-              { orderId: orderIdOrPayPalId },
-              { paypalOrderId: orderIdOrPayPalId }
-            ]
-          }).lean();
-        }
-      } catch (e) { }
-    }
 
     const resolvedOrderId = payment?.orderId || orderIdOrPayPalId;
     const websiteId = payment?.websiteId || extraMeta.websiteId || '';
@@ -1621,21 +1388,31 @@ async function finalizePaymentSuccess(orderIdOrPayPalId, paymentMethod = 'paypal
     const plan = payment?.plan || extraMeta.plan || 'starter';
     const planName = payment?.planName || extraMeta.planName || 'Starter (30+ Days)';
     const planDays = payment?.planDays || extraMeta.planDays || 30;
-    const amount = payment?.amount || extraMeta.amount || 0;
+    const amount = payment?.amount ?? extraMeta.amount ?? 0;
+    const originalAmount = payment?.originalAmount ?? payment?.metadata?.originalAmount ?? null;
+    const discountAmount = payment?.discountAmount ?? payment?.metadata?.discountAmount ?? null;
+    const offerCode = payment?.offerCode || payment?.metadata?.offerCode || null;
+    const userId = payment?.userId || payment?.metadata?.userId || null;
+    const customerEmail = payment?.metadata?.customerEmail || payment?.customerDetails?.customer_email || null;
     const currency = payment?.currency || extraMeta.currency || (paymentMethod === 'paypal' ? 'USD' : 'INR');
     const paypalOrderId = payment?.paypalOrderId || (payment?.metadata && payment.metadata.paypalOrderId) || (paymentMethod === 'paypal' && orderIdOrPayPalId.length === 17 ? orderIdOrPayPalId : null);
 
     console.log(`[Payment Finalizer] Finalizing order ${resolvedOrderId} (Method: ${paymentMethod}, Website: ${websiteId}, Slug: ${slug})`);
 
-    // 3. Update CockroachDB Primary DB
-    await cockroach.savePayment({
+    // 1. Update Cloudflare D1 Primary DB
+    await d1.savePayment({
       orderId: resolvedOrderId,
       websiteId,
+      userId: userId || undefined,
       slug,
       plan,
       planName,
       planDays,
       amount,
+      originalAmount,
+      discountAmount,
+      offerCode: offerCode || undefined,
+      customerEmail: customerEmail || undefined,
       currency,
       status: 'PAID',
       paymentMethod,
@@ -1644,15 +1421,21 @@ async function finalizePaymentSuccess(orderIdOrPayPalId, paymentMethod = 'paypal
       paidAt: new Date().toISOString()
     });
 
-    // 4. Reserve custom slug in CockroachDB
-    if (slug && websiteId) {
-      await cockroach.saveCustomSlug(slug, websiteId);
+    if (userId && (offerCode === 'WELCOME25' || offerCode === 'WELCOME20')) {
+      await dbMarkWelcomeOfferRedeemed(userId, resolvedOrderId).catch(() => { });
+    }
+    if (websiteId && userId) {
+      await dbLinkWebsiteToUser(websiteId, userId, customerEmail).catch(() => { });
     }
 
-    // 5. Upgrade website to PRO/Premium in CockroachDB, Supabase Storage & MongoDB
+    // 2. Reserve custom slug in Cloudflare D1
+    if (slug && websiteId) {
+      await d1.saveCustomSlug(slug, websiteId);
+    }
+
+    // 3. Upgrade website to PRO/Premium in Cloudflare D1 & Cloudflare R2 Storage
     if (websiteId) {
-      // CockroachDB upgrade
-      const record = await cockroach.getRecord(websiteId);
+      const record = await d1.getRecord(websiteId);
       if (record) {
         const updatedMeta = {
           ...(record.metadata || {}),
@@ -1664,10 +1447,10 @@ async function finalizePaymentSuccess(orderIdOrPayPalId, paymentMethod = 'paypal
           paymentStatus: 'paid',
           paidAt: new Date().toISOString()
         };
-        await cockroach.saveRecord(websiteId, updatedMeta, true);
+        await d1.saveRecord(websiteId, updatedMeta, true);
       }
 
-      // Supabase Storage: promote existing full configuration to premium storage
+      // Cloudflare R2 Storage: promote existing full configuration to premium prefix
       try {
         const existingConfig = await storage.readWebsiteConfig(websiteId);
         if (existingConfig) {
@@ -1683,50 +1466,12 @@ async function finalizePaymentSuccess(orderIdOrPayPalId, paymentMethod = 'paypal
           }
           const buf = Buffer.from(JSON.stringify(existingConfig), 'utf8');
           await storage.uploadMedia(buf, `${websiteId}.json`, 'application/json', true);
-          console.log(`[Payment Finalizer] Promoted website ${websiteId} to Supabase Premium storage (all features preserved)`);
+          console.log(`[Payment Finalizer] Promoted website ${websiteId} to R2 Premium storage (all features preserved)`);
         }
-      } catch (sbErr) {
-        console.warn('[Payment Finalizer] Supabase promote warning:', sbErr.message);
+      } catch (r2Err) {
+        console.warn('[Payment Finalizer] R2 promote warning:', r2Err.message);
       }
-
-      // MongoDB Website collection upgrade
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          await Website.findOneAndUpdate(
-            { id: websiteId },
-            { $set: { 'metadata.isPremium': true, 'metadata.paymentStatus': 'paid', 'metadata.plan': plan } }
-          ).catch(() => { });
-        }
-      } catch (mErr) { }
     }
-
-    // 6. Sync to MongoDB fallback
-    try {
-      const mongoReady = await ensureMongoConnected();
-      if (mongoReady) {
-        await Payment.findOneAndUpdate(
-          { $or: [{ orderId: resolvedOrderId }, { paypalOrderId: resolvedOrderId }] },
-          {
-            $set: {
-              status: 'PAID',
-              paidAt: new Date(),
-              paypalCaptureId: captureId || undefined,
-              ...(paypalOrderId ? { paypalOrderId } : {})
-            }
-          },
-          { upsert: false }
-        ).catch(() => { });
-
-        if (slug && websiteId) {
-          const { CustomSlug } = require('./models');
-          const existingSlug = await CustomSlug.findOne({ slug }).lean();
-          if (!existingSlug) {
-            await CustomSlug.create({ slug, websiteId }).catch(() => { });
-          }
-        }
-      }
-    } catch (e) { }
 
     return {
       orderId: resolvedOrderId,
@@ -1771,9 +1516,500 @@ function getPlanMeta(pType, isFreeClaim = false) {
   return { plan: norm || 'pro', planName: '30 Days', planDays: 30 };
 }
 
+// ============================================================
+// GOOGLE AUTH, USER ACCOUNTS, DRAFTS & WELCOME OFFER ROUTES
+// ============================================================
+
+function setAuthNoCache(res) {
+  res.set('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0');
+  res.set('Pragma', 'no-cache');
+}
+
+function getPlanDurationDays(planKey) {
+  const norm = String(planKey || '').toLowerCase().trim();
+  if (norm === 'starter') return 14;
+  if (norm === 'pro') return 30;
+  if (norm === 'pro_plus' || norm === 'proplus') return 100;
+  if (norm === 'forever' || norm === 'infinity' || norm === 'lifetime') return 99999;
+  return 30;
+}
+
+async function dbUpsertGoogleUser(profile) {
+  return await d1.upsertGoogleUser(profile).catch(() => null);
+}
+
+async function dbGetUserById(userId) {
+  if (!userId) return null;
+  return await d1.getUserById(userId).catch(() => null);
+}
+
+async function dbHasUserPaidOrders(userId) {
+  if (!userId) return false;
+  return await d1.hasUserPaidOrders(userId).catch(() => false);
+}
+
+async function dbMarkWelcomeOfferRedeemed(userId, orderId) {
+  if (!userId) return false;
+  return await d1.markWelcomeOfferRedeemed(userId, orderId).catch(() => false);
+}
+
+async function dbLinkWebsiteToUser(websiteId, userId, email) {
+  if (!websiteId || !userId) return false;
+  return await d1.linkWebsiteToUser(websiteId, userId, email).catch(() => false);
+}
+
+async function dbGetWebsitesByUser(userId, email) {
+  return await d1.getWebsitesByUser(userId, email).catch(() => []);
+}
+
+async function dbGetPaymentsByUser(userId) {
+  return await d1.getPaymentsByUser(userId).catch(() => []);
+}
+
+async function dbSaveUserDraft(draftObj) {
+  return await d1.saveUserDraft(draftObj).catch(() => null);
+}
+
+async function dbGetUserDrafts(userId) {
+  return await d1.getUserDrafts(userId).catch(() => []);
+}
+
+async function dbDeleteUserDraft(userId, draftKey) {
+  return await d1.deleteUserDraft(userId, draftKey).catch(() => false);
+}
+
+async function resolveUserOfferStatus(authUser) {
+  if (!authUser || !authUser.id) {
+    return { user: null, welcomeOffer: auth.computeWelcomeOfferStatus(null, false) };
+  }
+  const [user, hasPaid] = await Promise.all([
+    dbGetUserById(authUser.id),
+    dbHasUserPaidOrders(authUser.id)
+  ]);
+  if (!user) {
+    return { user: null, welcomeOffer: auth.computeWelcomeOfferStatus(null, false) };
+  }
+  return { user, welcomeOffer: auth.computeWelcomeOfferStatus(user, hasPaid) };
+}
+
+// Public Google Client ID endpoint
+app.get('/api/auth/config', (req, res) => {
+  setAuthNoCache(res);
+  const googleClientId = auth.getGoogleClientId();
+  res.json({
+    enabled: Boolean(googleClientId),
+    googleClientId: googleClientId || null
+  });
+});
+
+// GIS 1-Tap / Button ID token verification
+app.post('/api/auth/google', async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const { credential } = req.body || {};
+    const googleProfile = await auth.verifyGoogleIdToken(credential);
+    const upserted = await dbUpsertGoogleUser(googleProfile);
+    if (!upserted || !upserted.user) {
+      return res.status(500).json({ error: 'Failed to create user account in database.' });
+    }
+
+    const { user, isNewUser } = upserted;
+    auth.setSessionCookie(res, user, req);
+    const hasPaid = await dbHasUserPaidOrders(user.id);
+    const welcomeOffer = auth.computeWelcomeOfferStatus(user, hasPaid);
+
+    return res.json({
+      success: true,
+      isNewUser,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        avatarUrl: user.avatarUrl,
+        createdAt: user.createdAt
+      },
+      welcomeOffer
+    });
+  } catch (err) {
+    console.error('[Auth] Google token sign-in error:', err.message);
+    return res.status(401).json({ error: err.message || 'Google Sign-In failed.' });
+  }
+});
+
+// Server-side OAuth 2.0 Redirect Fallback initiator
+app.get('/api/auth/google', (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const returnTo = auth.sanitizeReturnTo(req.query.returnTo || '/dashboard');
+    const state = crypto.randomBytes(24).toString('hex');
+    const redirectUri = auth.resolveRedirectUri(req);
+    const authUrl = auth.buildGoogleAuthUrl({ redirectUri, state });
+    auth.setOAuthStateCookies(res, state, returnTo, req);
+    return res.redirect(authUrl);
+  } catch (err) {
+    console.error('[Auth] OAuth redirect init error:', err.message);
+    return res.redirect(`/dashboard?authError=${encodeURIComponent(err.message || 'Google login not configured')}`);
+  }
+});
+
+// Server-side OAuth 2.0 Callback
+app.get('/api/auth/google/callback', async (req, res) => {
+  setAuthNoCache(res);
+  const cookies = auth.parseCookies(req);
+  const expectedState = cookies[auth.OAUTH_STATE_COOKIE_NAME];
+  const returnTo = auth.sanitizeReturnTo(cookies[auth.OAUTH_RETURN_COOKIE_NAME] || '/dashboard');
+  auth.clearOAuthStateCookies(res, req);
+
+  if (req.query.error) {
+    return res.redirect(`${returnTo}${returnTo.includes('?') ? '&' : '?'}authError=${encodeURIComponent(String(req.query.error))}`);
+  }
+
+  const { code, state } = req.query;
+  if (!code || !state || !expectedState || state !== expectedState) {
+    return res.redirect(`${returnTo}${returnTo.includes('?') ? '&' : '?'}authError=invalid_oauth_state`);
+  }
+
+  try {
+    const redirectUri = auth.resolveRedirectUri(req);
+    const googleProfile = await auth.exchangeGoogleAuthCode({ code: String(code), redirectUri });
+    const upserted = await dbUpsertGoogleUser(googleProfile);
+    if (!upserted || !upserted.user) {
+      return res.redirect(`${returnTo}${returnTo.includes('?') ? '&' : '?'}authError=account_save_failed`);
+    }
+
+    auth.setSessionCookie(res, upserted.user, req);
+    const sep = returnTo.includes('?') ? '&' : '?';
+    const suffix = upserted.isNewUser ? `${sep}welcome=1` : '';
+    return res.redirect(`${returnTo}${suffix}`);
+  } catch (err) {
+    console.error('[Auth] Google callback error:', err.message);
+    return res.redirect(`${returnTo}${returnTo.includes('?') ? '&' : '?'}authError=${encodeURIComponent('google_auth_failed')}`);
+  }
+});
+
+// Current authenticated user + Welcome Offer status
+app.get('/api/auth/me', auth.optionalAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    if (!req.authUser) {
+      return res.json({ authenticated: false, user: null, welcomeOffer: auth.computeWelcomeOfferStatus(null, false) });
+    }
+    const { user, welcomeOffer } = await resolveUserOfferStatus(req.authUser);
+    if (!user) {
+      auth.clearSessionCookie(res, req);
+      return res.json({ authenticated: false, user: null, welcomeOffer: auth.computeWelcomeOfferStatus(null, false) });
+    }
+    return res.json({
+      authenticated: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        avatarUrl: user.avatarUrl,
+        createdAt: user.createdAt
+      },
+      welcomeOffer
+    });
+  } catch (err) {
+    console.error('[Auth] /api/auth/me error:', err.message);
+    return res.json({ authenticated: false, user: null, welcomeOffer: auth.computeWelcomeOfferStatus(null, false) });
+  }
+});
+
+// Sign Out
+app.post('/api/auth/logout', (req, res) => {
+  setAuthNoCache(res);
+  auth.clearSessionCookie(res, req);
+  res.json({ success: true });
+});
+
+// Private uncached owner verification for editor (never varies public /api/config/:id)
+app.get('/api/account/website-access/:id', auth.optionalAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const safeId = String(req.params.id || '').replace(/[^a-z0-9]/gi, '');
+    if (!safeId) return res.status(400).json({ isOwner: false, hasOwner: false });
+
+    let rec = await d1.getRecord(safeId).catch(() => null);
+    if (!rec) rec = await storage.readWebsiteConfig(safeId).catch(() => null);
+
+    const meta = rec?.metadata || rec || {};
+    const ownerUserId = rec?.ownerUserId || meta?.ownerUserId || null;
+    const isOwner = Boolean(req.authUser && ownerUserId && ownerUserId === req.authUser.id);
+    return res.json({ isOwner, hasOwner: Boolean(ownerUserId) });
+  } catch (err) {
+    return res.json({ isOwner: false, hasOwner: false });
+  }
+});
+
+// Full Account Dashboard payload
+app.get('/api/account/dashboard', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const [{ user, welcomeOffer }, websites, drafts, payments] = await Promise.all([
+      resolveUserOfferStatus(req.authUser),
+      dbGetWebsitesByUser(req.authUser.id, req.authUser.email),
+      dbGetUserDrafts(req.authUser.id),
+      dbGetPaymentsByUser(req.authUser.id)
+    ]);
+
+    if (!user) {
+      return res.status(401).json({ error: 'User account not found', code: 'AUTH_REQUIRED' });
+    }
+
+    const siteOrigin = auth.resolveRequestOrigin(req);
+    const enrichedWebsites = (websites || []).map(w => {
+      const days = w.planDays || getPlanDurationDays(w.plan);
+      const planLower = String(w.plan || '').toLowerCase().trim();
+      const planNameLower = String(w.planName || '').toLowerCase().trim();
+      const isLifetime = ['forever', 'infinity', 'lifetime'].includes(planLower) ||
+        ['forever', 'infinity', 'lifetime'].includes(planNameLower) ||
+        days >= 9000;
+      const baseDate = w.paidAt || w.createdAt;
+      let expiresAt = null;
+      let daysRemaining = null;
+      let isExpired = false;
+      if (w.isPremium && !isLifetime && baseDate) {
+        const expMs = new Date(baseDate).getTime() + days * 24 * 60 * 60 * 1000;
+        expiresAt = new Date(expMs).toISOString();
+        daysRemaining = Math.max(0, Math.ceil((expMs - Date.now()) / (24 * 60 * 60 * 1000)));
+        isExpired = expMs < Date.now();
+      }
+      const tplQuery = w.templateName ? `&template=${encodeURIComponent(w.templateName)}` : '';
+      return {
+        ...w,
+        isLifetime,
+        expiresAt,
+        daysRemaining,
+        isExpired,
+        shareUrl: w.slug ? `${siteOrigin}/${w.slug}` : `${siteOrigin}/generated/customize.html?view=${encodeURIComponent(w.id)}&_v=c`,
+        editUrl: `/generated/customize.html?restore=${encodeURIComponent(w.id)}${tplQuery}&fresh=1&src=dashboard`
+      };
+    });
+
+    return res.json({
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        avatarUrl: user.avatarUrl,
+        createdAt: user.createdAt
+      },
+      welcomeOffer,
+      websites: enrichedWebsites,
+      drafts: drafts || [],
+      payments: (payments || []).filter(p => {
+        if (!p) return false;
+        const isLocal = String(p.orderId || '').startsWith('ORD_LOCAL_') || p.paymentMethod === 'localhost';
+        const isRealPaid = p.status === 'PAID' && Number(p.amount || 0) > 0;
+        return isLocal || isRealPaid;
+      })
+    });
+  } catch (err) {
+    console.error('[Account] /api/account/dashboard error:', err.message);
+    return res.status(500).json({ error: 'Failed to load account dashboard' });
+  }
+});
+
+// Delete a user-owned website
+app.delete('/api/account/website/:id', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const websiteId = decodeURIComponent(String(req.params.id || '')).replace(/\.json$/i, '').trim();
+    if (!websiteId) {
+      return res.status(400).json({ error: 'Website ID is required' });
+    }
+    const ownedSites = await dbGetWebsitesByUser(req.authUser.id, req.authUser.email);
+    const isOwner = Array.isArray(ownedSites) && ownedSites.some(w => w && w.id === websiteId);
+    if (!isOwner) {
+      return res.status(403).json({ error: 'You do not have permission to delete this website' });
+    }
+    const result = await analytics.deleteWebsite(websiteId, true);
+    if (!result?.success) {
+      return res.status(400).json({ error: result?.error || 'Failed to delete website' });
+    }
+    invalidateSlugCache(websiteId);
+    return res.json({ success: true, websiteId });
+  } catch (err) {
+    console.error('[Account] DELETE /api/account/website/:id error:', err.message);
+    return res.status(500).json({ error: 'Failed to delete website' });
+  }
+});
+
+// Clear all cloud drafts for the signed-in user
+app.delete('/api/account/drafts', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    await d1.deleteAllUserDrafts(req.authUser.id);
+    return res.json({ success: true });
+  } catch (err) {
+    console.error('[Account] DELETE /api/account/drafts error:', err.message);
+    return res.status(500).json({ error: 'Failed to clear drafts' });
+  }
+});
+
+// Permanently delete the user account, all drafts, and all owned websites
+app.delete('/api/account', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const ownedSites = await dbGetWebsitesByUser(req.authUser.id, req.authUser.email);
+    if (Array.isArray(ownedSites) && ownedSites.length > 0) {
+      await Promise.allSettled(ownedSites.map(async (w) => {
+        if (!w?.id) return;
+        await analytics.deleteWebsite(w.id, true).catch(() => {});
+        invalidateSlugCache(w.id);
+      }));
+    }
+    await d1.deleteUserAccount(req.authUser.id);
+    auth.clearSessionCookie(res, req);
+    return res.json({ success: true });
+  } catch (err) {
+    console.error('[Account] DELETE /api/account error:', err.message);
+    return res.status(500).json({ error: 'Failed to delete account' });
+  }
+});
+
+// Claim existing guest / older websites via Edit PIN or local PIN cache
+app.post('/api/account/claim-websites', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const { items, identifier, editPin } = req.body || {};
+    const toClaim = [];
+
+    if (Array.isArray(items)) {
+      items.slice(0, 20).forEach(it => {
+        if (it && it.websiteId) toClaim.push({ identifier: String(it.websiteId), pin: it.pin || it.editPin || null });
+      });
+    } else if (identifier) {
+      toClaim.push({ identifier: String(identifier), pin: editPin || null });
+    }
+
+    if (toClaim.length === 0) {
+      return res.status(400).json({ error: 'Provide a website link/ID or items list to claim.' });
+    }
+
+    const claimed = [];
+    const errors = [];
+
+    for (const entry of toClaim) {
+      let target = entry.identifier.trim()
+        .replace(/^https?:\/\/[^\/]+/i, '')
+        .replace(/^\/+/g, '')
+        .replace(/^generated\//i, '')
+        .replace(/\.html.*$/i, '');
+      const qMatch = entry.identifier.match(/[?&](id|view|restore|slug)=([a-z0-9_-]+)/i);
+      if (qMatch && qMatch[2]) target = qMatch[2];
+      target = target.split('?')[0].split('#')[0].trim().toLowerCase();
+
+      let websiteId = null;
+      const slugMatch = target.replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+      if (slugMatch) {
+        const d1Slug = await d1.getCustomSlug(slugMatch).catch(() => null);
+        if (d1Slug?.websiteId) websiteId = d1Slug.websiteId;
+      }
+      if (!websiteId) websiteId = target.replace(/[^a-z0-9]/gi, '');
+
+      let rec = websiteId ? await d1.getRecord(websiteId).catch(() => null) : null;
+      if (!rec && websiteId) rec = await storage.readWebsiteConfig(websiteId).catch(() => null);
+
+      if (!rec) {
+        errors.push({ identifier: entry.identifier, error: 'Website not found' });
+        continue;
+      }
+
+      const meta = rec.metadata || rec;
+      const existingOwner = rec.ownerUserId || meta.ownerUserId || null;
+      if (existingOwner && existingOwner === req.authUser.id) {
+        claimed.push(websiteId);
+        continue;
+      }
+
+      const pinHash = meta.editPinHash || rec.editPinHash || null;
+      const paymentRec = await d1.getPaymentByWebsiteId(websiteId).catch(() => null);
+      const payEmail = (paymentRec?.metadata?.customerEmail || '').toLowerCase().trim();
+      const emailMatches = Boolean(payEmail && payEmail === req.authUser.email);
+      const pinMatches = Boolean(pinHash && entry.pin && verifyEditPin(entry.pin, pinHash));
+
+      if (existingOwner && !pinMatches) {
+        errors.push({ identifier: entry.identifier, error: 'Website is linked to another account. Enter the Edit PIN to claim.' });
+        continue;
+      }
+      if (pinHash && !pinMatches && !emailMatches) {
+        errors.push({ identifier: entry.identifier, error: 'Incorrect or missing Edit PIN.' });
+        continue;
+      }
+
+      await dbLinkWebsiteToUser(websiteId, req.authUser.id, req.authUser.email);
+      claimed.push(websiteId);
+    }
+
+    if (claimed.length === 0 && errors.length > 0 && identifier) {
+      return res.status(403).json({ success: false, error: errors[0].error, errors });
+    }
+
+    return res.json({ success: true, claimed, errors });
+  } catch (err) {
+    console.error('[Account] claim-websites error:', err.message);
+    return res.status(500).json({ error: 'Failed to claim website.' });
+  }
+});
+
+// Cloud Drafts Endpoints
+app.get('/api/drafts', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const drafts = await dbGetUserDrafts(req.authUser.id);
+    res.json({ success: true, drafts });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch drafts' });
+  }
+});
+
+app.post('/api/drafts', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const { draftKey, draftType, title, eventType, templateName, payload } = req.body || {};
+    if (!draftKey || !payload || typeof payload !== 'object') {
+      return res.status(400).json({ error: 'draftKey and payload are required' });
+    }
+    const serialized = JSON.stringify(payload);
+    if (serialized.length > 512 * 1024) {
+      return res.status(413).json({ error: 'Draft payload too large' });
+    }
+    if (serialized.includes('blob:http://') || serialized.includes('blob:https://')) {
+      return res.status(400).json({ error: 'Draft contains un-uploaded local blob URLs' });
+    }
+    const cleanKey = `${req.authUser.id}_${String(draftKey).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64)}`;
+    const saved = await dbSaveUserDraft({
+      userId: req.authUser.id,
+      draftType: draftType === 'customize' ? 'customize' : 'create',
+      draftKey: cleanKey,
+      title: String(title || 'Untitled Surprise').slice(0, 120),
+      eventType: String(eventType || 'birthday').slice(0, 40),
+      templateName: String(templateName || '').slice(0, 64),
+      payload
+    });
+    res.json({ success: true, draft: saved });
+  } catch (err) {
+    console.error('[Drafts] Save error:', err.message);
+    res.status(500).json({ error: 'Failed to save draft' });
+  }
+});
+
+app.delete('/api/drafts/:draftKey', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const cleanKey = String(req.params.draftKey || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    await dbDeleteUserDraft(req.authUser.id, cleanKey);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete draft' });
+  }
+});
+
 // POST /api/payment/create-order
 // Body: { websiteId, slug, amount, currency, customerDetails?, qrCenterType, qrCenterText?, qrCenterPhotoUrl? }
-app.post('/api/payment/create-order', async (req, res) => {
+app.post('/api/payment/create-order', auth.optionalAuthMiddleware, async (req, res) => {
   try {
     let { websiteId, slug, customerDetails, qrCenterType, qrCenterText, qrCenterPhotoUrl, qrCenterPhotoBase64, email, phone } = req.body;
 
@@ -1787,59 +2023,88 @@ app.post('/api/payment/create-order', async (req, res) => {
       slug = 'wish-' + Math.random().toString(36).substring(2, 8);
     }
 
+    const planMetaForAuth = getPlanMeta(req.body.plan, false);
+    const MAIN_OFFER_PLANS = ['pro', 'pro_plus', 'forever'];
+    let welcomeOfferApplied = false;
+    let authUserId = req.authUser?.id || null;
+    if (req.authUser && MAIN_OFFER_PLANS.includes(planMetaForAuth.plan)) {
+      const [{ welcomeOffer }, siteAlreadyPaid] = await Promise.all([
+        resolveUserOfferStatus(req.authUser),
+        verifyWebsitePaymentStatus(websiteId).catch(() => false)
+      ]);
+      if (welcomeOffer?.eligible && !siteAlreadyPaid) {
+        welcomeOfferApplied = true;
+      }
+    }
+
     // 🚀 Localhost / Dev Testing Payment Bypass
     if (isLocalhost) {
       const orderId = `ORD_LOCAL_${Date.now()}`;
       console.log(`[Localhost Bypass] Automatically approving payment order ${orderId} for testing`);
 
       const sanitizedSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
-      await cockroach.savePayment({
+      const localPricing = getGeoPrice(req);
+      const localCurr = localPricing.currency || 'INR';
+      const baseLocalAmount = Number(localPricing.plans?.[planMetaForAuth.plan]?.amount || 149);
+      const localDiscount = welcomeOfferApplied
+        ? auth.applyWelcomeDiscount(baseLocalAmount, localCurr)
+        : { originalAmount: baseLocalAmount, finalAmount: baseLocalAmount, discountAmount: 0 };
+
+      await d1.savePayment({
         orderId,
         websiteId,
+        userId: authUserId || undefined,
         slug: sanitizedSlug || slug,
+        plan: planMetaForAuth.plan,
+        planName: planMetaForAuth.planName,
+        planDays: planMetaForAuth.planDays,
+        customerEmail: email || req.authUser?.email || 'test@localhost',
         amount: 0,
-        currency: 'INR',
+        originalAmount: localDiscount.originalAmount,
+        discountAmount: localDiscount.discountAmount,
+        offerCode: welcomeOfferApplied ? 'WELCOME25' : undefined,
+        currency: localCurr,
         status: 'PAID',
         paymentMethod: 'localhost'
       });
       if (sanitizedSlug) {
-        await cockroach.saveCustomSlug(sanitizedSlug, websiteId);
+        await d1.saveCustomSlug(sanitizedSlug, websiteId);
+      }
+      if (welcomeOfferApplied && authUserId) {
+        await dbMarkWelcomeOfferRedeemed(authUserId, orderId).catch(() => { });
+      }
+      if (authUserId && websiteId) {
+        await dbLinkWebsiteToUser(websiteId, authUserId, req.authUser?.email || email).catch(() => { });
       }
 
-      // Upgrade website record to premium in CockroachDB
+      // Upgrade website record to premium in Cloudflare D1
       if (websiteId) {
         try {
           let meta = null;
-          const crRec = await cockroach.getRecord(websiteId);
-          if (crRec && crRec.metadata && crRec.metadata.html) {
-            meta = crRec.metadata;
+          const d1Rec = await d1.getRecord(websiteId);
+          if (d1Rec && d1Rec.metadata && d1Rec.metadata.html) {
+            meta = d1Rec.metadata;
           } else {
-            const sbMeta = await storage.readWebsiteConfig(websiteId);
-            if (sbMeta && sbMeta.html) meta = sbMeta;
+            const r2Meta = await storage.readWebsiteConfig(websiteId);
+            if (r2Meta && r2Meta.html) meta = r2Meta;
           }
           if (meta && meta.html) {
             meta.isPremium = true;
-            if (typeof meta.metadata === 'object' && meta.metadata !== null) meta.metadata.isPremium = true;
-            await cockroach.saveRecord(websiteId, meta, true);
+            if (typeof meta.metadata === 'object' && meta.metadata !== null) {
+              meta.metadata.isPremium = true;
+              meta.metadata.plan = planMetaForAuth.plan;
+              meta.metadata.planName = planMetaForAuth.planName;
+              meta.metadata.planDays = planMetaForAuth.planDays;
+              meta.metadata.paidAt = new Date().toISOString();
+              if (authUserId) {
+                meta.metadata.ownerUserId = authUserId;
+                meta.metadata.ownerEmail = req.authUser?.email || null;
+              }
+            }
+            await d1.saveRecord(websiteId, meta, true);
           }
         } catch (e) { }
       }
-
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          await Payment.create({
-            orderId,
-            websiteId,
-            slug: sanitizedSlug || slug,
-            amount: 0,
-            currency: 'INR',
-            status: 'PAID',
-            gateway: 'localhost',
-            customerDetails: customerDetails || { customer_name: 'Local Tester', customer_email: email || 'test@localhost', customer_phone: phone || '9999999999' }
-          }).catch(() => { });
-        }
-      } catch (e) { }
 
       const redirectUrl = `/generated/customize.html?view=${websiteId}&_v=c&lang=en`;
       return res.json({
@@ -1848,7 +2113,12 @@ app.post('/api/payment/create-order', async (req, res) => {
         paymentUrl: redirectUrl,
         paymentLink: redirectUrl,
         slug: sanitizedSlug,
-        gateway: 'localhost_bypass'
+        gateway: 'localhost_bypass',
+        offerApplied: welcomeOfferApplied ? 'WELCOME25' : null,
+        amount: localDiscount.finalAmount,
+        originalAmount: localDiscount.originalAmount,
+        discountAmount: localDiscount.discountAmount,
+        currency: localCurr
       });
     }
     if (qrCenterType && !['text', 'photo', 'none'].includes(qrCenterType)) {
@@ -1873,8 +2143,8 @@ app.post('/api/payment/create-order', async (req, res) => {
       return res.status(400).json({ error: 'Slug must be 3-30 characters' });
     }
 
-    // Check if slug already taken in CockroachDB or Mongo
-    const existingSlug = await cockroach.getCustomSlug(sanitizedSlug);
+    // Check if slug already taken in Cloudflare D1
+    const existingSlug = await d1.getCustomSlug(sanitizedSlug);
     if (existingSlug && existingSlug.websiteId !== websiteId) {
       return res.status(409).json({ error: 'This personalized URL is already taken. Try another.' });
     }
@@ -1884,8 +2154,7 @@ app.post('/api/payment/create-order', async (req, res) => {
     let isProOrHigherPaid = false;
     if (websiteId) {
       try {
-        const crPayments = await cockroach.getAllPayments(500);
-        const paidPayment = crPayments.find(p => p.websiteId === websiteId && (p.status === 'PAID' || p.status === 'COMPLETED'));
+        const paidPayment = await d1.getPaymentByWebsiteId(websiteId);
         if (paidPayment && paidPayment.plan) {
           const normPlan = paidPayment.plan.toLowerCase();
           if (PRO_OR_HIGHER_PLANS.includes(normPlan)) {
@@ -1896,26 +2165,11 @@ app.post('/api/payment/create-order', async (req, res) => {
 
       if (!isProOrHigherPaid) {
         try {
-          const crRec = await cockroach.getRecord(websiteId);
-          if (crRec && (crRec.is_premium || crRec.isPremium)) {
-            const crPlan = (crRec.metadata?.plan || crRec.plan || '').toLowerCase();
-            if (PRO_OR_HIGHER_PLANS.includes(crPlan)) {
+          const d1Rec = await d1.getRecord(websiteId);
+          if (d1Rec && (d1Rec.is_premium || d1Rec.isPremium)) {
+            const d1Plan = (d1Rec.metadata?.plan || d1Rec.plan || '').toLowerCase();
+            if (PRO_OR_HIGHER_PLANS.includes(d1Plan)) {
               isProOrHigherPaid = true;
-            }
-          }
-        } catch (e) { }
-      }
-
-      if (!isProOrHigherPaid) {
-        try {
-          const mongoReady = await ensureMongoConnected();
-          if (mongoReady) {
-            const paidCheck = await Payment.findOne({ websiteId, status: 'PAID' }).lean();
-            if (paidCheck && paidCheck.plan) {
-              const normPlan = paidCheck.plan.toLowerCase();
-              if (PRO_OR_HIGHER_PLANS.includes(normPlan)) {
-                isProOrHigherPaid = true;
-              }
             }
           }
         } catch (e) { }
@@ -1945,7 +2199,7 @@ app.post('/api/payment/create-order', async (req, res) => {
       const freeOrderId = `ORD_PREM_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
       const freePlanMeta = getPlanMeta(req.body.plan || 'pro', true);
 
-      await cockroach.savePayment({
+      await d1.savePayment({
         orderId: freeOrderId,
         websiteId,
         slug: sanitizedSlug,
@@ -1956,31 +2210,7 @@ app.post('/api/payment/create-order', async (req, res) => {
         status: 'PAID',
         paymentMethod: 'free_premium_claim'
       });
-      await cockroach.saveCustomSlug(sanitizedSlug, websiteId);
-
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          await Payment.create({
-            orderId: freeOrderId,
-            websiteId,
-            slug: sanitizedSlug,
-            amount: 0,
-            currency: req.body.currency || 'INR',
-            status: 'PAID',
-            gateway: 'free_premium_claim',
-            plan: freePlanMeta.plan,
-            planName: freePlanMeta.planName,
-            planDays: freePlanMeta.planDays,
-            customerDetails: customerDetails || { customer_name: 'Premium User', customer_email: email || 'guest@thegreeter.in', customer_phone: phone || '9999999999' },
-            qrCenterType: qrCenterType || 'none',
-            qrCenterText: qrCenterText || '',
-            qrCenterPhotoUrl: finalPhotoUrl || '',
-            paidAt: new Date()
-          }).catch(() => { });
-          await CustomSlug.create({ slug: sanitizedSlug, websiteId }).catch(() => { });
-        }
-      } catch (e) { }
+      await d1.saveCustomSlug(sanitizedSlug, websiteId);
 
       return res.json({
         success: true,
@@ -2021,16 +2251,29 @@ app.post('/api/payment/create-order', async (req, res) => {
 
     const currency = isIndiaUser ? 'INR' : (activePricing.currency || 'USD');
     const gateway = effectiveGateway;
-    const amount = Number(planData.amount);
-    const paypalAmount = Number(planData.paypalAmount || planData.amount);
-    const orderAmount = amount;
+    const baseAmount = Number(planData.amount);
+    const basePaypalAmount = Number(planData.paypalAmount || planData.amount);
     const targetCurrency = isIndiaUser ? 'INR' : (activePricing.paypalCurrency || 'USD');
+
+    const amountCalc = welcomeOfferApplied
+      ? auth.applyWelcomeDiscount(baseAmount, currency)
+      : { originalAmount: baseAmount, finalAmount: baseAmount, discountAmount: 0 };
+    const paypalCalc = welcomeOfferApplied
+      ? auth.applyWelcomeDiscount(basePaypalAmount, targetCurrency)
+      : { originalAmount: basePaypalAmount, finalAmount: basePaypalAmount, discountAmount: 0 };
+
+    const amount = amountCalc.finalAmount;
+    const paypalAmount = paypalCalc.finalAmount;
+    const originalAmount = amountCalc.originalAmount;
+    const discountAmount = amountCalc.discountAmount;
+    const offerCode = welcomeOfferApplied ? 'WELCOME25' : null;
+    const orderAmount = amount;
 
     // Upload QR center photo to Supabase Storage if provided as base64
     let finalPhotoUrl = qrCenterPhotoUrl || '';
     if (qrCenterPhotoBase64) {
       try {
-        finalPhotoUrl = await storage.uploadMedia(qrCenterPhotoBase64, `qr_${sanitizedSlug}.png`, 'image/png', isClientProOrHigher || isProOrHigherPaid);
+        finalPhotoUrl = await storage.uploadMedia(qrCenterPhotoBase64, `qr_${sanitizedSlug}.png`, 'image/png', Boolean(req.body.isPremium) || isProOrHigherPaid);
       } catch (uploadErr) {
         console.error('Error uploading QR center photo:', uploadErr);
       }
@@ -2038,15 +2281,16 @@ app.post('/api/payment/create-order', async (req, res) => {
 
     const orderId = `ORD_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
     const customer = {
-      customer_name: (customerDetails && customerDetails.customer_name) || 'Guest',
-      customer_email: (customerDetails && customerDetails.customer_email) || email || req.body.email || 'guest@thegreeter.in',
+      customer_name: (customerDetails && customerDetails.customer_name) || req.authUser?.name || 'Guest',
+      customer_email: (customerDetails && customerDetails.customer_email) || email || req.body.email || req.authUser?.email || 'guest@thegreeter.in',
       customer_phone: (customerDetails && customerDetails.customer_phone) || phone || req.body.phone || '9999999999'
     };
 
-    // Save payment to CockroachDB Primary DB
-    await cockroach.savePayment({
+    // Save payment to Cloudflare D1 Primary DB
+    await d1.savePayment({
       orderId,
       websiteId,
+      userId: authUserId || undefined,
       slug: sanitizedSlug,
       plan: planMeta.plan,
       planName: planMeta.planName,
@@ -2054,34 +2298,13 @@ app.post('/api/payment/create-order', async (req, res) => {
       customerEmail: customer.customer_email,
       customerPhone: customer.customer_phone,
       amount,
+      originalAmount,
+      discountAmount,
+      offerCode: offerCode || undefined,
       currency,
       status: 'PENDING',
       paymentMethod: gateway
     });
-
-    // Optional non-blocking Mongo write
-    try {
-      const mongoReady = await ensureMongoConnected();
-      if (mongoReady) {
-        await Payment.create({
-          orderId,
-          websiteId,
-          slug: sanitizedSlug,
-          amount,
-          currency,
-          status: 'PENDING',
-          gateway,
-          plan: planMeta.plan,
-          planName: planMeta.planName,
-          planDays: planMeta.planDays,
-          customerDetails: customer,
-          qrCenterType: qrCenterType || 'none',
-          qrCenterText: qrCenterText || '',
-          qrCenterPhotoUrl: finalPhotoUrl || '',
-          metadata: { source: req.headers['user-agent'] || 'web' }
-        }).catch(() => { });
-      }
-    } catch (e) { }
 
     // ── ROUTE DYNAMICALLY: PAYPAL FOR INTERNATIONAL, CASHFREE FOR INDIA ──
     if (effectiveGateway === 'paypal') {
@@ -2098,10 +2321,11 @@ app.post('/api/payment/create-order', async (req, res) => {
         const approveLink = paypalOrder.links?.find(link => link.rel === 'approve')?.href;
 
         if (approveLink) {
-          // Update CockroachDB with paypalOrderId and approve link
-          await cockroach.savePayment({
+          // Update Cloudflare D1 with paypalOrderId and approve link
+          await d1.savePayment({
             orderId,
             websiteId,
+            userId: authUserId || undefined,
             slug: sanitizedSlug,
             plan: planMeta.plan,
             planName: planMeta.planName,
@@ -2109,6 +2333,9 @@ app.post('/api/payment/create-order', async (req, res) => {
             customerEmail: customer.customer_email,
             customerPhone: customer.customer_phone,
             amount: paypalAmount,
+            originalAmount: paypalCalc.originalAmount,
+            discountAmount: paypalCalc.discountAmount,
+            offerCode: offerCode || undefined,
             currency: targetCurrency,
             status: 'PENDING',
             paymentMethod: 'paypal',
@@ -2116,16 +2343,15 @@ app.post('/api/payment/create-order', async (req, res) => {
             paymentLink: approveLink
           });
 
-          try {
-            await Payment.findOneAndUpdate({ orderId }, { $set: { paymentLink: approveLink, paypalOrderId: paypalOrder.id } }).catch(() => { });
-          } catch (e) { }
-
           return res.json({
             success: true,
             orderId,
             paymentLink: approveLink,
             paymentSessionId: null,
             amount: paypalAmount,
+            originalAmount: paypalCalc.originalAmount,
+            discountAmount: paypalCalc.discountAmount,
+            offerApplied: offerCode,
             currency: targetCurrency,
             plan: planMeta.plan,
             planName: planMeta.planName,
@@ -2175,7 +2401,7 @@ app.post('/api/payment/create-order', async (req, res) => {
       },
       order_meta: {
         return_url: `${siteBase}/generated/customize.html?action=payment-success&orderId={order_id}&view=${websiteId}`,
-        notify_url: `${process.env.API_BASE_URL || 'https://wishing-portal-phi.vercel.app'}/api/payment/webhook`,
+        notify_url: `${process.env.API_BASE_URL || 'https://thegreeter.in'}/api/payment/webhook`,
         payment_methods: 'cc,dc,upi,nb,app,paylater,emi,applepay'
       },
       order_note: orderNote.slice(0, 200),
@@ -2206,7 +2432,7 @@ app.post('/api/payment/create-order', async (req, res) => {
       if (cfRes.status === 401) {
         return res.status(400).json({
           success: false,
-          error: 'Cashfree payment gateway authentication failed. Please verify CASHFREE_APP_ID and CASHFREE_SECRET_KEY in Vercel environment variables.',
+          error: 'Cashfree payment gateway authentication failed. Please verify CASHFREE_APP_ID and CASHFREE_SECRET_KEY in server environment variables.',
           orderId
         });
       }
@@ -2234,12 +2460,6 @@ app.post('/api/payment/create-order', async (req, res) => {
       cfError = err.message || 'Network error while connecting to payment gateway';
     }
 
-    try {
-      if (paymentLink) {
-        await Payment.findOneAndUpdate({ orderId }, { $set: { paymentLink } }).catch(() => { });
-      }
-    } catch (e) { }
-
     // If we have a payment_session_id but no payment_link, return session_id for drop-in checkout
     if (!paymentLink && cfData.payment_session_id) {
       res.json({
@@ -2248,6 +2468,9 @@ app.post('/api/payment/create-order', async (req, res) => {
         paymentLink: null,
         paymentSessionId: cfData.payment_session_id,
         amount: orderAmount,
+        originalAmount,
+        discountAmount,
+        offerApplied: offerCode,
         currency: currency || 'INR',
         slug: sanitizedSlug,
         gateway: 'cashfree'
@@ -2269,6 +2492,9 @@ app.post('/api/payment/create-order', async (req, res) => {
       paymentLink,
       paymentSessionId: cfData.payment_session_id || null,
       amount: orderAmount,
+      originalAmount,
+      discountAmount,
+      offerApplied: offerCode,
       currency: currency || 'INR',
       slug: sanitizedSlug,
       gateway: 'cashfree'
@@ -2330,16 +2556,8 @@ app.post('/api/payment/webhook', async (req, res) => {
       return res.status(200).json({ received: true });
     }
 
-    // Find payment record in D1 / CockroachDB / MongoDB
-    let payment = await cockroach.getPaymentByOrderId(resolvedOrderId).catch(() => null);
-    if (!payment) {
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          payment = await Payment.findOne({ orderId: resolvedOrderId }).lean();
-        }
-      } catch (_) {}
-    }
+    // Find payment record in Cloudflare D1
+    const payment = await d1.getPaymentByOrderId(resolvedOrderId).catch(() => null);
 
     const isSuccess = resolvedEvent === 'PAYMENT_SUCCESS_WEBHOOK' ||
                       resolvedEvent === 'ORDER_PAID' ||
@@ -2365,7 +2583,7 @@ app.post('/api/payment/webhook', async (req, res) => {
       return res.status(200).json({ received: true, status: 'PAID' });
     } else if (isFailed) {
       console.log(`[Webhook] Payment FAILED for order ${resolvedOrderId}`);
-      await cockroach.savePayment({
+      await d1.savePayment({
         orderId: resolvedOrderId,
         websiteId: payment?.websiteId || '',
         status: 'FAILED',
@@ -2386,22 +2604,11 @@ app.get('/api/payment/status/:orderId', async (req, res) => {
   try {
     const { orderId } = req.params;
 
-    // 1. Fetch from CockroachDB / MongoDB
+    // 1. Fetch from Cloudflare D1 Primary DB
     let payment = null;
     try {
-      payment = await cockroach.getPaymentByOrderId(orderId);
+      payment = await d1.getPaymentByOrderId(orderId);
     } catch (e) { }
-
-    if (!payment) {
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          payment = await Payment.findOne({
-            $or: [{ orderId }, { paypalOrderId: orderId }]
-          }).lean();
-        }
-      } catch (e) { }
-    }
 
     const resolvedOrderId = payment?.orderId || orderId;
     const isAlreadyPaid = payment?.status === 'PAID' || payment?.status === 'COMPLETED';
@@ -2550,7 +2757,7 @@ app.get('/api/premium/check/:websiteId', async (req, res) => {
     const { websiteId } = req.params;
     const PRO_OR_HIGHER_PLANS = ['pro', 'pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'];
 
-    // 1. Check CockroachDB Primary DB
+    // Check Cloudflare D1 Primary DB
     let isPremium = false;
     let plan = 'free';
     let planName = 'Free';
@@ -2559,8 +2766,7 @@ app.get('/api/premium/check/:websiteId', async (req, res) => {
     let paymentId = null;
 
     try {
-      const crPayments = await cockroach.getAllPayments(500);
-      const paidPayment = crPayments.find(p => p.websiteId === websiteId && (p.status === 'PAID' || p.status === 'COMPLETED'));
+      const paidPayment = await d1.getPaymentByWebsiteId(websiteId);
       if (paidPayment) {
         isPremium = true;
         plan = (paidPayment.plan || 'starter').toLowerCase();
@@ -2570,14 +2776,14 @@ app.get('/api/premium/check/:websiteId', async (req, res) => {
         slug = paidPayment.slug;
       }
 
-      const crRecord = await cockroach.getRecord(websiteId);
-      if (crRecord && (crRecord.isPremium || crRecord.is_premium)) {
+      const d1Record = await d1.getRecord(websiteId);
+      if (d1Record && (d1Record.isPremium || d1Record.is_premium)) {
         isPremium = true;
-        const recPlan = (crRecord.metadata?.plan || crRecord.plan || '').toLowerCase();
+        const recPlan = (d1Record.metadata?.plan || d1Record.plan || '').toLowerCase();
         if (recPlan) {
           plan = recPlan;
-          planName = crRecord.metadata?.planName || crRecord.planName || (recPlan === 'starter' ? 'Starter Plan' : 'Pro Plan');
-          planDays = crRecord.metadata?.planDays || (plan === 'starter' ? 14 : (plan === 'forever' || plan === 'infinity' ? 99999 : 30));
+          planName = d1Record.metadata?.planName || d1Record.planName || (recPlan === 'starter' ? 'Starter Plan' : 'Pro Plan');
+          planDays = d1Record.metadata?.planDays || (plan === 'starter' ? 14 : (plan === 'forever' || plan === 'infinity' ? 99999 : 30));
         } else if (!paidPayment) {
           plan = 'starter';
           planName = 'Starter Plan';
@@ -2585,29 +2791,11 @@ app.get('/api/premium/check/:websiteId', async (req, res) => {
         }
       }
 
-      const crSlug = await cockroach.getCustomSlug(websiteId);
-      if (crSlug) {
-        slug = slug || crSlug.slug;
+      const d1Slug = await d1.getCustomSlugByWebsiteId(websiteId);
+      if (d1Slug) {
+        slug = slug || d1Slug.slug;
       }
     } catch (e) { }
-
-    // 2. Fallback to MongoDB if not found
-    if (!isPremium) {
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          const paidPayment = await Payment.findOne({ websiteId, status: 'PAID' }).lean();
-          if (paidPayment) {
-            isPremium = true;
-            plan = (paidPayment.plan || 'starter').toLowerCase();
-            planName = paidPayment.planName || (plan === 'starter' ? 'Starter Plan' : 'Pro Plan');
-            planDays = paidPayment.planDays || (plan === 'starter' ? 14 : 30);
-            paymentId = paidPayment.orderId;
-            slug = paidPayment.slug;
-          }
-        }
-      } catch (e) { }
-    }
 
     const normPlan = (plan || 'free').toLowerCase();
     const canClaimFreeCustomUrl = isPremium && PRO_OR_HIGHER_PLANS.includes(normPlan);
@@ -2640,19 +2828,8 @@ app.post('/api/payment/paypal/capture', async (req, res) => {
 
     let payment = null;
     try {
-      payment = await cockroach.getPaymentByOrderId(orderId);
+      payment = await d1.getPaymentByOrderId(orderId);
     } catch (e) { }
-
-    if (!payment) {
-      try {
-        const mongoReady = await ensureMongoConnected();
-        if (mongoReady) {
-          payment = await Payment.findOne({
-            $or: [{ orderId }, { paypalOrderId: orderId }]
-          }).lean();
-        }
-      } catch (e) { }
-    }
 
     if (!payment) {
       return res.status(404).json({ error: 'Payment not found' });
@@ -2678,13 +2855,7 @@ app.post('/api/payment/paypal/capture', async (req, res) => {
       return res.json({ success: true, status: 'PAID', slug: finalized?.slug || payment.slug });
     } else {
       console.error('[PayPal] Capture failed:', captureResult);
-      await cockroach.savePayment({ orderId: payment.orderId, websiteId: payment.websiteId, status: 'FAILED' });
-      try {
-        await Payment.findOneAndUpdate(
-          { $or: [{ orderId: payment.orderId }, { paypalOrderId }] },
-          { $set: { status: 'FAILED' } }
-        ).catch(() => { });
-      } catch (e) { }
+      await d1.savePayment({ orderId: payment.orderId, websiteId: payment.websiteId, status: 'FAILED', paymentMethod: 'paypal' });
       return res.status(400).json({ error: 'Payment capture failed', details: captureResult });
     }
   } catch (err) {
@@ -2734,16 +2905,7 @@ app.post('/api/payment/paypal/webhook', async (req, res) => {
 
       console.log(`[PayPal Webhook] Order ${targetId} declined`);
       if (targetId) {
-        await cockroach.savePayment({ orderId: targetId, status: 'FAILED' });
-        try {
-          const mongoReady = await ensureMongoConnected();
-          if (mongoReady) {
-            await Payment.findOneAndUpdate(
-              { $or: [{ orderId: targetId }, { paypalOrderId: targetId }] },
-              { $set: { status: 'FAILED' } }
-            ).catch(() => { });
-          }
-        } catch (e) { }
+        await d1.savePayment({ orderId: targetId, status: 'FAILED', paymentMethod: 'paypal' });
       }
     }
 
@@ -2848,27 +3010,25 @@ app.get('/api/og-meta/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const baseUrl = process.env.BASE_URL || 'https://thegreeter.in';
-
-    // Try to find the config from Cloudinary
-    const safeName = id.replace(/[^a-z0-9]/gi, '');
+    const safeName = String(id || '').replace(/[^a-z0-9]/gi, '');
 
     try {
-      const url = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/raw/upload/configs/${safeName}`;
-      const response = await fetch(url);
-
-      if (response.ok) {
-        const configData = await response.json();
-        const { config = {} } = configData;
-
-        const websiteUrl = `${baseUrl}/${config.slug || id}`;
-        const ogImageUrl = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/og-images/${safeName}`;
+      const [configData, slugRec] = await Promise.all([
+        storage.readWebsiteConfig(safeName).catch(() => null),
+        d1.getCustomSlugByWebsiteId(safeName).catch(() => null)
+      ]);
+      if (configData) {
+        const config = configData.config || configData || {};
+        const resolvedSlug = config.slug || slugRec?.slug || id;
+        const websiteUrl = `${baseUrl}/${resolvedSlug}`;
+        const ogImageUrl = config.ogImageUrl || configData.metadata?.ogImageUrl || `${baseUrl}/assets/og-preview.png`;
 
         const metaTags = generateOGMetaTags({
-          recipientName: config.recipientName || config.name || 'Someone Special',
-          eventType: config.eventType || config.category || 'Birthday',
+          recipientName: config.recipientName || config.name || configData.metadata?.recipientName || 'Someone Special',
+          eventType: config.eventType || config.category || configData.metadata?.eventType || 'Birthday',
           creatorName: config.creatorName || 'A Friend',
           message: config.message || config.story || '',
-          templateName: config.templateName || 'Standard'
+          templateName: config.templateName || configData.metadata?.templateName || 'Standard'
         }, websiteUrl);
 
         return res.json({
@@ -2879,7 +3039,7 @@ app.get('/api/og-meta/:id', async (req, res) => {
         });
       }
     } catch (e) {
-      console.log('Could not fetch config from Cloudinary:', e.message);
+      console.log('Could not fetch config from R2:', e.message);
     }
 
     // Fallback meta tags
@@ -2894,7 +3054,7 @@ app.get('/api/og-meta/:id', async (req, res) => {
       websiteUrl
     );
 
-    const ogImageUrl = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/og-images/${safeName}`;
+    const ogImageUrl = `${baseUrl}/assets/og-preview.png`;
 
     res.json({
       success: true,
@@ -3075,14 +3235,14 @@ app.post('/api/admin/login', (req, res) => {
 app.post('/api/admin/sync-websites', adminAuth, async (req, res) => {
   console.log('[Server] POST /api/admin/sync-websites reached');
   try {
-    const sbWebsites = await storage.listSupabaseWebsites();
-    const crWebsites = await cockroach.getAllWebsites().catch(() => []);
-    const crMap = new Map();
-    crWebsites.forEach(w => crMap.set(w.id, w));
+    const r2Websites = await storage.listR2Websites();
+    const d1Websites = await d1.getAllWebsites().catch(() => []);
+    const d1Map = new Map();
+    d1Websites.forEach(w => d1Map.set(w.id, w));
 
     // Filter down to websites needing sync/enrichment
-    const itemsToSync = sbWebsites.filter(item => {
-      const existing = crMap.get(item.id);
+    const itemsToSync = r2Websites.filter(item => {
+      const existing = d1Map.get(item.id);
       return !existing || !existing.recipientName || existing.recipientName === 'Unknown' || existing.recipientName === 'Untitled Site' || existing.recipientName === 'Special Recipient';
     });
 
@@ -3108,7 +3268,7 @@ app.post('/api/admin/sync-websites', adminAuth, async (req, res) => {
               isPremium: isPrem
             };
 
-            await cockroach.saveRecord(item.id, metadata, isPrem);
+            await d1.saveRecord(item.id, metadata, isPrem);
             syncedCount++;
           }
         } catch (innerErr) {
@@ -3117,7 +3277,7 @@ app.post('/api/admin/sync-websites', adminAuth, async (req, res) => {
       }));
     }
 
-    res.json({ success: true, synced: syncedCount, message: `Successfully verified and synced ${syncedCount} websites from Supabase Storage` });
+    res.json({ success: true, synced: syncedCount, message: `Successfully verified and synced ${syncedCount} websites from Cloudflare R2 Storage` });
   } catch (err) {
     console.error('Sync failed:', err);
     res.status(500).json({ error: 'Sync failed', details: err.message });
@@ -3131,12 +3291,13 @@ app.get('/api/admin/dashboard', adminAuth, async (req, res) => {
 
     const data = await analytics.getDashboardData(days);
 
-    // Fetch live CockroachDB & Supabase storage metrics for Admin Panel
+    // Fetch live Cloudflare D1 & R2 storage metrics for Admin Panel
     try {
-      data.cockroachStats = await cockroach.getCockroachStats();
-      data.supabaseStats = await storage.getSupabaseStats();
+      data.cockroachStats = await d1.getDbStats();
+      data.supabaseStats = await storage.getStorageStats();
+      data.accountStats = await d1.getAccountAdminStats().catch(() => ({ totalUsers: 0, activeWelcomeOffers: 0, redeemedWelcomeOffers: 0 }));
     } catch (sErr) {
-      console.warn('[Admin] Multi-DB stats error:', sErr.message);
+      console.warn('[Admin] D1/R2 stats error:', sErr.message);
     }
 
     res.json(data);
@@ -3150,7 +3311,7 @@ app.get('/api/admin/dashboard', adminAuth, async (req, res) => {
 app.get('/api/admin/feedback-analytics', adminAuth, async (req, res) => {
   try {
     const all = req.query.all === 'true';
-    const data = await cockroach.getFeedbackAnalytics(all);
+    const data = await d1.getFeedbackAnalytics(all);
     res.json(data);
   } catch (err) {
     console.error('Feedback analytics error:', err);
@@ -3158,28 +3319,18 @@ app.get('/api/admin/feedback-analytics', adminAuth, async (req, res) => {
   }
 });
 
-// List Supabase Storage files for direct access
-app.get('/api/admin/cloudinary-list', adminAuth, async (req, res) => {
+// List Cloudflare R2 Storage files for direct access (plus legacy aliases)
+app.get(['/api/admin/r2-list', '/api/admin/cloudinary-list', '/api/admin/supabase-list'], adminAuth, async (req, res) => {
   try {
-    const files = await storage.listSupabaseFilesDetailed();
-    res.json({ websites: files, files: files });
+    const files = await storage.listR2FilesDetailed();
+    res.json({ websites: files, files });
   } catch (err) {
-    console.error('File list error:', err);
-    res.status(500).json({ error: 'Failed to list files' });
+    console.error('R2 file list error:', err);
+    res.status(500).json({ error: 'Failed to list Cloudflare R2 files' });
   }
 });
 
-app.get('/api/admin/supabase-list', adminAuth, async (req, res) => {
-  try {
-    const files = await storage.listSupabaseFilesDetailed();
-    res.json({ files });
-  } catch (err) {
-    console.error('Supabase list error:', err);
-    res.status(500).json({ error: 'Failed to list Supabase files' });
-  }
-});
-
-// Delete a single website and all associated assets & tracking records
+// Delete a single website and all associated R2 & D1 records
 app.delete('/api/admin/website/:id', adminAuth, async (req, res) => {
   try {
     const rawId = req.params.id;
@@ -3190,12 +3341,13 @@ app.delete('/api/admin/website/:id', adminAuth, async (req, res) => {
     const websiteId = decodeURIComponent(rawId).replace(/\.json$/i, '').trim();
     const force = req.query.force === 'true' || req.query.force === true;
 
-    const result = await analytics.deleteWebsite(websiteId, force, cloudinary);
+    const result = await analytics.deleteWebsite(websiteId, force);
 
     if (!result.success) {
       return res.status(result.isPremium ? 403 : 400).json(result);
     }
 
+    invalidateSlugCache(websiteId);
     res.json(result);
   } catch (err) {
     console.error('Delete website error:', err);
@@ -3216,7 +3368,7 @@ app.post('/api/admin/websites/bulk-delete', adminAuth, async (req, res) => {
       websiteIds: sanitizedIds,
       olderThanDays,
       protectPremium: protectPremium !== false
-    }, cloudinary);
+    });
 
     res.json(result);
   } catch (err) {
@@ -3239,21 +3391,11 @@ app.get('/api/admin/traffic-sources', adminAuth, async (req, res) => {
   }
 });
 
-// Migrate Historical Traffic Data
+// Migrate Historical Traffic Data (legacy endpoint kept safe)
 app.post('/api/admin/migrate-traffic-data', adminAuth, async (req, res) => {
   try {
-    const connected = await ensureMongoConnected();
-    if (!connected) {
-      return res.json({ success: false, message: 'MongoDB not connected' });
-    }
-
-    console.log('[Admin] Starting traffic data migration...');
     const result = await analytics.migrateHistoricalTrafficData();
-    res.json({
-      success: true,
-      message: `Migration complete: ${result.migrated} events migrated, ${result.errors} errors`,
-      ...result
-    });
+    res.json(result);
   } catch (err) {
     console.error('Migration error:', err);
     res.status(500).json({ error: 'Migration failed', details: err.message });
@@ -3278,23 +3420,21 @@ app.get('/api/admin/health/current', adminAuth, async (req, res) => {
   }
 });
 
-// Get historical health metrics
+// Get historical health metrics (in-memory ring buffer)
 app.get('/api/admin/health/history', adminAuth, async (req, res) => {
   try {
     const hoursQuery = req.query.hours;
     const hours = (hoursQuery !== undefined && hoursQuery !== '') ? parseInt(hoursQuery) : 24;
 
-    const connected = await ensureMongoConnected();
-    if (!connected) {
-      return res.json({
-        metrics: [],
-        fallbackMode: true,
-        message: 'MongoDB not connected'
-      });
+    let metrics = await health.getHistoricalMetrics(hours);
+    if (!metrics || metrics.length === 0) {
+      const snap = await health.getCurrentMetrics();
+      if (snap) {
+        await health.storeMetrics(snap);
+        metrics = await health.getHistoricalMetrics(hours);
+      }
     }
-
-    const metrics = await health.getHistoricalMetrics(hours);
-    res.json({ metrics });
+    res.json({ metrics: metrics || [] });
   } catch (err) {
     console.error('Health history error:', err);
     res.status(500).json({ error: 'Failed to get health history', details: err.message });
@@ -3335,18 +3475,13 @@ app.post('/api/admin/health/test-alert', adminAuth, async (req, res) => {
 // Manual health metrics collection
 app.post('/api/admin/health/collect', adminAuth, async (req, res) => {
   try {
-    const connected = await ensureMongoConnected();
-    if (!connected) {
-      return res.status(500).json({ error: 'MongoDB not connected - cannot collect metrics' });
-    }
-
     const metrics = await health.getCurrentMetrics();
     if (!metrics) {
       return res.status(500).json({ error: 'Failed to collect metrics' });
     }
 
     await health.storeMetrics(metrics);
-    res.json({ success: true, message: 'Health metrics collected and stored', metrics });
+    res.json({ success: true, message: 'Health metrics collected and stored in memory', metrics });
   } catch (err) {
     console.error('Manual health collection error:', err);
     res.status(500).json({ error: 'Failed to collect health metrics', details: err.message });
@@ -3356,13 +3491,8 @@ app.post('/api/admin/health/collect', adminAuth, async (req, res) => {
 // Manual cleanup of old metrics
 app.post('/api/admin/health/cleanup', adminAuth, async (req, res) => {
   try {
-    const connected = await ensureMongoConnected();
-    if (!connected) {
-      return res.status(500).json({ error: 'MongoDB not connected - cannot cleanup' });
-    }
-
-    await health.cleanupOldMetrics();
-    res.json({ success: true, message: 'Old metrics cleaned up successfully' });
+    const result = await health.cleanupOldMetrics();
+    res.json({ success: true, message: 'Old metrics cleaned up successfully', deletedCount: result?.deletedCount || 0 });
   } catch (err) {
     console.error('Manual cleanup error:', err);
     res.status(500).json({ error: 'Failed to cleanup old metrics', details: err.message });
@@ -3373,12 +3503,12 @@ app.post('/api/admin/health/cleanup', adminAuth, async (req, res) => {
 app.get('/api/admin/health/status', async (req, res) => {
   try {
     const metrics = await health.getCurrentMetrics();
-    const dbState = mongoose.connection.readyState;
 
     const status = {
       healthy: true,
       timestamp: new Date(),
-      mongo: dbState === 1 ? 'connected' : 'disconnected',
+      d1: d1.isD1Configured ? 'configured' : 'not_configured',
+      r2: storage.r2Client ? 'configured' : 'not_configured',
       alertLevel: metrics ? metrics.alertLevel : 'unknown'
     };
 
@@ -3399,11 +3529,11 @@ app.get('/api/admin/health/status', async (req, res) => {
 // Custom URL & Plan Payments Analytics
 app.get('/api/admin/custom-url-payments', adminAuth, async (req, res) => {
   try {
-    const payments = await cockroach.getAllPayments(100);
+    const payments = await d1.getAllPayments(100);
 
-    // Enrich with website data and plan metadata from CockroachDB
+    // Enrich with website data and plan metadata from Cloudflare D1
     const enrichedPayments = await Promise.all(payments.map(async (payment) => {
-      const website = payment.websiteId ? await cockroach.getRecord(payment.websiteId) : null;
+      const website = payment.websiteId ? await d1.getRecord(payment.websiteId) : null;
       const pPlanMeta = getPlanMeta(payment.plan);
       return {
         ...payment,
@@ -3428,15 +3558,15 @@ app.get('/api/admin/custom-url-payments', adminAuth, async (req, res) => {
 // Personalise URL Clicks Analytics
 app.get('/api/admin/personalise-url-clicks', adminAuth, async (req, res) => {
   try {
-    const clickData = await cockroach.getPersonaliseClicks(1000);
-    const crWebsites = await cockroach.getAllWebsites();
-    const paidPayments = await cockroach.getAllPayments(500);
+    const clickData = await d1.getPersonaliseClicks(1000);
+    const d1Websites = await d1.getAllWebsites();
+    const paidPayments = await d1.getAllPayments(500);
 
     const paidMap = new Map();
-    paidPayments.forEach(p => { if (p.websiteId) paidMap.set(p.websiteId, p); });
+    paidPayments.forEach(p => { if (p.websiteId && (p.status === 'PAID' || p.status === 'COMPLETED')) paidMap.set(p.websiteId, p); });
 
     const websiteMap = new Map();
-    crWebsites.forEach(w => { if (w.id) websiteMap.set(w.id, w); });
+    d1Websites.forEach(w => { if (w.id) websiteMap.set(w.id, w); });
 
     // Enrich all clicks with website, geo & payment data
     const enrichedClicks = (clickData.clicks || []).map(click => {
@@ -3470,7 +3600,7 @@ app.get('/api/admin/personalise-url-clicks', adminAuth, async (req, res) => {
       clicks: enrichedClicks,
       totalClicks: clickData.totalClicks || 0,
       uniqueClickers: clickData.uniqueClickers || 0,
-      totalWebsites: crWebsites.length
+      totalWebsites: d1Websites.length
     });
   } catch (err) {
     console.error('Error fetching personalise URL clicks:', err);
@@ -3656,25 +3786,35 @@ app.use('/api', (err, req, res, next) => {
 // Debug endpoint to check slug status (must be BEFORE /:slug catch-all)
 app.get('/api/debug/slug/:slug', async (req, res) => {
   const testSlug = req.params.slug.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
-  const mongoReady = await ensureMongoConnected();
-  const results = { slug: testSlug, mongoReady };
-
-  if (mongoReady) {
-    const customSlug = await CustomSlug.findOne({ slug: testSlug }).lean();
-    const paidPayment = await Payment.findOne({ slug: testSlug, status: 'PAID' }).lean();
-    results.customSlug = customSlug;
-    results.paidPayment = paidPayment;
-  }
-
-  res.json(results);
+  const customSlug = await d1.getCustomSlug(testSlug).catch(() => null);
+  const paidPayment = customSlug?.websiteId ? await d1.getPaymentByWebsiteId(customSlug.websiteId).catch(() => null) : null;
+  res.json({
+    slug: testSlug,
+    d1Configured: d1.isD1Configured,
+    customSlug,
+    paidPayment
+  });
 });
 
-// Dedicated static route for Edit Portal
+// Dedicated static routes for Edit & Account Dashboard Portals
 app.get(['/edit', '/edit.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'edit.html'));
 });
 
+app.get(['/dashboard', '/dashboard.html'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
 const slugResolutionCache = new Map();
+
+function invalidateSlugCache(websiteId) {
+  if (!websiteId) return;
+  for (const [slugKey, val] of slugResolutionCache.entries()) {
+    if (val && val.websiteId === websiteId) {
+      slugResolutionCache.delete(slugKey);
+    }
+  }
+}
 
 // This handles personalized URLs like thegreeter.in/custom-name
 app.get('/:slug', async (req, res, next) => {
@@ -3695,34 +3835,18 @@ app.get('/:slug', async (req, res, next) => {
   const cached = slugResolutionCache.get(slug);
   if (cached && (Date.now() - cached.time < 10 * 60 * 1000)) {
     if (cached.websiteId) {
-      res.set('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+      res.set('Cache-Control', 'no-store');
       return res.redirect(`/generated/customize.html?view=${cached.websiteId}&_v=c`);
     }
   }
 
   try {
-    // 1. Try CockroachDB Primary DB lookup first
-    let entry = await cockroach.getCustomSlug(slug);
-
-    if (!entry) {
-      // 2. Try MongoDB fallback
-      const mongoReady = await ensureMongoConnected();
-      if (mongoReady) {
-        let mEntry = await CustomSlug.findOne({ slug }).lean();
-        if (!mEntry) {
-          const paidPayment = await Payment.findOne({ slug: slug, status: 'PAID' }).lean();
-          if (paidPayment) {
-            mEntry = { slug: paidPayment.slug, websiteId: paidPayment.websiteId };
-          }
-        }
-        if (mEntry) entry = mEntry;
-      }
-    }
+    const entry = await d1.getCustomSlug(slug);
 
     if (entry && entry.websiteId) {
       if (slugResolutionCache.size > 2000) slugResolutionCache.clear();
       slugResolutionCache.set(slug, { websiteId: entry.websiteId, time: Date.now() });
-      res.set('Cache-Control', 'public, max-age=300, s-maxage=86400, stale-while-revalidate=86400');
+      res.set('Cache-Control', 'no-store');
       return res.redirect(`/generated/customize.html?view=${entry.websiteId}&_v=c`);
     }
   } catch (dbErr) {
@@ -3745,34 +3869,25 @@ app.use(express.static(path.join(__dirname, 'public'), {
   }
 }));
 
-// 🕒 Scheduled Cron: Auto-cleanup expired free storage & expired premium records (+6 days grace)
+// 🕒 Scheduled Cron: Auto-cleanup expired free R2 files & expired D1 records (+6 days grace)
 app.get('/api/cron/cleanup', async (req, res) => {
   try {
-    console.log('[Cron] Starting verified cleanup (36h free + expired premium with 6d grace)...');
-    // 1. Purge expired files from free media storage
-    await storage.purgeExpiredFreeFiles();
+    console.log('[Cron] Starting verified Cloudflare R2 + D1 cleanup (36h free + expired premium with 6d grace)...');
+    // 1. Purge expired files from Cloudflare R2 free storage
+    const r2Purge = await storage.purgeExpiredFreeFiles();
 
-    // 2. Purge expired free records with strict payment & slug verification
-    const freeDeleted = await cockroach.purgeExpiredFreeRecords();
+    // 2. Purge expired free records in D1 with strict payment & slug verification
+    const freeDeleted = await d1.purgeExpiredFreeRecords();
 
-    // 3. Purge expired premium records with 6-day grace period (Starter: 20d, Pro: 36d, Pro+: 106d, Forever: never)
-    const premiumExpiredDeleted = await cockroach.purgeExpiredPremiumRecords(6);
-
-    // 4. Clean up expired free website entries in MongoDB (older than 36h) if connected
-    const mongoReady = await ensureMongoConnected();
-    let mongoDeletedCount = 0;
-    if (mongoReady) {
-      const cutoff = new Date(Date.now() - 36 * 60 * 60 * 1000);
-      const result = await Website.deleteMany({ isPremium: false, createdAt: { $lt: cutoff } });
-      mongoDeletedCount = result.deletedCount || 0;
-    }
+    // 3. Purge expired premium records in D1 with 6-day grace period (Starter: 20d, Pro: 36d, Pro+: 106d, Forever: never)
+    const premiumExpiredDeleted = await d1.purgeExpiredPremiumRecords(6);
 
     res.json({
       success: true,
-      message: 'Cleanup completed successfully with 6-day grace period protection',
+      message: 'Cleanup completed successfully (Cloudflare R2 + D1 with 6-day grace period protection)',
+      freeFilesPurged: r2Purge?.purged || 0,
       freeRecordsPurged: freeDeleted,
       premiumExpiredPurged: premiumExpiredDeleted,
-      mongoPurged: mongoDeletedCount,
       timestamp: new Date().toISOString()
     });
   } catch (err) {
@@ -3787,6 +3902,7 @@ app.use((req, res) => {
 });
 
 if (require.main === module) {
+  health.startMetricsCollection();
   app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
   });

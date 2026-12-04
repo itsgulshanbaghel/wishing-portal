@@ -2,13 +2,14 @@ const EUROZONE = ['AT', 'BE', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'IE', 'IT', 'L
 
 const STATIC_PREFIXES = [
   'api', 'generated', 'blog', 'assets', 'templates', 'maintenance', 'admin', 
-  'create', 'clear', 'privacy', 'pricing', 'about', 'contact', 'why', 'whygreeter', 
+  'create', 'dashboard', 'clear', 'privacy', 'pricing', 'about', 'contact', 'why', 'whygreeter', 
   'edit', 'terms', 'birthday', 'romantic', 'anniversary', '1st', 'diwali', 
   'festival', 'valentines', 'wedding', 'online', 'digital'
 ];
 
 const CLEAN_STATIC_ROUTES = {
   '/edit': '/edit.html',
+  '/dashboard': '/dashboard.html',
   '/create': '/create.html',
   '/templates': '/templates/index.html',
   '/Pricing': '/Pricing.html',
@@ -113,17 +114,17 @@ export default {
     }
 
     // 🚀 Multi-Backend Pool (Distributes load & auto-fails over if one is sleeping/down)
-    const configuredBackends = env.BACKEND_URLS 
+    const configuredBackends = env.BACKEND_URLS
       ? env.BACKEND_URLS.split(',').map(u => u.trim()).filter(Boolean)
       : (env.BACKEND_URL ? [env.BACKEND_URL] : [
-          'https://wishing-portal-4aui.onrender.com',
-          'https://wishing-portal-backup.onrender.com'
-        ]);
+        'https://wishing-portal-4aui.onrender.com',
+        'https://wishing-portal-backup.onrender.com'
+      ]);
 
     const isApiRequest = path.startsWith('/api/');
     const pathSegments = path.split('/').filter(Boolean);
     const isStaticPath = Boolean(
-      CLEAN_STATIC_ROUTES[path] || 
+      CLEAN_STATIC_ROUTES[path] ||
       CLEAN_STATIC_ROUTES[`/${pathSegments[0]}`] ||
       STATIC_PREFIXES.some(s => (pathSegments[0] || '').toLowerCase().startsWith(s)) ||
       pathSegments[0] === 'favicon.ico' ||
@@ -132,16 +133,16 @@ export default {
       pathSegments[0] === 'llms.txt' ||
       pathSegments[0] === 'llms-full.txt'
     );
-    const isSlugRequest = pathSegments.length === 1 && 
-                          !pathSegments[0].includes('.') &&
-                          !isStaticPath;
+    const isSlugRequest = pathSegments.length === 1 &&
+      !pathSegments[0].includes('.') &&
+      !isStaticPath;
 
     // ⚡ 1. Cloudflare Edge Caching for Read/Slug/Template Requests (<10ms global delivery)
-    const hasNoCache = request.headers.get('cache-control')?.includes('no-cache') || 
-                       request.headers.get('pragma') === 'no-cache' || 
-                       url.searchParams.has('_t');
+    const hasNoCache = request.headers.get('cache-control')?.includes('no-cache') ||
+      request.headers.get('pragma') === 'no-cache' ||
+      url.searchParams.has('_t');
     const isEdgeCacheable = !hasNoCache && request.method === 'GET' && (
-      isSlugRequest || 
+      isSlugRequest ||
       path.startsWith('/api/templates') ||
       path.startsWith('/api/custom-url/check/')
     );
@@ -170,6 +171,8 @@ export default {
           reqHeaders.set('x-forwarded-for', clientIp);
           reqHeaders.set('x-real-ip', clientIp);
         }
+        reqHeaders.set('x-forwarded-host', url.host);
+        reqHeaders.set('x-forwarded-proto', url.protocol.replace(':', '') || 'https');
 
         // Pre-buffer request body if not GET/HEAD so we can retry on backup backend if needed
         let reqBody = null;
@@ -236,20 +239,32 @@ export default {
               if (locUrl.hostname === new URL(winningBackend).hostname) {
                 targetLocation = locUrl.pathname + locUrl.search + locUrl.hash;
               }
-            } catch (e) {}
+            } catch (e) { }
 
             console.log(`[Worker] Forwarding redirect to: ${targetLocation}`);
+            const redirectHeaders = new Headers({
+              'Location': targetLocation,
+              'Cache-Control': isSlugRequest
+                ? 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+                : 'no-cache, no-store, must-revalidate, max-age=0',
+              'X-Backend-Origin': winningBackend,
+              ...(isSlugRequest ? { 'X-Robots-Tag': 'noindex, nofollow' } : {})
+            });
+            if (!isSlugRequest) {
+              const setCookies = typeof response.headers.getSetCookie === 'function'
+                ? response.headers.getSetCookie()
+                : [];
+              if (setCookies.length > 0) {
+                setCookies.forEach(c => redirectHeaders.append('Set-Cookie', c));
+              } else {
+                const rawCookie = response.headers.get('set-cookie');
+                if (rawCookie) redirectHeaders.append('Set-Cookie', rawCookie);
+              }
+            }
             const redirectResp = new Response(null, {
               status: response.status,
               statusText: response.statusText,
-              headers: {
-                'Location': targetLocation,
-                'Cache-Control': isSlugRequest
-                  ? 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
-                  : 'no-cache, no-store, must-revalidate, max-age=0',
-                'X-Backend-Origin': winningBackend,
-                ...(isSlugRequest ? { 'X-Robots-Tag': 'noindex, nofollow' } : {})
-              }
+              headers: redirectHeaders
             });
 
             if (isEdgeCacheable && ctx && ctx.waitUntil) {
@@ -272,7 +287,7 @@ export default {
         const originCacheControl = response.headers.get('Cache-Control');
 
         if (!originCacheControl) {
-          if (path.startsWith('/api/payment') || path.startsWith('/api/admin') || path.startsWith('/api/upload') || request.method !== 'GET') {
+          if (path.startsWith('/api/auth') || path.startsWith('/api/account') || path.startsWith('/api/drafts') || path.startsWith('/api/payment') || path.startsWith('/api/admin') || path.startsWith('/api/upload') || request.method !== 'GET') {
             responseHeaders.set('Cache-Control', 'no-cache, no-store, must-revalidate');
           } else {
             responseHeaders.set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
@@ -297,7 +312,7 @@ export default {
               const cacheUrl = new URL(`/api/config/${encodeURIComponent(targetId)}`, request.url);
               ctx.waitUntil(edgeCache.delete(new Request(cacheUrl)));
             }
-          } catch (e) {}
+          } catch (e) { }
         }
 
         // Store successful GET responses in Cloudflare Edge Cache
@@ -319,9 +334,9 @@ export default {
           }
         }
 
-        return new Response(JSON.stringify({ 
-          error: 'Backend unavailable', 
-          message: 'The server is currently waking up or under maintenance. Please retry in a few seconds.' 
+        return new Response(JSON.stringify({
+          error: 'Backend unavailable',
+          message: 'The server is currently waking up or under maintenance. Please retry in a few seconds.'
         }), {
           status: 503,
           headers: { 'Content-Type': 'application/json' }
@@ -388,7 +403,14 @@ export default {
     // Clean static routes resolution (serves HTML directly without redirect loops)
     if (CLEAN_STATIC_ROUTES[path] && env.ASSETS) {
       const assetUrl = new URL(CLEAN_STATIC_ROUTES[path], request.url);
-      return env.ASSETS.fetch(new Request(assetUrl, request));
+      const staticHtmlRes = await env.ASSETS.fetch(new Request(assetUrl, request));
+      const headers = new Headers(staticHtmlRes.headers);
+      headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+      return new Response(staticHtmlRes.body, {
+        status: staticHtmlRes.status,
+        statusText: staticHtmlRes.statusText,
+        headers
+      });
     }
 
     // Dynamic resolution for blog articles without .html extension
@@ -396,7 +418,13 @@ export default {
       const blogAssetUrl = new URL(`${path}.html`, request.url);
       const blogRes = await env.ASSETS.fetch(new Request(blogAssetUrl, request));
       if (blogRes.status === 200) {
-        return blogRes;
+        const headers = new Headers(blogRes.headers);
+        headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        return new Response(blogRes.body, {
+          status: blogRes.status,
+          statusText: blogRes.statusText,
+          headers
+        });
       }
     }
 
@@ -424,12 +452,32 @@ export default {
           headers
         });
       }
+      // Short edge/browser cache for mutable core auth/config scripts
+      if (assetRes.status === 200 && (path === '/assets/config.js' || path === '/assets/auth.js')) {
+        const headers = new Headers(assetRes.headers);
+        headers.set('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=3600');
+        headers.set('X-Served-By', 'Cloudflare-Edge-Assets');
+        return new Response(assetRes.body, {
+          status: assetRes.status,
+          statusText: assetRes.statusText,
+          headers
+        });
+      }
       // For media, fonts, images, scripts, add edge & browser caching headers
       if (assetRes.status === 200 && path.match(/\.(webm|mp4|mov|webp|png|jpg|jpeg|gif|svg|woff2|woff|ttf|mp3|css|js|ico|avif)$/i)) {
         const headers = new Headers(assetRes.headers);
         headers.set('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
         headers.set('CDN-Cache-Control', 'max-age=31536000');
         headers.set('X-Served-By', 'Cloudflare-Edge-Assets');
+        return new Response(assetRes.body, {
+          status: assetRes.status,
+          statusText: assetRes.statusText,
+          headers
+        });
+      }
+      if (assetRes.status === 200 && (assetRes.headers.get('content-type') || '').includes('text/html')) {
+        const headers = new Headers(assetRes.headers);
+        headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
         return new Response(assetRes.body, {
           status: assetRes.status,
           statusText: assetRes.statusText,
@@ -451,7 +499,7 @@ export default {
             headers: notFoundRes.headers
           });
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     return new Response('Not found', { status: 404 });

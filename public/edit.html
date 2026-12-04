@@ -1326,6 +1326,20 @@
       </div>
     </section>
 
+    <!-- Account Websites (Synced via Google Sign-In) -->
+    <section class="recent-section" id="accountWebsitesSection" style="display:none; margin-bottom:28px;">
+      <div class="section-header">
+        <h3>
+          <i class="fab fa-google" style="color: #4285F4;"></i>
+          <span id="accountSitesHeading">Your Google Account Websites</span>
+        </h3>
+        <a href="/dashboard" class="paste-btn" style="text-decoration:none;">
+          <i class="fas fa-th-large"></i> Full Dashboard →
+        </a>
+      </div>
+      <div class="recent-grid" id="accountSitesGrid"></div>
+    </section>
+
     <!-- Recently Created / Saved Websites on this device -->
     <section class="recent-section">
       <div class="section-header">
@@ -2167,12 +2181,74 @@
       }
     }
 
+    async function loadAccountWebsites() {
+      const section = document.getElementById('accountWebsitesSection');
+      const grid = document.getElementById('accountSitesGrid');
+      if (!section || !grid) return;
+
+      if (!window.GreeterAuth?.isSignedIn()) {
+        section.style.display = 'none';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/account/dashboard`, { credentials: 'include' });
+        if (!res.ok) {
+          section.style.display = 'none';
+          return;
+        }
+        const data = await res.json();
+        const sites = data.websites || [];
+        section.style.display = 'block';
+
+        if (sites.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-recent" style="grid-column: 1 / -1;">
+              <i class="fas fa-cloud"></i>
+              <h4>No Websites Linked to Your Google Account Yet</h4>
+              <p style="margin-top:6px; font-size:0.9rem;">Search for an existing website above or visit your <a href="/dashboard" style="color:var(--accent-solid);font-weight:700;">Dashboard</a> to link one.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = '';
+        sites.slice(0, 8).forEach(w => {
+          const evtInfo = EVENT_ICONS[w.eventType?.toLowerCase()] || EVENT_ICONS['wishing'];
+          const card = document.createElement('div');
+          card.className = 'recent-card';
+          card.innerHTML = `
+            <div>
+              <div class="recent-card-top">
+                <div class="recent-event-icon"><i class="fas ${evtInfo.icon}" style="color: var(--accent-solid);"></i></div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  ${w.isPremium ? '<span class="badge-premium" style="font-size:0.7rem; padding:3px 10px;"><i class="fas fa-crown"></i> PRO</span>' : '<span style="font-size:0.7rem; padding:3px 9px; border-radius:12px; background:rgba(245,158,11,0.14); color:#d97706; font-weight:700;">Draft</span>'}
+                </div>
+              </div>
+              <div class="recent-recipient">${escapeHtml(w.recipientName || 'Special Person')}</div>
+              <div class="recent-id">ID: <code>${escapeHtml(w.id)}</code>${w.slug ? `<span style="color: var(--accent-solid); margin-left: 6px;">/${escapeHtml(w.slug)}</span>` : ''}</div>
+            </div>
+            <div class="recent-card-actions">
+              <a href="${escapeHtml(w.editUrl)}" class="btn-recent-edit"><i class="fas fa-pencil-alt"></i><span>Edit</span></a>
+              <a href="${escapeHtml(w.shareUrl)}" target="_blank" rel="noopener" class="btn-recent-view" title="View Live Website"><i class="fas fa-external-link-alt"></i></a>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (_) {}
+    }
+
+    window.addEventListener('greeterAuthChanged', loadAccountWebsites);
+
     // Init
     document.getElementById('currentYear').innerText = new Date().getFullYear();
     initTheme();
     updateLang(currentLang);
     loadRecentWebsites();
     checkUrlParams();
+    if (window.GreeterAuth) {
+      window.GreeterAuth.ready().then(loadAccountWebsites);
+    }
   </script>
 </body>
 </html>

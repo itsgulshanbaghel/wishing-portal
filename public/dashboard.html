@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>My Dashboard · TheGreeter</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon_io/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon_io/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="/assets/config.js?v=23"></script>
+  <script src="/assets/tracker.js" defer></script>
+  <style>
+    :root {
+      --bg-primary: #f7f4ff;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --text-primary: #1a1025;
+      --text-secondary: #52436e;
+      --border: rgba(123, 93, 246, 0.16);
+      --accent: #7b5df6;
+      --accent-grad: linear-gradient(135deg, #7b5df6 0%, #ff7a2f 100%);
+      --shadow: 0 18px 42px rgba(26, 16, 37, 0.08);
+    }
+    body.dark {
+      --bg-primary: #0f0b1d;
+      --bg-card: rgba(25, 19, 44, 0.92);
+      --text-primary: #f8fafc;
+      --text-secondary: #b7aed1;
+      --border: rgba(167, 139, 250, 0.22);
+      --shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(123, 93, 246, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(255, 122, 47, 0.12), transparent 34%);
+    }
+    .navbar {
+      position: sticky; top: 12px; z-index: 1000;
+      width: min(1180px, calc(100% - 28px));
+      margin: 16px auto 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 12px 28px;
+      background: var(--bg-card); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      box-shadow: 0 8px 26px rgba(26, 16, 37, 0.08);
+    }
+    .logo { display: inline-flex; align-items: center; flex-shrink: 0; }
+    .logo img { height: 34px; width: auto; display: block; }
+    .dark-logo { display: none !important; }
+    body.dark .light-logo { display: none !important; }
+    body.dark .dark-logo { display: block !important; }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { text-decoration: none; color: var(--text-secondary); font-weight: 600; font-size: 0.92rem; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); font-weight: 700; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pill-toggle {
+      height: 36px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .mobile-menu-btn {
+      display: none; width: 36px; height: 36px; align-items: center; justify-content: center;
+      border-radius: 50%; border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text-primary); cursor: pointer;
+    }
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; flex: 1; }
+    .glass-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 24px; box-shadow: var(--shadow);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    }
+    .signed-out-hero { max-width: 680px; margin: 28px auto; text-align: center; padding: 38px 26px; }
+    .signed-out-hero h1 { font-family: 'Outfit', sans-serif; font-size: clamp(1.5rem, 4.8vw, 2.1rem); line-height: 1.2; margin: 14px 0 10px; }
+    .signed-out-hero p { color: var(--text-secondary); line-height: 1.6; font-size: 0.95rem; margin-bottom: 22px; }
+    .perks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 12px; margin: 20px 0 26px; text-align: left; }
+    .perk-box { padding: 14px; border-radius: 16px; background: rgba(123, 93, 246, 0.07); border: 1px solid var(--border); font-size: 0.86rem; line-height: 1.45; }
+    .perk-box strong { display: block; margin-bottom: 4px; }
+    .btn-grad {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 13px 22px; border-radius: 999px; border: none; background: var(--accent-grad);
+      color: #fff; font-family: inherit; font-weight: 800; font-size: 0.94rem;
+      cursor: pointer; text-decoration: none; box-shadow: 0 10px 26px rgba(123, 93, 246, 0.28);
+      transition: transform 0.2s; white-space: nowrap;
+    }
+    .btn-grad:hover { transform: translateY(-2px); }
+    .btn-soft {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 16px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: transparent; color: var(--text-primary); font-family: inherit;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .btn-soft:hover { border-color: var(--accent); background: rgba(123, 93, 246, 0.08); }
+    .profile-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px;
+      margin-bottom: 20px;
+    }
+    .profile-info { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 240px; }
+    .profile-text { min-width: 0; flex: 1; }
+    .profile-avatar {
+      width: 60px; height: 60px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      background: var(--accent-grad); color: #fff; font-weight: 800; font-size: 1.35rem;
+      display: flex; align-items: center; justify-content: center; border: 3px solid rgba(123, 93, 246, 0.3);
+    }
+    .profile-info h1 { font-family: 'Outfit', sans-serif; font-size: clamp(1.2rem, 4.2vw, 1.55rem); line-height: 1.25; overflow-wrap: anywhere; }
+    .profile-info p { color: var(--text-secondary); font-size: 0.88rem; margin-top: 2px; overflow-wrap: anywhere; }
+    .profile-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .offer-banner {
+      margin-bottom: 24px; padding: 18px 22px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(123, 93, 246, 0.12));
+      border: 1.5px solid rgba(16, 185, 129, 0.4);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+    .offer-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .offer-timer-pill {
+      padding: 8px 14px; border-radius: 999px; background: #10b981; color: #fff;
+      font-weight: 800; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      margin: 26px 0 14px;
+    }
+    .section-head h2 { font-family: 'Outfit', sans-serif; font-size: clamp(1.12rem, 4vw, 1.32rem); display: flex; align-items: center; gap: 9px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+    .site-card {
+      padding: 18px; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border);
+      box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .site-card:hover { transform: translateY(-2px); border-color: rgba(123, 93, 246, 0.34); }
+    .site-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .site-top-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .site-event-icon {
+      width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(123, 93, 246, 0.14), rgba(255, 122, 47, 0.14));
+      border: 1px solid rgba(123, 93, 246, 0.18);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem;
+    }
+    .site-top-main { min-width: 0; flex: 1; }
+    .site-title { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.06rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .site-sub {
+      display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 10px;
+      padding: 4px 10px; border-radius: 9px; background: rgba(123, 93, 246, 0.07);
+      font-size: 0.78rem; font-weight: 600; color: var(--accent); text-decoration: none;
+      overflow-wrap: anywhere; word-break: break-word; line-height: 1.3;
+    }
+    .site-sub:hover { background: rgba(123, 93, 246, 0.13); }
+    body.dark .site-sub { color: #c4b5fd; background: rgba(167, 139, 250, 0.14); }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+    .badge-pro { background: rgba(123, 93, 246, 0.14); color: #7b5df6; }
+    .badge-draft { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: #059669; }
+    body.dark .badge-pro { color: #c4b5fd; }
+    body.dark .badge-green { color: #34d399; }
+    .site-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.76rem; color: var(--text-secondary); }
+    .site-stat-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
+      background: rgba(123, 93, 246, 0.06); border: 1px solid rgba(123, 93, 246, 0.1);
+      font-weight: 600; white-space: nowrap;
+    }
+    .site-stat-pill.is-warn { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.25); color: #d97706; }
+    .site-stat-pill.is-expired { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.24); color: #ef4444; }
+    .site-actions-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .site-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .site-actions.has-delete { grid-template-columns: 1fr 1fr 42px; }
+    .site-actions a, .site-actions button {
+      min-height: 40px; padding: 8px 10px; border-radius: 12px; font-family: inherit; font-size: 0.82rem; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; border: 1px solid var(--border); background: rgba(123, 93, 246, 0.04); color: var(--text-primary);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .site-actions a:hover, .site-actions button:hover { background: rgba(123, 93, 246, 0.1); border-color: rgba(123, 93, 246, 0.3); }
+    .site-actions a.primary, .site-actions button.primary { background: var(--accent-grad); color: #fff; border: none; }
+    .site-actions a.primary:hover, .site-actions button.primary:hover { opacity: 0.94; }
+    .site-actions button.btn-delete-icon {
+      padding: 0; border-color: rgba(239, 68, 68, 0.22); background: rgba(239, 68, 68, 0.07); color: #ef4444;
+    }
+    .site-actions button.btn-delete-icon:hover { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); }
+    .account-settings-card { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+    .account-setting-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border); background: rgba(123, 93, 246, 0.04);
+    }
+    .account-setting-row.danger {
+      border-color: rgba(239, 68, 68, 0.22); background: rgba(239, 68, 68, 0.05);
+    }
+    .account-setting-info h3 { font-family: 'Outfit', sans-serif; font-size: 0.98rem; margin-bottom: 2px; }
+    .account-setting-info p { font-size: 0.82rem; color: var(--text-secondary); }
+    .btn-danger-soft {
+      height: 38px; padding: 0 16px; border-radius: 12px; font-family: inherit; font-weight: 700; font-size: 0.84rem;
+      border: 1px solid rgba(239, 68, 68, 0.28); background: rgba(239, 68, 68, 0.1); color: #ef4444;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    }
+    .btn-danger-soft:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .delete-impact-box {
+      text-align: left; padding: 12px 14px; border-radius: 14px; margin-bottom: 14px;
+      background: rgba(239, 68, 68, 0.06); border: 1px solid rgba(239, 68, 68, 0.18);
+      font-size: 0.81rem; line-height: 1.45; color: var(--text-secondary);
+      display: grid; gap: 7px;
+    }
+    .delete-impact-item { display: flex; align-items: flex-start; gap: 8px; }
+    .delete-impact-item i { color: #ef4444; margin-top: 3px; flex-shrink: 0; font-size: 0.78rem; }
+    .delete-consent-row {
+      display: flex; align-items: flex-start; gap: 9px; text-align: left;
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 18px; cursor: pointer;
+      background: rgba(123, 93, 246, 0.05); border: 1px solid var(--border);
+      font-size: 0.81rem; font-weight: 600; line-height: 1.4;
+    }
+    .delete-consent-row input[type="checkbox"] {
+      width: 17px; height: 17px; margin-top: 1px; accent-color: #ef4444; cursor: pointer; flex-shrink: 0;
+    }
+    #confirmDeleteModalBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .payments-table-wrap { overflow-x: auto; }
+    .payments-mobile-list { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-secondary); }
+    .pay-mobile-item {
+      padding: 14px; border-radius: 16px; border: 1px solid var(--border); background: rgba(123, 93, 246, 0.04);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .pay-mobile-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .pay-mobile-order { font-size: 0.76rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .empty-box { padding: 24px 16px; text-align: center; color: var(--text-secondary); border: 1.5px dashed var(--border); border-radius: 18px; font-size: 0.9rem; line-height: 1.5; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(10, 8, 22, 0.65); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9000;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box { width: 100%; max-width: 430px; }
+    .field-input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: transparent; color: var(--text-primary); font-family: inherit; font-size: 16px; margin-top: 6px;
+    }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #1e1b4b; color: #fff;
+      padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 0.88rem;
+      display: none; z-index: 99999; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    @media (max-width: 860px) {
+      .nav-links {
+        display: none; position: absolute; top: calc(100% + 8px); right: 12px; left: 12px;
+        flex-direction: column; gap: 6px; padding: 14px; border-radius: 20px;
+        background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 1050;
+      }
+      .nav-links a { padding: 10px 12px; border-radius: 10px; width: 100%; text-align: center; }
+      .nav-links.show { display: flex; }
+      .mobile-menu-btn { display: inline-flex; }
+    }
+
+    @media (max-width: 640px) {
+      .navbar { width: calc(100% - 20px); margin: 10px auto 4px; top: 10px; }
+      .container { padding: 16px 14px 48px; }
+      .glass-card { padding: 18px 15px; border-radius: 20px; }
+      .signed-out-hero { margin: 12px auto; padding: 26px 16px; }
+      #dashSignInBtn { width: 100%; }
+      .profile-header { gap: 14px; }
+      .profile-avatar { width: 52px; height: 52px; font-size: 1.15rem; }
+      .profile-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .profile-actions .btn-soft, .profile-actions .btn-grad { width: 100%; padding: 11px 12px; font-size: 0.84rem; }
+      .offer-banner { padding: 16px; border-radius: 18px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .offer-actions { justify-content: space-between; }
+      .offer-actions .btn-grad { flex: 1 1 150px; }
+      .cards-grid { grid-template-columns: 1fr; gap: 12px; }
+      .site-card { padding: 16px; border-radius: 18px; }
+      .payments-table-desktop { display: none; }
+      .payments-mobile-list { display: flex; flex-direction: column; gap: 10px; }
+      .toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
+    }
+
+    @media (max-width: 400px) {
+      .profile-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">
+      <img class="light-logo" src="/assets/Light_logo.webp" alt="TheGreeter" />
+      <img class="dark-logo" src="/assets/Dark_logo.webp" alt="TheGreeter" />
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="/" id="navHome">Home</a>
+      <a href="/create" id="navCreate">Create</a>
+      <a href="/Pricing" id="navPricing">Pricing</a>
+      <a href="/edit" id="navEdit">Edit</a>
+      <a href="/dashboard" class="active" id="navDashboard">My Dashboard</a>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="pill-toggle notranslate" id="langBtn" title="Translate" translate="no"><i class="fas fa-globe"></i><span id="langLabel">Translate</span></button>
+      <button type="button" class="pill-toggle" id="themeToggle" title="Toggle Theme"><i class="fas fa-moon" id="themeIcon"></i></button>
+      <button type="button" class="btn-soft" id="signinBtn"><i class="far fa-user-circle"></i> <span>Sign in</span></button>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="loadingState" class="glass-card" style="text-align:center; padding:44px 18px;">
+      <i class="fas fa-spinner fa-spin" style="font-size:1.8rem; color:var(--accent);"></i>
+      <p id="loadingText" style="margin-top:12px; color:var(--text-secondary);">Loading your dashboard...</p>
+    </div>
+
+    <section id="signedOutView" class="glass-card signed-out-hero" style="display:none;">
+      <span class="badge badge-green" id="soOfferBadge">🎁 25% OFF First Wish · 48h Welcome Offer</span>
+      <h1 id="soTitle">Your Surprise Creations, Synced Everywhere</h1>
+      <p id="soDesc">Sign in with Google to access all your wishing websites from any phone or laptop, resume unfinished drafts, and unlock 25% OFF your first wish.</p>
+      <div class="perks-grid">
+        <div class="perk-box"><strong id="perk1Title">☁️ Cross-Device Sync</strong><span id="perk1Desc">Access every card &amp; draft anywhere</span></div>
+        <div class="perk-box"><strong id="perk2Title">🔓 Pin-Free Owner Editing</strong><span id="perk2Desc">Edit your pages directly without typing PINs</span></div>
+        <div class="perk-box"><strong id="perk3Title">🎁 25% OFF Welcome Offer</strong><span id="perk3Desc">Auto-applied at checkout for 48 hours</span></div>
+      </div>
+      <button type="button" class="btn-grad" id="dashSignInBtn">
+        <i class="fab fa-google"></i> <span id="dashSignInText">Continue with Google</span>
+      </button>
+    </section>
+
+    <section id="signedInView" style="display:none;">
+      <div class="glass-card profile-header">
+        <div class="profile-info">
+          <div id="profileAvatarWrap"></div>
+          <div class="profile-text">
+            <h1 id="profileName">Welcome back!</h1>
+            <p id="profileEmail"></p>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <button type="button" class="btn-soft" id="openClaimModalBtn"><i class="fas fa-link"></i> <span id="claimBtnLabel">Link Website</span></button>
+          <a href="/create" class="btn-grad"><i class="fas fa-plus"></i> <span id="createNewLabel">Create Wish</span></a>
+        </div>
+      </div>
+
+      <div id="welcomeOfferCard" class="offer-banner" style="display:none;">
+        <div>
+          <div id="offerBannerTitle" style="font-weight:800; font-size:1.04rem;">🎁 25% OFF Your First Wish is Active!</div>
+          <p id="offerBannerSub" style="font-size:0.86rem; color:var(--text-secondary); margin-top:4px;">Automatically applied at checkout within 48 hours.</p>
+        </div>
+        <div class="offer-actions">
+          <div class="offer-timer-pill"><i class="fas fa-clock"></i> <span data-gt-offer-timer>48:00:00</span></div>
+          <a href="/create" class="btn-grad" id="useOfferBtn" style="padding:10px 18px; font-size:0.86rem;">Use Offer Now →</a>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2><i class="fas fa-globe" style="color:var(--accent);"></i> <span id="sitesSectionTitle">My Wish Websites</span></h2>
+      </div>
+      <div id="websitesGrid" class="cards-grid"></div>
+
+      <div class="section-head">
+        <h2><i class="fas fa-pen-fancy" style="color:#ff7a2f;"></i> <span id="draftsSectionTitle">Saved Cloud Drafts</span></h2>
+      </div>
+      <div id="draftsGrid" class="cards-grid"></div>
+
+      <div class="section-head">
+        <h2><i class="fas fa-receipt" style="color:#10b981;"></i> <span id="paymentsSectionTitle">Payment History</span></h2>
+      </div>
+      <div class="glass-card payments-table-wrap" id="paymentsBox"></div>
+
+      <div class="section-head">
+        <h2><i class="fas fa-user-cog" style="color:#7b5df6;"></i> <span id="accountSectionTitle">Account Settings</span></h2>
+      </div>
+      <div class="glass-card account-settings-card" id="accountSettingsBox">
+        <div class="account-setting-row">
+          <div class="account-setting-info">
+            <h3 id="signOutRowTitle">Sign Out</h3>
+            <p id="signOutRowDesc">Sign out of your Google account on this browser.</p>
+          </div>
+          <button type="button" class="btn-soft" id="dashSignOutBtn"><i class="fas fa-sign-out-alt"></i> <span id="dashSignOutLabel">Sign Out</span></button>
+        </div>
+        <div class="account-setting-row">
+          <div class="account-setting-info">
+            <h3 id="clearDraftsRowTitle">Clear All Cloud Drafts</h3>
+            <p id="clearDraftsRowDesc">Remove all saved unfinished drafts from your account.</p>
+          </div>
+          <button type="button" class="btn-soft" id="dashClearDraftsBtn"><i class="fas fa-broom"></i> <span id="dashClearDraftsLabel">Clear Drafts</span></button>
+        </div>
+        <div class="account-setting-row danger">
+          <div class="account-setting-info">
+            <h3 id="deleteAccountRowTitle" style="color:#ef4444;">Delete My Account</h3>
+            <p id="deleteAccountRowDesc">Permanently delete your account, all websites, share links, and drafts.</p>
+          </div>
+          <button type="button" class="btn-danger-soft" id="dashDeleteAccountBtn"><i class="fas fa-user-times"></i> <span id="dashDeleteAccountLabel">Delete Account</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="claimModal" class="modal-overlay">
+    <div class="glass-card modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="claimModalTitle" style="font-family:'Outfit',sans-serif;">Link Existing Website</h3>
+        <button type="button" id="closeClaimModalBtn" aria-label="Close" style="width:36px;height:36px;border-radius:50%;background:rgba(123,93,246,0.1);border:none;color:inherit;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class="fas fa-times"></i></button>
+      </div>
+      <p id="claimModalDesc" style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:14px;">Paste a website URL, custom slug, or ID created earlier and enter its 4–6 digit Edit PIN.</p>
+      <form id="claimForm">
+        <label id="claimIdLabel" style="font-size:0.82rem; font-weight:700;">Website Link, Slug, or ID</label>
+        <input type="text" id="claimIdentifier" class="field-input" placeholder="e.g. happy-birthday-sam or gllqs6we69" required />
+        <label id="claimPinLabel" style="display:block; margin-top:14px; font-size:0.82rem; font-weight:700;">4–6 Digit Edit PIN (if set)</label>
+        <input type="password" id="claimPin" class="field-input" inputmode="numeric" maxlength="6" placeholder="Enter Edit PIN" />
+        <p id="claimError" style="color:#ef4444; font-size:0.82rem; font-weight:700; margin-top:10px; display:none;"></p>
+        <button type="submit" class="btn-grad" id="claimSubmitBtn" style="width:100%; margin-top:16px;">Link to My Account</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="deleteConfirmModal" class="modal-overlay">
+    <div class="glass-card modal-box" style="max-width:440px; text-align:center;">
+      <div style="width:52px; height:52px; margin:0 auto 12px; border-radius:50%; background:rgba(239,68,68,0.12); color:#ef4444; display:flex; align-items:center; justify-content:center; font-size:1.3rem;">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <h3 id="deleteModalTitle" style="font-family:'Outfit',sans-serif; font-size:1.22rem; margin-bottom:6px;">Delete Website?</h3>
+      <p id="deleteModalDesc" style="font-size:0.86rem; color:var(--text-secondary); line-height:1.5; margin-bottom:14px;"></p>
+      <div id="deleteImpactList" class="delete-impact-box"></div>
+      <label class="delete-consent-row" for="deleteConsentCheck">
+        <input type="checkbox" id="deleteConsentCheck" />
+        <span id="deleteConsentText">I understand that this action is permanent and cannot be undone.</span>
+      </label>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" class="btn-soft" id="cancelDeleteModalBtn" style="justify-content:center;">Cancel</button>
+        <button type="button" id="confirmDeleteModalBtn" disabled style="border:none; border-radius:14px; padding:11px 16px; background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; font-family:inherit; font-weight:700; font-size:0.88rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const API_BASE = window.APP_CONFIG?.API_BASE_URL || window.location.origin;
+      let currentLang = 'en';
+      let lastDashboardData = null;
+
+      const COPY = {
+        en: {
+          navHome: 'Home', navCreate: 'Create', navPricing: 'Pricing', navEdit: 'Edit', navDashboard: 'My Dashboard',
+          loadingText: 'Loading your dashboard...',
+          soOfferBadge: '🎁 25% OFF First Wish · 48h Welcome Offer',
+          soTitle: 'Your Surprise Creations, Synced Everywhere',
+          soDesc: 'Sign in with Google to access all your wishing websites from any phone or laptop, resume unfinished drafts, and unlock 25% OFF your first wish.',
+          perk1Title: '☁️ Cross-Device Sync', perk1Desc: 'Access every card & draft anywhere',
+          perk2Title: '🔓 Pin-Free Owner Editing', perk2Desc: 'Edit your pages directly without typing PINs',
+          perk3Title: '🎁 25% OFF Welcome Offer', perk3Desc: 'Auto-applied at checkout for 48 hours',
+          dashSignInText: 'Continue with Google',
+          claimBtnLabel: 'Link Website', createNewLabel: 'Create Wish',
+          offerBannerTitle: '🎁 25% OFF Your First Wish is Active!',
+          offerBannerSub: 'Automatically applied at checkout within 48 hours.',
+          useOfferBtn: 'Use Offer Now →',
+          sitesSectionTitle: 'My Wish Websites', draftsSectionTitle: 'Saved Cloud Drafts', paymentsSectionTitle: 'Payment History',
+          claimModalTitle: 'Link Existing Website',
+          claimModalDesc: 'Paste a website URL, custom slug, or ID created earlier and enter its 4–6 digit Edit PIN.',
+          claimIdLabel: 'Website Link, Slug, or ID',
+          claimPinLabel: '4–6 Digit Edit PIN (if set)',
+          claimSubmitBtn: 'Link to My Account',
+          noSites: 'No websites linked yet. Create a new surprise or link an older website using its ID and Edit PIN.',
+          noDrafts: 'No unfinished cloud drafts saved.',
+          noPayments: 'No payments yet.',
+          editBtn: 'Edit', viewBtn: 'View', shareBtn: 'Share & QR', copyBtn: 'Copy',
+          resumeBtn: 'Resume', deleteBtn: 'Delete',
+          linkCopied: 'Link copied!', websiteLinked: 'Website linked to your account!', draftRemoved: 'Draft removed',
+          retryBtn: 'Retry'
+        },
+        hi: {
+          navHome: 'होम', navCreate: 'बनाएं', navPricing: 'प्राइसिंग', navEdit: 'एडिट', navDashboard: 'मेरा डैशबोर्ड',
+          loadingText: 'आपका डैशबोर्ड लोड हो रहा है...',
+          soOfferBadge: '🎁 पहले सरप्राइज़ पर 25% छूट · 48 घंटे का वेलकम ऑफर',
+          soTitle: 'आपके सभी सरप्राइज़ कार्ड, हर डिवाइस पर सिंक',
+          soDesc: 'किसी भी फ़ोन या लैपटॉप से अपनी वेबसाइट देखने, अधूरे ड्राफ्ट जारी रखने और पहले ऑर्डर पर 25% छूट पाने के लिए Google से साइन इन करें।',
+          perk1Title: '☁️ हर डिवाइस पर सिंक', perk1Desc: 'सभी कार्ड और ड्राफ्ट कहीं से भी खोलें',
+          perk2Title: '🔓 बिना पिन के एडिट', perk2Desc: 'अपने कार्ड सीधे एडिट करें',
+          perk3Title: '🎁 25% वेलकम ऑफर', perk3Desc: '48 घंटे के भीतर चेकआउट पर अपने आप लागू',
+          dashSignInText: 'Google से जारी रखें',
+          claimBtnLabel: 'वेबसाइट जोड़ें', createNewLabel: 'नया बनाएं',
+          offerBannerTitle: '🎁 आपका 25% छूट वाला वेलकम ऑफर सक्रिय है!',
+          offerBannerSub: '48 घंटे के भीतर चेकआउट पर अपने आप लागू।',
+          useOfferBtn: 'ऑफर उपयोग करें →',
+          sitesSectionTitle: 'मेरी विश वेबसाइट्स', draftsSectionTitle: 'सेव किए गए क्लाउड ड्राफ्ट', paymentsSectionTitle: 'पेमेंट हिस्ट्री',
+          claimModalTitle: 'पुरानी वेबसाइट जोड़ें',
+          claimModalDesc: 'वेबसाइट लिंक, कस्टम URL या ID डालें और यदि पिन सेट है तो 4–6 अंकों का Edit PIN लिखें।',
+          claimIdLabel: 'वेबसाइट लिंक, स्लग या ID',
+          claimPinLabel: '4–6 अंकों का Edit PIN (यदि हो)',
+          claimSubmitBtn: 'मेरे अकाउंट से जोड़ें',
+          noSites: 'अभी कोई वेबसाइट जुड़ी नहीं है। नया सरप्राइज़ बनाएं या ID और पिन से पुरानी वेबसाइट जोड़ें।',
+          noDrafts: 'अभी कोई अधूरा ड्राफ्ट सेव नहीं है।',
+          noPayments: 'अभी तक कोई पेमेंट नहीं हुआ है।',
+          editBtn: 'एडिट', viewBtn: 'देखें', shareBtn: 'शेयर व QR', copyBtn: 'कॉपी',
+          resumeBtn: 'जारी रखें', deleteBtn: 'हटाएं',
+          linkCopied: 'लिंक कॉपी हो गया!', websiteLinked: 'वेबसाइट आपके अकाउंट से जुड़ गई!', draftRemoved: 'ड्राफ्ट हटाया गया',
+          retryBtn: 'पुनः प्रयास करें'
+        }
+      };
+
+      function t(key) {
+        return (COPY[currentLang] && COPY[currentLang][key]) || COPY.en[key] || key;
+      }
+
+      function applyLanguage() {
+        const ids = [
+          'navHome', 'navCreate', 'navPricing', 'navEdit', 'navDashboard',
+          'loadingText', 'soOfferBadge', 'soTitle', 'soDesc',
+          'perk1Title', 'perk1Desc', 'perk2Title', 'perk2Desc', 'perk3Title', 'perk3Desc',
+          'dashSignInText', 'claimBtnLabel', 'createNewLabel',
+          'offerBannerTitle', 'offerBannerSub', 'useOfferBtn',
+          'sitesSectionTitle', 'draftsSectionTitle', 'paymentsSectionTitle',
+          'claimModalTitle', 'claimModalDesc', 'claimIdLabel', 'claimPinLabel', 'claimSubmitBtn'
+        ];
+        ids.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = t(id);
+        });
+        document.getElementById('langLabel').textContent = 'Translate';
+        if (lastDashboardData) {
+          renderWebsites(lastDashboardData.websites || []);
+          renderDrafts(lastDashboardData.drafts || []);
+          renderPayments(lastDashboardData.payments || []);
+        }
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => { toast.style.display = 'none'; }, 3000);
+      }
+
+      function esc(str) {
+        return String(str || '').replace(/[&<>'"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[c] || c));
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast(t('linkCopied'))).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast(t('linkCopied'));
+        } catch (_) {
+          showToast(text);
+        }
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem('greeter-theme');
+        const dark = saved === 'dark';
+        document.body.classList.toggle('dark', dark);
+        document.getElementById('themeIcon').className = dark ? 'fas fa-moon' : 'fas fa-sun';
+      }
+      initTheme();
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const dark = document.body.classList.toggle('dark');
+        document.getElementById('themeIcon').className = dark ? 'fas fa-moon' : 'fas fa-sun';
+        localStorage.setItem('greeter-theme', dark ? 'dark' : 'light');
+      });
+
+      document.getElementById('langBtn').addEventListener('click', () => {
+        currentLang = currentLang === 'en' ? 'hi' : 'en';
+        localStorage.setItem('greeter_lang', currentLang);
+        applyLanguage();
+        window.dispatchEvent(new CustomEvent('greeterLangChanged', { detail: { lang: currentLang } }));
+      });
+
+      const mBtn = document.getElementById('mobileMenuBtn');
+      const nLinks = document.getElementById('navLinks');
+      mBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        nLinks.classList.toggle('show');
+      });
+      nLinks?.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => nLinks.classList.remove('show'));
+      });
+      document.addEventListener('click', (e) => {
+        if (nLinks?.classList.contains('show') && !nLinks.contains(e.target) && !mBtn?.contains(e.target)) {
+          nLinks.classList.remove('show');
+        }
+      });
+
+      document.getElementById('dashSignInBtn').addEventListener('click', () => {
+        window.GreeterAuth?.openSignInModal({ returnTo: '/dashboard' });
+      });
+
+      const claimModal = document.getElementById('claimModal');
+      document.getElementById('openClaimModalBtn').addEventListener('click', () => claimModal.classList.add('open'));
+      document.getElementById('closeClaimModalBtn').addEventListener('click', () => claimModal.classList.remove('open'));
+      claimModal.addEventListener('click', (e) => { if (e.target === claimModal) claimModal.classList.remove('open'); });
+
+      document.getElementById('claimForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('claimError');
+        const btn = document.getElementById('claimSubmitBtn');
+        errEl.style.display = 'none';
+        btn.disabled = true;
+        btn.textContent = '...';
+        try {
+          const res = await fetch(`${API_BASE}/api/account/claim-websites`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              identifier: document.getElementById('claimIdentifier').value.trim(),
+              editPin: document.getElementById('claimPin').value.trim()
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) throw new Error(data.error || 'Could not claim website');
+          claimModal.classList.remove('open');
+          document.getElementById('claimForm').reset();
+          showToast(t('websiteLinked'));
+          loadDashboard();
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.style.display = 'block';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = t('claimSubmitBtn');
+        }
+      });
+
+      function formatEventMeta(rawType) {
+        const key = String(rawType || 'wish').trim().toLowerCase();
+        if (key.includes('birth')) return { icon: '🎂', label: 'Birthday' };
+        if (key.includes('propos') || key.includes('valen') || key.includes('love')) return { icon: '💍', label: 'Proposal' };
+        if (key.includes('anniv')) return { icon: '💖', label: 'Anniversary' };
+        if (key.includes('fest') || key.includes('diwali') || key.includes('eid') || key.includes('christ')) return { icon: '✨', label: 'Festival' };
+        const label = key.charAt(0).toUpperCase() + key.slice(1);
+        return { icon: '🎉', label };
+      }
+
+      function renderWebsites(list) {
+        const grid = document.getElementById('websitesGrid');
+        if (!list || list.length === 0) {
+          grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${esc(t('noSites'))}</div>`;
+          return;
+        }
+        grid.innerHTML = list.map(w => {
+          const ev = formatEventMeta(w.eventType);
+          const badge = w.isPremium
+            ? `<span class="badge badge-pro">${esc((w.planName || w.plan || 'PRO').toUpperCase())}</span>`
+            : `<span class="badge badge-draft">FREE</span>`;
+          let validityText = '⏳ 36h Free';
+          let validityClass = '';
+          if (w.isLifetime) {
+            validityText = '👑 Lifetime';
+          } else if (w.isExpired) {
+            validityText = '⚠️ Expired';
+            validityClass = ' is-expired';
+          } else if (w.isPremium && typeof w.daysRemaining === 'number') {
+            if (w.daysRemaining === 0) {
+              validityText = '⏳ Expires today';
+              validityClass = ' is-warn';
+            } else {
+              validityText = `⏳ ${w.daysRemaining}d left`;
+            }
+          }
+          const displayHost = w.slug ? `thegreeter.in/${w.slug}` : `ID: ${w.id}`;
+          return `
+            <div class="site-card">
+              <div>
+                <div class="site-top">
+                  <div class="site-top-left">
+                    <div class="site-event-icon" aria-hidden="true">${ev.icon}</div>
+                    <div class="site-top-main">
+                      <div class="site-title">${esc(w.recipientName || 'Special Recipient')}</div>
+                    </div>
+                  </div>
+                  ${badge}
+                </div>
+                <a class="site-sub" href="${esc(w.shareUrl)}" target="_blank" rel="noopener"><i class="fas fa-link" style="font-size:0.68rem; flex-shrink:0;"></i><span>${esc(displayHost)}</span></a>
+                <div class="site-meta" style="margin-top:12px;">
+                  <span class="site-stat-pill">${ev.icon} ${esc(ev.label)}</span>
+                  <span class="site-stat-pill${validityClass}">${validityText}</span>
+                  <span class="site-stat-pill">👁️ ${Number(w.views || 0)} views</span>
+                </div>
+              </div>
+              <div class="site-actions-wrap">
+                <div class="site-actions">
+                  <a href="${esc(w.editUrl)}" class="primary"><i class="fas fa-pen"></i> ${esc(t('editBtn'))}</a>
+                  <a href="${esc(w.shareUrl)}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> ${esc(t('viewBtn'))}</a>
+                </div>
+                <div class="site-actions has-delete">
+                  <a href="/generated/share.html?view=${encodeURIComponent(w.id)}"><i class="fas fa-qrcode"></i> ${esc(t('shareBtn'))}</a>
+                  <button type="button" data-copy-url="${esc(w.shareUrl)}"><i class="fas fa-copy"></i> ${esc(t('copyBtn'))}</button>
+                  <button type="button" class="btn-delete-icon" data-delete-site-id="${esc(w.id)}" data-delete-site-name="${esc(w.recipientName || 'this website')}" title="Delete website" aria-label="Delete website"><i class="fas fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      let pendingConfirmAction = null;
+      const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+      const deleteModalTitle = document.getElementById('deleteModalTitle');
+      const deleteModalDesc = document.getElementById('deleteModalDesc');
+      const deleteImpactList = document.getElementById('deleteImpactList');
+      const deleteConsentCheck = document.getElementById('deleteConsentCheck');
+      const deleteConsentText = document.getElementById('deleteConsentText');
+      const cancelDeleteModalBtn = document.getElementById('cancelDeleteModalBtn');
+      const confirmDeleteModalBtn = document.getElementById('confirmDeleteModalBtn');
+
+      function closeDeleteConfirmModal() {
+        pendingConfirmAction = null;
+        if (deleteConfirmModal) deleteConfirmModal.classList.remove('open');
+        if (deleteConsentCheck) deleteConsentCheck.checked = false;
+        if (confirmDeleteModalBtn) {
+          confirmDeleteModalBtn.disabled = true;
+          confirmDeleteModalBtn.textContent = currentLang === 'hi' ? 'हटाएं' : 'Delete';
+        }
+      }
+
+      deleteConsentCheck?.addEventListener('change', () => {
+        if (confirmDeleteModalBtn) {
+          confirmDeleteModalBtn.disabled = !deleteConsentCheck.checked;
+        }
+      });
+
+      function openConfirmActionModal({ type, id = null, btn = null, title, desc, impacts = [], consent, confirmLabel }) {
+        if (!deleteConfirmModal) return;
+        pendingConfirmAction = { type, id, btn };
+        if (deleteModalTitle) deleteModalTitle.textContent = title;
+        if (deleteModalDesc) deleteModalDesc.textContent = desc;
+        if (deleteImpactList) {
+          deleteImpactList.innerHTML = impacts.map(item => `<div class="delete-impact-item"><i class="fas fa-circle-info"></i><span>${esc(item)}</span></div>`).join('');
+          deleteImpactList.style.display = impacts.length ? 'grid' : 'none';
+        }
+        if (deleteConsentText) deleteConsentText.textContent = consent || 'I understand that this action is permanent and cannot be undone.';
+        if (deleteConsentCheck) deleteConsentCheck.checked = false;
+        if (cancelDeleteModalBtn) cancelDeleteModalBtn.textContent = currentLang === 'hi' ? 'रद्द करें' : 'Cancel';
+        if (confirmDeleteModalBtn) {
+          confirmDeleteModalBtn.disabled = true;
+          confirmDeleteModalBtn.textContent = confirmLabel;
+        }
+        deleteConfirmModal.classList.add('open');
+      }
+
+      cancelDeleteModalBtn?.addEventListener('click', closeDeleteConfirmModal);
+      deleteConfirmModal?.addEventListener('click', (e) => {
+        if (e.target === deleteConfirmModal) closeDeleteConfirmModal();
+      });
+
+      confirmDeleteModalBtn?.addEventListener('click', async () => {
+        if (!pendingConfirmAction) return;
+        const { type, id, btn } = pendingConfirmAction;
+        confirmDeleteModalBtn.disabled = true;
+        confirmDeleteModalBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${currentLang === 'hi' ? 'प्रोसेस हो रहा है...' : 'Processing...'}`;
+        if (btn) btn.disabled = true;
+        try {
+          if (type === 'website') {
+            const res = await fetch(`${API_BASE}/api/account/website/${encodeURIComponent(id)}`, {
+              method: 'DELETE',
+              credentials: 'include'
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to delete website');
+            try {
+              localStorage.removeItem('final_magic_' + id);
+              localStorage.removeItem('magic_config_' + id);
+              localStorage.removeItem('customizationState_' + id);
+              sessionStorage.removeItem('final_magic_' + id);
+              sessionStorage.removeItem('magic_config_' + id);
+              sessionStorage.removeItem('premium_' + id);
+            } catch (_) {}
+            closeDeleteConfirmModal();
+            showToast(currentLang === 'hi' ? 'वेबसाइट हटा दी गई' : 'Website deleted');
+            loadDashboard();
+          } else if (type === 'clearDrafts') {
+            const res = await fetch(`${API_BASE}/api/account/drafts`, {
+              method: 'DELETE',
+              credentials: 'include'
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to clear drafts');
+            if (btn) btn.disabled = false;
+            closeDeleteConfirmModal();
+            showToast(currentLang === 'hi' ? 'सभी ड्राफ्ट हटा दिए गए' : 'All cloud drafts cleared');
+            loadDashboard();
+          } else if (type === 'deleteAccount') {
+            const res = await fetch(`${API_BASE}/api/account`, {
+              method: 'DELETE',
+              credentials: 'include'
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to delete account');
+            try {
+              sessionStorage.clear();
+              Object.keys(localStorage).forEach(k => {
+                if (k.startsWith('final_magic_') || k.startsWith('magic_config_') || k.startsWith('customizationState') || k === 'create_form_draft' || k === 'activeCustomizerWebsiteId') {
+                  localStorage.removeItem(k);
+                }
+              });
+            } catch (_) {}
+            closeDeleteConfirmModal();
+            window.location.href = '/';
+          }
+        } catch (err) {
+          if (btn) btn.disabled = false;
+          closeDeleteConfirmModal();
+          showToast(err.message || 'Action failed');
+        }
+      });
+
+      document.getElementById('dashSignOutBtn')?.addEventListener('click', () => {
+        window.GreeterAuth?.signOut();
+      });
+
+      document.getElementById('dashClearDraftsBtn')?.addEventListener('click', (e) => {
+        openConfirmActionModal({
+          type: 'clearDrafts',
+          btn: e.currentTarget,
+          title: currentLang === 'hi' ? 'सभी ड्राफ्ट हटाएं?' : 'Clear All Cloud Drafts?',
+          desc: currentLang === 'hi'
+            ? 'आपके खाते में सेव किए गए सभी अधूरे ड्राफ्ट हटाए जाएंगे।'
+            : 'All unfinished cloud drafts saved in your account will be removed.',
+          impacts: currentLang === 'hi' ? [
+            'सभी अधूरे फॉर्म और कस्टमाइज़ेशन ड्राफ्ट हमेशा के लिए हट जाएंगे।',
+            'आपकी प्रकाशित वेबसाइट्स और शेयर लिंक सुरक्षित रहेंगे।'
+          ] : [
+            'All unfinished form and customization drafts in the cloud will be permanently erased.',
+            'Your published websites, custom links, and payment history will not be affected.'
+          ],
+          consent: currentLang === 'hi'
+            ? 'मैं समझता/समझती हूँ कि हटाए गए ड्राफ्ट वापस नहीं लाए जा सकते।'
+            : 'I understand that cleared drafts cannot be recovered.',
+          confirmLabel: currentLang === 'hi' ? 'सभी ड्राफ्ट हटाएं' : 'Clear All Drafts'
+        });
+      });
+
+      document.getElementById('dashDeleteAccountBtn')?.addEventListener('click', (e) => {
+        openConfirmActionModal({
+          type: 'deleteAccount',
+          btn: e.currentTarget,
+          title: currentLang === 'hi' ? 'खाता हमेशा के लिए हटाएं?' : 'Delete Your Account?',
+          desc: currentLang === 'hi'
+            ? 'कृपया आगे बढ़ने से पहले नीचे दिए गए विवरण ध्यान से पढ़ें:'
+            : 'Please review what happens when you permanently delete your TheGreeter account:',
+          impacts: currentLang === 'hi' ? [
+            'आपकी Google प्रोफ़ाइल और डैशबोर्ड डेटा हमेशा के लिए हटा दिया जाएगा।',
+            'आपकी सभी वेबसाइट्स, कस्टम लिंक, QR कोड और ड्राफ्ट तुरंत बंद और नष्ट हो जाएंगे।',
+            'कोई भी सक्रिय पेड/लाइफटाइम प्लान या वेलकम ऑफर वापस नहीं मिल सकेगा।'
+          ] : [
+            'Your Google-linked TheGreeter account and saved drafts will be permanently deleted.',
+            'All your websites, custom share links, photos, and QR codes will stop working immediately.',
+            'Any active paid or Lifetime plans and welcome offers cannot be restored.'
+          ],
+          consent: currentLang === 'hi'
+            ? 'मैं पुष्टि करता/करती हूँ कि मेरा खाता और सभी वेबसाइट्स हमेशा के लिए हटा दी जाएं।'
+            : 'I understand that my account, all websites, and share links will be permanently deleted.',
+          confirmLabel: currentLang === 'hi' ? 'खाता हमेशा के लिए हटाएं' : 'Delete Account Permanently'
+        });
+      });
+
+      document.getElementById('websitesGrid').addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('button[data-copy-url]');
+        if (copyBtn) {
+          copyText(copyBtn.getAttribute('data-copy-url') || '');
+          return;
+        }
+        const delBtn = e.target.closest('button[data-delete-site-id]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-delete-site-id');
+          const name = delBtn.getAttribute('data-delete-site-name') || 'this website';
+          if (!id) return;
+          openConfirmActionModal({
+            type: 'website',
+            id,
+            btn: delBtn,
+            title: currentLang === 'hi' ? 'वेबसाइट हटाएं?' : `Delete "${name}"?`,
+            desc: currentLang === 'hi'
+              ? `"${name}" वेबसाइट को हटाने से पहले नीचे दी गई जानकारी पढ़ें:`
+              : `Before deleting "${name}", please review what will happen:`,
+            impacts: currentLang === 'hi' ? [
+              'यह वेबसाइट और इसका कस्टम शेयर लिंक तुरंत काम करना बंद कर देगा।',
+              'इस वेबसाइट की सभी फोटो, ऑडियो और सेटिंग्स हमेशा के लिए हट जाएंगी।',
+              'पेमेंट रसीद आपके रिकॉर्ड के लिए पेमेंट हिस्ट्री में सुरक्षित रहेगी।'
+            ] : [
+              'This website and its custom share link will stop working immediately.',
+              'All uploaded photos, audio, and customizations for this site will be permanently deleted.',
+              'Your payment receipt will remain in Payment History for your records.'
+            ],
+            consent: currentLang === 'hi'
+              ? 'मैं समझता/समझती हूँ कि यह वेबसाइट और इसका लिंक वापस नहीं लाया जा सकता।'
+              : 'I understand that this website and its share link will be permanently deleted.',
+            confirmLabel: currentLang === 'hi' ? 'वेबसाइट हटाएं' : 'Delete Website'
+          });
+        }
+      });
+
+      function renderDrafts(drafts) {
+        const grid = document.getElementById('draftsGrid');
+        if (!drafts || drafts.length === 0) {
+          grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${esc(t('noDrafts'))}</div>`;
+          return;
+        }
+        window.__cachedDrafts = drafts;
+        grid.innerHTML = drafts.map((d, idx) => {
+          const dt = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString() : '';
+          return `
+            <div class="site-card">
+              <div>
+                <div class="site-top">
+                  <div class="site-top-main">
+                    <div class="site-title">${esc(d.title || 'Untitled Draft')}</div>
+                    <div class="site-sub">${esc(d.draftType === 'customize' ? 'Customization Draft' : 'Form Draft')} · ${esc(dt)}</div>
+                  </div>
+                  <span class="badge badge-draft">Draft</span>
+                </div>
+              </div>
+              <div class="site-actions">
+                <button type="button" class="primary" data-resume-idx="${idx}"><i class="fas fa-play"></i> ${esc(t('resumeBtn'))}</button>
+                <button type="button" data-delete-idx="${idx}"><i class="fas fa-trash"></i> ${esc(t('deleteBtn'))}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('draftsGrid').addEventListener('click', async (e) => {
+        const resBtn = e.target.closest('button[data-resume-idx]');
+        if (resBtn) {
+          const d = (window.__cachedDrafts || [])[Number(resBtn.getAttribute('data-resume-idx'))];
+          if (!d) return;
+          try {
+            if (d.draftType === 'customize' && d.payload) {
+              if (d.payload.websiteId) {
+                window.location.href = `/generated/customize.html?restore=${encodeURIComponent(d.payload.websiteId)}`;
+                return;
+              }
+              if (d.payload.userData) localStorage.setItem('userData', JSON.stringify(d.payload.userData));
+              if (d.payload.template) localStorage.setItem('selectedTemplate', d.payload.template);
+              if (d.payload.customizationState) localStorage.setItem('customizationState', JSON.stringify(d.payload.customizationState));
+              window.location.href = '/generated/customize.html';
+            } else if (d.payload) {
+              localStorage.setItem('create_form_draft', JSON.stringify(d.payload));
+              window.location.href = '/create';
+            }
+          } catch (_) {}
+          return;
+        }
+        const delBtn = e.target.closest('button[data-delete-idx]');
+        if (delBtn) {
+          const d = (window.__cachedDrafts || [])[Number(delBtn.getAttribute('data-delete-idx'))];
+          if (!d?.draftKey) return;
+          try {
+            await fetch(`${API_BASE}/api/drafts/${encodeURIComponent(d.draftKey)}`, { method: 'DELETE', credentials: 'include' });
+            showToast(t('draftRemoved'));
+            loadDashboard();
+          } catch (_) {}
+        }
+      });
+
+      function renderPayments(payments) {
+        const box = document.getElementById('paymentsBox');
+        const visiblePayments = (payments || []).filter(p => {
+          if (!p) return false;
+          const isLocal = String(p.orderId || '').startsWith('ORD_LOCAL_') || p.paymentMethod === 'localhost';
+          const isRealPaid = p.status === 'PAID' && Number(p.amount || 0) > 0;
+          return isLocal || isRealPaid;
+        });
+        if (visiblePayments.length === 0) {
+          box.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-secondary);">${esc(t('noPayments'))}</div>`;
+          return;
+        }
+        box.innerHTML = `
+          <table class="payments-table-desktop">
+            <thead><tr><th>Order ID</th><th>Plan</th><th>Amount</th><th>Offer</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              ${visiblePayments.map(p => `
+                <tr>
+                  <td><code>${esc(p.orderId)}</code></td>
+                  <td>${esc(p.planName || p.plan || 'Pro')}</td>
+                  <td>${esc((p.currency || 'INR') + ' ' + (p.amount ?? 0))}</td>
+                  <td>${p.offerCode ? `<span class="badge badge-green">${esc(p.offerCode)}</span>` : '—'}</td>
+                  <td><span class="badge ${p.status === 'PAID' ? 'badge-green' : 'badge-draft'}">${esc(p.status)}</span></td>
+                  <td>${p.createdAt ? new Date(p.createdAt).toLocaleDateString() : '—'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div class="payments-mobile-list">
+            ${visiblePayments.map(p => `
+              <div class="pay-mobile-item">
+                <div class="pay-mobile-row">
+                  <strong>${esc(p.planName || p.plan || 'Pro')}</strong>
+                  <span class="badge ${p.status === 'PAID' ? 'badge-green' : 'badge-draft'}">${esc(p.status)}</span>
+                </div>
+                <div class="pay-mobile-row">
+                  <span><strong>${esc((p.currency || 'INR') + ' ' + (p.amount ?? 0))}</strong> ${p.offerCode ? `<span class="badge badge-green">${esc(p.offerCode)}</span>` : ''}</span>
+                  <span style="font-size:0.78rem; color:var(--text-secondary);">${p.createdAt ? new Date(p.createdAt).toLocaleDateString() : '—'}</span>
+                </div>
+                <div class="pay-mobile-order">Order: <code>${esc(p.orderId)}</code></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      async function loadDashboard() {
+        const loading = document.getElementById('loadingState');
+        const outView = document.getElementById('signedOutView');
+        const inView = document.getElementById('signedInView');
+
+        if (!window.GreeterAuth?.isSignedIn()) {
+          lastDashboardData = null;
+          loading.style.display = 'none';
+          inView.style.display = 'none';
+          outView.style.display = 'block';
+          return;
+        }
+
+        try {
+          const res = await fetch(`${API_BASE}/api/account/dashboard`, { credentials: 'include' });
+          if (res.status === 401) {
+            loading.style.display = 'none';
+            inView.style.display = 'none';
+            outView.style.display = 'block';
+            return;
+          }
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          lastDashboardData = data;
+          loading.style.display = 'none';
+          outView.style.display = 'none';
+          inView.style.display = 'block';
+
+          const u = data.user || {};
+          document.getElementById('profileName').textContent = u.name || 'Welcome!';
+          document.getElementById('profileEmail').textContent = u.email || '';
+          const avWrap = document.getElementById('profileAvatarWrap');
+          avWrap.innerHTML = u.avatarUrl
+            ? `<img src="${esc(u.avatarUrl)}" alt="${esc(u.name)}" class="profile-avatar" referrerpolicy="no-referrer" />`
+            : `<div class="profile-avatar">${esc((u.name || 'G')[0].toUpperCase())}</div>`;
+
+          const offerBanner = document.getElementById('welcomeOfferCard');
+          offerBanner.style.display = data.welcomeOffer?.eligible ? 'flex' : 'none';
+
+          renderWebsites(data.websites || []);
+          renderDrafts(data.drafts || []);
+          renderPayments(data.payments || []);
+        } catch (err) {
+          loading.style.display = 'block';
+          loading.innerHTML = `<p style="color:#ef4444; font-weight:600; margin-bottom:12px;">Failed to load dashboard. Please try again.</p><button type="button" class="btn-soft" id="retryDashBtn"><i class="fas fa-rotate-right"></i> ${esc(t('retryBtn'))}</button>`;
+          document.getElementById('retryDashBtn')?.addEventListener('click', () => {
+            loading.innerHTML = `<i class="fas fa-spinner fa-spin" style="font-size:1.8rem; color:var(--accent);"></i><p id="loadingText" style="margin-top:12px; color:var(--text-secondary);">${esc(t('loadingText'))}</p>`;
+            loadDashboard();
+          });
+        }
+      }
+
+      async function waitForGreeterAuthReady() {
+        const deadline = Date.now() + 4000;
+        while (!window.GreeterAuth && Date.now() < deadline) {
+          await new Promise(r => setTimeout(r, 30));
+        }
+        if (window.GreeterAuth?.ready) {
+          await window.GreeterAuth.ready();
+        }
+      }
+
+      applyLanguage();
+      window.addEventListener('greeterAuthChanged', loadDashboard);
+      window.addEventListener('DOMContentLoaded', async () => {
+        await waitForGreeterAuthReady();
+        loadDashboard();
+      });
+    })();
+  </script>
+</body>
+</html>

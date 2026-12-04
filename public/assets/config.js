@@ -21,10 +21,10 @@ if (typeof window !== 'undefined' && window.location) {
 window.APP_CONFIG = CONFIG;
 
 // ── Google Analytics 4 (GA4) Automatic Loader ──
-(function() {
+(function () {
   const gaId = CONFIG.GA_MEASUREMENT_ID;
   window.dataLayer = window.dataLayer || [];
-  function gtag(){ window.dataLayer.push(arguments); }
+  function gtag() { window.dataLayer.push(arguments); }
   window.gtag = gtag;
 
   // Only load GA4 if a real measurement ID is provided
@@ -40,4 +40,20 @@ window.APP_CONFIG = CONFIG;
     });
     console.log('[Analytics] Google Analytics 4 initialized with ID:', gaId);
   }
+})();
+
+// ── Global Google Auth Loader (skipped inside generated recipient cards/iframes) ──
+(function () {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const isCustomizeRecipientView = window.location.pathname.includes('customize') && params.has('view') && (params.get('_v') === 'c' || !params.has('restore'));
+    if (isCustomizeRecipientView || window.self !== window.top) return;
+    if (!document.querySelector('script[src*="/assets/auth.js"]')) {
+      const authScript = document.createElement('script');
+      authScript.src = '/assets/auth.js?v=23';
+      authScript.defer = true;
+      document.head.appendChild(authScript);
+    }
+  } catch (_) { }
 })();

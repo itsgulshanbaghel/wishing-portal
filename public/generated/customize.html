@@ -4182,6 +4182,9 @@
 
             <!-- Selected Plan Price & Validity Row -->
             <div style="text-align: center; margin: 16px 0 14px;">
+              <div id="customizeWelcomeBanner"
+                style="display:none; margin:0 auto 12px; max-width:520px; padding:10px 14px; border-radius:14px; font-size:0.84rem; font-weight:700; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;">
+              </div>
               <div style="margin-bottom: 6px;" id="priceBadgeContainer">
                 <span class="cmp-price-badge" id="priceLimitedBadge">⚡ Limited Offer</span>
               </div>
@@ -4323,10 +4326,10 @@
                 <div class="optional-contact-label"
                   style="font-size: 0.84rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
                   <span style="display: flex; align-items: center; gap: 6px;">
-                    <i class="fas fa-lock" style="color: #f59e0b;"></i> Set 4–6 Digit Edit PIN <span
-                      style="color: #ef4444; font-weight: 900;">*</span>
+                    <i class="fas fa-lock" style="color: #f59e0b;"></i> <span id="checkoutPinTitle">Set 4–6 Digit Edit
+                      PIN</span> <span id="checkoutPinAsterisk" style="color: #ef4444; font-weight: 900;">*</span>
                   </span>
-                  <span class="req-badge"
+                  <span class="req-badge" id="checkoutPinBadge"
                     style="font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; background: rgba(239, 68, 68, 0.15); color: #ef4444; font-weight: 800;"><i
                       class="fas fa-asterisk" style="font-size: 0.55rem;"></i> Required</span>
                 </div>
@@ -6177,6 +6180,57 @@
         }
       }
 
+      function syncCustomizeDraftToCloud(targetId) {
+        if (!window.GreeterAuth?.isSignedIn()) return;
+        try {
+          const effectiveId = targetId || window._activeWebsiteId || localStorage.getItem('activeCustomizerWebsiteId') || null;
+          const rawState = localStorage.getItem(effectiveId ? 'customizationState_' + effectiveId : 'customizationState') || localStorage.getItem('customizationState');
+          const state = rawState ? JSON.parse(rawState) : {
+            activeFeatures: Array.from(activeFeatureStates.entries()),
+            customData: Array.from(customData.entries()),
+            template: localStorage.getItem('selectedTemplate') || '',
+            viewId: effectiveId
+          };
+          const cloned = JSON.parse(JSON.stringify(state));
+          const scrub = (obj) => {
+            if (!obj) return;
+            if (Array.isArray(obj)) {
+              for (let i = 0; i < obj.length; i++) {
+                if (typeof obj[i] === 'string' && obj[i].startsWith('blob:')) obj[i] = '';
+                else if (typeof obj[i] === 'object') scrub(obj[i]);
+              }
+            } else if (typeof obj === 'object') {
+              for (const k of Object.keys(obj)) {
+                if (typeof obj[k] === 'string' && obj[k].startsWith('blob:')) obj[k] = '';
+                else if (typeof obj[k] === 'object') scrub(obj[k]);
+              }
+            }
+          };
+          scrub(cloned);
+          const ud = typeof getEventData === 'function' ? getEventData() : {};
+          const uName = typeof getUserName === 'function' ? getUserName() : '';
+          const apiBase = window.APP_CONFIG?.API_BASE_URL || window.location.origin;
+          fetch(`${apiBase}/api/drafts`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              draftKey: effectiveId ? `customize_${effectiveId}` : 'customize_latest',
+              draftType: 'customize',
+              title: uName ? `${uName} (Customize)` : 'Customization Draft',
+              eventType: ud?.event || ud?.category || 'birthday',
+              templateName: state.template || '',
+              payload: {
+                websiteId: effectiveId || null,
+                userData: ud,
+                template: state.template,
+                customizationState: cloned
+              }
+            })
+          }).catch(() => { });
+        } catch (_) { }
+      }
+
       // Fetch saved config from the server for cross-device editing (hard fetch bypassing cache)
       async function loadConfigFromServer(websiteId) {
         try {
@@ -6376,7 +6430,7 @@
             }
           }
 
-          // Check if website has Edit PIN protection
+          // Check Google Owner bypass first, then Edit PIN protection
           const hasEditPin = !!(serverData.hasEditPin || (serverData.metadata && serverData.metadata.hasEditPin));
           window.isPinProtected = hasEditPin;
           const cachedPin = localStorage.getItem('creator_pin_' + websiteId);
@@ -6386,11 +6440,25 @@
             window._verifiedEditPin = cachedPin;
           }
 
-          if (hasEditPin) {
+          let accessInfo = { isOwner: false, hasOwner: false };
+          try {
+            if (window.GreeterAuth) await window.GreeterAuth.ready();
+            const accessRes = await fetch(`${apiBaseUrl}/api/account/website-access/${encodeURIComponent(websiteId)}`, {
+              credentials: 'include',
+              cache: 'no-store'
+            });
+            if (accessRes.ok) accessInfo = await accessRes.json();
+          } catch (_) { }
+
+          if (accessInfo.isOwner) {
+            window._isVerifiedAccountOwner = true;
+            console.log('[CustomizeEditor] Verified Google Owner session — skipping Edit PIN prompt');
+          } else if (hasEditPin) {
             const localPin = localStorage.getItem('creator_pin_' + websiteId);
             if (localPin) {
               fetch(`/api/verify-pin/${websiteId}`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ pin: localPin })
               }).then(r => r.json()).then(vRes => {
@@ -6409,6 +6477,11 @@
             } else {
               window.showPinUnlockModal(websiteId);
             }
+          } else if (accessInfo.hasOwner) {
+            window.GreeterAuth?.openSignInModal({
+              title: 'Owner Sign-In Required',
+              reason: 'This website is linked to a Google account. Sign in with the owner Google account to edit it.'
+            });
           }
 
           console.log('[CustomizeEditor] Loaded config from server for', websiteId,
@@ -8055,9 +8128,9 @@
 
               const defSentence = DEFAULT_SENTENCES_BY_COUNT[curCount] || DEFAULT_SENTENCES_BY_COUNT[4];
               let curWords = existing.words;
-              if (!Array.isArray(curWords) || curWords.length !== curCount || 
-                  curWords.join(' ').toLowerCase() === 'you are so' ||
-                  curWords.join(' ').toLowerCase().includes('special love')) {
+              if (!Array.isArray(curWords) || curWords.length !== curCount ||
+                curWords.join(' ').toLowerCase() === 'you are so' ||
+                curWords.join(' ').toLowerCase().includes('special love')) {
                 curWords = [...defSentence.words];
               }
               let curBanner = existing.banner;
@@ -8089,8 +8162,8 @@
                 tab.title = s.title;
                 const isActive = curStyle === s.id;
                 tab.style.cssText = 'padding: 4px 9px; font-size: 0.74rem; font-weight: 700; border-radius: 6px; border: none; cursor: pointer; transition: all 0.18s ease; ' +
-                  (isActive 
-                    ? 'background: #ffffff; color: var(--accent-solid); box-shadow: 0 1px 4px rgba(0,0,0,0.12);' 
+                  (isActive
+                    ? 'background: #ffffff; color: var(--accent-solid); box-shadow: 0 1px 4px rgba(0,0,0,0.12);'
                     : 'background: transparent; color: #666;');
                 tab.innerText = s.label;
                 tab.onclick = (e) => {
@@ -8113,7 +8186,7 @@
               // Right: Count Selector Pills
               const countWrap = document.createElement('div');
               countWrap.style.cssText = 'display: flex; align-items: center; gap: 4px;';
-              
+
               const countLabel = document.createElement('span');
               countLabel.style.cssText = 'font-size: 0.7rem; font-weight: 700; color: #777; margin-right: 2px;';
               countLabel.innerText = currentLang === 'hi' ? 'संख्या:' : 'Count:';
@@ -8128,8 +8201,8 @@
                 cBtn.className = 'br-count-btn' + (curCount === cnt ? ' active' : '');
                 const isAct = curCount === cnt;
                 cBtn.style.cssText = 'min-width: 26px; height: 24px; padding: 0 5px; border-radius: 6px; font-weight: 800; font-size: 0.74rem; cursor: pointer; transition: all 0.18s ease; ' +
-                  (isAct 
-                    ? 'background: var(--accent-solid); color: #fff; border: none; box-shadow: 0 1px 4px rgba(123, 93, 246, 0.3);' 
+                  (isAct
+                    ? 'background: var(--accent-solid); color: #fff; border: none; box-shadow: 0 1px 4px rgba(123, 93, 246, 0.3);'
                     : 'background: #ffffff; color: #555; border: 1px solid rgba(0,0,0,0.1);');
                 cBtn.innerText = cnt;
                 cBtn.onclick = (e) => {
@@ -8229,7 +8302,7 @@
               function syncWordsToCount(prevCount) {
                 const targetDef = DEFAULT_SENTENCES_BY_COUNT[curCount] || DEFAULT_SENTENCES_BY_COUNT[4];
                 const prevDef = DEFAULT_SENTENCES_BY_COUNT[prevCount];
-                
+
                 const isDefaultSentence = !curWords || !curWords.length ||
                   curWords.join(' ').toLowerCase() === 'you are so' ||
                   curWords.join(' ').toLowerCase().includes('special love') ||
@@ -8290,15 +8363,15 @@
               // ── ROW 4: Live Reveal Sentence Banner ──
               const bannerBar = document.createElement('div');
               bannerBar.style.cssText = 'background: linear-gradient(135deg, rgba(232, 58, 89, 0.06) 0%, rgba(123, 93, 246, 0.06) 100%); border: 1px dashed rgba(232, 58, 89, 0.25); border-radius: 8px; padding: 5px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.72rem;';
-              
+
               const bannerTextSpan = document.createElement('div');
               bannerTextSpan.style.cssText = 'font-weight: 700; color: #d81b60; display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;';
-              
+
               function updateRevealBanner() {
                 const text = curWords.slice(0, curCount).filter(Boolean).join(' ') || (DEFAULT_SENTENCES_BY_COUNT[curCount] || DEFAULT_SENTENCES_BY_COUNT[4]).words.join(' ');
                 bannerTextSpan.innerHTML = '✨ <i>"' + text + ' 💖"</i>';
               }
-              
+
               const bannerHint = document.createElement('span');
               bannerHint.style.cssText = 'font-size: 0.64rem; color: #888; font-weight: 600; flex-shrink: 0;';
               bannerHint.innerText = currentLang === 'hi' ? 'फाइनल रिवील' : 'Reveal preview';
@@ -8515,7 +8588,7 @@
               // Upload Dropzone
               const uploadArea = document.createElement('div');
               uploadArea.style.cssText = 'width: 100%; border: 2px dashed rgba(255, 64, 129, 0.4); border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; background: #fffdfd; display: ' + (curStyle === 'photo' ? 'flex' : 'none') + '; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; transition: border-color 0.2s;';
-              
+
               const fileInput = document.createElement('input');
               fileInput.type = 'file';
               fileInput.accept = 'image/*';
@@ -8568,7 +8641,7 @@
                     saveAndRefresh();
                   };
                   reader.readAsDataURL(comp);
-                } catch(err) {
+                } catch (err) {
                   console.error(err);
                 }
               };
@@ -9175,7 +9248,7 @@
                 autoActivateFeature(id);
 
                 const MAX_PHOTO_SIZE = 6 * 1024 * 1024; // 6MB limit
-                const MAX_TOTAL_PHOTOS = 9;
+                const MAX_TOTAL_PHOTOS = 20;
 
                 // 1. File size validation (< 6MB)
                 const oversizedFiles = rawFiles.filter(f => f.size > MAX_PHOTO_SIZE);
@@ -9194,7 +9267,7 @@
                   return;
                 }
 
-                // 2. Total photo quota validation (max 9 photos across all features)
+                // 2. Total photo quota validation (max 20 photos across all features)
                 const otherPhotosCount = getTotalPhotoCount(id);
                 const thisFeatureCurrentCount = id === "imageExplosion" ? 0 : (customData.get(id)?.images || []).length;
                 const totalExisting = otherPhotosCount + thisFeatureCurrentCount;
@@ -9202,8 +9275,8 @@
 
                 if (remainingSlots <= 0) {
                   const limitMsg = currentLang === 'hi'
-                    ? `फोटो सीमा समाप्त! आप अपनी वेबसाइट में कुल 9 फोटो तक ही उपयोग कर सकते हैं।`
-                    : `Photo limit reached! You can use only up to 9 photos across your website. You currently have 9 photos.`;
+                    ? `फोटो सीमा समाप्त! आप अपनी वेबसाइट में कुल 20 फोटो तक ही उपयोग कर सकते हैं।`
+                    : `Photo limit reached! You can use only up to 20 photos across your website. You currently have ${totalExisting} photos.`;
                   showModal(limitMsg);
                   fileInput.value = "";
                   return;
@@ -9214,8 +9287,8 @@
                   filesToProcess = [filesToProcess[0]];
                 } else if (filesToProcess.length > remainingSlots) {
                   const overflowMsg = currentLang === 'hi'
-                    ? `फोटो सीमा: आप अधिकतम 9 फोटो उपयोग कर सकते हैं। केवल पहली ${remainingSlots} फोटो जोड़ी गईं।`
-                    : `Photo limit notice: You can use only up to 9 photos total. Only the first ${remainingSlots} photo(s) were added.`;
+                    ? `फोटो सीमा: आप अधिकतम 20 फोटो उपयोग कर सकते हैं। केवल पहली ${remainingSlots} फोटो जोड़ी गईं।`
+                    : `Photo limit notice: You can use only up to 20 photos total. Only the first ${remainingSlots} photo(s) were added.`;
                   showModal(overflowMsg);
                   filesToProcess = filesToProcess.slice(0, remainingSlots);
                 }
@@ -11048,12 +11121,7 @@
                 toggleRow.classList.add("active");
                 if (chevron) chevron.innerText = "▼";
                 activeFeatureStates.set(id, true);
-                window.shouldScrollToFeatureId = id;
-                const nameVal = getUserName();
-                const existingData = customData.get(id) || {};
-                let customText = textarea ? textarea.value : (existingData.text || "");
                 if (id === "countdown" && !customText) {
-                  const d = new Date();
                   d.setDate(d.getDate() + 1);
                   d.setHours(0, 0, 0, 0);
                   const pad = (n) => n.toString().padStart(2, '0');
@@ -11088,9 +11156,9 @@
                     6: { words: ['You', 'Mean', 'The', 'World', 'To', 'Me'], banner: 'You Mean The World To Me 💖' }
                   };
                   const def = DEFAULT_BY_COUNT[cnt] || DEFAULT_BY_COUNT[4];
-                  if (!existingBR.words || !existingBR.words.length || existingBR.words.length !== cnt || 
-                      existingBR.words.join(' ').toLowerCase() === 'you are so' ||
-                      existingBR.words.join(' ').toLowerCase().includes('special love')) {
+                  if (!existingBR.words || !existingBR.words.length || existingBR.words.length !== cnt ||
+                    existingBR.words.join(' ').toLowerCase() === 'you are so' ||
+                    existingBR.words.join(' ').toLowerCase().includes('special love')) {
                     existingBR.style = existingBR.style || 'kawaii';
                     existingBR.count = cnt;
                     existingBR.words = [...def.words];
@@ -11379,7 +11447,7 @@
             if (rawFiles.length === 0) return;
 
             const MAX_PHOTO_SIZE = 6 * 1024 * 1024;
-            const MAX_TOTAL_PHOTOS = 9;
+            const MAX_TOTAL_PHOTOS = 20;
 
             const oversized = rawFiles.filter(f => f.size > MAX_PHOTO_SIZE);
             if (oversized.length > 0) {
@@ -11396,16 +11464,16 @@
             const remaining = Math.max(0, MAX_TOTAL_PHOTOS - currentTotal);
             if (remaining <= 0) {
               showModal(currentLang === 'hi'
-                ? 'फोटो सीमा समाप्त! आप कुल 9 फोटो तक ही उपयोग कर सकते हैं।'
-                : 'Photo limit reached! You can use only up to 9 photos across all features.');
+                ? 'फोटो सीमा समाप्त! आप कुल 20 फोटो तक ही उपयोग कर सकते हैं।'
+                : 'Photo limit reached! You can use only up to 20 photos across all features.');
               return;
             }
 
             let filesToProcess = sizeValid;
             if (filesToProcess.length > remaining) {
               showModal(currentLang === 'hi'
-                ? `फोटो सीमा: केवल पहली ${remaining} फोटो स्वीकार की गईं (अधिकतम 9 फोटो)।`
-                : `Photo limit notice: Only ${remaining} photo(s) accepted (maximum 9 photos total).`);
+                ? `फोटो सीमा: केवल पहली ${remaining} फोटो स्वीकार की गईं (अधिकतम 20 फोटो)।`
+                : `Photo limit notice: Only ${remaining} photo(s) accepted (maximum 20 photos total).`);
               filesToProcess = filesToProcess.slice(0, remaining);
             }
 
@@ -13993,8 +14061,9 @@
           const userEnteredPin = pinInput ? pinInput.value.trim() : '';
           const cachedPin = websiteId ? localStorage.getItem('creator_pin_' + websiteId) : null;
           const editPin = userEnteredPin || window._verifiedEditPin || cachedPin || null;
+          const isSignedInAccount = Boolean(window.GreeterAuth?.isSignedIn());
 
-          if (!editPin || !/^\d{4,6}$/.test(String(editPin).trim())) {
+          if ((!editPin || !/^\d{4,6}$/.test(String(editPin).trim())) && !isSignedInAccount) {
             const inlineCheckout = document.getElementById('inlineCheckout');
             if (inlineCheckout && inlineCheckout.style.display === 'none') {
               if (typeof window.revealInlineCheckout === 'function') window.revealInlineCheckout();
@@ -14019,11 +14088,13 @@
             ? window.APP_CONFIG.API_BASE_URL
             : window.location.origin;
 
+          const validPin = (editPin && /^\d{4,6}$/.test(String(editPin).trim())) ? String(editPin).trim() : null;
           const response = await fetch(`${apiBaseUrl}/api/config`, {
             method: 'POST',
+            credentials: 'include',
             headers: {
               'Content-Type': 'application/json',
-              ...(editPin ? { 'x-edit-pin': editPin } : {})
+              ...(validPin ? { 'x-edit-pin': validPin } : {})
             },
             body: JSON.stringify({
               html,
@@ -14031,7 +14102,7 @@
               isPremium,
               paymentStatus: isPremium ? 'paid' : 'pending_payment',
               websiteId,
-              editPin,
+              editPin: validPin || undefined,
               isUpgradeDraft: !isPremium
             })
           });
@@ -14135,8 +14206,10 @@
         let websiteId = (typeof window.getActiveWebsiteId === 'function' ? window.getActiveWebsiteId() : null) || urlParams.get('view') || urlParams.get('restore');
         const cachedPin = websiteId ? localStorage.getItem('creator_pin_' + websiteId) : null;
         const effectivePin = userEnteredPin || window._verifiedEditPin || cachedPin;
+        const isSignedInAccount = Boolean(window.GreeterAuth?.isSignedIn());
+        const hasPartialInvalidPin = Boolean(userEnteredPin && !/^\d{4,6}$/.test(userEnteredPin));
 
-        if (!effectivePin || !/^\d{4,6}$/.test(String(effectivePin).trim())) {
+        if (hasPartialInvalidPin || ((!effectivePin || !/^\d{4,6}$/.test(String(effectivePin).trim())) && !isSignedInAccount)) {
           // Make sure checkout details card is revealed so user sees the PIN input
           if (typeof window.showStage === 'function') window.showStage(3);
           const inlineCheckout = document.getElementById('inlineCheckout');
@@ -14145,7 +14218,7 @@
           }
 
           if (pinError && pinErrorText) {
-            pinErrorText.textContent = !effectivePin
+            pinErrorText.textContent = (!effectivePin && !hasPartialInvalidPin)
               ? 'Please enter a 4–6 digit Edit PIN before proceeding.'
               : 'Edit PIN must be between 4 and 6 digits (numbers only).';
             pinError.style.display = 'flex';
@@ -14242,12 +14315,25 @@
           }
 
           // Upgrade or New Payment flow:
+          syncCustomizeDraftToCloud(websiteId);
           if (btn) {
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Opening Payment Gateway...';
           }
 
+          const apiBaseUrl = window.APP_CONFIG?.API_BASE_URL || window.location.origin;
           const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
           if (isLocalhost) {
+            await fetch(`${apiBaseUrl}/api/payment/create-order`, {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                websiteId,
+                plan: targetPlan,
+                email,
+                phone
+              })
+            }).catch(() => { });
             sessionStorage.setItem('isPremium', 'true');
             sessionStorage.setItem(`premium_${websiteId}`, 'true');
             sessionStorage.setItem(`purchased_plan_${websiteId}`, targetPlan);
@@ -14265,7 +14351,6 @@
             return;
           }
 
-          const apiBaseUrl = window.APP_CONFIG?.API_BASE_URL || window.location.origin;
           const reqBody = {
             websiteId,
             plan: targetPlan,
@@ -14279,6 +14364,7 @@
 
           const response = await fetch(`${apiBaseUrl}/api/payment/create-order`, {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(reqBody)
           });
@@ -14485,6 +14571,58 @@
 
         const paidStatus = typeof window.getWebsitePaidStatus === 'function' ? window.getWebsitePaidStatus() : { isPaid: false, plan: null };
         const activePaidPlanKey = paidStatus.isPaid ? (paidStatus.plan || 'pro').toLowerCase() : null;
+        const authUser = window.GreeterAuth?.getUser ? window.GreeterAuth.getUser() : null;
+        const welcomeOffer = window.GreeterAuth?.getWelcomeOffer ? window.GreeterAuth.getWelcomeOffer() : null;
+        const applyWelcomeDiscount = Boolean(!paidStatus.isPaid && window.GreeterAuth?.isSignedIn() && welcomeOffer?.eligible);
+
+        // Update checkout email prefill & optional PIN badge when signed in
+        const checkoutEmailEl = document.getElementById('checkoutEmail');
+        if (checkoutEmailEl && authUser?.email && !checkoutEmailEl.value) {
+          checkoutEmailEl.value = authUser.email;
+        }
+        const pinCardEl = document.getElementById('checkoutPinCard');
+        const pinInputEl = document.getElementById('checkoutEditPin');
+        const pinBadgeEl = document.getElementById('checkoutPinBadge');
+        const pinAstEl = document.getElementById('checkoutPinAsterisk');
+        const signedInNow = Boolean(window.GreeterAuth?.isSignedIn());
+        if (pinCardEl) {
+          pinCardEl.style.display = signedInNow ? 'none' : 'block';
+        }
+        if (pinInputEl) {
+          pinInputEl.required = !signedInNow;
+        }
+        if (pinBadgeEl && pinAstEl) {
+          if (signedInNow) {
+            pinBadgeEl.textContent = 'Optional Backup';
+            pinBadgeEl.style.background = 'rgba(16, 185, 129, 0.14)';
+            pinBadgeEl.style.color = '#059669';
+            pinAstEl.style.display = 'none';
+          } else {
+            pinBadgeEl.innerHTML = '<i class="fas fa-asterisk" style="font-size: 0.55rem;"></i> Required';
+            pinBadgeEl.style.background = 'rgba(239, 68, 68, 0.15)';
+            pinBadgeEl.style.color = '#ef4444';
+            pinAstEl.style.display = 'inline';
+          }
+        }
+
+        const welcomeBanner = document.getElementById('customizeWelcomeBanner');
+        if (welcomeBanner) {
+          if (applyWelcomeDiscount) {
+            welcomeBanner.style.display = 'inline-flex';
+            welcomeBanner.style.background = 'rgba(16, 185, 129, 0.12)';
+            welcomeBanner.style.border = '1.5px solid rgba(16, 185, 129, 0.35)';
+            welcomeBanner.style.color = '#059669';
+            welcomeBanner.innerHTML = `<span>🎁 <strong>25% OFF First Wish Applied!</strong></span><span style="font-size:0.78rem;">Ends in <span data-gt-offer-timer>${window.GreeterAuth.formatRemainingTime(welcomeOffer.remainingMs)}</span></span>`;
+          } else if (!paidStatus.isPaid && !window.GreeterAuth?.isSignedIn()) {
+            welcomeBanner.style.display = 'inline-flex';
+            welcomeBanner.style.background = 'rgba(123, 93, 246, 0.08)';
+            welcomeBanner.style.border = '1px dashed rgba(123, 93, 246, 0.35)';
+            welcomeBanner.style.color = 'var(--text-primary)';
+            welcomeBanner.innerHTML = `<span>🎁 Sign in with Google for <strong>25% OFF</strong> this wish + cross-device sync</span><button type="button" onclick="window.GreeterAuth && window.GreeterAuth.openSignInModal()" style="padding:5px 12px;border-radius:999px;border:none;background:linear-gradient(135deg,#7b5df6,#ff7a2f);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;">Sign in</button>`;
+          } else {
+            welcomeBanner.style.display = 'none';
+          }
+        }
 
         pills.forEach(pill => {
           const planKey = pill.dataset.plan;
@@ -14527,10 +14665,15 @@
             else if (planKey === 'pro_plus') { p = 9.99; orig = '$16.99'; }
             else if (planKey === 'forever') { p = 19.99; orig = '$34.99'; }
           }
-          pill.dataset.computedPrice = p;
-          pill.dataset.computedOrigPrice = orig;
+          const isPlanOfferEligible = applyWelcomeDiscount && ['pro', 'pro_plus', 'forever'].includes(planKey);
+          const finalPrice = isPlanOfferEligible && window.GreeterAuth
+            ? window.GreeterAuth.applyDiscountClient(p, selectedCurrency)
+            : p;
+          const displayOrig = isPlanOfferEligible ? `${symbol}${p}` : orig;
+          pill.dataset.computedPrice = finalPrice;
+          pill.dataset.computedOrigPrice = displayOrig;
           const priceSpan = pill.querySelector('.pill-price');
-          if (priceSpan) priceSpan.textContent = `${symbol}${p}`;
+          if (priceSpan) priceSpan.textContent = `${symbol}${finalPrice}`;
 
           // Active Plan Badge on pill
           let activeBadge = pill.querySelector('.pill-active-badge');
@@ -14726,6 +14869,10 @@
           }
         }
       }
+
+      window.addEventListener('greeterAuthChanged', () => {
+        if (typeof updatePricingUI === 'function') updatePricingUI();
+      });
 
       window.openIntlPaymentModal = function () {
         const modal = document.getElementById('intlPaymentModal');
@@ -15746,11 +15893,19 @@
         const apiBaseUrl = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) ? window.APP_CONFIG.API_BASE_URL : window.location.origin;
 
         // Try server first, fall back to localStorage/sessionStorage
-        fetch(`${apiBaseUrl}/api/config/${encodeURIComponent(viewId)}?_t=${Date.now()}`, {
+        fetch(`${apiBaseUrl}/api/config/${encodeURIComponent(viewId)}?pv=1&_t=${Date.now()}`, {
           cache: 'no-store',
           headers: { 'Cache-Control': 'no-cache, no-store' }
         })
-          .then(r => { if (!r.ok) throw new Error('Not found'); return r.json(); })
+          .then(r => {
+            if (r.status === 404) {
+              const notFoundErr = new Error('Not found');
+              notFoundErr.is404 = true;
+              throw notFoundErr;
+            }
+            if (!r.ok) throw new Error('Server error');
+            return r.json();
+          })
           .then(async data => {
             window.isPremium = true;
             window.isPremiumUser = true;
@@ -15761,6 +15916,18 @@
             await applySharedView(data.html, data.config);
           })
           .catch(async (err) => {
+            if (err && err.is404) {
+              try {
+                localStorage.removeItem('final_magic_' + viewId);
+                localStorage.removeItem('magic_config_' + viewId);
+                localStorage.removeItem('customizationState_' + viewId);
+                sessionStorage.removeItem('final_magic_' + viewId);
+                sessionStorage.removeItem('magic_config_' + viewId);
+                sessionStorage.removeItem('premium_' + viewId);
+              } catch (_) {}
+              document.body.innerHTML = '<div style="text-align:center; margin-top:20vh; font-family:Inter,sans-serif; color:#fff; padding:20px;"><div style="font-size:48px; margin-bottom:16px;">🔍</div><h2 style="font-size:24px; font-weight:800; margin-bottom:10px;">Website Not Found</h2><p style="font-size:15px; color:#cbd5e1; max-width:440px; margin:0 auto 24px; line-height:1.6;">The website link you visited could not be found or has expired.</p><a href="/" style="display:inline-block; background:linear-gradient(135deg,#7b5df6,#5b36f5); color:#fff; text-decoration:none; padding:12px 28px; border-radius:50px; font-size:15px; font-weight:700;">Create a Website</a></div>';
+              return;
+            }
             console.warn('API config fetch failed, checking local storage fallback...', err);
             const storedHtml = localStorage.getItem('final_magic_' + viewId) || sessionStorage.getItem('final_magic_' + viewId);
             const storedConfig = localStorage.getItem('magic_config_' + viewId) || sessionStorage.getItem('magic_config_' + viewId);

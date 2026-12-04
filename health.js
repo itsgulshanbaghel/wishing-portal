@@ -1,13 +1,13 @@
 /**
  * Server Health Monitoring Module
- * Collects and monitors system metrics: CPU, memory, disk, and MongoDB status
+ * Collects and monitors system metrics (CPU, memory, disk) with an in-memory 24h ring buffer and SMTP alerts.
  */
 
 let si = null;
 try {
   si = require('systeminformation');
 } catch (e) {
-  console.warn('[Health] systeminformation not available in serverless');
+  console.warn('[Health] systeminformation not available');
 }
 
 let cron = null;
@@ -17,18 +17,15 @@ try {
   }
 } catch (e) {}
 
-var nodemailer = null;
+let nodemailer = null;
 try {
   nodemailer = require('nodemailer');
 } catch (e) {
   nodemailer = null;
 }
 
-const { HealthMetric } = require('./models');
-const mongoose = require('mongoose');
 require('dotenv').config();
 
-// Configuration
 const THRESHOLDS = {
   cpu: {
     warning: parseFloat(process.env.HEALTH_CPU_WARNING) || 70,
@@ -41,23 +38,21 @@ const THRESHOLDS = {
   disk: {
     warning: parseFloat(process.env.HEALTH_DISK_WARNING) || 80,
     critical: parseFloat(process.env.HEALTH_DISK_CRITICAL) || 95
-  },
-  mongo: {
-    warning: 80, // 80% of pool
-    critical: 95  // 95% of pool
   }
 };
 
-// Email configuration
+// In-memory ring buffer storing up to 24h of 5-minute health snapshots (288 entries)
+const MAX_HISTORY_ENTRIES = 288;
+const historyBuffer = [];
+
 let emailTransporter = null;
 
 function initializeEmailTransporter() {
   try {
-    const isNodemailerAvailable = typeof nodemailer !== 'undefined' && nodemailer !== null;
-    if (isNodemailerAvailable && process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    if (nodemailer && process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
       emailTransporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
-        port: parseInt(process.env.SMTP_PORT) || 587,
+        port: parseInt(process.env.SMTP_PORT, 10) || 587,
         secure: false,
         auth: {
           user: process.env.SMTP_USER,
@@ -73,18 +68,15 @@ function initializeEmailTransporter() {
   }
 }
 
-// Initialize email transporter
 initializeEmailTransporter();
 
-// Alert throttling
 const lastAlertTimes = {
   critical: null,
   warning: null
 };
 
 /**
- * Timeout wrapper for systeminformation calls
- * Render's containerized environment can cause si calls to hang indefinitely
+ * Timeout wrapper for systeminformation calls in containerized Render environments.
  */
 function withTimeout(promise, ms = 8000, fallback = null) {
   return Promise.race([
@@ -94,12 +86,11 @@ function withTimeout(promise, ms = 8000, fallback = null) {
 }
 
 /**
- * Get current system metrics
+ * Collect current live system metrics (CPU, RAM, Disk).
  */
 async function getCurrentMetrics() {
   try {
-    // Each metric is collected independently so one failure doesn't abort everything
-    let cpuData = { cores: 0, model: 'Serverless', speed: 0 };
+    let cpuData = { cores: 0, model: 'Server', speed: 0 };
     let cpuLoad = { currentLoad: 0 };
     let memData = { used: 0, total: 1, free: 0 };
     let diskData = [];
@@ -115,26 +106,6 @@ async function getCurrentMetrics() {
 
     const mainDisk = (diskData || []).find(d => d.mount === '/' || d.mount === 'C:') || (diskData || [])[0];
 
-    // Get MongoDB connection info
-    let mongoInfo = { connections: 0, poolSize: 100, dbSize: 0 };
-
-    if (mongoose.connection.readyState === 1) {
-      try {
-        const db = mongoose.connection.db;
-        const admin = db.admin();
-        // Use serverStatus() — serverInfo() is not available in MongoDB driver v6+
-        const serverStatus = await withTimeout(admin.serverStatus(), 5000, null);
-        const stats = await withTimeout(db.stats(), 5000, null);
-
-        mongoInfo.connections = mongoose.connection.client.topology?.s?.pool?.totalConnectionCount ||
-                                (serverStatus?.connections?.current) || 0;
-        mongoInfo.poolSize = mongoose.connection.client.topology?.s?.pool?.maxPoolSize || 100;
-        mongoInfo.dbSize = stats ? (stats.dataSize / (1024 * 1024 * 1024)) : 0;
-      } catch (mongoErr) {
-        console.warn('[Health] MongoDB stats unavailable:', mongoErr.message);
-      }
-    }
-
     const metrics = {
       timestamp: new Date(),
       cpuUsage: (cpuLoad && cpuLoad.currentLoad) || 0,
@@ -149,12 +120,13 @@ async function getCurrentMetrics() {
       diskUsed: mainDisk ? (mainDisk.used / (1024 * 1024 * 1024)) : 0,
       diskFree: mainDisk ? (mainDisk.available / (1024 * 1024 * 1024)) : 0,
       diskMount: mainDisk ? mainDisk.mount : '/',
-      mongoConnections: mongoInfo.connections,
-      mongoPoolSize: mongoInfo.poolSize,
-      mongoDbSize: mongoInfo.dbSize
+      // Legacy zeroed fields kept for admin chart backward-compatibility
+      mongoConnections: 0,
+      mongoPoolSize: 0,
+      mongoDbSize: 0,
+      storageEngine: 'Cloudflare D1 + R2'
     };
 
-    // Check thresholds and determine alert level
     const alertCheck = checkThresholds(metrics);
     metrics.alertLevel = alertCheck.level;
     metrics.alertDetails = alertCheck.details;
@@ -167,13 +139,12 @@ async function getCurrentMetrics() {
 }
 
 /**
- * Check metrics against thresholds
+ * Evaluate collected metrics against warning/critical thresholds.
  */
 function checkThresholds(metrics) {
   const details = {};
   let level = 'normal';
-  
-  // CPU check
+
   if (metrics.cpuUsage >= THRESHOLDS.cpu.critical) {
     details.cpu = 'critical';
     level = 'critical';
@@ -181,8 +152,7 @@ function checkThresholds(metrics) {
     details.cpu = 'warning';
     if (level !== 'critical') level = 'warning';
   }
-  
-  // Memory check
+
   if (metrics.memoryUsage >= THRESHOLDS.memory.critical) {
     details.memory = 'critical';
     level = 'critical';
@@ -190,8 +160,7 @@ function checkThresholds(metrics) {
     details.memory = 'warning';
     if (level !== 'critical') level = 'warning';
   }
-  
-  // Disk check
+
   if (metrics.diskUsage >= THRESHOLDS.disk.critical) {
     details.disk = 'critical';
     level = 'critical';
@@ -199,35 +168,27 @@ function checkThresholds(metrics) {
     details.disk = 'warning';
     if (level !== 'critical') level = 'warning';
   }
-  
-  // MongoDB connection check
-  const mongoUsage = metrics.mongoPoolSize > 0 ? (metrics.mongoConnections / metrics.mongoPoolSize) * 100 : 0;
-  if (mongoUsage >= THRESHOLDS.mongo.critical) {
-    details.mongo = 'critical';
-    level = 'critical';
-  } else if (mongoUsage >= THRESHOLDS.mongo.warning) {
-    details.mongo = 'warning';
-    if (level !== 'critical') level = 'warning';
-  }
-  
+
   return { level, details };
 }
 
 /**
- * Store metrics to database
+ * Push metrics snapshot into the in-memory ring buffer and trigger alerts if needed.
  */
 async function storeMetrics(metrics) {
   try {
     if (!metrics) return;
-    
-    try {
-      const healthMetric = new HealthMetric(metrics);
-      await healthMetric.save().catch(() => {});
-      console.log('[Health] Metrics stored successfully');
-    } catch (dbErr) {}
-    
-    // Send alert if needed
-    if (metrics.alertLevel !== 'normal') {
+
+    const entry = {
+      ...metrics,
+      timestamp: metrics.timestamp ? new Date(metrics.timestamp) : new Date()
+    };
+    historyBuffer.push(entry);
+    while (historyBuffer.length > MAX_HISTORY_ENTRIES) {
+      historyBuffer.shift();
+    }
+
+    if (metrics.alertLevel && metrics.alertLevel !== 'normal') {
       await sendAlertIfNeeded(metrics);
     }
   } catch (error) {
@@ -236,18 +197,15 @@ async function storeMetrics(metrics) {
 }
 
 /**
- * Get historical metrics
+ * Retrieve historical health snapshots from the in-memory buffer.
  */
 async function getHistoricalMetrics(hours = 24) {
   try {
-    const cutoff = new Date();
-    cutoff.setHours(cutoff.getHours() - hours);
-    
-    const metrics = await HealthMetric.find({
-      timestamp: { $gte: cutoff }
-    }).sort({ timestamp: 1 });
-    
-    return metrics;
+    const windowHours = Number(hours) > 0 ? Number(hours) : 24;
+    const cutoffMs = Date.now() - windowHours * 60 * 60 * 1000;
+    return historyBuffer
+      .filter(m => new Date(m.timestamp).getTime() >= cutoffMs)
+      .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
   } catch (error) {
     console.error('[Health] Error getting historical metrics:', error);
     return [];
@@ -255,13 +213,12 @@ async function getHistoricalMetrics(hours = 24) {
 }
 
 /**
- * Check if alert should be sent (throttling)
+ * Throttle alert emails (1h cooldown for critical, 24h for warning).
  */
 async function sendAlertIfNeeded(metrics) {
   const now = new Date();
   const level = metrics.alertLevel;
-  
-  // Check throttling
+
   if (level === 'critical') {
     if (lastAlertTimes.critical) {
       const hoursSinceLastAlert = (now - lastAlertTimes.critical) / (1000 * 60 * 60);
@@ -281,57 +238,54 @@ async function sendAlertIfNeeded(metrics) {
     }
     lastAlertTimes.warning = now;
   }
-  
+
   await sendAlertEmail(metrics);
 }
 
 /**
- * Send alert email
+ * Send SMTP health alert email if configured.
  */
 async function sendAlertEmail(metrics) {
   if (!emailTransporter) {
     console.log('[Health] Email not configured, skipping alert');
     return;
   }
-  
+
   const alertEmail = process.env.ALERT_EMAIL;
   if (!alertEmail) {
     console.log('[Health] No alert email configured');
     return;
   }
-  
+
   try {
-    const subject = `[${metrics.alertLevel.toUpperCase()}] Server Health Alert`;
-    
+    const subject = `[${String(metrics.alertLevel || 'warning').toUpperCase()}] Server Health Alert`;
+
     let body = `
 Server Health Alert - ${new Date().toLocaleString()}
-Alert Level: ${metrics.alertLevel.toUpperCase()}
+Alert Level: ${String(metrics.alertLevel || 'warning').toUpperCase()}
 
 Current Metrics:
-- CPU Usage: ${metrics.cpuUsage.toFixed(1)}% (Cores: ${metrics.cpuCores})
-- Memory Usage: ${metrics.memoryUsage.toFixed(1)}% (${metrics.memoryUsed.toFixed(2)}GB / ${metrics.memoryTotal.toFixed(2)}GB)
-- Disk Usage: ${metrics.diskUsage.toFixed(1)}% (${metrics.diskUsed.toFixed(2)}GB / ${metrics.diskTotal.toFixed(2)}GB)
-- MongoDB Connections: ${metrics.mongoConnections} / ${metrics.mongoPoolSize}
-- Database Size: ${metrics.mongoDbSize.toFixed(2)}GB
+- CPU Usage: ${Number(metrics.cpuUsage || 0).toFixed(1)}% (Cores: ${metrics.cpuCores || 0})
+- Memory Usage: ${Number(metrics.memoryUsage || 0).toFixed(1)}% (${Number(metrics.memoryUsed || 0).toFixed(2)}GB / ${Number(metrics.memoryTotal || 0).toFixed(2)}GB)
+- Disk Usage: ${Number(metrics.diskUsage || 0).toFixed(1)}% (${Number(metrics.diskUsed || 0).toFixed(2)}GB / ${Number(metrics.diskTotal || 0).toFixed(2)}GB)
+- Stack: Render + Cloudflare D1 + Cloudflare R2
 
 Alert Details:
 `;
-    
+
     Object.entries(metrics.alertDetails || {}).forEach(([key, value]) => {
-      body += `- ${key}: ${value.toUpperCase()}\n`;
+      body += `- ${key}: ${String(value).toUpperCase()}\n`;
     });
-    
-    body += `
-Please check the admin panel for more details.
-`;
-    
+
+    body += '\nPlease check the admin panel for more details.\n';
+
     await emailTransporter.sendMail({
       from: process.env.SMTP_USER,
       to: alertEmail,
-      subject: subject,
+      subject,
       text: body
     });
-    
+
     console.log('[Health] Alert email sent successfully');
   } catch (error) {
     console.error('[Health] Error sending alert email:', error);
@@ -339,19 +293,16 @@ Please check the admin panel for more details.
 }
 
 /**
- * Start scheduled metrics collection
+ * Start 5-minute in-memory health sampling (skipped in serverless mode).
  */
 function startMetricsCollection() {
   if (process.env.VERCEL) {
     console.log('[Health] Skipping cron metrics collection in serverless environment');
     return;
   }
-  console.log('[Health] Starting metrics collection (every 5 minutes)');
-  
-  // Collect immediately on start
+  console.log('[Health] Starting in-memory health metrics collection (every 5 minutes)');
   collectAndStore();
-  
-  // Schedule every 5 minutes
+
   if (cron) {
     cron.schedule('*/5 * * * *', () => {
       collectAndStore();
@@ -359,9 +310,6 @@ function startMetricsCollection() {
   }
 }
 
-/**
- * Collect and store metrics (internal function)
- */
 async function collectAndStore() {
   try {
     const metrics = await getCurrentMetrics();
@@ -374,49 +322,45 @@ async function collectAndStore() {
 }
 
 /**
- * Clean up old metrics (data retention)
+ * Remove snapshots older than 24h from the in-memory ring buffer.
  */
 async function cleanupOldMetrics() {
-  try {
-    const now = new Date();
-    
-    // Delete detailed metrics older than 7 days
-    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const deleted = await HealthMetric.deleteMany({
-      timestamp: { $lt: sevenDaysAgo }
-    }).catch(() => ({ deletedCount: 0 }));
-    
-    console.log(`[Health] Cleaned up ${deleted.deletedCount || 0} old metric records`);
-  } catch (error) {
-    console.error('[Health] Error cleaning up old metrics:', error);
+  const cutoffMs = Date.now() - 24 * 60 * 60 * 1000;
+  let removed = 0;
+  while (historyBuffer.length > 0 && new Date(historyBuffer[0].timestamp).getTime() < cutoffMs) {
+    historyBuffer.shift();
+    removed++;
   }
+  return { deletedCount: removed };
 }
 
 /**
- * Get system info for display
+ * Get static + uptime system info for the Admin Panel.
  */
 async function getSystemInfo() {
   try {
     if (!si) {
-      return { platform: 'serverless', hostname: 'vercel' };
+      return { platform: process.platform, hostname: 'render' };
     }
-    const osInfo = await si.osInfo();
-    const cpuInfo = await si.cpu();
-    const memInfo = await si.mem();
-    const uptime = await si.time();
-    
+    const [osInfo, cpuInfo, memInfo, uptime] = await Promise.all([
+      withTimeout(si.osInfo(), 5000, {}),
+      withTimeout(si.cpu(), 5000, {}),
+      withTimeout(si.mem(), 5000, { total: 0 }),
+      withTimeout(si.time(), 5000, { uptime: 0 })
+    ]);
+
     return {
-      platform: osInfo.platform,
-      distro: osInfo.distro,
-      release: osInfo.release,
-      arch: osInfo.arch,
-      hostname: osInfo.hostname,
-      cpuModel: cpuInfo.model,
-      cpuCores: cpuInfo.cores,
-      cpuSpeed: cpuInfo.speed,
-      totalMemory: (memInfo.total / (1024 * 1024 * 1024)).toFixed(2),
-      uptime: uptime.uptime,
-      uptimeFormatted: formatUptime(uptime.uptime)
+      platform: osInfo.platform || process.platform,
+      distro: osInfo.distro || '',
+      release: osInfo.release || '',
+      arch: osInfo.arch || process.arch,
+      hostname: osInfo.hostname || '',
+      cpuModel: cpuInfo.model || 'Unknown',
+      cpuCores: cpuInfo.cores || 0,
+      cpuSpeed: cpuInfo.speed || 0,
+      totalMemory: memInfo.total ? (memInfo.total / (1024 * 1024 * 1024)).toFixed(2) : '0.00',
+      uptime: uptime.uptime || 0,
+      uptimeFormatted: formatUptime(uptime.uptime || 0)
     };
   } catch (error) {
     console.error('[Health] Error getting system info:', error);
@@ -424,14 +368,11 @@ async function getSystemInfo() {
   }
 }
 
-/**
- * Format uptime in human-readable format
- */
 function formatUptime(seconds) {
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
-  
+
   if (days > 0) return `${days}d ${hours}h ${minutes}m`;
   if (hours > 0) return `${hours}h ${minutes}m`;
   return `${minutes}m`;

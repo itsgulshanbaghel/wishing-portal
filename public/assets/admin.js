@@ -516,6 +516,11 @@
     setText('kpiSupaFree', formatNum(sb.freeFilesCount || 0));
     setText('kpiSupaPrem', formatNum(sb.premiumFilesCount || 0));
 
+    const acc = dashData.accountStats || {};
+    setText('kpiGoogleUsersCount', formatNum(acc.totalUsers || 0));
+    setText('kpiActiveOffers', formatNum(acc.activeWelcomeOffers || 0));
+    setText('kpiRedeemedOffers', formatNum(acc.redeemedWelcomeOffers || 0));
+
     // Update labels to reflect period
     const labels = {
       'kpiTotalViews': 'Page Views (' + periodLabel + ')',
@@ -1262,7 +1267,7 @@
       } else if (cutoff) {
         msg = `No websites found older than ${ageVal} days${filter ? ' matching your search' : ''}.`;
       } else {
-        msg = 'No websites found. Try syncing with Supabase.';
+        msg = 'No websites found. Try syncing with Cloudflare R2.';
       }
       grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;"><i class="fas fa-search"></i><p>${msg}</p></div>`;
       return;
@@ -1393,7 +1398,7 @@
         const siteId = w.id;
         const isPrem = Boolean(w.isPremium);
 
-        let confirmMsg = `Are you sure you want to permanently delete website "${siteId}"?\n\nThis action will completely remove the website from Cloudflare D1, CockroachDB, R2, Supabase, Cloudinary, and delete all uploaded photos, audio, custom slugs, payments, and analytics.`;
+        let confirmMsg = `Are you sure you want to permanently delete website "${siteId}"?\n\nThis action will completely remove the website from Cloudflare D1 and Cloudflare R2, and delete all uploaded photos, audio, custom slugs, and payment links.`;
         if (isPrem) {
           confirmMsg = `⚠️ WARNING: Website "${siteId}" is a PREMIUM / PAID website!\n\nThis will permanently destroy the paid website, custom slugs, photos, audio, payment history, and all analytics.\n\nAre you ABSOLUTELY sure you want to FORCE delete this site?`;
         }
@@ -1702,7 +1707,7 @@
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
     try {
-      const res = await apiFetch('/api/admin/cloudinary-list');
+      const res = await apiFetch('/api/admin/r2-list');
       renderCloudinaryTable(res.files || res.websites || []);
       return res;
     } catch (err) {
@@ -1746,7 +1751,7 @@
     try {
       await triggerCloudinaryLoad();
     } catch (err) {
-      alert('Failed to load Cloudinary data');
+      alert('Failed to load Cloudflare R2 files');
     }
   });
 
@@ -1755,7 +1760,7 @@
       const res = await triggerSync();
       if (res && res.success) {
         if (res.fallbackMode) {
-          alert(`Sync completed in fallback mode.\n${res.message}\n\nAnalytics will be available once MongoDB connection is restored.`);
+          alert(`Sync completed in fallback mode.\n${res.message}`);
         } else {
           alert(`Sync complete! ${res.synced} new websites added to analytics.`);
         }
@@ -2467,7 +2472,8 @@
           const date = payment.createdAt ? new Date(payment.createdAt).toLocaleString() : '--';
           const pName = (payment.planName || payment.plan || 'Pro').toUpperCase();
           const pDays = payment.planDays ? (payment.planDays > 9000 ? 'Lifetime' : `${payment.planDays} Days`) : '30 Days';
-          const amount = payment.amount != null ? `${payment.currency || 'INR'} ${payment.amount}` : '--';
+          const offerBadge = payment.offerCode ? ` <span class="badge badge-green" style="font-size:10px;">${payment.offerCode}</span>` : '';
+          const amount = payment.amount != null ? `${payment.currency || 'INR'} ${payment.amount}${offerBadge}` : '--';
           const customerInfo = payment.customerEmail ? `${payment.customerEmail}${payment.customerPhone && payment.customerPhone !== '9999999999' ? `<br><small style="color:var(--text-secondary);">${payment.customerPhone}</small>` : ''}` : '--';
 
           let planBadge = `<span class="badge badge-purple">${pName}</span>`;
