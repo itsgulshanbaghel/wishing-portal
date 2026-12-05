@@ -2840,23 +2840,22 @@
     .plan-switcher {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin: 18px 0 16px;
-      background: var(--bg-primary);
-      padding: 6px;
-      border-radius: 18px;
-      border: 1px solid var(--card-border);
+      gap: 10px;
+      margin: 22px 0 18px;
+      background: transparent;
+      padding: 0;
+      border: none;
     }
 
     @media (max-width: 480px) {
       .plan-switcher {
         grid-template-columns: repeat(2, 1fr);
-        gap: 12px 8px;
-        margin-top: 22px;
+        gap: 16px 10px;
+        margin-top: 24px;
       }
 
       .plan-pill {
-        padding-top: 13px !important;
+        padding-top: 16px !important;
       }
 
       .cmp-price-big {
@@ -2877,27 +2876,84 @@
     }
 
     .plan-pill {
-      border: 1.5px solid transparent;
-      border-radius: 13px;
-      padding: 9px 5px;
+      border: 1.5px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px 8px 12px;
       cursor: pointer;
-      background: transparent;
+      background: var(--bg-secondary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
       display: flex;
       flex-direction: column;
       align-items: center;
       position: relative;
-      transition: all .22s ease;
-      gap: 2px;
+      transition: all .22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      gap: 3px;
     }
 
     .plan-pill:hover {
-      background: rgba(123, 93, 246, .06);
+      background: var(--bg-secondary);
+      border-color: rgba(123, 93, 246, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(123, 93, 246, 0.12);
     }
 
     .plan-pill.sel {
-      background: var(--bg-secondary);
+      background: linear-gradient(180deg, rgba(123, 93, 246, 0.05) 0%, var(--bg-secondary) 55%);
       border-color: var(--accent-solid);
-      box-shadow: 0 4px 14px rgba(123, 93, 246, .18);
+      box-shadow: 0 10px 26px rgba(123, 93, 246, .22);
+      transform: translateY(-3px);
+    }
+
+    .pill-check {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-solid);
+      color: #fff;
+      font-size: 0.58rem;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(123, 93, 246, 0.35);
+    }
+
+    .plan-pill.sel .pill-check {
+      display: inline-flex;
+    }
+
+    .pill-orig {
+      font-size: .68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      opacity: .6;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .pill-cta {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: .7rem;
+      font-weight: 800;
+      width: 92%;
+      text-align: center;
+      background: rgba(123, 93, 246, 0.09);
+      color: var(--accent-solid);
+      transition: all .2s ease;
+      line-height: 1.25;
+      box-sizing: border-box;
+    }
+
+    .plan-pill.sel .pill-cta {
+      background: var(--accent-gradient);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(123, 93, 246, 0.32);
     }
 
     .pill-hot {
@@ -4147,36 +4203,48 @@
             <!-- 4-tier pill switcher -->
             <div class="plan-switcher" id="planSwitcher">
               <button class="plan-pill" data-price="79" data-days="14" data-label="14 Days" data-plan="starter">
+                <span class="pill-check">✓</span>
                 <span class="pill-title"
                   style="font-weight: 800; font-size: 0.82rem; color: var(--text-primary);">Starter</span>
                 <span class="pill-period">14 Days</span>
+                <span class="pill-orig"></span>
                 <span class="pill-price"></span>
+                <span class="pill-cta">Select</span>
               </button>
 
               <button class="plan-pill sel" data-price="149" data-days="30" data-label="30 Days" data-plan="pro">
+                <span class="pill-check">✓</span>
                 <span class="pill-hot"
                   style="top: -11px; background: linear-gradient(135deg, #7b5df6, #e83a59); font-size: 0.58rem; font-weight: 900; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.4px;">POPULAR</span>
                 <span class="pill-title"
                   style="font-weight: 800; font-size: 0.82rem; color: var(--text-primary);">Pro</span>
                 <span class="pill-period">30 Days</span>
+                <span class="pill-orig"></span>
                 <span class="pill-price"></span>
+                <span class="pill-cta">Continue →</span>
               </button>
 
               <button class="plan-pill" data-price="249" data-days="100" data-label="100 Days" data-plan="pro_plus">
+                <span class="pill-check">✓</span>
                 <span class="pill-hot"
                   style="top: -11px; background: linear-gradient(135deg, #10b981, #059669); font-size: 0.58rem; font-weight: 900; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.4px;">BEST
                   VALUE</span>
                 <span class="pill-title"
                   style="font-weight: 800; font-size: 0.82rem; color: var(--text-primary);">Pro+</span>
                 <span class="pill-period">100 Days</span>
+                <span class="pill-orig"></span>
                 <span class="pill-price"></span>
+                <span class="pill-cta">Select</span>
               </button>
 
               <button class="plan-pill" data-price="399" data-days="99999" data-label="Lifetime" data-plan="forever">
+                <span class="pill-check">✓</span>
                 <span class="pill-title"
                   style="font-weight: 800; font-size: 0.82rem; color: var(--text-primary);">Infinity</span>
                 <span class="pill-period">Lifetime</span>
+                <span class="pill-orig"></span>
                 <span class="pill-price"></span>
+                <span class="pill-cta">Select</span>
               </button>
             </div>
 
@@ -4290,7 +4358,13 @@
 
           <!-- INLINE CHECKOUT DETAILS (Appended on Click) -->
           <div class="checkout-details-card" id="inlineCheckout"
-            style="display: none; margin-top: 24px; padding: 26px 22px; border-radius: 24px; background: rgba(123, 93, 246, 0.04); border: 1.5px solid var(--card-border); text-align: center; animation: fadeInSlideDown 0.35s ease;">
+            style="display: none; margin-top: 24px; padding: 26px 22px; border-radius: 24px; background: rgba(123, 93, 246, 0.04); border: 1.5px solid var(--card-border); text-align: center; animation: fadeInSlideDown 0.35s ease; position: relative;">
+            <div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">
+              <button type="button" id="inlineCheckoutBackBtn" onclick="closeInlineCheckout()"
+                style="background: none; border: none; color: var(--accent-solid); font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; font-family: inherit;">
+                <i class="fas fa-arrow-left"></i> <span>Change Plan</span>
+              </button>
+            </div>
             <h3 class="checkout-title"
               style="font-size: 1.22rem; font-weight: 800; margin-bottom: 4px; color: var(--text-primary);">Where should
               we send your receipt?</h3>
@@ -13370,6 +13444,10 @@
           if (typeof detectUserLocation === 'function') detectUserLocation();
         }
 
+        if (typeof window._syncNavHistory === 'function') {
+          window._syncNavHistory('stage' + stageNum);
+        }
+
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
 
@@ -13549,6 +13627,9 @@
           // Re-trigger animations smoothly on the current DOM without destroying user text edits via iframe reload
           if (typeof debouncedRefreshAll === 'function') {
             debouncedRefreshAll();
+          }
+          if (typeof window._syncNavHistory === 'function') {
+            window._syncNavHistory('preview');
           }
         } else {
           bodyEl.classList.remove('stage-screen2');
@@ -14867,10 +14948,11 @@
             welcomeBanner.innerHTML = `<span>🎁 <strong>25% OFF First Wish Applied!</strong></span><span style="font-size:0.78rem;">Ends in <span data-gt-offer-timer>${window.GreeterAuth.formatRemainingTime(welcomeOffer.remainingMs)}</span></span>`;
           } else if (!paidStatus.isPaid && !window.GreeterAuth?.isSignedIn()) {
             welcomeBanner.style.display = 'inline-flex';
-            welcomeBanner.style.background = 'rgba(123, 93, 246, 0.08)';
-            welcomeBanner.style.border = '1px dashed rgba(123, 93, 246, 0.35)';
+            welcomeBanner.style.background = 'rgba(123, 93, 246, 0.06)';
+            welcomeBanner.style.border = '1px solid rgba(123, 93, 246, 0.22)';
             welcomeBanner.style.color = 'var(--text-primary)';
-            welcomeBanner.innerHTML = `<span>🎁 Sign in with Google for <strong>25% OFF</strong> this wish + cross-device sync</span><button type="button" onclick="window.GreeterAuth && window.GreeterAuth.openSignInModal()" style="padding:5px 12px;border-radius:999px;border:none;background:linear-gradient(135deg,#7b5df6,#ff7a2f);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;">Sign in</button>`;
+            welcomeBanner.style.padding = '8px 14px';
+            welcomeBanner.innerHTML = `<span>🎁 Sign in with Google for <strong>25% OFF</strong> + sync</span><button type="button" onclick="window.GreeterAuth && window.GreeterAuth.openSignInModal()" style="padding:5px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#7b5df6,#ff7a2f);color:#fff;font-weight:800;font-size:0.75rem;cursor:pointer;white-space:nowrap;">Sign in</button>`;
           } else {
             welcomeBanner.style.display = 'none';
           }
@@ -14926,6 +15008,26 @@
           pill.dataset.computedOrigPrice = displayOrig;
           const priceSpan = pill.querySelector('.pill-price');
           if (priceSpan) priceSpan.textContent = `${symbol}${finalPrice}`;
+          const origSpan = pill.querySelector('.pill-orig');
+          if (origSpan) origSpan.textContent = displayOrig;
+          const ctaSpan = pill.querySelector('.pill-cta');
+          if (ctaSpan) {
+            ctaSpan.textContent = pill.classList.contains('sel') ? 'Continue →' : 'Select';
+            if (!ctaSpan._boundCta) {
+              ctaSpan._boundCta = true;
+              ctaSpan.addEventListener('click', (ev) => {
+                if (pill.classList.contains('sel')) {
+                  ev.stopPropagation();
+                  const proceedBtn = document.getElementById('proceedToPayBtn');
+                  if (proceedBtn && proceedBtn.style.display !== 'none') {
+                    proceedBtn.click();
+                  } else if (typeof window.revealInlineCheckout === 'function') {
+                    window.revealInlineCheckout(ev);
+                  }
+                }
+              });
+            }
+          }
 
           // Active Plan Badge on pill
           let activeBadge = pill.querySelector('.pill-active-badge');
@@ -15171,16 +15273,80 @@
           }
 
           setTimeout(() => {
-            inlineCheckout.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            if (pinInput && !pinInput.value) {
-              setTimeout(() => pinInput.focus(), 250);
+            inlineCheckout.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const targetFocus = (emailInput && !emailInput.value) ? emailInput : ((pinInput && !pinInput.value) ? pinInput : null);
+            if (targetFocus) {
+              setTimeout(() => {
+                try { targetFocus.focus({ preventScroll: true }); } catch (err) { targetFocus.focus(); }
+              }, 260);
             }
           }, 40);
+          if (typeof window._syncNavHistory === 'function') {
+            window._syncNavHistory('checkout');
+          }
         }
         if (proceedBtn) {
           proceedBtn.style.display = 'none';
         }
       };
+
+      window.closeInlineCheckout = function (fromPopstate) {
+        const inlineCheckout = document.getElementById('inlineCheckout');
+        const proceedBtn = document.getElementById('proceedToPayBtn');
+        if (inlineCheckout) inlineCheckout.style.display = 'none';
+        if (proceedBtn) proceedBtn.style.display = 'inline-flex';
+        const switcher = document.getElementById('planSwitcher') || document.getElementById('stage3Pricing');
+        if (switcher) {
+          switcher.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (!fromPopstate && window._currentNavState === 'checkout' && window.history && window.history.state && window.history.state.navState === 'checkout') {
+          window.history.back();
+        }
+      };
+
+      window._currentNavState = 'stage1';
+      window._isRestoringHistory = false;
+      window._syncNavHistory = function (nextState) {
+        if (window._isRestoringHistory || !window.history || typeof window.history.pushState !== 'function') return;
+        if (window._currentNavState === nextState) return;
+        window._currentNavState = nextState;
+        try {
+          window.history.pushState({ navState: nextState }, '');
+        } catch (err) { }
+      };
+
+      try {
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState({ navState: 'stage1' }, '');
+        }
+      } catch (err) { }
+
+      window.addEventListener('popstate', function (ev) {
+        const target = (ev.state && ev.state.navState) ? ev.state.navState : 'stage1';
+        window._isRestoringHistory = true;
+        window._currentNavState = target;
+        try {
+          if (target === 'checkout') {
+            document.body.classList.remove('stage-screen2');
+            showStage(3);
+            if (typeof window.revealInlineCheckout === 'function') window.revealInlineCheckout();
+          } else if (target === 'stage3') {
+            document.body.classList.remove('stage-screen2');
+            showStage(3);
+            window.closeInlineCheckout(true);
+          } else if (target === 'stage2') {
+            document.body.classList.remove('stage-screen2');
+            showStage(2);
+          } else if (target === 'preview') {
+            showScreen(2);
+          } else {
+            document.body.classList.remove('stage-screen2');
+            showStage(1);
+          }
+        } finally {
+          window._isRestoringHistory = false;
+        }
+      });
 
       // Stage 1, 2, and 3 event binding
       function initStageEvents() {
