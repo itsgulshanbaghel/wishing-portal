@@ -10609,6 +10609,821 @@
         }
     };
 
+    // ══════════════════════════════════════════════════════════════════
+    // 🫙 REASONS WHY YOU'RE SPECIAL – Lifelike Glass Jar & Unfolding Notes
+    // ══════════════════════════════════════════════════════════════════
+    featureMap.reasonsJar = {
+        enable: function (d, w, userName, rawConfig) {
+            if (!d || !w) return;
+            injectFontsIfNeeded(d);
+
+            const oldSec = d.getElementById('magic-reasons-jar-section');
+            if (oldSec) oldSec.remove();
+            const oldStyle = d.getElementById('magic-reasons-jar-styles');
+            if (oldStyle) oldStyle.remove();
+
+            let cfg = {};
+            if (typeof rawConfig === 'object' && rawConfig !== null) {
+                cfg = rawConfig;
+            } else if (typeof rawConfig === 'string' && rawConfig.trim()) {
+                try { cfg = JSON.parse(rawConfig); } catch (e) { cfg = { title: rawConfig }; }
+            }
+
+            const safeName = (userName && String(userName).trim()) ? String(userName).trim() : 'You';
+            const themeKey = ['rose', 'starlight', 'sunshine'].includes(cfg.theme) ? cfg.theme : 'rose';
+            const titleText = (cfg.title && String(cfg.title).trim()) ? String(cfg.title).trim() : "Reasons Why You're Special";
+            const tagText = (cfg.tagLabel && String(cfg.tagLabel).trim()) ? String(cfg.tagLabel).trim() : `For ${safeName} 💖`;
+
+            const defaultReasons = [
+                'Your smile instantly lights up the entire room.',
+                'You make even ordinary days feel like a celebration.',
+                'Your kindness and warmth touch everyone around you.',
+                'You always know how to make me laugh when I need it most.',
+                'The way you care about the little things is pure magic.',
+                'Simply being around you feels like home.'
+            ];
+
+            let reasons = Array.isArray(cfg.reasons)
+                ? cfg.reasons.map(r => String(r || '').trim()).filter(Boolean).slice(0, 15)
+                : [];
+            if (reasons.length === 0) {
+                reasons = [...defaultReasons];
+            }
+
+            const THEMES = {
+                rose: {
+                    bg: 'radial-gradient(circle at 50% 18%, #fffafb 0%, #ffeef4 58%, #fff6f0 100%)',
+                    border: 'rgba(225, 29, 72, 0.18)',
+                    accent: '#be123c',
+                    accentSoft: 'rgba(225, 29, 72, 0.1)',
+                    titleGrad: 'linear-gradient(135deg, #be123c 0%, #fb7185 100%)',
+                    btnGrad: 'linear-gradient(135deg, #e11d48 0%, #f43f5e 100%)',
+                    btnText: '#ffffff',
+                    subColor: '#884c5e',
+                    hintBg: 'rgba(255, 255, 255, 0.65)',
+                    jarGlass: 'rgba(255, 255, 255, 0.52)',
+                    jarTint: 'rgba(255, 224, 234, 0.25)',
+                    jarStroke: '#f4a5b8',
+                    lidTop: '#d4a373',
+                    lidBottom: '#a97142',
+                    ribbon: '#e11d48',
+                    ribbonDark: '#9f1239',
+                    tagBg: '#fffdf9',
+                    tagText: '#9f1239',
+                    cardBg: 'linear-gradient(155deg, #ffffff 0%, #fff7f9 62%, #ffedf2 100%)',
+                    cardBorder: 'rgba(225, 29, 72, 0.22)',
+                    cardText: '#3b1522',
+                    firefly: '#fb7185',
+                    noteColors: ['#fff1e6', '#fde2e4', '#fad2e1', '#f8edeb', '#ffe5d9', '#f4acb7', '#ffcad4'],
+                    particles: ['💖', '✨', '🌸', '💕', '💫']
+                },
+                starlight: {
+                    bg: 'radial-gradient(circle at 50% 16%, #2b1f52 0%, #1a1236 58%, #100b24 100%)',
+                    border: 'rgba(216, 180, 254, 0.26)',
+                    accent: '#f0abfc',
+                    accentSoft: 'rgba(216, 180, 254, 0.14)',
+                    titleGrad: 'linear-gradient(135deg, #f5d0fe 0%, #fde68a 100%)',
+                    btnGrad: 'linear-gradient(135deg, #9333ea 0%, #ec4899 100%)',
+                    btnText: '#ffffff',
+                    subColor: '#d8cef2',
+                    hintBg: 'rgba(168, 85, 247, 0.12)',
+                    jarGlass: 'rgba(235, 225, 255, 0.16)',
+                    jarTint: 'rgba(168, 85, 247, 0.14)',
+                    jarStroke: '#d8b4fe',
+                    lidTop: '#d4a373',
+                    lidBottom: '#9c6644',
+                    ribbon: '#db2777',
+                    ribbonDark: '#9d174d',
+                    tagBg: '#231746',
+                    tagText: '#fde68a',
+                    cardBg: 'linear-gradient(155deg, #2a1e4d 0%, #1e153b 65%, #160f2e 100%)',
+                    cardBorder: 'rgba(253, 230, 138, 0.32)',
+                    cardText: '#faf5ff',
+                    firefly: '#fde68a',
+                    noteColors: ['#fae8ff', '#fef3c7', '#fce7f3', '#ede9fe', '#ffedd5', '#f5d0fe', '#fde68a'],
+                    particles: ['✨', '🌟', '💜', '💫', '🌙']
+                },
+                sunshine: {
+                    bg: 'radial-gradient(circle at 50% 18%, #fffef7 0%, #fef3c7 58%, #fff7ed 100%)',
+                    border: 'rgba(217, 119, 6, 0.22)',
+                    accent: '#c2410c',
+                    accentSoft: 'rgba(245, 158, 11, 0.14)',
+                    titleGrad: 'linear-gradient(135deg, #b45309 0%, #ea580c 100%)',
+                    btnGrad: 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
+                    btnText: '#ffffff',
+                    subColor: '#7c5329',
+                    hintBg: 'rgba(255, 255, 255, 0.65)',
+                    jarGlass: 'rgba(255, 255, 255, 0.54)',
+                    jarTint: 'rgba(254, 240, 138, 0.24)',
+                    jarStroke: '#f59e0b',
+                    lidTop: '#d4a373',
+                    lidBottom: '#a97142',
+                    ribbon: '#ea580c',
+                    ribbonDark: '#9a3412',
+                    tagBg: '#fffdf7',
+                    tagText: '#9a3412',
+                    cardBg: 'linear-gradient(155deg, #ffffff 0%, #fffbeb 62%, #fef3c7 100%)',
+                    cardBorder: 'rgba(217, 119, 6, 0.26)',
+                    cardText: '#432818',
+                    firefly: '#f59e0b',
+                    noteColors: ['#fffbeb', '#fde68a', '#ffedd5', '#fecdd3', '#fef3c7', '#fed7aa', '#fef9c3'],
+                    particles: ['✨', '💛', '🌻', '🎉', '⭐']
+                }
+            };
+            const th = THEMES[themeKey];
+
+            const styleEl = d.createElement('style');
+            styleEl.id = 'magic-reasons-jar-styles';
+            styleEl.textContent = `
+                #magic-reasons-jar-section {
+                    width: 100%;
+                    max-width: 680px;
+                    margin: 34px auto;
+                    padding: 32px 20px 34px;
+                    border-radius: 30px;
+                    background: ${th.bg};
+                    border: 1.5px solid ${th.border};
+                    box-shadow: 0 24px 56px rgba(0,0,0,0.11), inset 0 1px 0 rgba(255,255,255,0.55);
+                    position: relative;
+                    overflow: hidden;
+                    text-align: center;
+                    font-family: 'Outfit', 'Poppins', sans-serif;
+                    box-sizing: border-box;
+                }
+                .mrj-ambient-firefly {
+                    position: absolute;
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 50%;
+                    background: ${th.firefly};
+                    box-shadow: 0 0 10px 2px ${th.firefly};
+                    opacity: 0;
+                    pointer-events: none;
+                    animation: mrjFireflyFloat var(--dur, 6s) ease-in-out infinite;
+                    animation-delay: var(--delay, 0s);
+                }
+                @keyframes mrjFireflyFloat {
+                    0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+                    30%, 70% { opacity: 0.75; transform: translate(var(--fx, 14px), var(--fy, -22px)) scale(1.1); }
+                }
+                .mrj-header-title {
+                    margin: 0 0 6px;
+                    font-size: clamp(1.55rem, 4.2vw, 2.1rem);
+                    font-weight: 900;
+                    background: ${th.titleGrad};
+                    -webkit-background-clip: text;
+                    background-clip: text;
+                    color: transparent;
+                    line-height: 1.2;
+                    position: relative;
+                    z-index: 2;
+                }
+                .mrj-header-sub {
+                    margin: 0 0 20px;
+                    font-size: 0.92rem;
+                    font-weight: 500;
+                    color: ${th.subColor};
+                    position: relative;
+                    z-index: 2;
+                }
+                .mrj-stage {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 18px;
+                    position: relative;
+                    z-index: 2;
+                }
+                .mrj-jar-wrap {
+                    position: relative;
+                    width: 236px;
+                    height: 278px;
+                    cursor: pointer;
+                    user-select: none;
+                    -webkit-tap-highlight-color: transparent;
+                    transform-origin: 50% 88%;
+                    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+                }
+                .mrj-jar-wrap:hover {
+                    transform: translateY(-4px) scale(1.025);
+                }
+                .mrj-jar-wrap:active {
+                    transform: scale(0.97);
+                }
+                .mrj-jar-wrap.shaking {
+                    animation: mrjRealShake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+                }
+                @keyframes mrjRealShake {
+                    0% { transform: rotate(0deg) translateY(0); }
+                    15% { transform: rotate(-6.5deg) translateY(-4px) scale(1.03); }
+                    32% { transform: rotate(6deg) translateY(-7px) scale(1.04); }
+                    48% { transform: rotate(-4.5deg) translateY(-3px) scale(1.02); }
+                    66% { transform: rotate(3.2deg) translateY(-1px); }
+                    82% { transform: rotate(-1.5deg) translateY(0); }
+                    100% { transform: rotate(0deg) translateY(0); }
+                }
+                .mrj-lid-group {
+                    transform-origin: 65px 38px;
+                    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+                }
+                .mrj-jar-wrap.lid-open .mrj-lid-group {
+                    transform: translate(-10px, -26px) rotate(-18deg);
+                }
+                .mrj-tag-group {
+                    transform-origin: 100px 52px;
+                }
+                .mrj-jar-wrap.shaking .mrj-tag-group {
+                    animation: mrjTagSwing 0.95s ease-in-out;
+                }
+                @keyframes mrjTagSwing {
+                    0%, 100% { transform: rotate(0deg); }
+                    20% { transform: rotate(14deg); }
+                    45% { transform: rotate(-11deg); }
+                    70% { transform: rotate(6deg); }
+                    85% { transform: rotate(-3deg); }
+                }
+                .mrj-slip {
+                    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+                }
+                .mrj-jar-wrap.shaking .mrj-slip {
+                    animation: mrjSlipJostle 0.55s ease-in-out;
+                }
+                @keyframes mrjSlipJostle {
+                    0%, 100% { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)); }
+                    35% { transform: translate(calc(var(--sx) + 2px), calc(var(--sy) - 7px)) rotate(calc(var(--sr) + 8deg)); }
+                    70% { transform: translate(calc(var(--sx) - 2px), calc(var(--sy) - 3px)) rotate(calc(var(--sr) - 5deg)); }
+                }
+                .mrj-jar-shadow {
+                    position: absolute;
+                    bottom: 6px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    width: 158px;
+                    height: 22px;
+                    border-radius: 50%;
+                    background: radial-gradient(ellipse at center, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0) 72%);
+                    pointer-events: none;
+                    transition: transform 0.3s ease, opacity 0.3s ease;
+                }
+                .mrj-jar-wrap.shaking .mrj-jar-shadow {
+                    transform: translateX(-50%) scale(0.86);
+                    opacity: 0.65;
+                }
+                .mrj-flying-scroll {
+                    position: absolute;
+                    left: 50%;
+                    top: 62px;
+                    width: 38px;
+                    height: 22px;
+                    border-radius: 6px;
+                    background: #fff9f2;
+                    border: 1.5px solid ${th.accent};
+                    box-shadow: 0 6px 18px rgba(0,0,0,0.16);
+                    pointer-events: none;
+                    z-index: 6;
+                    opacity: 0;
+                    transform: translate(-50%, 0) scale(0.5);
+                }
+                .mrj-flying-scroll::after {
+                    content: '';
+                    position: absolute;
+                    left: 50%;
+                    top: 0;
+                    bottom: 0;
+                    width: 5px;
+                    transform: translateX(-50%);
+                    background: ${th.ribbon};
+                }
+                .mrj-flying-scroll.animate {
+                    animation: mrjScrollEject 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                }
+                @keyframes mrjScrollEject {
+                    0% { opacity: 0; transform: translate(-50%, 36px) scale(0.4) rotate(-12deg); }
+                    30% { opacity: 1; transform: translate(-50%, -28px) scale(1.15) rotate(8deg); }
+                    75% { opacity: 1; transform: translate(-50%, -68px) scale(1.25) rotate(-4deg); }
+                    100% { opacity: 0; transform: translate(-50%, -95px) scale(0.85) rotate(0deg); }
+                }
+                .mrj-particles-layer {
+                    position: absolute;
+                    inset: -40px -60px 0 -60px;
+                    pointer-events: none;
+                    overflow: visible;
+                    z-index: 7;
+                }
+                .mrj-particle {
+                    position: absolute;
+                    left: 50%;
+                    top: 28%;
+                    font-size: 1.25rem;
+                    opacity: 0;
+                    animation: mrjFloatBurst 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                }
+                @keyframes mrjFloatBurst {
+                    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.3) rotate(0deg); }
+                    22% { opacity: 1; }
+                    100% { opacity: 0; transform: translate(calc(-50% + var(--tx, 0px)), var(--ty, -135px)) scale(1.22) rotate(var(--rot, 24deg)); }
+                }
+                .mrj-card-slot {
+                    width: 100%;
+                    max-width: 470px;
+                    min-height: 142px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    perspective: 1000px;
+                }
+                .mrj-note-card {
+                    width: 100%;
+                    background: ${th.cardBg};
+                    border: 1.5px solid ${th.cardBorder};
+                    border-radius: 22px;
+                    padding: 22px 24px;
+                    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.11), 0 2px 8px rgba(0, 0, 0, 0.05);
+                    position: relative;
+                    box-sizing: border-box;
+                    transform-origin: 50% 0%;
+                    animation: mrjCardUnfold 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                    transition: transform 0.22s ease;
+                }
+                .mrj-note-card::before {
+                    content: '❝';
+                    position: absolute;
+                    top: 10px;
+                    left: 16px;
+                    font-size: 2rem;
+                    line-height: 1;
+                    color: ${th.accent};
+                    opacity: 0.18;
+                    pointer-events: none;
+                }
+                @keyframes mrjCardUnfold {
+                    0% {
+                        opacity: 0;
+                        transform: translateY(-24px) rotateX(-68deg) scale(0.86);
+                    }
+                    60% {
+                        opacity: 1;
+                        transform: translateY(3px) rotateX(6deg) scale(1.015);
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: translateY(0) rotateX(0deg) scale(1);
+                    }
+                }
+                .mrj-note-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 0.72rem;
+                    font-weight: 800;
+                    letter-spacing: 0.6px;
+                    text-transform: uppercase;
+                    padding: 4px 12px;
+                    border-radius: 20px;
+                    background: ${th.accentSoft};
+                    color: ${th.accent};
+                    margin-bottom: 10px;
+                }
+                .mrj-note-text {
+                    margin: 0;
+                    font-size: 1.14rem;
+                    font-weight: 700;
+                    line-height: 1.55;
+                    color: ${th.cardText};
+                    animation: mrjTextFade 0.55s ease 0.12s both;
+                }
+                @keyframes mrjTextFade {
+                    from { opacity: 0; transform: translateY(6px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                .mrj-placeholder-hint {
+                    font-size: 0.92rem;
+                    font-weight: 600;
+                    color: ${th.subColor};
+                    opacity: 0.88;
+                    padding: 20px;
+                    border: 1.5px dashed ${th.border};
+                    border-radius: 18px;
+                    width: 100%;
+                    background: ${th.hintBg};
+                    backdrop-filter: blur(4px);
+                }
+                .mrj-controls {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                }
+                .mrj-draw-btn {
+                    background: ${th.btnGrad};
+                    color: ${th.btnText};
+                    border: none;
+                    border-radius: 999px;
+                    padding: 12px 26px;
+                    font-size: 0.95rem;
+                    font-weight: 800;
+                    cursor: pointer;
+                    box-shadow: 0 10px 24px ${th.accentSoft};
+                    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+                    font-family: inherit;
+                }
+                .mrj-draw-btn:hover {
+                    transform: translateY(-2px) scale(1.03);
+                    box-shadow: 0 14px 28px ${th.accentSoft};
+                }
+                .mrj-draw-btn:active {
+                    transform: scale(0.96);
+                }
+                .mrj-progress-pill {
+                    font-size: 0.78rem;
+                    font-weight: 800;
+                    padding: 8px 14px;
+                    border-radius: 999px;
+                    background: ${th.accentSoft};
+                    color: ${th.accent};
+                }
+                .mrj-all-list {
+                    margin-top: 12px;
+                    width: 100%;
+                    max-width: 480px;
+                    display: none;
+                    flex-direction: column;
+                    gap: 8px;
+                    text-align: left;
+                }
+                .mrj-all-item {
+                    background: ${th.cardBg};
+                    border: 1px solid ${th.cardBorder};
+                    color: ${th.cardText};
+                    border-radius: 14px;
+                    padding: 10px 14px;
+                    font-size: 0.86rem;
+                    font-weight: 600;
+                    display: flex;
+                    gap: 8px;
+                    align-items: flex-start;
+                    animation: mrjTextFade 0.35s ease both;
+                }
+            `;
+            d.head.appendChild(styleEl);
+
+            const section = d.createElement('section');
+            section.id = 'magic-reasons-jar-section';
+
+            const escapedTitle = titleText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const escapedTag = tagText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            // Ambient fireflies
+            const firefliesHtml = Array.from({ length: 8 }).map((_, i) => {
+                const left = 10 + ((i * 11) % 82);
+                const top = 12 + ((i * 17) % 72);
+                const fx = ((i % 2 === 0 ? 1 : -1) * (10 + i * 3)) + 'px';
+                const fy = (-16 - (i % 4) * 8) + 'px';
+                const dur = (4.5 + (i % 3) * 1.4).toFixed(1) + 's';
+                const delay = (i * 0.55).toFixed(2) + 's';
+                return `<span class="mrj-ambient-firefly" style="left:${left}%;top:${top}%;--fx:${fx};--fy:${fy};--dur:${dur};--delay:${delay};"></span>`;
+            }).join('');
+
+            // Rolled parchment scrolls + folded origami hearts + twinkling fairy stars inside jar
+            const slipPositions = [
+                { x: 64, y: 184, r: -18 }, { x: 100, y: 190, r: 8 }, { x: 134, y: 182, r: -10 },
+                { x: 76, y: 164, r: 20 }, { x: 114, y: 162, r: -14 }, { x: 140, y: 158, r: 16 },
+                { x: 62, y: 144, r: -12 }, { x: 98, y: 142, r: 6 }, { x: 130, y: 140, r: -22 },
+                { x: 80, y: 124, r: 15 }, { x: 116, y: 122, r: -11 }, { x: 94, y: 106, r: 4 },
+                { x: 68, y: 110, r: -20 }, { x: 126, y: 108, r: 18 }, { x: 102, y: 174, r: -5 }
+            ];
+
+            const slipsSvg = reasons.map((_, idx) => {
+                const pos = slipPositions[idx % slipPositions.length];
+                const col = th.noteColors[idx % th.noteColors.length];
+                const isHeart = idx % 3 === 1;
+                if (isHeart) {
+                    return `<g class="mrj-slip" data-slip-idx="${idx}" style="--sx:${pos.x}px;--sy:${pos.y}px;--sr:${pos.r}deg;transform:translate(${pos.x}px, ${pos.y}px) rotate(${pos.r}deg)">
+                        <path d="M0,10 C-14,0 -18,-10 -9,-15 C-3,-18 0,-12 0,-10 C0,-12 3,-18 9,-15 C18,-10 14,0 0,10 Z"
+                              fill="${col}" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>
+                        <path d="M-7,-10 C-4,-13 -1,-11 0,-8" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                    </g>`;
+                }
+                return `<g class="mrj-slip" data-slip-idx="${idx}" style="--sx:${pos.x}px;--sy:${pos.y}px;--sr:${pos.r}deg;transform:translate(${pos.x}px, ${pos.y}px) rotate(${pos.r}deg)">
+                    <rect x="-19" y="-9.5" width="38" height="19" rx="7" fill="${col}" stroke="rgba(255,255,255,0.6)" stroke-width="1"/>
+                    <ellipse cx="-16" cy="0" rx="3.2" ry="8.5" fill="rgba(0,0,0,0.08)"/>
+                    <ellipse cx="16" cy="0" rx="3.2" ry="8.5" fill="rgba(255,255,255,0.28)"/>
+                    <rect x="-3.5" y="-9.5" width="7" height="19" rx="1.5" fill="${th.ribbon}" opacity="0.82"/>
+                    <circle cx="0" cy="0" r="2.6" fill="${th.ribbonDark}" opacity="0.75"/>
+                    <line x1="-12" y1="-5" x2="-6" y2="-5" stroke="rgba(255,255,255,0.65)" stroke-width="1.4" stroke-linecap="round"/>
+                    <line x1="6" y1="-5" x2="12" y2="-5" stroke="rgba(255,255,255,0.65)" stroke-width="1.4" stroke-linecap="round"/>
+                </g>`;
+            }).join('');
+
+            const fairyLightsSvg = `
+                <g opacity="0.85">
+                    <circle cx="58" cy="172" r="3" fill="#fff7d6"><animate attributeName="opacity" values="0.35;1;0.35" dur="2.6s" repeatCount="indefinite"/></circle>
+                    <circle cx="142" cy="166" r="2.8" fill="#fff7d6"><animate attributeName="opacity" values="0.9;0.3;0.9" dur="3.1s" repeatCount="indefinite"/></circle>
+                    <circle cx="88" cy="116" r="2.5" fill="#fff7d6"><animate attributeName="opacity" values="0.4;1;0.4" dur="2.2s" repeatCount="indefinite"/></circle>
+                    <circle cx="122" cy="196" r="3.2" fill="#fff7d6"><animate attributeName="opacity" values="1;0.35;1" dur="2.9s" repeatCount="indefinite"/></circle>
+                </g>
+            `;
+
+            section.innerHTML = `
+                ${firefliesHtml}
+                <h2 class="mrj-header-title">${escapedTitle}</h2>
+                <p class="mrj-header-sub">Tap the jar to pull out &amp; unfold a special note ✨</p>
+                <div class="mrj-stage">
+                    <div class="mrj-jar-wrap" id="mrjJarWrap" role="button" tabindex="0" aria-label="Tap the jar to draw a reason">
+                        <div class="mrj-jar-shadow"></div>
+                        <div class="mrj-flying-scroll" id="mrjFlyingScroll"></div>
+                        <div class="mrj-particles-layer" id="mrjParticles"></div>
+                        <svg viewBox="0 0 220 260" width="236" height="278" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="mrjGlassBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="rgba(255,255,255,0.78)"/>
+                                    <stop offset="12%" stop-color="${th.jarGlass}"/>
+                                    <stop offset="50%" stop-color="${th.jarTint}"/>
+                                    <stop offset="88%" stop-color="${th.jarGlass}"/>
+                                    <stop offset="100%" stop-color="rgba(255,255,255,0.72)"/>
+                                </linearGradient>
+                                <radialGradient id="mrjInnerGlow" cx="50%" cy="58%" r="48%">
+                                    <stop offset="0%" stop-color="rgba(255,255,255,0.65)"/>
+                                    <stop offset="70%" stop-color="${th.jarTint}"/>
+                                    <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                                </radialGradient>
+                                <linearGradient id="mrjCorkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="${th.lidTop}"/>
+                                    <stop offset="28%" stop-color="${th.lidBottom}"/>
+                                    <stop offset="68%" stop-color="${th.lidTop}"/>
+                                    <stop offset="100%" stop-color="${th.lidBottom}"/>
+                                </linearGradient>
+                                <filter id="mrjSoftShadow" x="-15%" y="-15%" width="130%" height="130%">
+                                    <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="rgba(0,0,0,0.12)"/>
+                                </filter>
+                                <clipPath id="mrjJarInnerClip">
+                                    <path d="M44,92 L176,92 L176,204 C176,222 162,233 142,233 L78,233 C58,233 44,222 44,204 Z"/>
+                                </clipPath>
+                            </defs>
+
+                            <!-- Back Glass Rim -->
+                            <ellipse cx="110" cy="54" rx="46" ry="7.5" fill="rgba(255,255,255,0.5)" stroke="rgba(255,255,255,0.85)" stroke-width="1.5"/>
+
+                            <!-- Jar Outer Glass Silhouette (Soft Crystal Edge) -->
+                            <path d="M64,54 L156,54 L161,68 C178,80 182,100 182,128 L182,204 C182,228 164,242 140,242 L80,242 C56,242 38,228 38,204 L38,128 C38,100 42,80 59,68 Z"
+                                  fill="url(#mrjGlassBodyGrad)" stroke="${th.jarStroke}" stroke-opacity="0.55" stroke-width="1.8"/>
+
+                            <!-- Inner Warm Glow -->
+                            <ellipse cx="110" cy="164" rx="64" ry="66" fill="url(#mrjInnerGlow)"/>
+
+                            <!-- Rolled Paper Notes & Origami Hearts Inside -->
+                            <g id="mrjSlipsGroup" transform="translate(10, 8)" clip-path="url(#mrjJarInnerClip)">
+                                ${slipsSvg}
+                                ${fairyLightsSvg}
+                            </g>
+
+                            <!-- Mason Jar Glass Screw Threads -->
+                            <path d="M62,59 Q110,63 158,59" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                            <path d="M60,65 Q110,69 160,65" stroke="${th.jarStroke}" stroke-opacity="0.35" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+                            <!-- Thick Refractive Glass Base & Specular Highlights -->
+                            <path d="M50,100 C46,136 46,180 51,214" stroke="rgba(255,255,255,0.88)" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                            <path d="M61,110 C59,138 59,165 61,188" stroke="rgba(255,255,255,0.45)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                            <path d="M169,112 C171,144 171,182 167,208" stroke="rgba(255,255,255,0.52)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                            <path d="M62,228 Q110,238 158,228" stroke="rgba(255,255,255,0.78)" stroke-width="5" stroke-linecap="round" fill="none"/>
+                            <path d="M74,235 Q110,242 146,235" stroke="${th.jarStroke}" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+                            <!-- Realistic Cork Lid (Animates Up & Tilts Open) -->
+                            <g class="mrj-lid-group" filter="url(#mrjSoftShadow)">
+                                <path d="M72,22 C72,18 148,18 148,22 L150,44 C150,47 70,47 70,44 Z" fill="url(#mrjCorkGrad)"/>
+                                <ellipse cx="110" cy="21" rx="38" ry="5.5" fill="${th.lidTop}"/>
+                                <circle cx="86" cy="30" r="1.2" fill="rgba(0,0,0,0.14)"/>
+                                <circle cx="95" cy="36" r="1.5" fill="rgba(0,0,0,0.12)"/>
+                                <circle cx="122" cy="29" r="1.3" fill="rgba(0,0,0,0.15)"/>
+                                <circle cx="132" cy="35" r="1.1" fill="rgba(0,0,0,0.12)"/>
+                                <rect x="64" y="42" width="92" height="10" rx="5" fill="${th.lidBottom}"/>
+                            </g>
+
+                            <!-- Silk Ribbon Wrap & 3D Bow with Flowing Tails -->
+                            <path d="M58,58 Q110,63 162,58 L163,66 Q110,71 57,66 Z" fill="${th.ribbon}"/>
+                            <g transform="translate(110, 62)">
+                                <path d="M-3,2 C-12,12 -18,22 -22,28 L-14,27 C-10,20 -6,12 -1,4 Z" fill="${th.ribbonDark}"/>
+                                <path d="M3,2 C12,12 18,22 22,28 L14,27 C10,20 6,12 1,4 Z" fill="${th.ribbonDark}"/>
+                                <path d="M-2,0 C-18,-13 -26,4 -4,4 Z" fill="${th.ribbon}" stroke="${th.ribbonDark}" stroke-width="0.8"/>
+                                <path d="M2,0 C18,-13 26,4 4,4 Z" fill="${th.ribbon}" stroke="${th.ribbonDark}" stroke-width="0.8"/>
+                                <rect x="-4.5" y="-4.5" width="9" height="9" rx="3.5" fill="${th.ribbonDark}"/>
+                            </g>
+
+                            <!-- Hanging Boutique Gift Tag (Swings on Shake) -->
+                            <g class="mrj-tag-group" filter="url(#mrjSoftShadow)">
+                                <line x1="110" y1="66" x2="110" y2="75" stroke="${th.ribbonDark}" stroke-width="2" stroke-linecap="round"/>
+                                <g transform="translate(110, 88)">
+                                    <rect x="-58" y="-14" width="116" height="28" rx="14" fill="${th.tagBg}" stroke="${th.ribbon}" stroke-width="1.6"/>
+                                    <rect x="-55" y="-11" width="110" height="22" rx="11" fill="none" stroke="${th.ribbon}" stroke-opacity="0.28" stroke-dasharray="3 2" stroke-width="1"/>
+                                    <circle cx="0" cy="-10" r="2.4" fill="#fbbf24" stroke="${th.ribbonDark}" stroke-width="0.8"/>
+                                    <text x="0" y="4.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="${th.tagText}" font-family="Outfit, sans-serif">${escapedTag.slice(0, 20)}</text>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="mrj-card-slot" id="mrjCardSlot">
+                        <div class="mrj-placeholder-hint">✨ ${reasons.length} rolled notes are waiting inside — tap the jar to draw one!</div>
+                    </div>
+
+                    <div class="mrj-controls">
+                        <button type="button" class="mrj-draw-btn" id="mrjDrawBtn">✨ Draw a Reason</button>
+                        <span class="mrj-progress-pill" id="mrjProgress">0 / ${reasons.length} Drawn</span>
+                    </div>
+
+                    <div class="mrj-all-list" id="mrjAllList"></div>
+                </div>
+            `;
+
+            if (typeof w.insertSectionBeforeFinal === 'function') {
+                w.insertSectionBeforeFinal(d, section);
+            } else {
+                insertSectionBeforeFinal(d, section);
+            }
+
+            let remainingIndices = reasons.map((_, i) => i);
+            for (let i = remainingIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [remainingIndices[i], remainingIndices[j]] = [remainingIndices[j], remainingIndices[i]];
+            }
+            const drawnHistory = [];
+            let isAnimating = false;
+
+            const jarWrap = section.querySelector('#mrjJarWrap');
+            const flyingScroll = section.querySelector('#mrjFlyingScroll');
+            const particlesLayer = section.querySelector('#mrjParticles');
+            const cardSlot = section.querySelector('#mrjCardSlot');
+            const drawBtn = section.querySelector('#mrjDrawBtn');
+            const progressEl = section.querySelector('#mrjProgress');
+            const allListEl = section.querySelector('#mrjAllList');
+
+            function playRealJarSound() {
+                try {
+                    const AudioCtx = w.AudioContext || w.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const now = ctx.currentTime;
+
+                    // Soft cork pop
+                    const popOsc = ctx.createOscillator();
+                    const popGain = ctx.createGain();
+                    popOsc.type = 'sine';
+                    popOsc.frequency.setValueAtTime(240, now);
+                    popOsc.frequency.exponentialRampToValueAtTime(520, now + 0.06);
+                    popGain.gain.setValueAtTime(0.08, now);
+                    popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    popOsc.connect(popGain);
+                    popGain.connect(ctx.destination);
+                    popOsc.start(now);
+                    popOsc.stop(now + 0.09);
+
+                    // Warm harp chime on card unfold
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                        const t0 = now + 0.28 + idx * 0.055;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, t0);
+                        gain.gain.setValueAtTime(0.001, t0);
+                        gain.gain.exponentialRampToValueAtTime(0.055, t0 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t0);
+                        osc.stop(t0 + 0.36);
+                    });
+                } catch (e) { }
+            }
+
+            function spawnParticles() {
+                if (!particlesLayer) return;
+                particlesLayer.innerHTML = '';
+                for (let i = 0; i < 12; i++) {
+                    const p = d.createElement('span');
+                    p.className = 'mrj-particle';
+                    p.textContent = th.particles[i % th.particles.length];
+                    const tx = (Math.random() - 0.5) * 200;
+                    const ty = -75 - Math.random() * 105;
+                    const rot = (Math.random() - 0.5) * 80;
+                    p.style.setProperty('--tx', `${tx.toFixed(0)}px`);
+                    p.style.setProperty('--ty', `${ty.toFixed(0)}px`);
+                    p.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+                    p.style.animationDelay = `${(0.14 + i * 0.025).toFixed(2)}s`;
+                    particlesLayer.appendChild(p);
+                }
+            }
+
+            function refillJar() {
+                remainingIndices = reasons.map((_, i) => i);
+                for (let i = remainingIndices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [remainingIndices[i], remainingIndices[j]] = [remainingIndices[j], remainingIndices[i]];
+                }
+                drawnHistory.length = 0;
+                section.querySelectorAll('.mrj-slip').forEach(el => { el.style.opacity = '1'; });
+                if (allListEl) {
+                    allListEl.style.display = 'none';
+                    allListEl.innerHTML = '';
+                }
+                if (progressEl) progressEl.textContent = `0 / ${reasons.length} Drawn`;
+                if (drawBtn) drawBtn.textContent = '✨ Draw a Reason';
+                if (cardSlot) {
+                    cardSlot.innerHTML = `<div class="mrj-placeholder-hint">✨ Jar refilled! Tap the jar to pull out a note...</div>`;
+                }
+            }
+
+            function drawNextReason() {
+                if (isAnimating) return;
+                if (remainingIndices.length === 0) {
+                    refillJar();
+                    return;
+                }
+
+                isAnimating = true;
+                playRealJarSound();
+
+                // Stage 1: Shake jar & pop cork lid open
+                if (jarWrap) {
+                    jarWrap.classList.remove('shaking', 'lid-open');
+                    void jarWrap.offsetWidth;
+                    jarWrap.classList.add('shaking', 'lid-open');
+                }
+
+                // Stage 2: Eject rolled scroll & sparkle burst
+                setTimeout(() => {
+                    if (flyingScroll) {
+                        flyingScroll.classList.remove('animate');
+                        void flyingScroll.offsetWidth;
+                        flyingScroll.classList.add('animate');
+                    }
+                    spawnParticles();
+                }, 140);
+
+                // Stage 3: Unfold keepsake note card & close lid
+                setTimeout(() => {
+                    const nextIdx = remainingIndices.pop();
+                    drawnHistory.push(reasons[nextIdx]);
+
+                    const slipEl = section.querySelector(`.mrj-slip[data-slip-idx="${nextIdx}"]`);
+                    if (slipEl) slipEl.style.opacity = '0.18';
+
+                    const drawnCount = drawnHistory.length;
+                    const safeReason = reasons[nextIdx].replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    if (cardSlot) {
+                        cardSlot.innerHTML = `
+                            <div class="mrj-note-card">
+                                <div class="mrj-note-badge">💖 Reason #${drawnCount} of ${reasons.length}</div>
+                                <p class="mrj-note-text">“${safeReason}”</p>
+                            </div>
+                        `;
+                    }
+                    if (progressEl) progressEl.textContent = `${drawnCount} / ${reasons.length} Drawn`;
+
+                    if (remainingIndices.length === 0) {
+                        if (drawBtn) drawBtn.textContent = '🔄 Refill the Jar';
+                        if (allListEl) {
+                            allListEl.style.display = 'flex';
+                            allListEl.innerHTML = drawnHistory.map((txt, idx) =>
+                                `<div class="mrj-all-item"><span>${th.particles[idx % th.particles.length]}</span><span>${txt.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span></div>`
+                            ).join('');
+                        }
+                    } else if (drawBtn) {
+                        drawBtn.textContent = '✨ Draw Another';
+                    }
+
+                    setTimeout(() => {
+                        if (jarWrap) jarWrap.classList.remove('lid-open', 'shaking');
+                        isAnimating = false;
+                    }, 360);
+                }, 460);
+            }
+
+            if (jarWrap) {
+                jarWrap.addEventListener('click', drawNextReason);
+                jarWrap.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        drawNextReason();
+                    }
+                });
+            }
+            if (drawBtn) {
+                drawBtn.addEventListener('click', drawNextReason);
+            }
+
+            const scrollFn = w.scrollToElement || (w.parent && w.parent.scrollToElement);
+            if (scrollFn) scrollFn(d, section);
+        },
+        disable: function (d) {
+            if (!d) return;
+            const sec = d.getElementById('magic-reasons-jar-section');
+            if (sec) sec.remove();
+            const st = d.getElementById('magic-reasons-jar-styles');
+            if (st) st.remove();
+        }
+    };
+
 // ══════════════════════════════════════════════════════════════════
     // 💖 ASSEMBLE THE HEART – Ultra-Smooth Butter UI Edition
     // ══════════════════════════════════════════════════════════════════
