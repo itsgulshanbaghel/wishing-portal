@@ -1120,466 +1120,466 @@
  * Sound Effects ON by default with recipient mute toggle.
  */
 
-(function (root, factory) {
-  const exports = factory();
-  if (root) {
-    root.GreeterLockEngine = exports;
-    root.renderGreeterLock = exports.renderGreeterLock;
-    root.removeGreeterLock = exports.removeGreeterLock;
-    root.LOCK_THEMES = exports.LOCK_THEMES;
-  }
-  if (typeof window !== 'undefined') {
-    window.GreeterLockEngine = exports;
-    window.renderGreeterLock = exports.renderGreeterLock;
-    window.removeGreeterLock = exports.removeGreeterLock;
-    window.LOCK_THEMES = exports.LOCK_THEMES;
-  }
-  if (typeof global !== 'undefined') {
-    global.GreeterLockEngine = exports;
-    global.renderGreeterLock = exports.renderGreeterLock;
-    global.removeGreeterLock = exports.removeGreeterLock;
-    global.LOCK_THEMES = exports.LOCK_THEMES;
-  }
-  if (typeof module === 'object' && module.exports) {
-    module.exports = exports;
-  }
-}(typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : this), function () {
+    (function (root, factory) {
+        const exports = factory();
+        if (root) {
+            root.GreeterLockEngine = exports;
+            root.renderGreeterLock = exports.renderGreeterLock;
+            root.removeGreeterLock = exports.removeGreeterLock;
+            root.LOCK_THEMES = exports.LOCK_THEMES;
+        }
+        if (typeof window !== 'undefined') {
+            window.GreeterLockEngine = exports;
+            window.renderGreeterLock = exports.renderGreeterLock;
+            window.removeGreeterLock = exports.removeGreeterLock;
+            window.LOCK_THEMES = exports.LOCK_THEMES;
+        }
+        if (typeof global !== 'undefined') {
+            global.GreeterLockEngine = exports;
+            global.renderGreeterLock = exports.renderGreeterLock;
+            global.removeGreeterLock = exports.removeGreeterLock;
+            global.LOCK_THEMES = exports.LOCK_THEMES;
+        }
+        if (typeof module === 'object' && module.exports) {
+            module.exports = exports;
+        }
+    }(typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : this), function () {
 
-  const LOCK_THEMES = {
-    'romantic-pink': {
-      id: 'romantic-pink',
-      name: 'Romantic Pink',
-      nameHi: 'रोमांटिक पिंक',
-      icon: '💖',
-      ribbonText: 'SECRET SURPRISE LOCK',
-      ribbonTextHi: 'सीक्रेट सरप्राइज लॉक',
-      cornerChar: '✦',
-      frameBorder: '2px solid rgba(255, 105, 180, 0.65)',
-      frameInlay: 'rgba(255, 182, 193, 0.35)',
-      frameGlow: '0 25px 60px rgba(255, 20, 147, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
-      windowBorder: '1.5px solid rgba(255, 182, 193, 0.5)',
-      windowGlow: '0 8px 24px rgba(255, 20, 147, 0.3), inset 0 2px 6px rgba(0, 0, 0, 0.35)',
-      btnGradient: 'linear-gradient(135deg, #ff2d78 0%, #ff5e9c 50%, #ff85b3 100%)',
-      btnGlow: 'rgba(255, 45, 120, 0.55)',
-      btnGlowStrong: 'rgba(255, 45, 120, 0.85)',
-      defaultMedia: '/assets/media/lock/theme-romantic-pink.jpg',
-      bg: 'radial-gradient(ellipse at top, #2d0827 0%, #170415 60%, #0a0109 100%)',
-      cardBg: 'linear-gradient(145deg, rgba(255, 182, 193, 0.16), rgba(219, 112, 147, 0.1))',
-      cardBorder: 'rgba(255, 105, 180, 0.55)',
-      cardShadow: '0 25px 60px rgba(255, 20, 147, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
-      accent: '#ff4d94',
-      accentGlow: 'rgba(255, 77, 148, 0.75)',
-      textColor: '#ffffff',
-      subtextColor: '#ffd1e3',
-      slotBg: 'rgba(255, 255, 255, 0.12)',
-      slotBorder: 'rgba(255, 105, 180, 0.55)',
-      slotActive: '#ff4d94',
-      buttonBg: 'linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 192, 203, 0.12))',
-      buttonText: '#ffffff',
-      buttonBorder: 'rgba(255, 255, 255, 0.3)',
-      buttonActive: 'linear-gradient(145deg, rgba(255, 77, 148, 0.75), rgba(255, 105, 180, 0.55))',
-      tumblerRim: 'linear-gradient(180deg, #ffb3c6 0%, #853753 50%, #ffb3c6 100%)',
-      tumblerBg: 'linear-gradient(180deg, #150510 0%, #2b0b20 50%, #150510 100%)',
-      confetti: ['#ff4d94', '#ff70a6', '#ffd1e3', '#ffc2d1', '#ffffff']
-    },
-    'dreamy-purple': {
-      id: 'dreamy-purple',
-      name: 'Dreamy Purple',
-      nameHi: 'ड्रीम पर्पल',
-      icon: '🌙',
-      ribbonText: 'CELESTIAL MOON LOCK',
-      ribbonTextHi: 'सेलेस्टियल मून लॉक',
-      cornerChar: '✧',
-      frameBorder: '2px solid rgba(192, 132, 252, 0.65)',
-      frameInlay: 'rgba(216, 180, 254, 0.35)',
-      frameGlow: '0 25px 60px rgba(147, 51, 234, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
-      windowBorder: '1.5px solid rgba(216, 180, 254, 0.5)',
-      windowGlow: '0 8px 24px rgba(147, 51, 234, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.4)',
-      btnGradient: 'linear-gradient(135deg, #7c3aed 0%, #9333ea 50%, #c084fc 100%)',
-      btnGlow: 'rgba(168, 85, 247, 0.55)',
-      btnGlowStrong: 'rgba(192, 132, 252, 0.85)',
-      defaultMedia: '/assets/media/lock/theme-dreamy-purple.jpg',
-      bg: 'radial-gradient(ellipse at top, #1e0d38 0%, #0d061c 60%, #05020c 100%)',
-      cardBg: 'linear-gradient(145deg, rgba(168, 85, 247, 0.16), rgba(126, 34, 206, 0.1))',
-      cardBorder: 'rgba(168, 85, 247, 0.55)',
-      cardShadow: '0 25px 60px rgba(147, 51, 234, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
-      accent: '#c084fc',
-      accentGlow: 'rgba(192, 132, 252, 0.8)',
-      textColor: '#ffffff',
-      subtextColor: '#e9d5ff',
-      slotBg: 'rgba(255, 255, 255, 0.1)',
-      slotBorder: 'rgba(168, 85, 247, 0.55)',
-      slotActive: '#c084fc',
-      buttonBg: 'linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(168, 85, 247, 0.12))',
-      buttonText: '#ffffff',
-      buttonBorder: 'rgba(255, 255, 255, 0.25)',
-      buttonActive: 'linear-gradient(145deg, rgba(168, 85, 247, 0.7), rgba(126, 34, 206, 0.5))',
-      tumblerRim: 'linear-gradient(180deg, #c4a7ff 0%, #4c1d95 50%, #c4a7ff 100%)',
-      tumblerBg: 'linear-gradient(180deg, #0c0418 0%, #1a0b30 50%, #0c0418 100%)',
-      confetti: ['#c084fc', '#a855f7', '#7e22ce', '#e9d5ff', '#ffffff']
-    },
-    'luxury-gold': {
-      id: 'luxury-gold',
-      name: 'Luxury Black & Gold',
-      nameHi: 'लक्ज़री गोल्ड',
-      icon: '👑',
-      ribbonText: 'ROYAL SOVEREIGN LOCK',
-      ribbonTextHi: 'रॉयल सोवरेन लॉक',
-      cornerChar: '❖',
-      frameBorder: '2.5px solid rgba(250, 204, 21, 0.75)',
-      frameInlay: 'rgba(254, 240, 138, 0.45)',
-      frameGlow: '0 25px 60px rgba(234, 179, 8, 0.4), inset 0 1px 0 rgba(254, 240, 138, 0.5)',
-      windowBorder: '2px solid rgba(254, 240, 138, 0.7)',
-      windowGlow: '0 8px 24px rgba(234, 179, 8, 0.4), inset 0 2px 8px rgba(0, 0, 0, 0.5)',
-      btnGradient: 'linear-gradient(135deg, #b45309 0%, #d97706 30%, #facc15 70%, #fef08a 100%)',
-      btnGlow: 'rgba(250, 204, 21, 0.55)',
-      btnGlowStrong: 'rgba(250, 204, 21, 0.9)',
-      defaultMedia: '/assets/media/lock/theme-luxury-gold.jpg',
-      bg: 'radial-gradient(ellipse at top, #1e1608 0%, #100b04 60%, #050301 100%)',
-      cardBg: 'linear-gradient(145deg, rgba(234, 179, 8, 0.15), rgba(161, 98, 7, 0.09))',
-      cardBorder: 'rgba(234, 179, 8, 0.65)',
-      cardShadow: '0 25px 60px rgba(234, 179, 8, 0.32), inset 0 1px 0 rgba(254, 240, 138, 0.35)',
-      accent: '#facc15',
-      accentGlow: 'rgba(250, 204, 21, 0.85)',
-      textColor: '#ffffff',
-      subtextColor: '#fef08a',
-      slotBg: 'rgba(255, 255, 255, 0.08)',
-      slotBorder: 'rgba(234, 179, 8, 0.6)',
-      slotActive: '#facc15',
-      buttonBg: 'linear-gradient(145deg, rgba(254, 240, 138, 0.16), rgba(202, 138, 4, 0.12))',
-      buttonText: '#ffffff',
-      buttonBorder: 'rgba(234, 179, 8, 0.4)',
-      buttonActive: 'linear-gradient(145deg, rgba(234, 179, 8, 0.7), rgba(161, 98, 7, 0.6))',
-      tumblerRim: 'linear-gradient(180deg, #fef08a 0%, #854d0e 50%, #fef08a 100%)',
-      tumblerBg: 'linear-gradient(180deg, #0a0804 0%, #1a1408 50%, #0a0804 100%)',
-      confetti: ['#facc15', '#eab308', '#ca8a04', '#fef08a', '#ffffff']
-    },
-    'elegant-silver': {
-      id: 'elegant-silver',
-      name: 'Elegant Silver',
-      nameHi: 'एलिगेंट सिल्वर',
-      icon: '💎',
-      ribbonText: 'CRYSTAL DIAMOND LOCK',
-      ribbonTextHi: 'क्रिस्टल डायमंड लॉक',
-      cornerChar: '◆',
-      frameBorder: '2px solid rgba(56, 189, 248, 0.7)',
-      frameInlay: 'rgba(186, 230, 253, 0.4)',
-      frameGlow: '0 25px 60px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
-      windowBorder: '1.5px solid rgba(186, 230, 253, 0.6)',
-      windowGlow: '0 8px 24px rgba(56, 189, 248, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.35)',
-      btnGradient: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 50%, #7dd3fc 100%)',
-      btnGlow: 'rgba(56, 189, 248, 0.55)',
-      btnGlowStrong: 'rgba(56, 189, 248, 0.85)',
-      defaultMedia: '/assets/media/lock/theme-elegant-silver.jpg',
-      bg: 'radial-gradient(ellipse at top, #1a222f 0%, #0d121a 60%, #06090e 100%)',
-      cardBg: 'linear-gradient(145deg, rgba(203, 213, 225, 0.16), rgba(148, 163, 184, 0.09))',
-      cardBorder: 'rgba(203, 213, 225, 0.6)',
-      cardShadow: '0 25px 60px rgba(148, 163, 184, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
-      accent: '#38bdf8',
-      accentGlow: 'rgba(56, 189, 248, 0.8)',
-      textColor: '#ffffff',
-      subtextColor: '#cbd5e1',
-      slotBg: 'rgba(255, 255, 255, 0.1)',
-      slotBorder: 'rgba(203, 213, 225, 0.55)',
-      slotActive: '#38bdf8',
-      buttonBg: 'linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(148, 163, 184, 0.12))',
-      buttonText: '#ffffff',
-      buttonBorder: 'rgba(255, 255, 255, 0.3)',
-      buttonActive: 'linear-gradient(145deg, rgba(56, 189, 248, 0.6), rgba(14, 116, 144, 0.5))',
-      tumblerRim: 'linear-gradient(180deg, #f8fafc 0%, #334155 50%, #f8fafc 100%)',
-      tumblerBg: 'linear-gradient(180deg, #030712 0%, #111827 50%, #030712 100%)',
-      confetti: ['#38bdf8', '#cbd5e1', '#94a3b8', '#f8fafc', '#ffffff']
-    },
-    'cute-pastel': {
-      id: 'cute-pastel',
-      name: 'Cute Pastel',
-      nameHi: 'क्यूट पेस्टल',
-      icon: '🧸',
-      ribbonText: 'SWEET PASTEL LOCK',
-      ribbonTextHi: 'स्वीट पेस्टल लॉक',
-      cornerChar: '✿',
-      frameBorder: '2px solid rgba(251, 146, 60, 0.7)',
-      frameInlay: 'rgba(254, 215, 170, 0.45)',
-      frameGlow: '0 25px 60px rgba(251, 146, 60, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
-      windowBorder: '1.5px solid rgba(254, 215, 170, 0.6)',
-      windowGlow: '0 8px 24px rgba(249, 115, 22, 0.32), inset 0 2px 6px rgba(0, 0, 0, 0.35)',
-      btnGradient: 'linear-gradient(135deg, #ea580c 0%, #f97316 45%, #fb923c 80%, #fed7aa 100%)',
-      btnGlow: 'rgba(249, 115, 22, 0.55)',
-      btnGlowStrong: 'rgba(249, 115, 22, 0.85)',
-      defaultMedia: '/assets/media/lock/theme-cute-pastel.jpg',
-      bg: 'radial-gradient(ellipse at top, #2d1e28 0%, #18101a 60%, #0d080e 100%)',
-      cardBg: 'linear-gradient(145deg, rgba(254, 215, 170, 0.18), rgba(251, 191, 36, 0.1))',
-      cardBorder: 'rgba(251, 146, 60, 0.55)',
-      cardShadow: '0 25px 60px rgba(251, 146, 60, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
-      accent: '#fb923c',
-      accentGlow: 'rgba(251, 146, 60, 0.8)',
-      textColor: '#ffffff',
-      subtextColor: '#fed7aa',
-      slotBg: 'rgba(255, 255, 255, 0.12)',
-      slotBorder: 'rgba(251, 146, 60, 0.55)',
-      slotActive: '#fb923c',
-      buttonBg: 'linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(254, 215, 170, 0.15))',
-      buttonText: '#ffffff',
-      buttonBorder: 'rgba(255, 255, 255, 0.35)',
-      buttonActive: 'linear-gradient(145deg, rgba(251, 146, 60, 0.7), rgba(249, 115, 22, 0.5))',
-      tumblerRim: 'linear-gradient(180deg, #fed7aa 0%, #9a3412 50%, #fed7aa 100%)',
-      tumblerBg: 'linear-gradient(180deg, #120a14 0%, #241624 50%, #120a14 100%)',
-      confetti: ['#fb923c', '#f472b6', '#38bdf8', '#fed7aa', '#ffffff']
-    }
-  };
+        const LOCK_THEMES = {
+            'romantic-pink': {
+                id: 'romantic-pink',
+                name: 'Romantic Pink',
+                nameHi: 'रोमांटिक पिंक',
+                icon: '💖',
+                ribbonText: 'SECRET SURPRISE LOCK',
+                ribbonTextHi: 'सीक्रेट सरप्राइज लॉक',
+                cornerChar: '✦',
+                frameBorder: '2px solid rgba(255, 105, 180, 0.65)',
+                frameInlay: 'rgba(255, 182, 193, 0.35)',
+                frameGlow: '0 25px 60px rgba(255, 20, 147, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                windowBorder: '1.5px solid rgba(255, 182, 193, 0.5)',
+                windowGlow: '0 8px 24px rgba(255, 20, 147, 0.3), inset 0 2px 6px rgba(0, 0, 0, 0.35)',
+                btnGradient: 'linear-gradient(135deg, #ff2d78 0%, #ff5e9c 50%, #ff85b3 100%)',
+                btnGlow: 'rgba(255, 45, 120, 0.55)',
+                btnGlowStrong: 'rgba(255, 45, 120, 0.85)',
+                defaultMedia: '/assets/media/lock/theme-romantic-pink.jpg',
+                bg: 'radial-gradient(ellipse at top, #2d0827 0%, #170415 60%, #0a0109 100%)',
+                cardBg: 'linear-gradient(145deg, rgba(255, 182, 193, 0.16), rgba(219, 112, 147, 0.1))',
+                cardBorder: 'rgba(255, 105, 180, 0.55)',
+                cardShadow: '0 25px 60px rgba(255, 20, 147, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                accent: '#ff4d94',
+                accentGlow: 'rgba(255, 77, 148, 0.75)',
+                textColor: '#ffffff',
+                subtextColor: '#ffd1e3',
+                slotBg: 'rgba(255, 255, 255, 0.12)',
+                slotBorder: 'rgba(255, 105, 180, 0.55)',
+                slotActive: '#ff4d94',
+                buttonBg: 'linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 192, 203, 0.12))',
+                buttonText: '#ffffff',
+                buttonBorder: 'rgba(255, 255, 255, 0.3)',
+                buttonActive: 'linear-gradient(145deg, rgba(255, 77, 148, 0.75), rgba(255, 105, 180, 0.55))',
+                tumblerRim: 'linear-gradient(180deg, #ffb3c6 0%, #853753 50%, #ffb3c6 100%)',
+                tumblerBg: 'linear-gradient(180deg, #150510 0%, #2b0b20 50%, #150510 100%)',
+                confetti: ['#ff4d94', '#ff70a6', '#ffd1e3', '#ffc2d1', '#ffffff']
+            },
+            'dreamy-purple': {
+                id: 'dreamy-purple',
+                name: 'Dreamy Purple',
+                nameHi: 'ड्रीम पर्पल',
+                icon: '🌙',
+                ribbonText: 'CELESTIAL MOON LOCK',
+                ribbonTextHi: 'सेलेस्टियल मून लॉक',
+                cornerChar: '✧',
+                frameBorder: '2px solid rgba(192, 132, 252, 0.65)',
+                frameInlay: 'rgba(216, 180, 254, 0.35)',
+                frameGlow: '0 25px 60px rgba(147, 51, 234, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                windowBorder: '1.5px solid rgba(216, 180, 254, 0.5)',
+                windowGlow: '0 8px 24px rgba(147, 51, 234, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.4)',
+                btnGradient: 'linear-gradient(135deg, #7c3aed 0%, #9333ea 50%, #c084fc 100%)',
+                btnGlow: 'rgba(168, 85, 247, 0.55)',
+                btnGlowStrong: 'rgba(192, 132, 252, 0.85)',
+                defaultMedia: '/assets/media/lock/theme-dreamy-purple.jpg',
+                bg: 'radial-gradient(ellipse at top, #1e0d38 0%, #0d061c 60%, #05020c 100%)',
+                cardBg: 'linear-gradient(145deg, rgba(168, 85, 247, 0.16), rgba(126, 34, 206, 0.1))',
+                cardBorder: 'rgba(168, 85, 247, 0.55)',
+                cardShadow: '0 25px 60px rgba(147, 51, 234, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                accent: '#c084fc',
+                accentGlow: 'rgba(192, 132, 252, 0.8)',
+                textColor: '#ffffff',
+                subtextColor: '#e9d5ff',
+                slotBg: 'rgba(255, 255, 255, 0.1)',
+                slotBorder: 'rgba(168, 85, 247, 0.55)',
+                slotActive: '#c084fc',
+                buttonBg: 'linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(168, 85, 247, 0.12))',
+                buttonText: '#ffffff',
+                buttonBorder: 'rgba(255, 255, 255, 0.25)',
+                buttonActive: 'linear-gradient(145deg, rgba(168, 85, 247, 0.7), rgba(126, 34, 206, 0.5))',
+                tumblerRim: 'linear-gradient(180deg, #c4a7ff 0%, #4c1d95 50%, #c4a7ff 100%)',
+                tumblerBg: 'linear-gradient(180deg, #0c0418 0%, #1a0b30 50%, #0c0418 100%)',
+                confetti: ['#c084fc', '#a855f7', '#7e22ce', '#e9d5ff', '#ffffff']
+            },
+            'luxury-gold': {
+                id: 'luxury-gold',
+                name: 'Luxury Black & Gold',
+                nameHi: 'लक्ज़री गोल्ड',
+                icon: '👑',
+                ribbonText: 'ROYAL SOVEREIGN LOCK',
+                ribbonTextHi: 'रॉयल सोवरेन लॉक',
+                cornerChar: '❖',
+                frameBorder: '2.5px solid rgba(250, 204, 21, 0.75)',
+                frameInlay: 'rgba(254, 240, 138, 0.45)',
+                frameGlow: '0 25px 60px rgba(234, 179, 8, 0.4), inset 0 1px 0 rgba(254, 240, 138, 0.5)',
+                windowBorder: '2px solid rgba(254, 240, 138, 0.7)',
+                windowGlow: '0 8px 24px rgba(234, 179, 8, 0.4), inset 0 2px 8px rgba(0, 0, 0, 0.5)',
+                btnGradient: 'linear-gradient(135deg, #b45309 0%, #d97706 30%, #facc15 70%, #fef08a 100%)',
+                btnGlow: 'rgba(250, 204, 21, 0.55)',
+                btnGlowStrong: 'rgba(250, 204, 21, 0.9)',
+                defaultMedia: '/assets/media/lock/theme-luxury-gold.jpg',
+                bg: 'radial-gradient(ellipse at top, #1e1608 0%, #100b04 60%, #050301 100%)',
+                cardBg: 'linear-gradient(145deg, rgba(234, 179, 8, 0.15), rgba(161, 98, 7, 0.09))',
+                cardBorder: 'rgba(234, 179, 8, 0.65)',
+                cardShadow: '0 25px 60px rgba(234, 179, 8, 0.32), inset 0 1px 0 rgba(254, 240, 138, 0.35)',
+                accent: '#facc15',
+                accentGlow: 'rgba(250, 204, 21, 0.85)',
+                textColor: '#ffffff',
+                subtextColor: '#fef08a',
+                slotBg: 'rgba(255, 255, 255, 0.08)',
+                slotBorder: 'rgba(234, 179, 8, 0.6)',
+                slotActive: '#facc15',
+                buttonBg: 'linear-gradient(145deg, rgba(254, 240, 138, 0.16), rgba(202, 138, 4, 0.12))',
+                buttonText: '#ffffff',
+                buttonBorder: 'rgba(234, 179, 8, 0.4)',
+                buttonActive: 'linear-gradient(145deg, rgba(234, 179, 8, 0.7), rgba(161, 98, 7, 0.6))',
+                tumblerRim: 'linear-gradient(180deg, #fef08a 0%, #854d0e 50%, #fef08a 100%)',
+                tumblerBg: 'linear-gradient(180deg, #0a0804 0%, #1a1408 50%, #0a0804 100%)',
+                confetti: ['#facc15', '#eab308', '#ca8a04', '#fef08a', '#ffffff']
+            },
+            'elegant-silver': {
+                id: 'elegant-silver',
+                name: 'Elegant Silver',
+                nameHi: 'एलिगेंट सिल्वर',
+                icon: '💎',
+                ribbonText: 'CRYSTAL DIAMOND LOCK',
+                ribbonTextHi: 'क्रिस्टल डायमंड लॉक',
+                cornerChar: '◆',
+                frameBorder: '2px solid rgba(56, 189, 248, 0.7)',
+                frameInlay: 'rgba(186, 230, 253, 0.4)',
+                frameGlow: '0 25px 60px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
+                windowBorder: '1.5px solid rgba(186, 230, 253, 0.6)',
+                windowGlow: '0 8px 24px rgba(56, 189, 248, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.35)',
+                btnGradient: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 50%, #7dd3fc 100%)',
+                btnGlow: 'rgba(56, 189, 248, 0.55)',
+                btnGlowStrong: 'rgba(56, 189, 248, 0.85)',
+                defaultMedia: '/assets/media/lock/theme-elegant-silver.jpg',
+                bg: 'radial-gradient(ellipse at top, #1a222f 0%, #0d121a 60%, #06090e 100%)',
+                cardBg: 'linear-gradient(145deg, rgba(203, 213, 225, 0.16), rgba(148, 163, 184, 0.09))',
+                cardBorder: 'rgba(203, 213, 225, 0.6)',
+                cardShadow: '0 25px 60px rgba(148, 163, 184, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                accent: '#38bdf8',
+                accentGlow: 'rgba(56, 189, 248, 0.8)',
+                textColor: '#ffffff',
+                subtextColor: '#cbd5e1',
+                slotBg: 'rgba(255, 255, 255, 0.1)',
+                slotBorder: 'rgba(203, 213, 225, 0.55)',
+                slotActive: '#38bdf8',
+                buttonBg: 'linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(148, 163, 184, 0.12))',
+                buttonText: '#ffffff',
+                buttonBorder: 'rgba(255, 255, 255, 0.3)',
+                buttonActive: 'linear-gradient(145deg, rgba(56, 189, 248, 0.6), rgba(14, 116, 144, 0.5))',
+                tumblerRim: 'linear-gradient(180deg, #f8fafc 0%, #334155 50%, #f8fafc 100%)',
+                tumblerBg: 'linear-gradient(180deg, #030712 0%, #111827 50%, #030712 100%)',
+                confetti: ['#38bdf8', '#cbd5e1', '#94a3b8', '#f8fafc', '#ffffff']
+            },
+            'cute-pastel': {
+                id: 'cute-pastel',
+                name: 'Cute Pastel',
+                nameHi: 'क्यूट पेस्टल',
+                icon: '🧸',
+                ribbonText: 'SWEET PASTEL LOCK',
+                ribbonTextHi: 'स्वीट पेस्टल लॉक',
+                cornerChar: '✿',
+                frameBorder: '2px solid rgba(251, 146, 60, 0.7)',
+                frameInlay: 'rgba(254, 215, 170, 0.45)',
+                frameGlow: '0 25px 60px rgba(251, 146, 60, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                windowBorder: '1.5px solid rgba(254, 215, 170, 0.6)',
+                windowGlow: '0 8px 24px rgba(249, 115, 22, 0.32), inset 0 2px 6px rgba(0, 0, 0, 0.35)',
+                btnGradient: 'linear-gradient(135deg, #ea580c 0%, #f97316 45%, #fb923c 80%, #fed7aa 100%)',
+                btnGlow: 'rgba(249, 115, 22, 0.55)',
+                btnGlowStrong: 'rgba(249, 115, 22, 0.85)',
+                defaultMedia: '/assets/media/lock/theme-cute-pastel.jpg',
+                bg: 'radial-gradient(ellipse at top, #2d1e28 0%, #18101a 60%, #0d080e 100%)',
+                cardBg: 'linear-gradient(145deg, rgba(254, 215, 170, 0.18), rgba(251, 191, 36, 0.1))',
+                cardBorder: 'rgba(251, 146, 60, 0.55)',
+                cardShadow: '0 25px 60px rgba(251, 146, 60, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                accent: '#fb923c',
+                accentGlow: 'rgba(251, 146, 60, 0.8)',
+                textColor: '#ffffff',
+                subtextColor: '#fed7aa',
+                slotBg: 'rgba(255, 255, 255, 0.12)',
+                slotBorder: 'rgba(251, 146, 60, 0.55)',
+                slotActive: '#fb923c',
+                buttonBg: 'linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(254, 215, 170, 0.15))',
+                buttonText: '#ffffff',
+                buttonBorder: 'rgba(255, 255, 255, 0.35)',
+                buttonActive: 'linear-gradient(145deg, rgba(251, 146, 60, 0.7), rgba(249, 115, 22, 0.5))',
+                tumblerRim: 'linear-gradient(180deg, #fed7aa 0%, #9a3412 50%, #fed7aa 100%)',
+                tumblerBg: 'linear-gradient(180deg, #120a14 0%, #241624 50%, #120a14 100%)',
+                confetti: ['#fb923c', '#f472b6', '#38bdf8', '#fed7aa', '#ffffff']
+            }
+        };
 
-  // Zero-latency Web Audio Synthesizer - Sounds ON by default
-  function createSoundEngine(soundEnabled = true, win = null) {
-    let audioCtx = null;
-    let muted = (soundEnabled === false);
+        // Zero-latency Web Audio Synthesizer - Sounds ON by default
+        function createSoundEngine(soundEnabled = true, win = null) {
+            let audioCtx = null;
+            let muted = (soundEnabled === false);
 
-    function getAudioCtx() {
-      if (!audioCtx) {
-        try {
-          const targetWin = win || (typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : null));
-          const AudioContextClass = targetWin && (targetWin.AudioContext || targetWin.webkitAudioContext);
-          if (AudioContextClass) audioCtx = new AudioContextClass();
-        } catch (e) {}
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
+            function getAudioCtx() {
+                if (!audioCtx) {
+                    try {
+                        const targetWin = win || (typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : null));
+                        const AudioContextClass = targetWin && (targetWin.AudioContext || targetWin.webkitAudioContext);
+                        if (AudioContextClass) audioCtx = new AudioContextClass();
+                    } catch (e) { }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => { });
+                }
+                return audioCtx;
+            }
 
-    function playTick() {
-      if (muted) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      try {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'highpass';
-        filter.frequency.setValueAtTime(1400, ctx.currentTime);
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(2400, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(350, ctx.currentTime + 0.02);
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.02);
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.025);
-      } catch(e) {}
-    }
+            function playTick() {
+                if (muted) return;
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                try {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'highpass';
+                    filter.frequency.setValueAtTime(1400, ctx.currentTime);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(2400, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(350, ctx.currentTime + 0.02);
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.02);
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.025);
+                } catch (e) { }
+            }
 
-    function resumeAudio() {
-      const ctx = getAudioCtx();
-      if (ctx && ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
-    }
+            function resumeAudio() {
+                const ctx = getAudioCtx();
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume().catch(() => { });
+                }
+            }
 
-    // Authentic Mechanical Combination Lock Ratchet & Tumbler Gear Click
-    function playTumbler() {
-      if (muted) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      try {
-        const t0 = ctx.currentTime;
-        // Organic micro-detune so consecutive gear teeth clicks feel physical and tactile
-        const detune = (Math.random() - 0.5) * 60;
+            // Authentic Mechanical Combination Lock Ratchet & Tumbler Gear Click
+            function playTumbler() {
+                if (muted) return;
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                try {
+                    const t0 = ctx.currentTime;
+                    // Organic micro-detune so consecutive gear teeth clicks feel physical and tactile
+                    const detune = (Math.random() - 0.5) * 60;
 
-        // 1. High metallic spring-pawl snap (transient attack 0 - 15ms)
-        const snapOsc = ctx.createOscillator();
-        const snapGain = ctx.createGain();
-        const snapFilter = ctx.createBiquadFilter();
+                    // 1. High metallic spring-pawl snap (transient attack 0 - 15ms)
+                    const snapOsc = ctx.createOscillator();
+                    const snapGain = ctx.createGain();
+                    const snapFilter = ctx.createBiquadFilter();
 
-        snapFilter.type = 'bandpass';
-        snapFilter.frequency.setValueAtTime(3200 + detune * 4, t0);
-        snapFilter.Q.setValueAtTime(6, t0);
+                    snapFilter.type = 'bandpass';
+                    snapFilter.frequency.setValueAtTime(3200 + detune * 4, t0);
+                    snapFilter.Q.setValueAtTime(6, t0);
 
-        snapOsc.type = 'triangle';
-        snapOsc.frequency.setValueAtTime(4200, t0);
-        snapOsc.frequency.exponentialRampToValueAtTime(800, t0 + 0.012);
+                    snapOsc.type = 'triangle';
+                    snapOsc.frequency.setValueAtTime(4200, t0);
+                    snapOsc.frequency.exponentialRampToValueAtTime(800, t0 + 0.012);
 
-        snapGain.gain.setValueAtTime(0.35, t0);
-        snapGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.015);
+                    snapGain.gain.setValueAtTime(0.35, t0);
+                    snapGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.015);
 
-        snapOsc.connect(snapFilter);
-        snapFilter.connect(snapGain);
-        snapGain.connect(ctx.destination);
+                    snapOsc.connect(snapFilter);
+                    snapFilter.connect(snapGain);
+                    snapGain.connect(ctx.destination);
 
-        snapOsc.start(t0);
-        snapOsc.stop(t0 + 0.018);
+                    snapOsc.start(t0);
+                    snapOsc.stop(t0 + 0.018);
 
-        // 2. Secondary pawl rebound tap (settling into gear tooth 7ms - 24ms)
-        const tapOsc = ctx.createOscillator();
-        const tapGain = ctx.createGain();
-        const tapFilter = ctx.createBiquadFilter();
+                    // 2. Secondary pawl rebound tap (settling into gear tooth 7ms - 24ms)
+                    const tapOsc = ctx.createOscillator();
+                    const tapGain = ctx.createGain();
+                    const tapFilter = ctx.createBiquadFilter();
 
-        tapFilter.type = 'bandpass';
-        tapFilter.frequency.setValueAtTime(2100 + detune * 2, t0 + 0.006);
-        tapFilter.Q.setValueAtTime(4.5, t0 + 0.006);
+                    tapFilter.type = 'bandpass';
+                    tapFilter.frequency.setValueAtTime(2100 + detune * 2, t0 + 0.006);
+                    tapFilter.Q.setValueAtTime(4.5, t0 + 0.006);
 
-        tapOsc.type = 'square';
-        tapOsc.frequency.setValueAtTime(2400, t0 + 0.006);
-        tapOsc.frequency.exponentialRampToValueAtTime(400, t0 + 0.022);
+                    tapOsc.type = 'square';
+                    tapOsc.frequency.setValueAtTime(2400, t0 + 0.006);
+                    tapOsc.frequency.exponentialRampToValueAtTime(400, t0 + 0.022);
 
-        tapGain.gain.setValueAtTime(0.0, t0);
-        tapGain.gain.setValueAtTime(0.24, t0 + 0.006);
-        tapGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.024);
+                    tapGain.gain.setValueAtTime(0.0, t0);
+                    tapGain.gain.setValueAtTime(0.24, t0 + 0.006);
+                    tapGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.024);
 
-        tapOsc.connect(tapFilter);
-        tapFilter.connect(tapGain);
-        tapGain.connect(ctx.destination);
+                    tapOsc.connect(tapFilter);
+                    tapFilter.connect(tapGain);
+                    tapGain.connect(ctx.destination);
 
-        tapOsc.start(t0 + 0.006);
-        tapOsc.stop(t0 + 0.026);
+                    tapOsc.start(t0 + 0.006);
+                    tapOsc.stop(t0 + 0.026);
 
-        // 3. Resonant metallic body ring (brass/steel tumbler clink 0 - 45ms)
-        const ringOsc = ctx.createOscillator();
-        const ringGain = ctx.createGain();
+                    // 3. Resonant metallic body ring (brass/steel tumbler clink 0 - 45ms)
+                    const ringOsc = ctx.createOscillator();
+                    const ringGain = ctx.createGain();
 
-        ringOsc.type = 'sine';
-        ringOsc.frequency.setValueAtTime(980 + detune, t0);
-        ringOsc.frequency.exponentialRampToValueAtTime(420, t0 + 0.045);
+                    ringOsc.type = 'sine';
+                    ringOsc.frequency.setValueAtTime(980 + detune, t0);
+                    ringOsc.frequency.exponentialRampToValueAtTime(420, t0 + 0.045);
 
-        ringGain.gain.setValueAtTime(0.18, t0);
-        ringGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.045);
+                    ringGain.gain.setValueAtTime(0.18, t0);
+                    ringGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.045);
 
-        ringOsc.connect(ringGain);
-        ringGain.connect(ctx.destination);
+                    ringOsc.connect(ringGain);
+                    ringGain.connect(ctx.destination);
 
-        ringOsc.start(t0);
-        ringOsc.stop(t0 + 0.05);
+                    ringOsc.start(t0);
+                    ringOsc.stop(t0 + 0.05);
 
-        // 4. Low mechanical lock housing thump (tactile inertia)
-        const thudOsc = ctx.createOscillator();
-        const thudGain = ctx.createGain();
+                    // 4. Low mechanical lock housing thump (tactile inertia)
+                    const thudOsc = ctx.createOscillator();
+                    const thudGain = ctx.createGain();
 
-        thudOsc.type = 'triangle';
-        thudOsc.frequency.setValueAtTime(190, t0);
-        thudOsc.frequency.exponentialRampToValueAtTime(60, t0 + 0.035);
+                    thudOsc.type = 'triangle';
+                    thudOsc.frequency.setValueAtTime(190, t0);
+                    thudOsc.frequency.exponentialRampToValueAtTime(60, t0 + 0.035);
 
-        thudGain.gain.setValueAtTime(0.22, t0);
-        thudGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.035);
+                    thudGain.gain.setValueAtTime(0.22, t0);
+                    thudGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.035);
 
-        thudOsc.connect(thudGain);
-        thudGain.connect(ctx.destination);
+                    thudOsc.connect(thudGain);
+                    thudGain.connect(ctx.destination);
 
-        thudOsc.start(t0);
-        thudOsc.stop(t0 + 0.04);
-      } catch(e) {}
-    }
+                    thudOsc.start(t0);
+                    thudOsc.stop(t0 + 0.04);
+                } catch (e) { }
+            }
 
-    function playBeep(noteIndex = 0) {
-      if (muted) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      try {
-        const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51];
-        const freq = notes[noteIndex % notes.length] || 523.25;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.09);
-      } catch(e) {}
-    }
+            function playBeep(noteIndex = 0) {
+                if (muted) return;
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                try {
+                    const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51];
+                    const freq = notes[noteIndex % notes.length] || 523.25;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.09);
+                } catch (e) { }
+            }
 
-    function playUnlock(audioEl) {
-      if (muted) return;
-      if (audioEl) {
-        try {
-          audioEl.currentTime = 0;
-          audioEl.play().catch(() => {});
-        } catch(e) {}
-      }
-    }
+            function playUnlock(audioEl) {
+                if (muted) return;
+                if (audioEl) {
+                    try {
+                        audioEl.currentTime = 0;
+                        audioEl.play().catch(() => { });
+                    } catch (e) { }
+                }
+            }
 
-    function playWrong(audioEl) {
-      if (muted) return;
-      if (audioEl) {
-        try {
-          audioEl.currentTime = 0;
-          audioEl.play().catch(() => {});
-        } catch(e) {}
-      }
-    }
+            function playWrong(audioEl) {
+                if (muted) return;
+                if (audioEl) {
+                    try {
+                        audioEl.currentTime = 0;
+                        audioEl.play().catch(() => { });
+                    } catch (e) { }
+                }
+            }
 
-    return {
-      playTick,
-      playTumbler,
-      playBeep,
-      playUnlock,
-      playWrong,
-      resumeAudio,
-      isMuted: () => muted,
-      setMuted: (val) => { muted = !!val; }
-    };
-  }
+            return {
+                playTick,
+                playTumbler,
+                playBeep,
+                playUnlock,
+                playWrong,
+                resumeAudio,
+                isMuted: () => muted,
+                setMuted: (val) => { muted = !!val; }
+            };
+        }
 
-  // Thematic SVG Illustrations
-  function getThematicIllustration(themeId) {
-    if (themeId === 'romantic-pink') {
-      return '<svg viewBox="0 0 240 180" class="lock-thematic-svg"><defs><linearGradient id="rp-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe29f"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#8a6d1b"/></linearGradient><linearGradient id="rp-heart" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff75a0"/><stop offset="50%" stop-color="#ff4382"/><stop offset="100%" stop-color="#c9184a"/></linearGradient><radialGradient id="rp-bear" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#fff5f0"/><stop offset="60%" stop-color="#eddcd2"/><stop offset="100%" stop-color="#d5bdaf"/></radialGradient></defs><circle cx="120" cy="95" r="75" fill="rgba(255, 105, 180, 0.15)"/><path d="M 98 75 V 45 C 98 25 142 25 142 45 V 75" fill="none" stroke="url(#rp-gold)" stroke-width="12" stroke-linecap="round"/><circle cx="50" cy="45" r="16" fill="url(#rp-bear)"/><circle cx="50" cy="45" r="9" fill="#ffb3c6"/><circle cx="85" cy="40" r="14" fill="url(#rp-bear)"/><circle cx="85" cy="40" r="8" fill="#ffb3c6"/><ellipse cx="65" cy="62" rx="26" ry="24" fill="url(#rp-bear)"/><ellipse cx="58" cy="64" rx="10" ry="8" fill="#fff"/><ellipse cx="56" cy="62" rx="4" ry="2.5" fill="#4a2e2b"/><circle cx="53" cy="56" r="3" fill="#331811"/><circle cx="65" cy="54" r="3" fill="#331811"/><circle cx="54" cy="55" r="1" fill="#fff"/><circle cx="66" cy="53" r="1" fill="#fff"/><circle cx="48" cy="63" r="3" fill="#ff99bb" opacity="0.6"/><circle cx="70" cy="61" r="3" fill="#ff99bb" opacity="0.6"/><ellipse cx="88" cy="78" rx="11" ry="8" fill="url(#rp-bear)" transform="rotate(-15 88 78)"/><path d="M 120 70 C 100 45 65 55 68 90 C 70 120 120 155 120 155 C 120 155 170 120 172 90 C 175 55 140 45 120 70 Z" fill="url(#rp-heart)" stroke="url(#rp-gold)" stroke-width="4"/><path d="M 120 78 C 106 58 80 65 82 92 C 84 114 120 142 120 142 C 120 142 156 114 158 92 C 160 65 134 58 120 78 Z" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/><circle cx="120" cy="98" r="7" fill="#3a0418"/><polygon points="116,98 124,98 126,114 114,114" fill="#3a0418"/><path d="M 142 56 C 158 45 175 52 165 65 C 152 75 140 60 142 56 Z" fill="#ff75a0"/><path d="M 142 56 C 132 42 122 55 135 65 C 145 72 142 56 142 56 Z" fill="#ff4382"/><circle cx="140" cy="60" r="5" fill="#c9184a"/><circle cx="175" cy="130" r="12" fill="#e63946"/><circle cx="173" cy="128" r="8" fill="#ff4d6d"/><circle cx="192" cy="140" r="10" fill="#c9184a"/><polygon points="190,35 193,42 200,45 193,48 190,55 187,48 180,45 187,42" fill="#ffd166"/><polygon points="30,60 32,65 37,67 32,69 30,74 28,69 23,67 28,65" fill="#ffd166"/></svg>';
-    } else if (themeId === 'dreamy-purple') {
-      return '<svg viewBox="0 0 240 180" class="lock-thematic-svg"><defs><linearGradient id="dp-moon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="60%" stop-color="#fde047"/><stop offset="100%" stop-color="#ca8a04"/></linearGradient><linearGradient id="dp-star" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#facc15"/></linearGradient><linearGradient id="dp-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,0.4)"/><stop offset="100%" stop-color="rgba(192,132,252,0.2)"/></linearGradient></defs><path d="M 175 35 C 145 35 125 55 125 85 C 125 115 150 135 180 135 C 160 135 142 120 142 85 C 142 55 160 38 175 35 Z" fill="url(#dp-moon)"/><path d="M 50 145 C 40 145 30 138 32 126 C 33 115 45 110 52 112 C 58 100 75 96 86 104 C 95 92 115 90 128 100 C 140 92 162 96 168 110 C 178 110 186 118 185 128 C 184 138 175 145 165 145 Z" fill="url(#dp-cloud)"/><ellipse cx="95" cy="120" rx="30" ry="22" fill="#ffffff"/><polygon points="75,100 82,82 92,94" fill="#ffffff"/><polygon points="78,98 83,87 90,95" fill="#f472b6"/><polygon points="102,94 112,82 118,100" fill="#ffffff"/><polygon points="105,95 111,87 116,98" fill="#f472b6"/><ellipse cx="95" cy="108" rx="20" ry="16" fill="#ffffff"/><path d="M 86 108 Q 90 103 94 108" fill="none" stroke="#4c1d95" stroke-width="2.5" stroke-linecap="round"/><path d="M 102 108 Q 106 103 110 108" fill="none" stroke="#4c1d95" stroke-width="2.5" stroke-linecap="round"/><polygon points="98,111 96,114 100,114" fill="#f472b6"/><polygon points="125,95 132,108 146,110 136,120 138,135 125,127 112,135 114,120 104,110 118,108" fill="url(#dp-star)"/><circle cx="118" cy="116" r="6" fill="#fff"/><circle cx="132" cy="116" r="6" fill="#fff"/><line x1="60" y1="20" x2="60" y2="60" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="2 2"/><polygon points="60,60 63,66 70,67 65,72 66,79 60,75 54,79 55,72 50,67 57,66" fill="#facc15"/><line x1="195" y1="20" x2="195" y2="70" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="2 2"/><polygon points="195,70 197,75 203,76 199,80 200,86 195,83 190,86 191,80 187,76 193,75" fill="#facc15"/></svg>';
-    } else if (themeId === 'luxury-gold') {
-      return '<svg viewBox="0 0 240 180" class="lock-thematic-svg"><defs><linearGradient id="lg-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="25%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="75%" stop-color="#ca8a04"/><stop offset="100%" stop-color="#854d0e"/></linearGradient><linearGradient id="lg-ruby" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff4d6d"/><stop offset="100%" stop-color="#800f2f"/></linearGradient></defs><circle cx="120" cy="90" r="75" fill="rgba(234,179,8,0.18)"/><path d="M 60 120 C 100 130 140 130 180 120 L 175 135 C 140 145 100 145 65 135 Z" fill="url(#lg-gold)"/><circle cx="85" cy="128" r="4" fill="url(#lg-ruby)"/><circle cx="120" cy="132" r="5" fill="#38bdf8"/><circle cx="155" cy="128" r="4" fill="url(#lg-ruby)"/><path d="M 60 120 L 65 75 L 90 95 L 120 50 L 150 95 L 175 75 L 180 120 Z" fill="url(#lg-gold)" stroke="#fef08a" stroke-width="2"/><circle cx="65" cy="72" r="6" fill="#fef08a"/><circle cx="90" cy="93" r="5" fill="url(#lg-ruby)"/><circle cx="120" cy="46" r="8" fill="#fff" stroke="#facc15" stroke-width="2"/><circle cx="150" cy="93" r="5" fill="url(#lg-ruby)"/><circle cx="175" cy="72" r="6" fill="#fef08a"/><polygon points="120,30 123,38 131,41 123,44 120,52 117,44 109,41 117,38" fill="#fff"/><circle cx="55" cy="142" r="14" fill="#991b1b"/><circle cx="53" cy="140" r="10" fill="#dc2626"/><circle cx="185" cy="142" r="14" fill="#991b1b"/><circle cx="187" cy="140" r="10" fill="#dc2626"/><polygon points="40,65 42,72 49,74 42,76 40,83 38,76 31,74 38,72" fill="#fef08a"/><polygon points="200,65 202,72 209,74 202,76 200,83 198,76 191,74 198,72" fill="#fef08a"/></svg>';
-    } else if (themeId === 'elegant-silver') {
-      return '<svg viewBox="0 0 240 180" class="lock-thematic-svg"><defs><linearGradient id="es-chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#cbd5e1"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="85%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#64748b"/></linearGradient><linearGradient id="es-gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><circle cx="120" cy="90" r="75" fill="rgba(56,189,248,0.15)"/><polygon points="120,25 185,75 120,160 55,75" fill="url(#es-chrome)" stroke="#ffffff" stroke-width="3"/><polygon points="120,40 165,80 120,145 75,80" fill="url(#es-gem)" opacity="0.9"/><polygon points="120,40 120,145 75,80" fill="rgba(255,255,255,0.2)"/><polygon points="120,40 165,80 120,95" fill="rgba(255,255,255,0.4)"/><polygon points="120,15 123,28 136,31 123,34 120,47 117,34 104,31 117,28" fill="#fff"/><polygon points="60,70 62,77 69,79 62,81 60,88 58,81 51,79 58,77" fill="#fff"/><polygon points="180,70 182,77 189,79 182,81 180,88 178,81 171,79 178,77" fill="#fff"/></svg>';
-    } else {
-      // cute-pastel
-      return '<svg viewBox="0 0 240 180" class="lock-thematic-svg"><defs><linearGradient id="cp-box" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fed7aa"/><stop offset="50%" stop-color="#fdba74"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs><circle cx="85" cy="45" r="14" fill="#d97706"/><circle cx="85" cy="45" r="8" fill="#fed7aa"/><circle cx="155" cy="45" r="14" fill="#d97706"/><circle cx="155" cy="45" r="8" fill="#fed7aa"/><circle cx="120" cy="65" r="32" fill="#b45309"/><polygon points="120,15 105,45 135,45" fill="#f43f5e"/><circle cx="120" cy="15" r="4" fill="#fef08a"/><ellipse cx="120" cy="72" rx="14" ry="11" fill="#fed7aa"/><ellipse cx="120" cy="68" rx="5" ry="3.5" fill="#451a03"/><circle cx="108" cy="62" r="3.5" fill="#1c1917"/><circle cx="132" cy="62" r="3.5" fill="#1c1917"/><rect x="75" y="95" width="90" height="65" rx="10" fill="url(#cp-box)" stroke="#f97316" stroke-width="2"/><rect x="112" y="95" width="16" height="65" fill="#f43f5e"/><rect x="75" y="122" width="90" height="12" fill="#f43f5e"/><path d="M 120 95 C 105 80 85 90 102 98 C 112 102 120 95 120 95 Z" fill="#f43f5e"/><circle cx="120" cy="96" r="5" fill="#e11d48"/><ellipse cx="80" cy="110" rx="9" ry="7" fill="#b45309" transform="rotate(20 80 110)"/><ellipse cx="160" cy="110" rx="9" ry="7" fill="#b45309" transform="rotate(-20 160 110)"/><circle cx="45" cy="50" r="3" fill="#f43f5e"/><rect x="185" y="45" width="6" height="6" fill="#38bdf8" transform="rotate(25 185 45)"/><polygon points="55,140 58,146 64,148 58,150 55,156 52,150 46,148 52,146" fill="#facc15"/></svg>';
-    }
-  }
+        // Thematic SVG Illustrations
+        function getThematicIllustration(themeId) {
+            if (themeId === 'romantic-pink') {
+                return '<svg viewBox="0 0 240 180" class="lock-thematic-svg"><defs><linearGradient id="rp-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe29f"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#8a6d1b"/></linearGradient><linearGradient id="rp-heart" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff75a0"/><stop offset="50%" stop-color="#ff4382"/><stop offset="100%" stop-color="#c9184a"/></linearGradient><radialGradient id="rp-bear" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#fff5f0"/><stop offset="60%" stop-color="#eddcd2"/><stop offset="100%" stop-color="#d5bdaf"/></radialGradient></defs><circle cx="120" cy="95" r="75" fill="rgba(255, 105, 180, 0.15)"/><path d="M 98 75 V 45 C 98 25 142 25 142 45 V 75" fill="none" stroke="url(#rp-gold)" stroke-width="12" stroke-linecap="round"/><circle cx="50" cy="45" r="16" fill="url(#rp-bear)"/><circle cx="50" cy="45" r="9" fill="#ffb3c6"/><circle cx="85" cy="40" r="14" fill="url(#rp-bear)"/><circle cx="85" cy="40" r="8" fill="#ffb3c6"/><ellipse cx="65" cy="62" rx="26" ry="24" fill="url(#rp-bear)"/><ellipse cx="58" cy="64" rx="10" ry="8" fill="#fff"/><ellipse cx="56" cy="62" rx="4" ry="2.5" fill="#4a2e2b"/><circle cx="53" cy="56" r="3" fill="#331811"/><circle cx="65" cy="54" r="3" fill="#331811"/><circle cx="54" cy="55" r="1" fill="#fff"/><circle cx="66" cy="53" r="1" fill="#fff"/><circle cx="48" cy="63" r="3" fill="#ff99bb" opacity="0.6"/><circle cx="70" cy="61" r="3" fill="#ff99bb" opacity="0.6"/><ellipse cx="88" cy="78" rx="11" ry="8" fill="url(#rp-bear)" transform="rotate(-15 88 78)"/><path d="M 120 70 C 100 45 65 55 68 90 C 70 120 120 155 120 155 C 120 155 170 120 172 90 C 175 55 140 45 120 70 Z" fill="url(#rp-heart)" stroke="url(#rp-gold)" stroke-width="4"/><path d="M 120 78 C 106 58 80 65 82 92 C 84 114 120 142 120 142 C 120 142 156 114 158 92 C 160 65 134 58 120 78 Z" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/><circle cx="120" cy="98" r="7" fill="#3a0418"/><polygon points="116,98 124,98 126,114 114,114" fill="#3a0418"/><path d="M 142 56 C 158 45 175 52 165 65 C 152 75 140 60 142 56 Z" fill="#ff75a0"/><path d="M 142 56 C 132 42 122 55 135 65 C 145 72 142 56 142 56 Z" fill="#ff4382"/><circle cx="140" cy="60" r="5" fill="#c9184a"/><circle cx="175" cy="130" r="12" fill="#e63946"/><circle cx="173" cy="128" r="8" fill="#ff4d6d"/><circle cx="192" cy="140" r="10" fill="#c9184a"/><polygon points="190,35 193,42 200,45 193,48 190,55 187,48 180,45 187,42" fill="#ffd166"/><polygon points="30,60 32,65 37,67 32,69 30,74 28,69 23,67 28,65" fill="#ffd166"/></svg>';
+            } else if (themeId === 'dreamy-purple') {
+                return '<svg viewBox="0 0 240 180" class="lock-thematic-svg"><defs><linearGradient id="dp-moon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="60%" stop-color="#fde047"/><stop offset="100%" stop-color="#ca8a04"/></linearGradient><linearGradient id="dp-star" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#facc15"/></linearGradient><linearGradient id="dp-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,0.4)"/><stop offset="100%" stop-color="rgba(192,132,252,0.2)"/></linearGradient></defs><path d="M 175 35 C 145 35 125 55 125 85 C 125 115 150 135 180 135 C 160 135 142 120 142 85 C 142 55 160 38 175 35 Z" fill="url(#dp-moon)"/><path d="M 50 145 C 40 145 30 138 32 126 C 33 115 45 110 52 112 C 58 100 75 96 86 104 C 95 92 115 90 128 100 C 140 92 162 96 168 110 C 178 110 186 118 185 128 C 184 138 175 145 165 145 Z" fill="url(#dp-cloud)"/><ellipse cx="95" cy="120" rx="30" ry="22" fill="#ffffff"/><polygon points="75,100 82,82 92,94" fill="#ffffff"/><polygon points="78,98 83,87 90,95" fill="#f472b6"/><polygon points="102,94 112,82 118,100" fill="#ffffff"/><polygon points="105,95 111,87 116,98" fill="#f472b6"/><ellipse cx="95" cy="108" rx="20" ry="16" fill="#ffffff"/><path d="M 86 108 Q 90 103 94 108" fill="none" stroke="#4c1d95" stroke-width="2.5" stroke-linecap="round"/><path d="M 102 108 Q 106 103 110 108" fill="none" stroke="#4c1d95" stroke-width="2.5" stroke-linecap="round"/><polygon points="98,111 96,114 100,114" fill="#f472b6"/><polygon points="125,95 132,108 146,110 136,120 138,135 125,127 112,135 114,120 104,110 118,108" fill="url(#dp-star)"/><circle cx="118" cy="116" r="6" fill="#fff"/><circle cx="132" cy="116" r="6" fill="#fff"/><line x1="60" y1="20" x2="60" y2="60" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="2 2"/><polygon points="60,60 63,66 70,67 65,72 66,79 60,75 54,79 55,72 50,67 57,66" fill="#facc15"/><line x1="195" y1="20" x2="195" y2="70" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="2 2"/><polygon points="195,70 197,75 203,76 199,80 200,86 195,83 190,86 191,80 187,76 193,75" fill="#facc15"/></svg>';
+            } else if (themeId === 'luxury-gold') {
+                return '<svg viewBox="0 0 240 180" class="lock-thematic-svg"><defs><linearGradient id="lg-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="25%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="75%" stop-color="#ca8a04"/><stop offset="100%" stop-color="#854d0e"/></linearGradient><linearGradient id="lg-ruby" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff4d6d"/><stop offset="100%" stop-color="#800f2f"/></linearGradient></defs><circle cx="120" cy="90" r="75" fill="rgba(234,179,8,0.18)"/><path d="M 60 120 C 100 130 140 130 180 120 L 175 135 C 140 145 100 145 65 135 Z" fill="url(#lg-gold)"/><circle cx="85" cy="128" r="4" fill="url(#lg-ruby)"/><circle cx="120" cy="132" r="5" fill="#38bdf8"/><circle cx="155" cy="128" r="4" fill="url(#lg-ruby)"/><path d="M 60 120 L 65 75 L 90 95 L 120 50 L 150 95 L 175 75 L 180 120 Z" fill="url(#lg-gold)" stroke="#fef08a" stroke-width="2"/><circle cx="65" cy="72" r="6" fill="#fef08a"/><circle cx="90" cy="93" r="5" fill="url(#lg-ruby)"/><circle cx="120" cy="46" r="8" fill="#fff" stroke="#facc15" stroke-width="2"/><circle cx="150" cy="93" r="5" fill="url(#lg-ruby)"/><circle cx="175" cy="72" r="6" fill="#fef08a"/><polygon points="120,30 123,38 131,41 123,44 120,52 117,44 109,41 117,38" fill="#fff"/><circle cx="55" cy="142" r="14" fill="#991b1b"/><circle cx="53" cy="140" r="10" fill="#dc2626"/><circle cx="185" cy="142" r="14" fill="#991b1b"/><circle cx="187" cy="140" r="10" fill="#dc2626"/><polygon points="40,65 42,72 49,74 42,76 40,83 38,76 31,74 38,72" fill="#fef08a"/><polygon points="200,65 202,72 209,74 202,76 200,83 198,76 191,74 198,72" fill="#fef08a"/></svg>';
+            } else if (themeId === 'elegant-silver') {
+                return '<svg viewBox="0 0 240 180" class="lock-thematic-svg"><defs><linearGradient id="es-chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#cbd5e1"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="85%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#64748b"/></linearGradient><linearGradient id="es-gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><circle cx="120" cy="90" r="75" fill="rgba(56,189,248,0.15)"/><polygon points="120,25 185,75 120,160 55,75" fill="url(#es-chrome)" stroke="#ffffff" stroke-width="3"/><polygon points="120,40 165,80 120,145 75,80" fill="url(#es-gem)" opacity="0.9"/><polygon points="120,40 120,145 75,80" fill="rgba(255,255,255,0.2)"/><polygon points="120,40 165,80 120,95" fill="rgba(255,255,255,0.4)"/><polygon points="120,15 123,28 136,31 123,34 120,47 117,34 104,31 117,28" fill="#fff"/><polygon points="60,70 62,77 69,79 62,81 60,88 58,81 51,79 58,77" fill="#fff"/><polygon points="180,70 182,77 189,79 182,81 180,88 178,81 171,79 178,77" fill="#fff"/></svg>';
+            } else {
+                // cute-pastel
+                return '<svg viewBox="0 0 240 180" class="lock-thematic-svg"><defs><linearGradient id="cp-box" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fed7aa"/><stop offset="50%" stop-color="#fdba74"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs><circle cx="85" cy="45" r="14" fill="#d97706"/><circle cx="85" cy="45" r="8" fill="#fed7aa"/><circle cx="155" cy="45" r="14" fill="#d97706"/><circle cx="155" cy="45" r="8" fill="#fed7aa"/><circle cx="120" cy="65" r="32" fill="#b45309"/><polygon points="120,15 105,45 135,45" fill="#f43f5e"/><circle cx="120" cy="15" r="4" fill="#fef08a"/><ellipse cx="120" cy="72" rx="14" ry="11" fill="#fed7aa"/><ellipse cx="120" cy="68" rx="5" ry="3.5" fill="#451a03"/><circle cx="108" cy="62" r="3.5" fill="#1c1917"/><circle cx="132" cy="62" r="3.5" fill="#1c1917"/><rect x="75" y="95" width="90" height="65" rx="10" fill="url(#cp-box)" stroke="#f97316" stroke-width="2"/><rect x="112" y="95" width="16" height="65" fill="#f43f5e"/><rect x="75" y="122" width="90" height="12" fill="#f43f5e"/><path d="M 120 95 C 105 80 85 90 102 98 C 112 102 120 95 120 95 Z" fill="#f43f5e"/><circle cx="120" cy="96" r="5" fill="#e11d48"/><ellipse cx="80" cy="110" rx="9" ry="7" fill="#b45309" transform="rotate(20 80 110)"/><ellipse cx="160" cy="110" rx="9" ry="7" fill="#b45309" transform="rotate(-20 160 110)"/><circle cx="45" cy="50" r="3" fill="#f43f5e"/><rect x="185" y="45" width="6" height="6" fill="#38bdf8" transform="rotate(25 185 45)"/><polygon points="55,140 58,146 64,148 58,150 55,156 52,150 46,148 52,146" fill="#facc15"/></svg>';
+            }
+        }
 
-  // Parse config helper
-  function parseLockConfig(lockConfig) {
-    const cfg = (typeof lockConfig === 'object' && lockConfig !== null) ? lockConfig : { text: String(lockConfig || '1234') };
-    const rawText = (cfg.text && String(cfg.text).trim()) ? String(cfg.text).trim() : '1234';
-    let lockType = cfg.lockType || 'keypad';
-    if (lockType === 'rotary') lockType = 'keypad'; // Fallback if rotary requested
-    const themeId = cfg.theme || 'romantic-pink';
+        // Parse config helper
+        function parseLockConfig(lockConfig) {
+            const cfg = (typeof lockConfig === 'object' && lockConfig !== null) ? lockConfig : { text: String(lockConfig || '1234') };
+            const rawText = (cfg.text && String(cfg.text).trim()) ? String(cfg.text).trim() : '1234';
+            let lockType = cfg.lockType || 'keypad';
+            if (lockType === 'rotary') lockType = 'keypad'; // Fallback if rotary requested
+            const themeId = cfg.theme || 'romantic-pink';
 
-    // Smart auto-detection of digits from numeric code length (3-6)
-    let numericCode = rawText.replace(/\D/g, '');
-    if (!numericCode) numericCode = '1234';
-    let digits = Math.max(3, Math.min(6, numericCode.length));
-    if (numericCode.length < digits) numericCode = numericCode.padEnd(digits, '0');
-    if (numericCode.length > digits) numericCode = numericCode.slice(0, digits);
+            // Smart auto-detection of digits from numeric code length (3-6)
+            let numericCode = rawText.replace(/\D/g, '');
+            if (!numericCode) numericCode = '1234';
+            let digits = Math.max(3, Math.min(6, numericCode.length));
+            if (numericCode.length < digits) numericCode = numericCode.padEnd(digits, '0');
+            if (numericCode.length > digits) numericCode = numericCode.slice(0, digits);
 
-    const hintEnabled = !!cfg.hintEnabled;
-    const hintText = (cfg.hintText && String(cfg.hintText).trim()) ? String(cfg.hintText).trim() : '';
-    const customImage = cfg.customImage || '';
-    const soundEnabled = true; // Sounds always ON by default
+            const hintEnabled = !!cfg.hintEnabled;
+            const hintText = (cfg.hintText && String(cfg.hintText).trim()) ? String(cfg.hintText).trim() : '';
+            const customImage = cfg.customImage || '';
+            const soundEnabled = true; // Sounds always ON by default
 
-    return {
-      rawText,
-      lockType,
-      themeId,
-      digits,
-      hintEnabled,
-      hintText,
-      customImage,
-      soundEnabled,
-      numericCode
-    };
-  }
+            return {
+                rawText,
+                lockType,
+                themeId,
+                digits,
+                hintEnabled,
+                hintText,
+                customImage,
+                soundEnabled,
+                numericCode
+            };
+        }
 
-  // Inject or ensure CSS styles in document
-  function injectLockStyles(doc, theme) {
-    if (doc.getElementById('greeter-lock-styles')) {
-      doc.getElementById('greeter-lock-styles').remove();
-    }
-    const style = doc.createElement('style');
-    style.id = 'greeter-lock-styles';
-    style.setAttribute('data-lock-styles', 'true');
-    style.textContent = `
+        // Inject or ensure CSS styles in document
+        function injectLockStyles(doc, theme) {
+            if (doc.getElementById('greeter-lock-styles')) {
+                doc.getElementById('greeter-lock-styles').remove();
+            }
+            const style = doc.createElement('style');
+            style.id = 'greeter-lock-styles';
+            style.setAttribute('data-lock-styles', 'true');
+            style.textContent = `
       #lock-overlay {
         position: fixed;
         inset: 0;
@@ -2385,923 +2385,923 @@
         100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
       }
     `;
-    (doc.head || doc.body).appendChild(style);
-  }
+            (doc.head || doc.body).appendChild(style);
+        }
 
-  // Remove Greeter Lock
-  function removeGreeterLock(doc, win, isEditorPreview) {
-    if (!doc) return;
-    const overlay = doc.getElementById('lock-overlay');
-    if (overlay) {
-      if (typeof overlay._fitCleanup === 'function') {
-        try { overlay._fitCleanup(); } catch(e){}
-      }
-      overlay.remove();
-    }
-    if (doc.body) doc.body.classList.remove('magic-noscroll');
-    // When lock is removed or disabled, mark unlocked and notify any deferred features
-    
+        // Remove Greeter Lock
+        function removeGreeterLock(doc, win, isEditorPreview) {
+            if (!doc) return;
+            const overlay = doc.getElementById('lock-overlay');
+            if (overlay) {
+                if (typeof overlay._fitCleanup === 'function') {
+                    try { overlay._fitCleanup(); } catch (e) { }
+                }
+                overlay.remove();
+            }
+            if (doc.body) doc.body.classList.remove('magic-noscroll');
+            // When lock is removed or disabled, mark unlocked and notify any deferred features
 
-    if (isEditorPreview && typeof editModeBeforeLock !== 'undefined' && typeof editModeActive !== 'undefined') {
-      if (editModeBeforeLock && editModeActive) {
-        if (doc && doc.body) doc.body.contentEditable = true;
-      } else {
-        if (doc && doc.body) doc.body.contentEditable = false;
-      }
-    }
-    const lockStyles = doc.getElementById('greeter-lock-styles') || doc.querySelector('style[data-lock-styles]');
-    if (lockStyles) lockStyles.remove();
-  }
 
-  // Render Greeter Lock
-  function renderGreeterLock(doc, win, userName, lockConfig, isEditorPreview) {
-    if (!doc || !doc.body) return {};
+            if (isEditorPreview && typeof editModeBeforeLock !== 'undefined' && typeof editModeActive !== 'undefined') {
+                if (editModeBeforeLock && editModeActive) {
+                    if (doc && doc.body) doc.body.contentEditable = true;
+                } else {
+                    if (doc && doc.body) doc.body.contentEditable = false;
+                }
+            }
+            const lockStyles = doc.getElementById('greeter-lock-styles') || doc.querySelector('style[data-lock-styles]');
+            if (lockStyles) lockStyles.remove();
+        }
 
-    // Clean up any existing lock instance before rendering new one
-    const prevOverlay = doc.getElementById('lock-overlay');
-    if (prevOverlay) {
-      if (typeof prevOverlay._fitCleanup === 'function') {
-        try { prevOverlay._fitCleanup(); } catch(e){}
-      }
-      prevOverlay.remove();
-    }
+        // Render Greeter Lock
+        function renderGreeterLock(doc, win, userName, lockConfig, isEditorPreview) {
+            if (!doc || !doc.body) return {};
 
-    // Actively rendering lock: mark as locked
-    if (win) win.lockUnlocked = false;
-    if (typeof window !== 'undefined') window.lockUnlocked = false;
+            // Clean up any existing lock instance before rendering new one
+            const prevOverlay = doc.getElementById('lock-overlay');
+            if (prevOverlay) {
+                if (typeof prevOverlay._fitCleanup === 'function') {
+                    try { prevOverlay._fitCleanup(); } catch (e) { }
+                }
+                prevOverlay.remove();
+            }
 
-    // If countdown is active, defer lock screen until countdown finishes (for shared page)
-    const countdownEl = doc.getElementById("magic-countdown-overlay");
-    const isCountdownActive = !isEditorPreview && !!countdownEl && ((win && win.countdownFinished === false) || (typeof window !== 'undefined' && window.countdownFinished === false));
-    if (isCountdownActive) {
-      const onCountdownDone = () => {
-        if (typeof window !== 'undefined') window.removeEventListener('countdownFinished', onCountdownDone);
-        if (win && win !== window) win.removeEventListener('countdownFinished', onCountdownDone);
-        if (doc && typeof doc.removeEventListener === 'function') doc.removeEventListener('countdownFinished', onCountdownDone);
-        renderGreeterLock(doc, win, userName, lockConfig, isEditorPreview);
-      };
-      if (typeof window !== 'undefined') window.addEventListener('countdownFinished', onCountdownDone);
-      if (win && win !== window) win.addEventListener('countdownFinished', onCountdownDone);
-      if (doc && typeof doc.addEventListener === 'function') doc.addEventListener('countdownFinished', onCountdownDone);
-      return {};
-    }
+            // Actively rendering lock: mark as locked
+            if (win) win.lockUnlocked = false;
+            if (typeof window !== 'undefined') window.lockUnlocked = false;
 
-    // Remove existing curtain or welcome message
-    const existingCurtain = doc.getElementById('magic-curtain-reveal-root');
-    if (existingCurtain) {
-      if (doc.body && existingCurtain._prevOverflow !== undefined) doc.body.style.overflow = existingCurtain._prevOverflow || "";
-      existingCurtain.remove();
-    }
-    const existingWelcome = doc.getElementById('magic-welcome-typing-root');
-    if (existingWelcome) {
-      existingWelcome.remove();
-      if (doc.body) doc.body.classList.remove('magic-noscroll');
-    }
+            // If countdown is active, defer lock screen until countdown finishes (for shared page)
+            const countdownEl = doc.getElementById("magic-countdown-overlay");
+            const isCountdownActive = !isEditorPreview && !!countdownEl && ((win && win.countdownFinished === false) || (typeof window !== 'undefined' && window.countdownFinished === false));
+            if (isCountdownActive) {
+                const onCountdownDone = () => {
+                    if (typeof window !== 'undefined') window.removeEventListener('countdownFinished', onCountdownDone);
+                    if (win && win !== window) win.removeEventListener('countdownFinished', onCountdownDone);
+                    if (doc && typeof doc.removeEventListener === 'function') doc.removeEventListener('countdownFinished', onCountdownDone);
+                    renderGreeterLock(doc, win, userName, lockConfig, isEditorPreview);
+                };
+                if (typeof window !== 'undefined') window.addEventListener('countdownFinished', onCountdownDone);
+                if (win && win !== window) win.addEventListener('countdownFinished', onCountdownDone);
+                if (doc && typeof doc.addEventListener === 'function') doc.addEventListener('countdownFinished', onCountdownDone);
+                return {};
+            }
 
-// Lock unlocked check handled at start
+            // Remove existing curtain or welcome message
+            const existingCurtain = doc.getElementById('magic-curtain-reveal-root');
+            if (existingCurtain) {
+                if (doc.body && existingCurtain._prevOverflow !== undefined) doc.body.style.overflow = existingCurtain._prevOverflow || "";
+                existingCurtain.remove();
+            }
+            const existingWelcome = doc.getElementById('magic-welcome-typing-root');
+            if (existingWelcome) {
+                existingWelcome.remove();
+                if (doc.body) doc.body.classList.remove('magic-noscroll');
+            }
 
-    // Editor mode save/restore
-    if (isEditorPreview && typeof editModeActive !== 'undefined') {
-      editModeBeforeLock = editModeActive;
-      editModeActive = false;
-      if (doc.body) doc.body.contentEditable = false;
-      const editToggleBtnEl = (doc.getElementById && doc.getElementById('editToggleBtn')) || (typeof document !== 'undefined' && document.getElementById ? document.getElementById('editToggleBtn') : null);
-      if (editToggleBtnEl) editToggleBtnEl.classList.remove('active');
-    }
+            // Lock unlocked check handled at start
 
-    // Parse config
-    const parsed = parseLockConfig(lockConfig);
-    const theme = LOCK_THEMES[parsed.themeId] || LOCK_THEMES['romantic-pink'];
-    const soundEngine = createSoundEngine(true, win); // Sounds always ON by default
+            // Editor mode save/restore
+            if (isEditorPreview && typeof editModeActive !== 'undefined') {
+                editModeBeforeLock = editModeActive;
+                editModeActive = false;
+                if (doc.body) doc.body.contentEditable = false;
+                const editToggleBtnEl = (doc.getElementById && doc.getElementById('editToggleBtn')) || (typeof document !== 'undefined' && document.getElementById ? document.getElementById('editToggleBtn') : null);
+                if (editToggleBtnEl) editToggleBtnEl.classList.remove('active');
+            }
 
-    // Ensure Font Awesome
-    if (!doc.getElementById('greeter-font-awesome')) {
-      const faLink = doc.createElement('link');
-      faLink.id = 'greeter-font-awesome';
-      faLink.rel = 'stylesheet';
-      faLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css';
-      (doc.head || doc.body).appendChild(faLink);
-    }
+            // Parse config
+            const parsed = parseLockConfig(lockConfig);
+            const theme = LOCK_THEMES[parsed.themeId] || LOCK_THEMES['romantic-pink'];
+            const soundEngine = createSoundEngine(true, win); // Sounds always ON by default
 
-    // Inject CSS
-    injectLockStyles(doc, theme);
+            // Ensure Font Awesome
+            if (!doc.getElementById('greeter-font-awesome')) {
+                const faLink = doc.createElement('link');
+                faLink.id = 'greeter-font-awesome';
+                faLink.rel = 'stylesheet';
+                faLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css';
+                (doc.head || doc.body).appendChild(faLink);
+            }
 
-    // Create Main Overlay
-    const overlay = doc.createElement('div');
-    overlay.id = 'lock-overlay';
-    overlay.style.background = theme.bg;
-    overlay.style.opacity = '1';
+            // Inject CSS
+            injectLockStyles(doc, theme);
 
-    // Audio elements
-    const unlockAudio = doc.createElement('audio');
-    unlockAudio.src = '/assets/sounds/unlocked.mp3';
-    unlockAudio.preload = 'auto';
-    overlay.appendChild(unlockAudio);
+            // Create Main Overlay
+            const overlay = doc.createElement('div');
+            overlay.id = 'lock-overlay';
+            overlay.style.background = theme.bg;
+            overlay.style.opacity = '1';
 
-    const wrongAudio = doc.createElement('audio');
-    wrongAudio.src = '/assets/sounds/wrong-input.mp3';
-    wrongAudio.preload = 'auto';
-    overlay.appendChild(wrongAudio);
+            // Audio elements
+            const unlockAudio = doc.createElement('audio');
+            unlockAudio.src = '/assets/sounds/unlocked.mp3';
+            unlockAudio.preload = 'auto';
+            overlay.appendChild(unlockAudio);
 
-    // Floating particles
-    const particlesWrap = doc.createElement('div');
-    particlesWrap.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;';
-    for (let i = 0; i < 22; i++) {
-      const p = doc.createElement('div');
-      p.className = 'lock-float-particle';
-      const size = 3 + Math.random() * 5;
-      p.style.width = size + 'px';
-      p.style.height = size + 'px';
-      p.style.left = (Math.random() * 100) + '%';
-      p.style.top = (20 + Math.random() * 80) + '%';
-      p.style.background = theme.confetti[i % theme.confetti.length];
-      p.style.setProperty('--dur', (2.5 + Math.random() * 3) + 's');
-      particlesWrap.appendChild(p);
-    }
-    overlay.appendChild(particlesWrap);
+            const wrongAudio = doc.createElement('audio');
+            wrongAudio.src = '/assets/sounds/wrong-input.mp3';
+            wrongAudio.preload = 'auto';
+            overlay.appendChild(wrongAudio);
 
-    // Mute Button for Recipient
-    const muteBtn = doc.createElement('button');
-    muteBtn.className = 'lock-mute-btn';
-    muteBtn.title = soundEngine.isMuted() ? 'Unmute Sound' : 'Mute Sound';
-    muteBtn.innerHTML = soundEngine.isMuted() ? '<i class="fas fa-volume-xmark"></i>' : '<i class="fas fa-volume-high"></i>';
-    muteBtn.onclick = (e) => {
-      e.stopPropagation();
-      const newMuted = !soundEngine.isMuted();
-      soundEngine.setMuted(newMuted);
-      muteBtn.innerHTML = newMuted ? '<i class="fas fa-volume-xmark"></i>' : '<i class="fas fa-volume-high"></i>';
-      muteBtn.title = newMuted ? 'Unmute Sound' : 'Mute Sound';
-    };
-    overlay.appendChild(muteBtn);
+            // Floating particles
+            const particlesWrap = doc.createElement('div');
+            particlesWrap.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;';
+            for (let i = 0; i < 22; i++) {
+                const p = doc.createElement('div');
+                p.className = 'lock-float-particle';
+                const size = 3 + Math.random() * 5;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = (Math.random() * 100) + '%';
+                p.style.top = (20 + Math.random() * 80) + '%';
+                p.style.background = theme.confetti[i % theme.confetti.length];
+                p.style.setProperty('--dur', (2.5 + Math.random() * 3) + 's');
+                particlesWrap.appendChild(p);
+            }
+            overlay.appendChild(particlesWrap);
 
-    const isHi = (typeof currentLang !== 'undefined' && currentLang === 'hi') ||
-      (win && win.currentLang === 'hi') ||
-      (typeof window !== 'undefined' && window.currentLang === 'hi') ||
-      (typeof window !== 'undefined' && window.parent?.currentLang === 'hi');
+            // Mute Button for Recipient
+            const muteBtn = doc.createElement('button');
+            muteBtn.className = 'lock-mute-btn';
+            muteBtn.title = soundEngine.isMuted() ? 'Unmute Sound' : 'Mute Sound';
+            muteBtn.innerHTML = soundEngine.isMuted() ? '<i class="fas fa-volume-xmark"></i>' : '<i class="fas fa-volume-high"></i>';
+            muteBtn.onclick = (e) => {
+                e.stopPropagation();
+                const newMuted = !soundEngine.isMuted();
+                soundEngine.setMuted(newMuted);
+                muteBtn.innerHTML = newMuted ? '<i class="fas fa-volume-xmark"></i>' : '<i class="fas fa-volume-high"></i>';
+                muteBtn.title = newMuted ? 'Unmute Sound' : 'Mute Sound';
+            };
+            overlay.appendChild(muteBtn);
 
-    // Two-Side Content Wrapper (Matching Countdown Screen)
-    const contentWrap = doc.createElement('div');
-    contentWrap.className = 'lock-content-wrap';
+            const isHi = (typeof currentLang !== 'undefined' && currentLang === 'hi') ||
+                (win && win.currentLang === 'hi') ||
+                (typeof window !== 'undefined' && window.currentLang === 'hi') ||
+                (typeof window !== 'undefined' && window.parent?.currentLang === 'hi');
 
-    // --- STAGE LEFT: Luxury Portrait Picture Frame (Never Crops Artwork) ---
-    const stageLeft = doc.createElement('div');
-    stageLeft.className = 'lock-stage-left';
+            // Two-Side Content Wrapper (Matching Countdown Screen)
+            const contentWrap = doc.createElement('div');
+            contentWrap.className = 'lock-content-wrap';
 
-    const archCard = doc.createElement('div');
-    archCard.className = 'lock-arch-card theme-' + theme.id;
-    archCard.style.background = theme.cardBg;
-    archCard.style.border = theme.frameBorder || ('2px solid ' + theme.cardBorder);
-    archCard.style.boxShadow = theme.frameGlow || theme.cardShadow;
-    if (theme.frameInlay) {
-      archCard.style.outline = '1.5px solid ' + theme.frameInlay;
-      archCard.style.outlineOffset = '-5px';
-    }
+            // --- STAGE LEFT: Luxury Portrait Picture Frame (Never Crops Artwork) ---
+            const stageLeft = doc.createElement('div');
+            stageLeft.className = 'lock-stage-left';
 
-    // Glowing theme-tinted halo behind card
-    const halo = doc.createElement('div');
-    halo.className = 'lock-card-halo';
-    halo.style.background = 'radial-gradient(circle, ' + (theme.accentGlow || theme.accent) + ' 0%, transparent 70%)';
-    archCard.appendChild(halo);
+            const archCard = doc.createElement('div');
+            archCard.className = 'lock-arch-card theme-' + theme.id;
+            archCard.style.background = theme.cardBg;
+            archCard.style.border = theme.frameBorder || ('2px solid ' + theme.cardBorder);
+            archCard.style.boxShadow = theme.frameGlow || theme.cardShadow;
+            if (theme.frameInlay) {
+                archCard.style.outline = '1.5px solid ' + theme.frameInlay;
+                archCard.style.outlineOffset = '-5px';
+            }
 
-    // Corner studs removed to prevent flexbox in-flow stacking
+            // Glowing theme-tinted halo behind card
+            const halo = doc.createElement('div');
+            halo.className = 'lock-card-halo';
+            halo.style.background = 'radial-gradient(circle, ' + (theme.accentGlow || theme.accent) + ' 0%, transparent 70%)';
+            archCard.appendChild(halo);
 
-    // Top Apex Badge Pin with theme emoji
-    const archBadge = doc.createElement('div');
-    archBadge.className = 'lock-arch-badge';
-    archBadge.style.background = theme.buttonActive || theme.accent;
-    archBadge.innerHTML = `<span>${theme.icon || '🔒'}</span>`;
-    archCard.appendChild(archBadge);
+            // Corner studs removed to prevent flexbox in-flow stacking
 
-    // Picture Window: 1:1 Aspect Ratio with Zero-Cutting contain fit
-    const archWindow = doc.createElement('div');
-    archWindow.className = 'lock-arch-window';
-    if (theme.windowBorder) archWindow.style.border = theme.windowBorder;
-    if (theme.windowGlow) archWindow.style.boxShadow = theme.windowGlow;
+            // Top Apex Badge Pin with theme emoji
+            const archBadge = doc.createElement('div');
+            archBadge.className = 'lock-arch-badge';
+            archBadge.style.background = theme.buttonActive || theme.accent;
+            archBadge.innerHTML = `<span>${theme.icon || '🔒'}</span>`;
+            archCard.appendChild(archBadge);
 
-    const activeMedia = parsed.customImage || theme.defaultMedia || '/assets/media/lock/theme-romantic-pink.jpg';
-    const imgEl = doc.createElement('img');
-    imgEl.className = 'lock-media-img';
-    imgEl.src = activeMedia;
-    imgEl.alt = theme.name;
-    imgEl.loading = 'eager';
-    imgEl.onerror = () => {
-      if (theme.defaultMedia && imgEl.src !== theme.defaultMedia) {
-        imgEl.src = theme.defaultMedia;
-      }
-    };
-    archWindow.appendChild(imgEl);
-    archCard.appendChild(archWindow);
+            // Picture Window: 1:1 Aspect Ratio with Zero-Cutting contain fit
+            const archWindow = doc.createElement('div');
+            archWindow.className = 'lock-arch-window';
+            if (theme.windowBorder) archWindow.style.border = theme.windowBorder;
+            if (theme.windowGlow) archWindow.style.boxShadow = theme.windowGlow;
 
-    // Bottom Subtitle Ribbon Plaque
-    const archSubtitle = doc.createElement('div');
-    archSubtitle.className = 'lock-arch-subtitle';
-    archSubtitle.style.color = theme.subtextColor || theme.accent;
-    const ribbonText = isHi ? (theme.ribbonTextHi || 'सीक्रेट सरप्राइज लॉक') : (theme.ribbonText || 'SECRET SURPRISE LOCK');
-    archSubtitle.innerHTML = `<span class="lock-ribbon-sparkle">✦</span><span class="lock-ribbon-text">${ribbonText}</span><span class="lock-ribbon-sparkle">✦</span>`;
-    archCard.appendChild(archSubtitle);
+            const activeMedia = parsed.customImage || theme.defaultMedia || '/assets/media/lock/theme-romantic-pink.jpg';
+            const imgEl = doc.createElement('img');
+            imgEl.className = 'lock-media-img';
+            imgEl.src = activeMedia;
+            imgEl.alt = theme.name;
+            imgEl.loading = 'eager';
+            imgEl.onerror = () => {
+                if (theme.defaultMedia && imgEl.src !== theme.defaultMedia) {
+                    imgEl.src = theme.defaultMedia;
+                }
+            };
+            archWindow.appendChild(imgEl);
+            archCard.appendChild(archWindow);
 
-    stageLeft.appendChild(archCard);
-    contentWrap.appendChild(stageLeft);
+            // Bottom Subtitle Ribbon Plaque
+            const archSubtitle = doc.createElement('div');
+            archSubtitle.className = 'lock-arch-subtitle';
+            archSubtitle.style.color = theme.subtextColor || theme.accent;
+            const ribbonText = isHi ? (theme.ribbonTextHi || 'सीक्रेट सरप्राइज लॉक') : (theme.ribbonText || 'SECRET SURPRISE LOCK');
+            archSubtitle.innerHTML = `<span class="lock-ribbon-sparkle">✦</span><span class="lock-ribbon-text">${ribbonText}</span><span class="lock-ribbon-sparkle">✦</span>`;
+            archCard.appendChild(archSubtitle);
 
-    // --- STAGE RIGHT: Interactive Lock Card ---
-    const stageRight = doc.createElement('div');
-    stageRight.className = 'lock-stage-right';
+            stageLeft.appendChild(archCard);
+            contentWrap.appendChild(stageLeft);
 
-    const card = doc.createElement('div');
-    card.className = 'lock-card';
-    card.style.background = theme.cardBg;
-    card.style.border = '1.5px solid ' + theme.cardBorder;
-    card.style.boxShadow = theme.cardShadow;
+            // --- STAGE RIGHT: Interactive Lock Card ---
+            const stageRight = doc.createElement('div');
+            stageRight.className = 'lock-stage-right';
 
-    // Eyebrow Tag (matching countdown)
-    const eyebrow = doc.createElement('div');
-    eyebrow.className = 'lock-eyebrow';
-    eyebrow.style.color = theme.accent;
-    eyebrow.innerHTML = `<span>✨</span><span>${isHi ? 'गोपनीय कोड' : 'SECRET PASSCODE'}</span><span>✨</span>`;
-    card.appendChild(eyebrow);
+            const card = doc.createElement('div');
+            card.className = 'lock-card';
+            card.style.background = theme.cardBg;
+            card.style.border = '1.5px solid ' + theme.cardBorder;
+            card.style.boxShadow = theme.cardShadow;
 
-    // Title & Subtitle
-    const title = doc.createElement('div');
-    title.className = 'lock-title';
-    title.textContent = isHi ? 'सीक्रेट कोड डालें' : 'Enter the Secret Code';
-    title.style.color = theme.textColor;
-    card.appendChild(title);
+            // Eyebrow Tag (matching countdown)
+            const eyebrow = doc.createElement('div');
+            eyebrow.className = 'lock-eyebrow';
+            eyebrow.style.color = theme.accent;
+            eyebrow.innerHTML = `<span>✨</span><span>${isHi ? 'गोपनीय कोड' : 'SECRET PASSCODE'}</span><span>✨</span>`;
+            card.appendChild(eyebrow);
 
-    const subtitle = doc.createElement('div');
-    subtitle.className = 'lock-subtitle';
-    subtitle.textContent = isHi ? 'सरप्राइज अनलॉक करें 💕' : 'Unlock the surprise 💕';
-    subtitle.style.color = theme.subtextColor;
-    card.appendChild(subtitle);
+            // Title & Subtitle
+            const title = doc.createElement('div');
+            title.className = 'lock-title';
+            title.textContent = isHi ? 'सीक्रेट कोड डालें' : 'Enter the Secret Code';
+            title.style.color = theme.textColor;
+            card.appendChild(title);
 
-    // Hint Pill (if enabled)
-    if (parsed.hintEnabled && parsed.hintText) {
-      const hintPill = doc.createElement('div');
-      hintPill.className = 'lock-hint-pill';
-      hintPill.style.color = theme.subtextColor;
-      hintPill.style.borderColor = theme.cardBorder;
-      hintPill.innerHTML = '<i class="fas fa-lightbulb" style="color:' + theme.accent + '"></i> ' + (isHi ? 'हिंट: ' : 'Hint: ') + parsed.hintText;
-      card.appendChild(hintPill);
-    }
+            const subtitle = doc.createElement('div');
+            subtitle.className = 'lock-subtitle';
+            subtitle.textContent = isHi ? 'सरप्राइज अनलॉक करें 💕' : 'Unlock the surprise 💕';
+            subtitle.style.color = theme.subtextColor;
+            card.appendChild(subtitle);
 
-    // Status Message
-    const statusMsg = doc.createElement('div');
-    statusMsg.className = 'lock-status-msg';
+            // Hint Pill (if enabled)
+            if (parsed.hintEnabled && parsed.hintText) {
+                const hintPill = doc.createElement('div');
+                hintPill.className = 'lock-hint-pill';
+                hintPill.style.color = theme.subtextColor;
+                hintPill.style.borderColor = theme.cardBorder;
+                hintPill.innerHTML = '<i class="fas fa-lightbulb" style="color:' + theme.accent + '"></i> ' + (isHi ? 'हिंट: ' : 'Hint: ') + parsed.hintText;
+                card.appendChild(hintPill);
+            }
 
-    // Footer reassuring note (matching countdown)
-    const footerNote = doc.createElement('div');
-    footerNote.className = 'lock-footer-note';
-    footerNote.style.color = theme.subtextColor;
-    footerNote.innerHTML = `<span>✦</span><span>${isHi ? 'सरप्राइज देखने के लिए सही कोड डालें' : 'Enter the correct code to unlock your surprise'}</span><span>✦</span>`;
+            // Status Message
+            const statusMsg = doc.createElement('div');
+            statusMsg.className = 'lock-status-msg';
 
-    // Celebration Overlay inside card
-    const celebration = doc.createElement('div');
-    celebration.className = 'lock-celebration-overlay';
-    celebration.innerHTML = `
+            // Footer reassuring note (matching countdown)
+            const footerNote = doc.createElement('div');
+            footerNote.className = 'lock-footer-note';
+            footerNote.style.color = theme.subtextColor;
+            footerNote.innerHTML = `<span>✦</span><span>${isHi ? 'सरप्राइज देखने के लिए सही कोड डालें' : 'Enter the correct code to unlock your surprise'}</span><span>✦</span>`;
+
+            // Celebration Overlay inside card
+            const celebration = doc.createElement('div');
+            celebration.className = 'lock-celebration-overlay';
+            celebration.innerHTML = `
       <div class="celebration-icon">${parsed.themeId === 'luxury-gold' ? '👑' : (parsed.themeId === 'dreamy-purple' ? '⭐' : '🎁')}</div>
       <div class="celebration-title">✨ Unlocked! ✨</div>
       <div class="celebration-subtitle">Your surprise awaits...</div>
       <div style="font-size:22px;margin-top:10px;">💖 💕 💗 💓</div>
     `;
 
-    // Common Unlock Trigger
-    let isUnlocking = false;
-    function triggerSuccess() {
-      if (isUnlocking) return;
-      isUnlocking = true;
-      soundEngine.playUnlock(unlockAudio);
+            // Common Unlock Trigger
+            let isUnlocking = false;
+            function triggerSuccess() {
+                if (isUnlocking) return;
+                isUnlocking = true;
+                soundEngine.playUnlock(unlockAudio);
 
-      celebration.classList.add('active');
+                celebration.classList.add('active');
 
-      try {
-        const confFn = (win && win.confetti) ? win.confetti : (typeof window !== 'undefined' && window.confetti ? window.confetti : null);
-        if (typeof confFn === 'function') {
-          confFn({ particleCount: 80, spread: 70, origin: { y: 0.6 }, colors: theme.confetti });
-          setTimeout(() => {
-            confFn({ particleCount: 50, angle: 60, spread: 55, origin: { x: 0.1, y: 0.6 }, colors: theme.confetti });
-            confFn({ particleCount: 50, angle: 120, spread: 55, origin: { x: 0.9, y: 0.6 }, colors: theme.confetti });
-          }, 350);
-        }
-      } catch(e) {}
+                try {
+                    const confFn = (win && win.confetti) ? win.confetti : (typeof window !== 'undefined' && window.confetti ? window.confetti : null);
+                    if (typeof confFn === 'function') {
+                        confFn({ particleCount: 80, spread: 70, origin: { y: 0.6 }, colors: theme.confetti });
+                        setTimeout(() => {
+                            confFn({ particleCount: 50, angle: 60, spread: 55, origin: { x: 0.1, y: 0.6 }, colors: theme.confetti });
+                            confFn({ particleCount: 50, angle: 120, spread: 55, origin: { x: 0.9, y: 0.6 }, colors: theme.confetti });
+                        }, 350);
+                    }
+                } catch (e) { }
 
-      setTimeout(() => {
-        overlay.style.opacity = '0';
-        overlay.style.transform = 'scale(1.04)';
-        setTimeout(() => {
-          overlay.remove();
-          if (typeof window !== 'undefined') window.lockUnlocked = true;
-          if (win) win.lockUnlocked = true;
-          try { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('lockUnlocked')); } catch(e){}
-          try { if (win && win !== window) win.dispatchEvent(new CustomEvent('lockUnlocked')); } catch(e){}
-          try { if (doc && typeof doc.dispatchEvent === 'function') doc.dispatchEvent(new CustomEvent('lockUnlocked')); } catch(e){}
+                setTimeout(() => {
+                    overlay.style.opacity = '0';
+                    overlay.style.transform = 'scale(1.04)';
+                    setTimeout(() => {
+                        overlay.remove();
+                        if (typeof window !== 'undefined') window.lockUnlocked = true;
+                        if (win) win.lockUnlocked = true;
+                        try { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('lockUnlocked')); } catch (e) { }
+                        try { if (win && win !== window) win.dispatchEvent(new CustomEvent('lockUnlocked')); } catch (e) { }
+                        try { if (doc && typeof doc.dispatchEvent === 'function') doc.dispatchEvent(new CustomEvent('lockUnlocked')); } catch (e) { }
 
-          if (isEditorPreview && typeof editModeBeforeLock !== 'undefined') {
-            if (doc && doc.body) doc.body.contentEditable = editModeBeforeLock;
-            if (typeof editModeActive !== 'undefined') editModeActive = editModeBeforeLock;
-            const editToggleBtnEl = (doc && doc.getElementById && doc.getElementById('editToggleBtn')) || (typeof document !== 'undefined' && document.getElementById ? document.getElementById('editToggleBtn') : null);
-            if (editToggleBtnEl) editToggleBtnEl.classList.toggle('active', editModeBeforeLock);
-          }
-        }, 650);
-      }, 2200);
-    }
+                        if (isEditorPreview && typeof editModeBeforeLock !== 'undefined') {
+                            if (doc && doc.body) doc.body.contentEditable = editModeBeforeLock;
+                            if (typeof editModeActive !== 'undefined') editModeActive = editModeBeforeLock;
+                            const editToggleBtnEl = (doc && doc.getElementById && doc.getElementById('editToggleBtn')) || (typeof document !== 'undefined' && document.getElementById ? document.getElementById('editToggleBtn') : null);
+                            if (editToggleBtnEl) editToggleBtnEl.classList.toggle('active', editModeBeforeLock);
+                        }
+                    }, 650);
+                }, 2200);
+            }
 
-    function triggerWrong(targetEl, msg) {
-      soundEngine.playWrong(wrongAudio);
-      if (targetEl) {
-        targetEl.classList.add('lock-shake');
-        setTimeout(() => targetEl.classList.remove('lock-shake'), 600);
-      }
-      statusMsg.textContent = msg || 'Incorrect code, please try again!';
-      statusMsg.classList.add('error');
-      setTimeout(() => {
-        statusMsg.textContent = '';
-        statusMsg.classList.remove('error');
-      }, 2000);
-    }
+            function triggerWrong(targetEl, msg) {
+                soundEngine.playWrong(wrongAudio);
+                if (targetEl) {
+                    targetEl.classList.add('lock-shake');
+                    setTimeout(() => targetEl.classList.remove('lock-shake'), 600);
+                }
+                statusMsg.textContent = msg || 'Incorrect code, please try again!';
+                statusMsg.classList.add('error');
+                setTimeout(() => {
+                    statusMsg.textContent = '';
+                    statusMsg.classList.remove('error');
+                }, 2000);
+            }
 
-    // Build specific lock mechanics
-    if (parsed.lockType === 'tumbler') {
-      buildTumblerLock(card, parsed, theme, soundEngine, triggerSuccess, triggerWrong, doc);
-    } else if (parsed.lockType === 'classic') {
-      buildClassicLock(card, parsed, theme, soundEngine, triggerSuccess, triggerWrong, doc, win, isEditorPreview);
-    } else {
-      buildKeypadLock(card, parsed, theme, soundEngine, triggerSuccess, triggerWrong, doc);
-    }
+            // Build specific lock mechanics
+            if (parsed.lockType === 'tumbler') {
+                buildTumblerLock(card, parsed, theme, soundEngine, triggerSuccess, triggerWrong, doc);
+            } else if (parsed.lockType === 'classic') {
+                buildClassicLock(card, parsed, theme, soundEngine, triggerSuccess, triggerWrong, doc, win, isEditorPreview);
+            } else {
+                buildKeypadLock(card, parsed, theme, soundEngine, triggerSuccess, triggerWrong, doc);
+            }
 
-    card.appendChild(statusMsg);
-    card.appendChild(footerNote);
-    card.appendChild(celebration);
+            card.appendChild(statusMsg);
+            card.appendChild(footerNote);
+            card.appendChild(celebration);
 
-    stageRight.appendChild(card);
-    contentWrap.appendChild(stageRight);
-    // Auto-resume Web AudioContext on first touch/click anywhere on screen
-    const unlockAudioContext = () => {
-      if (typeof soundEngine.resumeAudio === 'function') soundEngine.resumeAudio();
-    };
-    overlay.addEventListener('pointerdown', unlockAudioContext, { passive: true });
-    overlay.addEventListener('touchstart', unlockAudioContext, { passive: true });
-    overlay.addEventListener('click', unlockAudioContext, { passive: true });
+            stageRight.appendChild(card);
+            contentWrap.appendChild(stageRight);
+            // Auto-resume Web AudioContext on first touch/click anywhere on screen
+            const unlockAudioContext = () => {
+                if (typeof soundEngine.resumeAudio === 'function') soundEngine.resumeAudio();
+            };
+            overlay.addEventListener('pointerdown', unlockAudioContext, { passive: true });
+            overlay.addEventListener('touchstart', unlockAudioContext, { passive: true });
+            overlay.addEventListener('click', unlockAudioContext, { passive: true });
 
-    overlay.appendChild(contentWrap);
-    doc.body.appendChild(overlay);
+            overlay.appendChild(contentWrap);
+            doc.body.appendChild(overlay);
 
-    // === DYNAMIC AUTO-FIT SCALE CONTROLLER ===
-    // Guarantees zero cut-off content across any short or narrow viewport (preview pane & live devices)
-    function fitContentToViewport() {
-      if (!overlay || !overlay.isConnected || !contentWrap || !contentWrap.isConnected) return;
+            // === DYNAMIC AUTO-FIT SCALE CONTROLLER ===
+            // Guarantees zero cut-off content across any short or narrow viewport (preview pane & live devices)
+            function fitContentToViewport() {
+                if (!overlay || !overlay.isConnected || !contentWrap || !contentWrap.isConnected) return;
 
-      // Temporarily remove transform to measure natural unconstrained dimensions
-      contentWrap.style.transform = '';
+                // Temporarily remove transform to measure natural unconstrained dimensions
+                contentWrap.style.transform = '';
 
-      const winH = (win && win.innerHeight) ? win.innerHeight : (typeof window !== 'undefined' ? window.innerHeight : 600);
-      const winW = (win && win.innerWidth) ? win.innerWidth : (typeof window !== 'undefined' ? window.innerWidth : 800);
-      const overlayH = overlay.clientHeight || winH;
-      const overlayW = overlay.clientWidth || winW;
+                const winH = (win && win.innerHeight) ? win.innerHeight : (typeof window !== 'undefined' ? window.innerHeight : 600);
+                const winW = (win && win.innerWidth) ? win.innerWidth : (typeof window !== 'undefined' ? window.innerWidth : 800);
+                const overlayH = overlay.clientHeight || winH;
+                const overlayW = overlay.clientWidth || winW;
 
-      // Safe breathing margins (leave at least 16px vertical, 16px horizontal)
-      const maxH = Math.max(120, overlayH - 20);
-      const maxW = Math.max(160, overlayW - 20);
+                // Safe breathing margins (leave at least 16px vertical, 16px horizontal)
+                const maxH = Math.max(120, overlayH - 20);
+                const maxW = Math.max(160, overlayW - 20);
 
-      const naturalH = contentWrap.scrollHeight;
-      const naturalW = contentWrap.scrollWidth;
+                const naturalH = contentWrap.scrollHeight;
+                const naturalW = contentWrap.scrollWidth;
 
-      if (naturalH > maxH || naturalW > maxW) {
-        const scaleH = maxH / naturalH;
-        const scaleW = maxW / naturalW;
-        const scale = Math.min(1, Math.min(scaleH, scaleW));
-        // Bound minimum scale to 0.5 so content remains readable
-        const finalScale = Math.max(0.5, Math.min(1, scale));
-        contentWrap.style.transform = `scale(${finalScale.toFixed(4)})`;
-      } else {
-        contentWrap.style.transform = '';
-      }
-    }
+                if (naturalH > maxH || naturalW > maxW) {
+                    const scaleH = maxH / naturalH;
+                    const scaleW = maxW / naturalW;
+                    const scale = Math.min(1, Math.min(scaleH, scaleW));
+                    // Bound minimum scale to 0.5 so content remains readable
+                    const finalScale = Math.max(0.5, Math.min(1, scale));
+                    contentWrap.style.transform = `scale(${finalScale.toFixed(4)})`;
+                } else {
+                    contentWrap.style.transform = '';
+                }
+            }
 
-    // Run fit immediately and on animation frames to settle initial layout
-    fitContentToViewport();
-    const raf = (win && win.requestAnimationFrame) ? win.requestAnimationFrame : (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame : (fn) => setTimeout(fn, 16));
-    raf(() => {
-      fitContentToViewport();
-      setTimeout(fitContentToViewport, 40);
-      setTimeout(fitContentToViewport, 180);
-    });
+            // Run fit immediately and on animation frames to settle initial layout
+            fitContentToViewport();
+            const raf = (win && win.requestAnimationFrame) ? win.requestAnimationFrame : (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame : (fn) => setTimeout(fn, 16));
+            raf(() => {
+                fitContentToViewport();
+                setTimeout(fitContentToViewport, 40);
+                setTimeout(fitContentToViewport, 180);
+            });
 
-    const targetWin = win || (typeof window !== 'undefined' ? window : null);
-    const resizeListener = () => fitContentToViewport();
-    if (targetWin && targetWin.addEventListener) {
-      targetWin.addEventListener('resize', resizeListener);
-    }
+            const targetWin = win || (typeof window !== 'undefined' ? window : null);
+            const resizeListener = () => fitContentToViewport();
+            if (targetWin && targetWin.addEventListener) {
+                targetWin.addEventListener('resize', resizeListener);
+            }
 
-    let resizeObs = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      try {
-        resizeObs = new ResizeObserver(() => fitContentToViewport());
-        resizeObs.observe(overlay);
-        resizeObs.observe(contentWrap);
-      } catch(e) {}
-    }
+            let resizeObs = null;
+            if (typeof ResizeObserver !== 'undefined') {
+                try {
+                    resizeObs = new ResizeObserver(() => fitContentToViewport());
+                    resizeObs.observe(overlay);
+                    resizeObs.observe(contentWrap);
+                } catch (e) { }
+            }
 
-    overlay._fitCleanup = () => {
-      if (targetWin && targetWin.removeEventListener) {
-        targetWin.removeEventListener('resize', resizeListener);
-      }
-      if (resizeObs) {
-        try { resizeObs.disconnect(); } catch(e){}
-      }
-    };
+            overlay._fitCleanup = () => {
+                if (targetWin && targetWin.removeEventListener) {
+                    targetWin.removeEventListener('resize', resizeListener);
+                }
+                if (resizeObs) {
+                    try { resizeObs.disconnect(); } catch (e) { }
+                }
+            };
 
-    // Instant entrance
-    overlay.style.opacity = '1';
+            // Instant entrance
+            overlay.style.opacity = '1';
 
-    return { cleanup: () => removeGreeterLock(doc, win, isEditorPreview) };
-  }
-
-  // --- Sub-builder 1: Number Tumbler Lock (Smooth 3D Rolling Wheels) ---
-  function buildTumblerLock(card, parsed, theme, soundEngine, onSuccess, onWrong, doc) {
-    const wrap = doc.createElement('div');
-    wrap.className = 'tumbler-container';
-
-    const count = parsed.digits;
-    const targetCode = parsed.numericCode;
-    const currentDigits = Array(count).fill(0);
-
-    const chassis = doc.createElement('div');
-    chassis.className = 'tumbler-chassis';
-    chassis.style.background = theme.tumblerBg;
-    chassis.style.borderColor = theme.cardBorder;
-
-    const colElements = [];
-
-    for (let colIdx = 0; colIdx < count; colIdx++) {
-      const col = doc.createElement('div');
-      col.className = 'tumbler-col';
-
-      const btnUp = doc.createElement('button');
-      btnUp.type = 'button';
-      btnUp.className = 'tumbler-arrow';
-      btnUp.title = 'Rotate Up';
-      btnUp.innerHTML = '<i class="fas fa-chevron-up"></i>';
-
-      const cylinder = doc.createElement('div');
-      cylinder.className = 'tumbler-cylinder';
-      cylinder.style.background = theme.tumblerRim;
-
-      // Center Magnifying Glass Lens
-      const lens = doc.createElement('div');
-      lens.className = 'tumbler-cylinder-lens';
-      cylinder.appendChild(lens);
-
-      // 3D Drum: 10-sided prism cylinder
-      const drum = doc.createElement('div');
-      drum.className = 'tumbler-drum';
-
-      const digitEls = [];
-      // Arrange digits so at step 0: 9 is TOP, 0 is CENTER, 1 is BOTTOM (matching reference design)
-      for (let d = 0; d < 10; d++) {
-        const dEl = doc.createElement('div');
-        dEl.className = 'tumbler-drum-digit';
-        dEl.textContent = d;
-        dEl.style.transform = `rotateX(${-d * 36}deg) translateZ(46px)`;
-        drum.appendChild(dEl);
-        digitEls.push(dEl);
-      }
-      cylinder.appendChild(drum);
-
-      const btnDown = doc.createElement('button');
-      btnDown.type = 'button';
-      btnDown.className = 'tumbler-arrow';
-      btnDown.title = 'Rotate Down';
-      btnDown.innerHTML = '<i class="fas fa-chevron-down"></i>';
-
-      let currentStep = 0;
-
-      function rotateTo(step, animate = true, playSound = true) {
-        const prevStep = currentStep;
-        currentStep = step;
-        const v = ((currentStep % 10) + 10) % 10;
-        currentDigits[colIdx] = v;
-
-        if (animate) {
-          drum.style.transition = 'transform 0.28s cubic-bezier(0.2, 0.9, 0.35, 1.25)';
-        } else {
-          drum.style.transition = 'none';
-        }
-        // Rotate drum forward to bring digit v to front (angle 0)
-        drum.style.transform = `rotateX(${currentStep * 36}deg)`;
-
-        digitEls.forEach((el, idx) => {
-          if (idx === v) {
-            el.style.color = theme.accent;
-            el.style.opacity = '1';
-            el.style.textShadow = `0 0 14px ${theme.accentGlow}, 0 2px 4px rgba(0,0,0,0.8)`;
-          } else {
-            el.style.color = '#ffffff';
-            el.style.opacity = '0.38';
-            el.style.textShadow = '0 2px 4px rgba(0,0,0,0.6)';
-          }
-        });
-
-        // Trigger mechanical ratchet click whenever step changes
-        if (playSound && prevStep !== currentStep) {
-          soundEngine.playTumbler();
+            return { cleanup: () => removeGreeterLock(doc, win, isEditorPreview) };
         }
 
-        return v;
-      }
+        // --- Sub-builder 1: Number Tumbler Lock (Smooth 3D Rolling Wheels) ---
+        function buildTumblerLock(card, parsed, theme, soundEngine, onSuccess, onWrong, doc) {
+            const wrap = doc.createElement('div');
+            wrap.className = 'tumbler-container';
 
-      rotateTo(0, false, false);
+            const count = parsed.digits;
+            const targetCode = parsed.numericCode;
+            const currentDigits = Array(count).fill(0);
 
-      // Click ▲ (UP): rolls drum UP to advance to next number (0 -> 1 -> 2...)
-      btnUp.onclick = (e) => {
-        if (e) e.preventDefault();
-        rotateTo(currentStep + 1, true, true);
-      };
+            const chassis = doc.createElement('div');
+            chassis.className = 'tumbler-chassis';
+            chassis.style.background = theme.tumblerBg;
+            chassis.style.borderColor = theme.cardBorder;
 
-      // Click ▼ (DOWN): rolls drum DOWN to return to previous number (0 -> 9 -> 8...)
-      btnDown.onclick = (e) => {
-        if (e) e.preventDefault();
-        rotateTo(currentStep - 1, true, true);
-      };
+            const colElements = [];
 
-      // Mouse wheel support: responsive detent threshold triggers mechanical ratchet click per number rolled
-      let wheelAcc = 0;
-      cylinder.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        wheelAcc += e.deltaY;
-        const threshold = 26;
-        if (Math.abs(wheelAcc) >= threshold) {
-          const stepChange = wheelAcc > 0 ? 1 : -1;
-          wheelAcc = 0;
-          rotateTo(currentStep + stepChange, true, true);
-        }
-      }, { passive: false });
+            for (let colIdx = 0; colIdx < count; colIdx++) {
+                const col = doc.createElement('div');
+                col.className = 'tumbler-col';
 
-      // Touch / pointer drag vertical with continuous live mechanical ratchet feedback
-      let isDragging = false;
-      let startY = 0;
-      let startStep = 0;
+                const btnUp = doc.createElement('button');
+                btnUp.type = 'button';
+                btnUp.className = 'tumbler-arrow';
+                btnUp.title = 'Rotate Up';
+                btnUp.innerHTML = '<i class="fas fa-chevron-up"></i>';
 
-      cylinder.addEventListener('pointerdown', (e) => {
-        isDragging = true;
-        startY = e.clientY;
-        startStep = currentStep;
-        cylinder.setPointerCapture(e.pointerId);
-        cylinder.style.cursor = 'grabbing';
-      });
+                const cylinder = doc.createElement('div');
+                cylinder.className = 'tumbler-cylinder';
+                cylinder.style.background = theme.tumblerRim;
 
-      cylinder.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-        const deltaY = e.clientY - startY;
-        // Dragging finger UP (negative deltaY) pulls drum UP (advances step)
-        const stepDelta = Math.round(-deltaY / 24);
-        const targetStep = startStep + stepDelta;
-        if (targetStep !== currentStep) {
-          rotateTo(targetStep, false, true);
-        }
-      });
+                // Center Magnifying Glass Lens
+                const lens = doc.createElement('div');
+                lens.className = 'tumbler-cylinder-lens';
+                cylinder.appendChild(lens);
 
-      const endDrag = (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        try { cylinder.releasePointerCapture(e.pointerId); } catch(err){}
-        cylinder.style.cursor = 'grab';
-        rotateTo(currentStep, true, false); // Snap cleanly into final tooth position
-      };
+                // 3D Drum: 10-sided prism cylinder
+                const drum = doc.createElement('div');
+                drum.className = 'tumbler-drum';
 
-      cylinder.addEventListener('pointerup', endDrag);
-      cylinder.addEventListener('pointercancel', endDrag);
+                const digitEls = [];
+                // Arrange digits so at step 0: 9 is TOP, 0 is CENTER, 1 is BOTTOM (matching reference design)
+                for (let d = 0; d < 10; d++) {
+                    const dEl = doc.createElement('div');
+                    dEl.className = 'tumbler-drum-digit';
+                    dEl.textContent = d;
+                    dEl.style.transform = `rotateX(${-d * 36}deg) translateZ(46px)`;
+                    drum.appendChild(dEl);
+                    digitEls.push(dEl);
+                }
+                cylinder.appendChild(drum);
 
-      col.appendChild(btnUp);
-      col.appendChild(cylinder);
-      col.appendChild(btnDown);
+                const btnDown = doc.createElement('button');
+                btnDown.type = 'button';
+                btnDown.className = 'tumbler-arrow';
+                btnDown.title = 'Rotate Down';
+                btnDown.innerHTML = '<i class="fas fa-chevron-down"></i>';
 
-      chassis.appendChild(col);
-      colElements.push({ col, rotateTo, getDigit: () => currentDigits[colIdx] });
-    }
+                let currentStep = 0;
 
-    wrap.appendChild(chassis);
+                function rotateTo(step, animate = true, playSound = true) {
+                    const prevStep = currentStep;
+                    currentStep = step;
+                    const v = ((currentStep % 10) + 10) % 10;
+                    currentDigits[colIdx] = v;
 
-    function checkCode() {
-      const entered = currentDigits.join('');
-      return entered === targetCode;
-    }
+                    if (animate) {
+                        drum.style.transition = 'transform 0.28s cubic-bezier(0.2, 0.9, 0.35, 1.25)';
+                    } else {
+                        drum.style.transition = 'none';
+                    }
+                    // Rotate drum forward to bring digit v to front (angle 0)
+                    drum.style.transform = `rotateX(${currentStep * 36}deg)`;
 
-    // Elevated Luxury Mechanical Unlock Button - Lock ONLY opens when user clicks this button
-    const unlockBtn = doc.createElement('button');
-    unlockBtn.type = 'button';
-    unlockBtn.className = 'lock-cta-btn tumbler-latch-btn';
-    const isHi = (typeof currentLang !== 'undefined' && currentLang === 'hi') ||
-      (doc && doc.defaultView && doc.defaultView.currentLang === 'hi') ||
-      (typeof window !== 'undefined' && window.currentLang === 'hi');
+                    digitEls.forEach((el, idx) => {
+                        if (idx === v) {
+                            el.style.color = theme.accent;
+                            el.style.opacity = '1';
+                            el.style.textShadow = `0 0 14px ${theme.accentGlow}, 0 2px 4px rgba(0,0,0,0.8)`;
+                        } else {
+                            el.style.color = '#ffffff';
+                            el.style.opacity = '0.38';
+                            el.style.textShadow = '0 2px 4px rgba(0,0,0,0.6)';
+                        }
+                    });
 
-    unlockBtn.style.setProperty('--btn-gradient', theme.btnGradient || theme.buttonActive);
-    unlockBtn.style.setProperty('--btn-glow', theme.btnGlow || theme.accentGlow || 'rgba(123, 93, 246, 0.55)');
-    unlockBtn.style.setProperty('--btn-glow-strong', theme.btnGlowStrong || 'rgba(123, 93, 246, 0.85)');
-    unlockBtn.style.background = theme.btnGradient || 'linear-gradient(135deg, ' + theme.accent + ', #ff7a2f)';
+                    // Trigger mechanical ratchet click whenever step changes
+                    if (playSound && prevStep !== currentStep) {
+                        soundEngine.playTumbler();
+                    }
 
-    unlockBtn.innerHTML = `
+                    return v;
+                }
+
+                rotateTo(0, false, false);
+
+                // Click ▲ (UP): rolls drum UP to advance to next number (0 -> 1 -> 2...)
+                btnUp.onclick = (e) => {
+                    if (e) e.preventDefault();
+                    rotateTo(currentStep + 1, true, true);
+                };
+
+                // Click ▼ (DOWN): rolls drum DOWN to return to previous number (0 -> 9 -> 8...)
+                btnDown.onclick = (e) => {
+                    if (e) e.preventDefault();
+                    rotateTo(currentStep - 1, true, true);
+                };
+
+                // Mouse wheel support: responsive detent threshold triggers mechanical ratchet click per number rolled
+                let wheelAcc = 0;
+                cylinder.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    wheelAcc += e.deltaY;
+                    const threshold = 26;
+                    if (Math.abs(wheelAcc) >= threshold) {
+                        const stepChange = wheelAcc > 0 ? 1 : -1;
+                        wheelAcc = 0;
+                        rotateTo(currentStep + stepChange, true, true);
+                    }
+                }, { passive: false });
+
+                // Touch / pointer drag vertical with continuous live mechanical ratchet feedback
+                let isDragging = false;
+                let startY = 0;
+                let startStep = 0;
+
+                cylinder.addEventListener('pointerdown', (e) => {
+                    isDragging = true;
+                    startY = e.clientY;
+                    startStep = currentStep;
+                    cylinder.setPointerCapture(e.pointerId);
+                    cylinder.style.cursor = 'grabbing';
+                });
+
+                cylinder.addEventListener('pointermove', (e) => {
+                    if (!isDragging) return;
+                    const deltaY = e.clientY - startY;
+                    // Dragging finger UP (negative deltaY) pulls drum UP (advances step)
+                    const stepDelta = Math.round(-deltaY / 24);
+                    const targetStep = startStep + stepDelta;
+                    if (targetStep !== currentStep) {
+                        rotateTo(targetStep, false, true);
+                    }
+                });
+
+                const endDrag = (e) => {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    try { cylinder.releasePointerCapture(e.pointerId); } catch (err) { }
+                    cylinder.style.cursor = 'grab';
+                    rotateTo(currentStep, true, false); // Snap cleanly into final tooth position
+                };
+
+                cylinder.addEventListener('pointerup', endDrag);
+                cylinder.addEventListener('pointercancel', endDrag);
+
+                col.appendChild(btnUp);
+                col.appendChild(cylinder);
+                col.appendChild(btnDown);
+
+                chassis.appendChild(col);
+                colElements.push({ col, rotateTo, getDigit: () => currentDigits[colIdx] });
+            }
+
+            wrap.appendChild(chassis);
+
+            function checkCode() {
+                const entered = currentDigits.join('');
+                return entered === targetCode;
+            }
+
+            // Elevated Luxury Mechanical Unlock Button - Lock ONLY opens when user clicks this button
+            const unlockBtn = doc.createElement('button');
+            unlockBtn.type = 'button';
+            unlockBtn.className = 'lock-cta-btn tumbler-latch-btn';
+            const isHi = (typeof currentLang !== 'undefined' && currentLang === 'hi') ||
+                (doc && doc.defaultView && doc.defaultView.currentLang === 'hi') ||
+                (typeof window !== 'undefined' && window.currentLang === 'hi');
+
+            unlockBtn.style.setProperty('--btn-gradient', theme.btnGradient || theme.buttonActive);
+            unlockBtn.style.setProperty('--btn-glow', theme.btnGlow || theme.accentGlow || 'rgba(123, 93, 246, 0.55)');
+            unlockBtn.style.setProperty('--btn-glow-strong', theme.btnGlowStrong || 'rgba(123, 93, 246, 0.85)');
+            unlockBtn.style.background = theme.btnGradient || 'linear-gradient(135deg, ' + theme.accent + ', #ff7a2f)';
+
+            unlockBtn.innerHTML = `
       <span class="lock-btn-sheen"></span>
       <span class="lock-btn-icon-wrap"><i class="fas fa-lock"></i></span>
       <span class="lock-btn-text">${isHi ? 'सरप्राइज अनलॉक करें' : 'Open Lock'}</span>
       <span class="lock-btn-sparkle">✦</span>
     `;
 
-    unlockBtn.onclick = (e) => {
-      if (e) e.preventDefault();
-      if (checkCode()) {
-        const iconEl = unlockBtn.querySelector('.lock-btn-icon-wrap');
-        if (iconEl) iconEl.innerHTML = '<i class="fas fa-lock-open"></i>';
-        chassis.style.borderColor = '#22c55e';
-        chassis.style.boxShadow = '0 0 30px rgba(34, 197, 94, 0.7), inset 0 2px 4px rgba(255,255,255,0.4)';
-        unlockBtn.style.borderColor = '#22c55e';
-        unlockBtn.style.boxShadow = '0 0 30px rgba(34, 197, 94, 0.8)';
-        setTimeout(onSuccess, 180);
-      } else {
-        onWrong(chassis, isHi ? 'कोड मेल नहीं खा रहा है!' : 'Numbers do not match the secret code!');
-      }
-    };
-    wrap.appendChild(unlockBtn);
+            unlockBtn.onclick = (e) => {
+                if (e) e.preventDefault();
+                if (checkCode()) {
+                    const iconEl = unlockBtn.querySelector('.lock-btn-icon-wrap');
+                    if (iconEl) iconEl.innerHTML = '<i class="fas fa-lock-open"></i>';
+                    chassis.style.borderColor = '#22c55e';
+                    chassis.style.boxShadow = '0 0 30px rgba(34, 197, 94, 0.7), inset 0 2px 4px rgba(255,255,255,0.4)';
+                    unlockBtn.style.borderColor = '#22c55e';
+                    unlockBtn.style.boxShadow = '0 0 30px rgba(34, 197, 94, 0.8)';
+                    setTimeout(onSuccess, 180);
+                } else {
+                    onWrong(chassis, isHi ? 'कोड मेल नहीं खा रहा है!' : 'Numbers do not match the secret code!');
+                }
+            };
+            wrap.appendChild(unlockBtn);
 
-    card.appendChild(wrap);
-  }
-
-  // --- Sub-builder 2: Numeric Keypad Lock ---
-  function buildKeypadLock(card, parsed, theme, soundEngine, onSuccess, onWrong, doc) {
-    const wrap = doc.createElement('div');
-    wrap.className = 'keypad-container';
-
-    const count = parsed.digits;
-    const targetPin = parsed.numericCode;
-    let enteredPin = '';
-
-    // PIN Slots Row
-    const slotsRow = doc.createElement('div');
-    slotsRow.className = 'keypad-slots-row';
-    const slotElements = [];
-
-    for (let i = 0; i < count; i++) {
-      const slot = doc.createElement('div');
-      slot.className = 'keypad-slot';
-      slot.style.background = theme.slotBg;
-      slot.style.border = '2px solid ' + theme.slotBorder;
-      const dot = doc.createElement('div');
-      dot.className = 'keypad-slot-dot';
-      dot.textContent = '✦';
-      dot.style.color = theme.slotActive;
-      slot.appendChild(dot);
-      slotsRow.appendChild(slot);
-      slotElements.push(slot);
-    }
-    wrap.appendChild(slotsRow);
-
-    function updateSlots() {
-      slotElements.forEach((slot, idx) => {
-        if (idx < enteredPin.length) {
-          slot.classList.add('filled');
-          slot.style.borderColor = theme.slotActive;
-          slot.style.boxShadow = '0 0 16px ' + theme.accentGlow;
-        } else {
-          slot.classList.remove('filled');
-          slot.style.borderColor = theme.slotBorder;
-          slot.style.boxShadow = 'none';
+            card.appendChild(wrap);
         }
-      });
-    }
 
-    function appendDigit(d) {
-      if (enteredPin.length >= count) return;
-      enteredPin += d;
-      soundEngine.playBeep(parseInt(d, 10));
-      updateSlots();
-      // Notice: No auto-unlock here! Lock only opens when user clicks the unlock button below.
-    }
+        // --- Sub-builder 2: Numeric Keypad Lock ---
+        function buildKeypadLock(card, parsed, theme, soundEngine, onSuccess, onWrong, doc) {
+            const wrap = doc.createElement('div');
+            wrap.className = 'keypad-container';
 
-    function deleteDigit() {
-      if (enteredPin.length === 0) return;
-      enteredPin = enteredPin.slice(0, -1);
-      soundEngine.playTick();
-      updateSlots();
-    }
+            const count = parsed.digits;
+            const targetPin = parsed.numericCode;
+            let enteredPin = '';
 
-    function clearAll() {
-      if (enteredPin.length === 0) return;
-      enteredPin = '';
-      soundEngine.playTick();
-      updateSlots();
-    }
+            // PIN Slots Row
+            const slotsRow = doc.createElement('div');
+            slotsRow.className = 'keypad-slots-row';
+            const slotElements = [];
 
-    // Keypad Grid
-    const grid = doc.createElement('div');
-    grid.className = 'keypad-grid';
+            for (let i = 0; i < count; i++) {
+                const slot = doc.createElement('div');
+                slot.className = 'keypad-slot';
+                slot.style.background = theme.slotBg;
+                slot.style.border = '2px solid ' + theme.slotBorder;
+                const dot = doc.createElement('div');
+                dot.className = 'keypad-slot-dot';
+                dot.textContent = '✦';
+                dot.style.color = theme.slotActive;
+                slot.appendChild(dot);
+                slotsRow.appendChild(slot);
+                slotElements.push(slot);
+            }
+            wrap.appendChild(slotsRow);
 
-    const keys = [
-      '1', '2', '3',
-      '4', '5', '6',
-      '7', '8', '9',
-      'C', '0', '⌫'
-    ];
+            function updateSlots() {
+                slotElements.forEach((slot, idx) => {
+                    if (idx < enteredPin.length) {
+                        slot.classList.add('filled');
+                        slot.style.borderColor = theme.slotActive;
+                        slot.style.boxShadow = '0 0 16px ' + theme.accentGlow;
+                    } else {
+                        slot.classList.remove('filled');
+                        slot.style.borderColor = theme.slotBorder;
+                        slot.style.boxShadow = 'none';
+                    }
+                });
+            }
 
-    keys.forEach((key) => {
-      const btn = doc.createElement('button');
-      btn.type = 'button';
-      btn.className = 'keypad-btn';
-      btn.style.background = theme.buttonBg;
-      btn.style.border = '1.5px solid ' + theme.buttonBorder;
-      btn.style.color = theme.buttonText;
+            function appendDigit(d) {
+                if (enteredPin.length >= count) return;
+                enteredPin += d;
+                soundEngine.playBeep(parseInt(d, 10));
+                updateSlots();
+                // Notice: No auto-unlock here! Lock only opens when user clicks the unlock button below.
+            }
 
-      if (key === 'C' || key === '⌫') {
-        btn.classList.add('action-btn');
-      }
+            function deleteDigit() {
+                if (enteredPin.length === 0) return;
+                enteredPin = enteredPin.slice(0, -1);
+                soundEngine.playTick();
+                updateSlots();
+            }
 
-      if (key === '⌫') {
-        btn.setAttribute('aria-label', 'Delete');
-        btn.innerHTML = '<i class="fas fa-backspace"></i>';
-        btn.onclick = (e) => { e.preventDefault(); deleteDigit(); };
-      } else if (key === 'C') {
-        btn.setAttribute('aria-label', 'Clear');
-        btn.textContent = 'C';
-        btn.onclick = (e) => { e.preventDefault(); clearAll(); };
-      } else {
-        btn.setAttribute('aria-label', key);
-        btn.textContent = key;
-        btn.onclick = (e) => { e.preventDefault(); appendDigit(key); };
-      }
+            function clearAll() {
+                if (enteredPin.length === 0) return;
+                enteredPin = '';
+                soundEngine.playTick();
+                updateSlots();
+            }
 
-      btn.addEventListener('pointerdown', () => {
-        btn.style.background = theme.buttonActive;
-      });
-      btn.addEventListener('pointerup', () => {
-        btn.style.background = theme.buttonBg;
-      });
-      btn.addEventListener('pointerleave', () => {
-        btn.style.background = theme.buttonBg;
-      });
+            // Keypad Grid
+            const grid = doc.createElement('div');
+            grid.className = 'keypad-grid';
 
-      grid.appendChild(btn);
-    });
+            const keys = [
+                '1', '2', '3',
+                '4', '5', '6',
+                '7', '8', '9',
+                'C', '0', '⌫'
+            ];
 
-    wrap.appendChild(grid);
+            keys.forEach((key) => {
+                const btn = doc.createElement('button');
+                btn.type = 'button';
+                btn.className = 'keypad-btn';
+                btn.style.background = theme.buttonBg;
+                btn.style.border = '1.5px solid ' + theme.buttonBorder;
+                btn.style.color = theme.buttonText;
 
-    // Elevated Luxury Mechanical Unlock Button - Opens ONLY when user clicks this button
-    const unlockBtn = doc.createElement('button');
-    unlockBtn.type = 'button';
-    unlockBtn.className = 'lock-cta-btn keypad-unlock-btn';
-    const isHi = (typeof currentLang !== 'undefined' && currentLang === 'hi') ||
-      (doc && doc.defaultView && doc.defaultView.currentLang === 'hi') ||
-      (typeof window !== 'undefined' && window.currentLang === 'hi');
+                if (key === 'C' || key === '⌫') {
+                    btn.classList.add('action-btn');
+                }
 
-    unlockBtn.style.setProperty('--btn-gradient', theme.btnGradient || theme.buttonActive);
-    unlockBtn.style.setProperty('--btn-glow', theme.btnGlow || theme.accentGlow || 'rgba(123, 93, 246, 0.55)');
-    unlockBtn.style.setProperty('--btn-glow-strong', theme.btnGlowStrong || 'rgba(123, 93, 246, 0.85)');
-    unlockBtn.style.background = theme.btnGradient || 'linear-gradient(135deg, ' + theme.accent + ', #ff7a2f)';
+                if (key === '⌫') {
+                    btn.setAttribute('aria-label', 'Delete');
+                    btn.innerHTML = '<i class="fas fa-backspace"></i>';
+                    btn.onclick = (e) => { e.preventDefault(); deleteDigit(); };
+                } else if (key === 'C') {
+                    btn.setAttribute('aria-label', 'Clear');
+                    btn.textContent = 'C';
+                    btn.onclick = (e) => { e.preventDefault(); clearAll(); };
+                } else {
+                    btn.setAttribute('aria-label', key);
+                    btn.textContent = key;
+                    btn.onclick = (e) => { e.preventDefault(); appendDigit(key); };
+                }
 
-    unlockBtn.innerHTML = `
+                btn.addEventListener('pointerdown', () => {
+                    btn.style.background = theme.buttonActive;
+                });
+                btn.addEventListener('pointerup', () => {
+                    btn.style.background = theme.buttonBg;
+                });
+                btn.addEventListener('pointerleave', () => {
+                    btn.style.background = theme.buttonBg;
+                });
+
+                grid.appendChild(btn);
+            });
+
+            wrap.appendChild(grid);
+
+            // Elevated Luxury Mechanical Unlock Button - Opens ONLY when user clicks this button
+            const unlockBtn = doc.createElement('button');
+            unlockBtn.type = 'button';
+            unlockBtn.className = 'lock-cta-btn keypad-unlock-btn';
+            const isHi = (typeof currentLang !== 'undefined' && currentLang === 'hi') ||
+                (doc && doc.defaultView && doc.defaultView.currentLang === 'hi') ||
+                (typeof window !== 'undefined' && window.currentLang === 'hi');
+
+            unlockBtn.style.setProperty('--btn-gradient', theme.btnGradient || theme.buttonActive);
+            unlockBtn.style.setProperty('--btn-glow', theme.btnGlow || theme.accentGlow || 'rgba(123, 93, 246, 0.55)');
+            unlockBtn.style.setProperty('--btn-glow-strong', theme.btnGlowStrong || 'rgba(123, 93, 246, 0.85)');
+            unlockBtn.style.background = theme.btnGradient || 'linear-gradient(135deg, ' + theme.accent + ', #ff7a2f)';
+
+            unlockBtn.innerHTML = `
       <span class="lock-btn-sheen"></span>
       <span class="lock-btn-icon-wrap"><i class="fas fa-lock"></i></span>
       <span class="lock-btn-text">${isHi ? 'सरप्राइज अनलॉक करें' : 'Open Lock'}</span>
       <span class="lock-btn-sparkle">✦</span>
     `;
 
-    function attemptUnlock() {
-      if (enteredPin.length === 0) {
-        onWrong(slotsRow, isHi ? 'कृपया अपना पिन दर्ज करें!' : 'Please enter your secret PIN!');
-        return;
-      }
-      if (enteredPin.length < count) {
-        onWrong(slotsRow, isHi ? 'कृपया पूरा पिन दर्ज करें!' : 'Please enter all digits of the PIN!');
-        return;
-      }
+            function attemptUnlock() {
+                if (enteredPin.length === 0) {
+                    onWrong(slotsRow, isHi ? 'कृपया अपना पिन दर्ज करें!' : 'Please enter your secret PIN!');
+                    return;
+                }
+                if (enteredPin.length < count) {
+                    onWrong(slotsRow, isHi ? 'कृपया पूरा पिन दर्ज करें!' : 'Please enter all digits of the PIN!');
+                    return;
+                }
 
-      if (enteredPin === targetPin) {
-        slotElements.forEach(s => {
-          s.style.borderColor = '#22c55e';
-          s.style.boxShadow = '0 0 18px rgba(34, 197, 94, 0.8)';
-        });
-        const iconEl = unlockBtn.querySelector('.lock-btn-icon-wrap');
-        if (iconEl) iconEl.innerHTML = '<i class="fas fa-lock-open"></i>';
-        unlockBtn.style.borderColor = '#22c55e';
-        unlockBtn.style.boxShadow = '0 0 30px rgba(34, 197, 94, 0.8)';
-        setTimeout(onSuccess, 180);
-      } else {
-        slotElements.forEach(s => {
-          s.style.borderColor = '#ef4444';
-          s.style.boxShadow = '0 0 18px rgba(239, 68, 68, 0.8)';
-        });
-        onWrong(slotsRow, isHi ? 'पिन गलत है, पुनः प्रयास करें!' : 'Incorrect PIN, please try again!');
-        setTimeout(() => {
-          enteredPin = '';
-          updateSlots();
-        }, 450);
-      }
-    }
+                if (enteredPin === targetPin) {
+                    slotElements.forEach(s => {
+                        s.style.borderColor = '#22c55e';
+                        s.style.boxShadow = '0 0 18px rgba(34, 197, 94, 0.8)';
+                    });
+                    const iconEl = unlockBtn.querySelector('.lock-btn-icon-wrap');
+                    if (iconEl) iconEl.innerHTML = '<i class="fas fa-lock-open"></i>';
+                    unlockBtn.style.borderColor = '#22c55e';
+                    unlockBtn.style.boxShadow = '0 0 30px rgba(34, 197, 94, 0.8)';
+                    setTimeout(onSuccess, 180);
+                } else {
+                    slotElements.forEach(s => {
+                        s.style.borderColor = '#ef4444';
+                        s.style.boxShadow = '0 0 18px rgba(239, 68, 68, 0.8)';
+                    });
+                    onWrong(slotsRow, isHi ? 'पिन गलत है, पुनः प्रयास करें!' : 'Incorrect PIN, please try again!');
+                    setTimeout(() => {
+                        enteredPin = '';
+                        updateSlots();
+                    }, 450);
+                }
+            }
 
-    unlockBtn.onclick = (e) => {
-      if (e) e.preventDefault();
-      attemptUnlock();
-    };
+            unlockBtn.onclick = (e) => {
+                if (e) e.preventDefault();
+                attemptUnlock();
+            };
 
-    wrap.appendChild(unlockBtn);
+            wrap.appendChild(unlockBtn);
 
-    // Keyboard support
-    const handleKeydown = (e) => {
-      if (!doc.getElementById('lock-overlay')) {
-        doc.removeEventListener('keydown', handleKeydown);
-        return;
-      }
-      if (e.key >= '0' && e.key <= '9') {
-        e.stopPropagation();
-        appendDigit(e.key);
-      } else if (e.key === 'Backspace') {
-        e.stopPropagation();
-        deleteDigit();
-      } else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') {
-        e.stopPropagation();
-        clearAll();
-      } else if (e.key === 'Enter') {
-        e.stopPropagation();
-        attemptUnlock();
-      }
-    };
-    doc.addEventListener('keydown', handleKeydown);
+            // Keyboard support
+            const handleKeydown = (e) => {
+                if (!doc.getElementById('lock-overlay')) {
+                    doc.removeEventListener('keydown', handleKeydown);
+                    return;
+                }
+                if (e.key >= '0' && e.key <= '9') {
+                    e.stopPropagation();
+                    appendDigit(e.key);
+                } else if (e.key === 'Backspace') {
+                    e.stopPropagation();
+                    deleteDigit();
+                } else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') {
+                    e.stopPropagation();
+                    clearAll();
+                } else if (e.key === 'Enter') {
+                    e.stopPropagation();
+                    attemptUnlock();
+                }
+            };
+            doc.addEventListener('keydown', handleKeydown);
 
-    card.appendChild(wrap);
-  }
+            card.appendChild(wrap);
+        }
 
-  // --- Sub-builder 3: Classic Password Lock ---
-  function buildClassicLock(card, parsed, theme, soundEngine, onSuccess, onWrong, doc, win, isEditorPreview) {
-    const wrap = doc.createElement('div');
-    wrap.className = 'classic-container';
+        // --- Sub-builder 3: Classic Password Lock ---
+        function buildClassicLock(card, parsed, theme, soundEngine, onSuccess, onWrong, doc, win, isEditorPreview) {
+            const wrap = doc.createElement('div');
+            wrap.className = 'classic-container';
 
-    const inputWrap = doc.createElement('div');
-    inputWrap.className = 'classic-input-wrap';
+            const inputWrap = doc.createElement('div');
+            inputWrap.className = 'classic-input-wrap';
 
-    const input = doc.createElement('input');
-    input.type = 'password';
-    input.className = 'classic-input';
-    input.placeholder = '✨ Enter Secret Password ✨';
-    input.style.borderColor = theme.cardBorder;
-    input.style.background = 'rgba(255,255,255,0.08)';
+            const input = doc.createElement('input');
+            input.type = 'password';
+            input.className = 'classic-input';
+            input.placeholder = '✨ Enter Secret Password ✨';
+            input.style.borderColor = theme.cardBorder;
+            input.style.background = 'rgba(255,255,255,0.08)';
 
-    inputWrap.appendChild(input);
-    wrap.appendChild(inputWrap);
+            inputWrap.appendChild(input);
+            wrap.appendChild(inputWrap);
 
-    const btn = doc.createElement('button');
-    btn.className = 'lock-cta-btn classic-unlock-btn';
-    btn.style.setProperty('--btn-gradient', theme.btnGradient || theme.buttonActive);
-    btn.style.setProperty('--btn-glow', theme.btnGlow || theme.accentGlow || 'rgba(123, 93, 246, 0.55)');
-    btn.style.setProperty('--btn-glow-strong', theme.btnGlowStrong || 'rgba(123, 93, 246, 0.85)');
-    btn.style.background = theme.btnGradient || 'linear-gradient(135deg, ' + theme.accent + ', #ff7a2f)';
-    const isHi = (typeof currentLang !== 'undefined' && currentLang === 'hi') ||
-      (doc && doc.defaultView && doc.defaultView.currentLang === 'hi') ||
-      (typeof window !== 'undefined' && window.currentLang === 'hi');
-    btn.innerHTML = `
+            const btn = doc.createElement('button');
+            btn.className = 'lock-cta-btn classic-unlock-btn';
+            btn.style.setProperty('--btn-gradient', theme.btnGradient || theme.buttonActive);
+            btn.style.setProperty('--btn-glow', theme.btnGlow || theme.accentGlow || 'rgba(123, 93, 246, 0.55)');
+            btn.style.setProperty('--btn-glow-strong', theme.btnGlowStrong || 'rgba(123, 93, 246, 0.85)');
+            btn.style.background = theme.btnGradient || 'linear-gradient(135deg, ' + theme.accent + ', #ff7a2f)';
+            const isHi = (typeof currentLang !== 'undefined' && currentLang === 'hi') ||
+                (doc && doc.defaultView && doc.defaultView.currentLang === 'hi') ||
+                (typeof window !== 'undefined' && window.currentLang === 'hi');
+            btn.innerHTML = `
       <span class="lock-btn-sheen"></span>
       <span class="lock-btn-icon-wrap"><i class="fas fa-key"></i></span>
       <span class="lock-btn-text">${isHi ? 'सरप्राइज खोलें' : 'Unlock Surprise'}</span>
       <span class="lock-btn-sparkle">✦</span>
     `;
 
-    function checkPassword() {
-      const target = parsed.rawText.trim().toLowerCase();
-      const entered = input.value.trim().toLowerCase();
-      if (entered === target) {
-        onSuccess();
-      } else {
-        onWrong(input, 'Password does not match!');
-      }
-    }
+            function checkPassword() {
+                const target = parsed.rawText.trim().toLowerCase();
+                const entered = input.value.trim().toLowerCase();
+                if (entered === target) {
+                    onSuccess();
+                } else {
+                    onWrong(input, 'Password does not match!');
+                }
+            }
 
-    btn.onclick = checkPassword;
-    input.addEventListener('keydown', (e) => {
-      e.stopPropagation();
-      if (e.key === 'Enter') checkPassword();
-    });
+            btn.onclick = checkPassword;
+            input.addEventListener('keydown', (e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter') checkPassword();
+            });
 
-    wrap.appendChild(btn);
-    card.appendChild(wrap);
+            wrap.appendChild(btn);
+            card.appendChild(wrap);
 
-    // Never auto-focus in editor preview or inside an iframe to prevent stealing focus from the customizer's Secret Code textbox
-    if (!isEditorPreview) {
-      try {
-        const isIframe = win && win.self !== win.top;
-        const isTouch = Boolean(win && win.navigator && win.navigator.maxTouchPoints > 0);
-        if (!isIframe && !isTouch) {
-          setTimeout(() => {
-            try { input.focus(); } catch (e) {}
-          }, 150);
+            // Never auto-focus in editor preview or inside an iframe to prevent stealing focus from the customizer's Secret Code textbox
+            if (!isEditorPreview) {
+                try {
+                    const isIframe = win && win.self !== win.top;
+                    const isTouch = Boolean(win && win.navigator && win.navigator.maxTouchPoints > 0);
+                    if (!isIframe && !isTouch) {
+                        setTimeout(() => {
+                            try { input.focus(); } catch (e) { }
+                        }, 150);
+                    }
+                } catch (e) { }
+            }
         }
-      } catch (e) {}
-    }
-  }
 
-  return {
-    LOCK_THEMES,
-    createSoundEngine,
-    renderGreeterLock,
-    removeGreeterLock
-  };
-}));
+        return {
+            LOCK_THEMES,
+            createSoundEngine,
+            renderGreeterLock,
+            removeGreeterLock
+        };
+    }));
 
-        const featureMap = {
+    const featureMap = {
         lock: {
             enable(d, w, userName, lockConfig) {
                 const fn = (typeof renderGreeterLock === 'function') ? renderGreeterLock : (w?.renderGreeterLock || (typeof window !== 'undefined' ? window.renderGreeterLock : (typeof GreeterLockEngine !== 'undefined' ? GreeterLockEngine.renderGreeterLock : null)));
@@ -3924,24 +3924,83 @@
         flowerRain: {
             enable(d, w, ce) {
                 this.disable(d);
-                const isEmoji = (s) => /\p{Emoji_Presentation}/u.test(s) || /\p{Emoji}\uFE0F/u.test(s);
-                const emojiStr = (ce && ce.length && isEmoji(ce)) ? ce : "\uD83C\uDF38\uD83C\uDF3B\uD83C\uDF3A\uD83D\uDC90";
+                const rawVal = (ce && typeof ce === 'string') ? ce.trim() : '';
+                const PRESET_KEYS = ['dreamy', 'sakura', 'rose', 'marigold'];
+                const isPreset = PRESET_KEYS.includes(rawVal.toLowerCase());
+                const presetKey = isPreset ? rawVal.toLowerCase() : 'sakura';
+
+                const isEmoji = (str) => /\p{Emoji_Presentation}/u.test(str) || /\p{Emoji}\uFE0F/u.test(str);
+                const emojiStr = (!isPreset && rawVal && isEmoji(rawVal)) ? rawVal : "\uD83C\uDF38\uD83C\uDF3B\uD83C\uDF3A\uD83D\uDC90";
                 const emojis = Array.from(emojiStr);
-                const c = d.createElement("div"); c.id = "magic-flower-rain"; c.style.cssText = "position:fixed; inset:0; pointer-events:none; z-index:2147483000;";
+
+                const PRESET_ITEMS = {
+                    sakura: [
+                        { src: '/assets/flowers/sakura-petal.webp', filter: 'none', scale: 0.72 },
+                        { src: '/assets/flowers/blush-peony.webp', filter: 'none', scale: 1.08 },
+                        { src: '/assets/flowers/pink-dahlia.webp', filter: 'brightness(1.05)', scale: 1.0 }
+                    ],
+                    rose: [
+                        { src: '/assets/rose%20petal.png', filter: 'saturate(1.08) brightness(0.98)', scale: 0.7 },
+                        { src: '/assets/flowers/red-hibiscus.webp', filter: 'none', scale: 1.08 },
+                        { src: '/assets/flowers/magenta-peony.webp', filter: 'none', scale: 1.02 }
+                    ],
+                    marigold: [
+                        { src: '/assets/flowers/pink-dahlia.webp', filter: 'hue-rotate(55deg) saturate(1.55) brightness(1.18)', scale: 1.05 },
+                        { src: '/assets/flowers/blush-peony.webp', filter: 'hue-rotate(38deg) saturate(1.65) brightness(1.14)', scale: 1.08 },
+                        { src: '/assets/rose%20petal.png', filter: 'hue-rotate(38deg) saturate(1.35) brightness(1.22)', scale: 0.7 }
+                    ],
+                    dreamy: [
+                        { src: '/assets/flowers/sakura-petal.webp', filter: 'none', scale: 0.72 },
+                        { src: '/assets/flowers/blush-peony.webp', filter: 'none', scale: 1.08 },
+                        { src: '/assets/flowers/magenta-peony.webp', filter: 'none', scale: 1.02 },
+                        { src: '/assets/flowers/pink-dahlia.webp', filter: 'none', scale: 1.0 },
+                        { src: '/assets/flowers/red-hibiscus.webp', filter: 'none', scale: 1.06 },
+                        { src: '/assets/rose%20petal.png', filter: 'saturate(1.02) brightness(1.02)', scale: 0.7 }
+                    ]
+                };
+
+                const c = d.createElement("div");
+                c.id = "magic-flower-rain";
+                c.style.cssText = "position:fixed; inset:0; pointer-events:none; z-index:2147483000;";
                 d.body.appendChild(c);
+
                 const iv = setInterval(() => {
-                    const f = d.createElement("div"); const e = emojis.length ? emojis[Math.floor(Math.random() * emojis.length)] : "\uD83C\uDF38";
-                    f.innerHTML = e; f.style.cssText = `position:absolute; left:${Math.random() * 100}%; top:-30px; font-size:${24 + Math.random() * 20}px; animation:magicFlowerFall 3s linear forwards;`;
-                    c.appendChild(f); setTimeout(() => f.remove(), 3000);
+                    const f = d.createElement("div");
+                    const size = 24 + Math.random() * 20;
+                    if (isPreset) {
+                        const items = PRESET_ITEMS[presetKey] || PRESET_ITEMS.sakura;
+                        const item = items[Math.floor(Math.random() * items.length)];
+                        f.style.cssText = `position:absolute; left:${Math.random() * 100}%; top:-40px; width:${Math.round(size * (item.scale || 1))}px; animation:magicFlowerFall 3s linear forwards;`;
+                        const img = d.createElement("img");
+                        img.src = item.src;
+                        img.alt = "";
+                        img.draggable = false;
+                        img.style.cssText = `display:block; width:100%; height:auto; object-fit:contain; filter:${item.filter} drop-shadow(0 3px 6px rgba(0,0,0,0.12));`;
+                        f.appendChild(img);
+                    } else {
+                        const e = emojis.length ? emojis[Math.floor(Math.random() * emojis.length)] : "\uD83C\uDF38";
+                        f.innerHTML = e;
+                        f.style.cssText = `position:absolute; left:${Math.random() * 100}%; top:-30px; font-size:${size}px; animation:magicFlowerFall 3s linear forwards;`;
+                    }
+                    c.appendChild(f);
+                    setTimeout(() => f.remove(), 3000);
                 }, 400);
+
                 c._interval = iv;
-                if (!d.querySelector("#magic-flower-keyframes")) { const s = d.createElement("style"); s.id = "magic-flower-keyframes"; s.textContent = `@keyframes magicFlowerFall{to{transform:translateY(110vh) rotate(360deg); opacity:0;}}`; d.head.appendChild(s); }
+                if (!d.querySelector("#magic-flower-keyframes")) {
+                    const st = d.createElement("style");
+                    st.id = "magic-flower-keyframes";
+                    st.textContent = `@keyframes magicFlowerFall{to{transform:translateY(110vh) rotate(360deg); opacity:0;}}`;
+                    d.head.appendChild(st);
+                }
                 return { intervals: [iv] };
             },
             disable(d) {
                 const el = d?.getElementById("magic-flower-rain");
                 if (el && el._interval) clearInterval(el._interval);
                 el?.remove();
+                const st = d?.getElementById("magic-flower-keyframes");
+                if (st) st.remove();
             }
         },
 
@@ -6492,7 +6551,7 @@
                         gain.connect(ctx.destination);
                         osc.start();
                         osc.stop(ctx.currentTime + 0.045);
-                    } catch(e) {}
+                    } catch (e) { }
                 };
 
                 // Media Presentation (Frameless for Videos, Luxury Arched Card for Images)
@@ -6715,7 +6774,7 @@
                                     origin: { y: 0.6 },
                                     colors: selectedTheme.confettiColors
                                 });
-                            } catch(e) {}
+                            } catch (e) { }
                         }
 
                         unlockAudio.play().catch(e => console.log('Countdown unlock audio failed:', e));

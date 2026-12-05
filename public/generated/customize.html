@@ -9307,19 +9307,83 @@
               });
             }
             if (hasCustom && ["flowerRain", "heartsOnScroll", "flyingSwans", "balloonParty"].includes(id)) {
-              emojiInput = document.createElement("textarea"); emojiInput.placeholder = t.placeholderEmoji; emojiInput.setAttribute('data-placeholder-key', 'emoji');
+              const PRESET_PETALS = [
+                { id: 'emojis', label: '💐 Emojis' },
+                { id: 'sakura', label: '🌸 Sakura' },
+                { id: 'rose', label: '🌹 Rose Petals' },
+                { id: 'marigold', label: '🌼 Marigold' },
+                { id: 'dreamy', label: '✨ Dreamy Mix' }
+              ];
+              const imagePresetKeys = ['sakura', 'rose', 'marigold', 'dreamy'];
+              let petalPillsWrap = null;
+
+              if (id === "flowerRain") {
+                const curStored = (customData.get(id)?.emoji || '').trim();
+                const curPreset = imagePresetKeys.includes(curStored.toLowerCase()) ? curStored.toLowerCase() : 'emojis';
+                petalPillsWrap = document.createElement("div");
+                petalPillsWrap.style.cssText = "display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;";
+                PRESET_PETALS.forEach(p => {
+                  const btn = document.createElement("button");
+                  btn.type = "button";
+                  btn.dataset.presetId = p.id;
+                  btn.innerText = p.label;
+                  const active = curPreset === p.id;
+                  btn.style.cssText = "padding: 5px 10px; font-size: 0.74rem; font-weight: 700; border-radius: 999px; cursor: pointer; transition: all 0.16s ease; border: 1.5px solid " +
+                    (active ? "var(--accent-solid); background: rgba(123, 93, 246, 0.12); color: var(--accent-solid);" : "rgba(0,0,0,0.1); background: #fff; color: #555;");
+                  btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const ex = customData.get(id) || {};
+                    if (p.id === 'emojis') {
+                      ex.emoji = "🌸🌻🌺💐";
+                      if (emojiInput) emojiInput.value = "🌸🌻🌺💐";
+                    } else {
+                      ex.emoji = p.id;
+                      if (emojiInput) emojiInput.value = "";
+                    }
+                    if (textarea) ex.text = textarea.value;
+                    customData.set(id, ex);
+                    Array.from(petalPillsWrap.children).forEach(c => {
+                      const isSel = c.dataset.presetId === p.id;
+                      c.style.borderColor = isSel ? "var(--accent-solid)" : "rgba(0,0,0,0.1)";
+                      c.style.background = isSel ? "rgba(123, 93, 246, 0.12)" : "#fff";
+                      c.style.color = isSel ? "var(--accent-solid)" : "#555";
+                    });
+                    refreshFeatureIfActive(id, getUserName(), ex.text, ex.images, ex.emoji);
+                    autoSaveState();
+                  };
+                  petalPillsWrap.appendChild(btn);
+                });
+                customPanel.appendChild(petalPillsWrap);
+              }
+
+              emojiInput = document.createElement("textarea");
+              emojiInput.placeholder = t.placeholderEmoji;
+              emojiInput.setAttribute('data-placeholder-key', 'emoji');
               let defEm = "";
               if (id === "flowerRain") defEm = "🌸🌻🌺💐";
               else if (id === "heartsOnScroll") defEm = "💖";
               else if (id === "flyingSwans") defEm = "🦢";
               else if (id === "balloonParty") defEm = "🎈";
-              emojiInput.value = customData.get(id)?.emoji || defEm;
+              const savedEm = customData.get(id)?.emoji;
+              if (id === "flowerRain") {
+                emojiInput.value = (savedEm && imagePresetKeys.includes(savedEm.toLowerCase())) ? "" : (savedEm || defEm);
+              } else {
+                emojiInput.value = savedEm || defEm;
+              }
               customPanel.appendChild(emojiInput);
               emojiInput.addEventListener('input', () => {
                 const ex = customData.get(id) || {};
                 ex.emoji = emojiInput.value;
                 if (textarea) ex.text = textarea.value;
                 customData.set(id, ex);
+                if (id === "flowerRain" && petalPillsWrap) {
+                  Array.from(petalPillsWrap.children).forEach(c => {
+                    const isSel = c.dataset.presetId === 'emojis';
+                    c.style.borderColor = isSel ? "var(--accent-solid)" : "rgba(0,0,0,0.1)";
+                    c.style.background = isSel ? "rgba(123, 93, 246, 0.12)" : "#fff";
+                    c.style.color = isSel ? "var(--accent-solid)" : "#555";
+                  });
+                }
                 const nameVal = getUserName();
                 refreshFeatureIfActive(id, nameVal, ex.text, ex.images, ex.emoji);
                 autoSaveState();
