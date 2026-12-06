@@ -8011,7 +8011,7 @@
       const FEATURES_CATALOG = [
         { id: "lock", nameKey: "featLock" }, { id: "curtainReveal", nameKey: "featCurtainReveal" }, { id: "welcomeTyping", nameKey: "featWelcomeTyping" }, { id: "fireworksText", nameKey: "featFireworksText" }, { id: "flowerRain", nameKey: "featFlowerRain" }, { id: "flyingSwans", nameKey: "featFlyingSwans" }, { id: "flowerBouquet", nameKey: "featFlowerBouquet" }, { id: "balloonParty", nameKey: "featBalloonParty" }, { id: "virtualCake", nameKey: "featVirtualCake" }, { id: "virtualHug", nameKey: "featVirtualHug" }, { id: "namedBirthdayCard", nameKey: "featNamedBirthdayCard" }, { id: "floatingBalloonsNamed", nameKey: "featFloatingBalloonsNamed" }, { id: "fireworksClick", nameKey: "featFireworksClick" }, { id: "bombExplosion", nameKey: "featBombExplosion" }, { id: "giftBoxOpen", nameKey: "featGiftBoxOpen" }, { id: "textFormation", nameKey: "featTextFormation" }, { id: "scratchReveal", nameKey: "featScratchReveal" }, { id: "instantCamera", nameKey: "featInstantCamera" }, { id: "memoryTimeline", nameKey: "featMemoryTimeline" }, { id: "heartsOnScroll", nameKey: "featHeartsOnScroll" }, { id: "oldPaperLetter", nameKey: "featOldPaperLetter" }, { id: "hugSkyLetter", nameKey: "featHugSkyLetter" }, { id: "floatingPolaroids", nameKey: "featFloatingPolaroids" }, { id: "imageExplosion", nameKey: "featImageExplosion" }, { id: "finalSurprise", nameKey: "featFinalSurprise" }, { id: "addMusicSection", nameKey: "featAddMusicSection" }, { id: "magicMusic", nameKey: "featMagicMusic" }, { id: "voiceNote", nameKey: "featVoiceNote" }, { id: "countdown", nameKey: "featCountdown" }, { id: "balloonReveal", nameKey: "featBalloonReveal" }, { id: "assembleHeart", nameKey: "featAssembleHeart" }, { id: "proposeOnKnees", nameKey: "featProposeOnKnees" }, { id: "reasonsJar", nameKey: "featReasonsJar" }
       ];
-      const noCustomizeIds = new Set(["curtainReveal", "fireworksClick", "bombExplosion", "addMusicSection"]);
+      const noCustomizeIds = new Set(["fireworksClick", "bombExplosion", "addMusicSection"]);
 
       function applyFeature(id, enable, userName, customText = "", images = [], customEmoji = "", audio = "", spotifyEmbedUrl = "", youtubeEmbedUrl = "", instagramEmbedUrl = "", mediaUrl = "") {
         const f = document.getElementById("frame");
@@ -8075,7 +8075,7 @@
               const effEmoji = (typeof customEmoji === 'string' && customEmoji) ? customEmoji : (curData.title || "");
               feature.enable(doc, win, userName, effText, images, effEmoji, audio, spotifyEmbedUrl, youtubeEmbedUrl, instagramEmbedUrl, mediaUrl);
             }
-            else if (id === "welcomeTyping") feature.enable(doc, win, userName, customText, images, customEmoji, audio, mediaUrl);
+            else if (id === "welcomeTyping" || id === "curtainReveal") feature.enable(doc, win, userName, customText, images, customEmoji, audio, mediaUrl);
             else if (id === "finalSurprise") feature.enable(doc, win, userName, customText, images, customEmoji, audio, spotifyEmbedUrl, youtubeEmbedUrl, instagramEmbedUrl, mediaUrl);
             else feature.enable(doc, win, userName, customText, audio);
           } catch (err) {
@@ -8203,6 +8203,85 @@
             if (customPanel) customPanel.className = "custom-panel";
             let textarea = null, emojiInput = null, previewDiv = null;
 
+
+            // ── CURTAIN REVEAL custom panel ──
+            if (id === "curtainReveal" && hasCustom) {
+              const CURTAIN_OPTS = [
+                { id: 'royal-crimson', label: '🎭 Royal Velvet', swatch: 'linear-gradient(135deg, #6e0010, #d4af37)' },
+                { id: 'blush-silk', label: '🌸 Blush Silk', swatch: 'linear-gradient(135deg, #f7c5d0, #e83a59)' },
+                { id: 'midnight-starlight', label: '🌌 Starlight', swatch: 'linear-gradient(135deg, #1a1445, #c77dff)' },
+                { id: 'emerald-palace', label: '💚 Emerald', swatch: 'linear-gradient(135deg, #065f46, #fbbf24)' },
+                { id: 'champagne-gold', label: '✨ Champagne', swatch: 'linear-gradient(135deg, #f2dfb3, #b08a46)' }
+              ];
+              const existingCr = customData.get('curtainReveal') || {};
+              let crTheme = existingCr.emoji || 'royal-crimson';
+              let crBtnText = existingCr.text || '';
+
+              const crWrap = document.createElement('div');
+              crWrap.style.cssText = 'background: #ffffff; border: 1.5px solid rgba(123, 93, 246, 0.18); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 12px rgba(123, 93, 246, 0.05); margin-top: 4px;';
+
+              const crLabel = document.createElement('div');
+              crLabel.style.cssText = 'font-size: 0.72rem; font-weight: 800; color: #666; text-transform: uppercase; letter-spacing: 0.5px;';
+              crLabel.innerText = currentLang === 'hi' ? 'पर्दे का स्टाइल चुनें' : 'Curtain Style';
+              crWrap.appendChild(crLabel);
+
+              const pillsRow = document.createElement('div');
+              pillsRow.style.cssText = 'display: flex; flex-wrap: wrap; gap: 6px;';
+
+              const syncCrAndRefresh = () => {
+                const ex = customData.get('curtainReveal') || {};
+                ex.emoji = crTheme;
+                ex.text = crBtnText;
+                customData.set('curtainReveal', ex);
+                if (activeFeatureStates.get('curtainReveal')) {
+                  window.curtainOpened = false;
+                  applyFeature('curtainReveal', false);
+                  debouncedRefreshAll();
+                }
+                autoSaveState();
+              };
+
+              CURTAIN_OPTS.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const active = crTheme === opt.id;
+                btn.style.cssText = 'display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; cursor: pointer; transition: all 0.16s ease; border: 1.5px solid ' +
+                  (active ? 'var(--accent-solid); background: rgba(123, 93, 246, 0.12); color: var(--accent-solid);' : 'rgba(0,0,0,0.1); background: #fff; color: #444;');
+                const dot = document.createElement('span');
+                dot.style.cssText = `width: 11px; height: 11px; border-radius: 50%; background: ${opt.swatch}; display: inline-block; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.12);`;
+                const txt = document.createElement('span');
+                txt.innerText = opt.label;
+                btn.appendChild(dot);
+                btn.appendChild(txt);
+                btn.onclick = (e) => {
+                  e.stopPropagation();
+                  crTheme = opt.id;
+                  Array.from(pillsRow.children).forEach(c => {
+                    c.style.borderColor = 'rgba(0,0,0,0.1)';
+                    c.style.background = '#fff';
+                    c.style.color = '#444';
+                  });
+                  btn.style.borderColor = 'var(--accent-solid)';
+                  btn.style.background = 'rgba(123, 93, 246, 0.12)';
+                  btn.style.color = 'var(--accent-solid)';
+                  syncCrAndRefresh();
+                };
+                pillsRow.appendChild(btn);
+              });
+              crWrap.appendChild(pillsRow);
+
+              const crInp = document.createElement('input');
+              crInp.type = 'text';
+              crInp.value = crBtnText;
+              crInp.placeholder = currentLang === 'hi' ? 'बटन टेक्स्ट (जैसे ✨ Open Curtains ✨)' : 'Button text (e.g. ✨ Open Curtains ✨)';
+              crInp.style.cssText = 'width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.12); font-size: 0.78rem; font-weight: 600; color: #333;';
+              crInp.oninput = () => {
+                crBtnText = crInp.value;
+                syncCrAndRefresh();
+              };
+              crWrap.appendChild(crInp);
+              customPanel.appendChild(crWrap);
+            }
 
             // ── REASONS WHY YOU'RE SPECIAL JAR custom panel ──
             if (id === "reasonsJar" && hasCustom) {
@@ -11418,6 +11497,9 @@
                 }
                 if (openPanelId === customPanel) closeOpenPanel();
               } else {
+                if (id === 'countdown') window.countdownFinished = false;
+                if (id === 'lock') window.lockUnlocked = false;
+                if (id === 'curtainReveal') window.curtainOpened = false;
                 if (id === 'welcomeTyping') window.welcomeFinished = false;
                 toggleRow.classList.add("active");
                 if (chevron) chevron.innerText = "▼";

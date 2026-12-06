@@ -3349,6 +3349,53 @@
                     existingWelcome.remove();
                     if (d.body) d.body.classList.remove('magic-noscroll');
                 }
+                const CURTAIN_THEMES = {
+                    'royal-crimson': {
+                        drape: 'repeating-linear-gradient(90deg,#5a0000 0,#8a0000 40px,#5a0000 80px)',
+                        trim: 'gold',
+                        btnBg: 'linear-gradient(145deg, #7b5df6 0%, #ff7a2f 100%)',
+                        btnText: '#ffffff',
+                        btnShadow: 'rgba(123, 93, 246, 0.45)',
+                        stars: false
+                    },
+                    'blush-silk': {
+                        drape: 'repeating-linear-gradient(90deg, #d88ca0 0px, #f5b8c8 36px, #ffe0e9 54px, #d88ca0 80px)',
+                        trim: '#f7d6e0',
+                        btnBg: 'linear-gradient(135deg, #e83a59 0%, #ff758f 100%)',
+                        btnText: '#ffffff',
+                        btnShadow: 'rgba(232, 58, 89, 0.45)',
+                        stars: false
+                    },
+                    'midnight-starlight': {
+                        drape: 'repeating-linear-gradient(90deg, #0b0724 0px, #1d154a 36px, #2d216b 54px, #0b0724 80px)',
+                        trim: '#d8b4fe',
+                        btnBg: 'linear-gradient(135deg, #9333ea 0%, #ec4899 100%)',
+                        btnText: '#ffffff',
+                        btnShadow: 'rgba(199, 125, 255, 0.55)',
+                        stars: true
+                    },
+                    'emerald-palace': {
+                        drape: 'repeating-linear-gradient(90deg, #022c22 0px, #065f46 36px, #047857 54px, #022c22 80px)',
+                        trim: '#fbbf24',
+                        btnBg: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                        btnText: '#ffffff',
+                        btnShadow: 'rgba(16, 185, 129, 0.5)',
+                        stars: false
+                    },
+                    'champagne-gold': {
+                        drape: 'repeating-linear-gradient(90deg, #bfa26a 0px, #e7d4ab 36px, #fbf3df 54px, #bfa26a 80px)',
+                        trim: '#fff5d6',
+                        btnBg: 'linear-gradient(135deg, #8b5e34 0%, #b08a46 100%)',
+                        btnText: '#ffffff',
+                        btnShadow: 'rgba(176, 138, 70, 0.5)',
+                        stars: false
+                    }
+                };
+                const themeKey = (typeof customEmoji === 'string' && CURTAIN_THEMES[customEmoji.trim()]) ? customEmoji.trim() : 'royal-crimson';
+                const cTheme = CURTAIN_THEMES[themeKey];
+                const btnLabel = (typeof customText === 'string' && customText.trim()) ? customText.trim() : '✨ Open Curtains ✨';
+                const escapedBtnLabel = btnLabel.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
                 const cd = d.createElement("div");
                 cd.id = "magic-curtain-reveal-root";
                 cd.style.cssText = "position:fixed; inset:0; z-index:2147483647; display:flex; pointer-events:auto; overflow:hidden; visibility:visible !important; opacity:1 !important;";
@@ -3359,17 +3406,28 @@
                     cs.id = "magic-curtain-style";
                     cs.textContent = `
                     @keyframes magicCurtainPulse {
-                        0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 8px 25px rgba(123, 93, 246, 0.5), 0 0 15px rgba(255, 122, 47, 0.3); }
-                        50% { transform: translate(-50%, -50%) scale(1.06); box-shadow: 0 14px 35px rgba(255, 122, 47, 0.7), 0 0 25px rgba(123, 93, 246, 0.6); }
+                        0%, 100% { transform: translate(-50%, -50%) scale(1); }
+                        50% { transform: translate(-50%, -50%) scale(1.06); }
+                    }
+                    @keyframes magicCurtainTwinkle {
+                        0%, 100% { opacity: 0.25; transform: scale(0.8); }
+                        50% { opacity: 0.95; transform: scale(1.2); }
                     }
                 `;
                     (d.head || d.body)?.appendChild(cs);
                 }
 
+                const starsHtml = cTheme.stars ? Array.from({ length: 16 }).map((_, idx) => {
+                    const lx = 6 + ((idx * 17) % 88);
+                    const ty = 10 + ((idx * 23) % 78);
+                    const dur = (2.0 + (idx % 4) * 0.6).toFixed(1);
+                    return `<span style="position:absolute;left:${lx}%;top:${ty}%;width:4px;height:4px;border-radius:50%;background:#fde68a;box-shadow:0 0 8px #fde68a;pointer-events:none;animation:magicCurtainTwinkle ${dur}s ease-in-out infinite;"></span>`;
+                }).join('') : '';
+
                 cd.innerHTML = `
-                <div class="left" style="flex:1; background:repeating-linear-gradient(90deg,#5a0000 0,#8a0000 40px,#5a0000 80px); transition:transform 3.2s cubic-bezier(0.4, 0, 0.2, 1); transform-origin:left; box-shadow: 10px 0 30px rgba(0,0,0,0.5); border-right: 2px solid gold;"></div>
-                <div class="right" style="flex:1; background:repeating-linear-gradient(90deg,#5a0000 0,#8a0000 40px,#5a0000 80px); transition:transform 3.2s cubic-bezier(0.4, 0, 0.2, 1); transform-origin:right; box-shadow: -10px 0 30px rgba(0,0,0,0.5); border-left: 2px solid gold;"></div>
-                <button id="curtain-open-btn" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); background:linear-gradient(145deg, #7b5df6 0%, #ff7a2f 100%); color:white; border:none; padding:16px 34px; border-radius:50px; font-size:19px; font-weight:800; cursor:pointer; box-shadow:0 8px 20px rgba(123, 93, 246, 0.4); pointer-events:auto; z-index:2147483648; animation:magicCurtainPulse 2s infinite ease-in-out; letter-spacing:0.5px;">✨ Open Curtains ✨</button>
+                <div class="left" style="flex:1; position:relative; background:${cTheme.drape}; transition:transform 3.2s cubic-bezier(0.4, 0, 0.2, 1); transform-origin:left; box-shadow: 10px 0 30px rgba(0,0,0,0.5); border-right: 2px solid ${cTheme.trim};">${starsHtml}</div>
+                <div class="right" style="flex:1; position:relative; background:${cTheme.drape}; transition:transform 3.2s cubic-bezier(0.4, 0, 0.2, 1); transform-origin:right; box-shadow: -10px 0 30px rgba(0,0,0,0.5); border-left: 2px solid ${cTheme.trim};">${starsHtml}</div>
+                <button id="curtain-open-btn" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); background:${cTheme.btnBg}; color:${cTheme.btnText}; border:none; padding:16px 34px; border-radius:50px; font-size:19px; font-weight:800; cursor:pointer; box-shadow:0 8px 20px ${cTheme.btnShadow}; pointer-events:auto; z-index:2147483648; animation:magicCurtainPulse 2s infinite ease-in-out; letter-spacing:0.5px; white-space:nowrap;">${escapedBtnLabel}</button>
             `;
 
                 if (d.body) {
@@ -3400,8 +3458,10 @@
                     if (d.body) d.body.style.overflow = cd._prevOverflow || "";
                     const l = cd.querySelector(".left");
                     const r = cd.querySelector(".right");
+                    const v = cd.querySelector(".valance");
                     if (l) l.style.transform = "translateX(-100%)";
                     if (r) r.style.transform = "translateX(100%)";
+                    if (v) { v.style.transform = "translateY(-100%)"; v.style.opacity = "0"; }
                     if (btn) btn.remove();
                     try {
                         if (w && typeof w.scrollTo === 'function') {
@@ -6376,7 +6436,7 @@
                     }
 
                     /* TABLET, LAPTOP & PC RESPONSIVE 2-SIDE VIEW (Scaled-up & Screen-Filling) */
-                    @media (min-width: 650px) and (min-height: 420px) {
+                    @media (min-width: 600px) and (min-height: 320px) {
                         #magic-countdown-overlay {
                             padding: clamp(36px, 5vh, 68px) clamp(20px, 3.5vw, 60px) !important;
                             justify-content: center !important;
