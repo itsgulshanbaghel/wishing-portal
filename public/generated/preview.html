@@ -1218,6 +1218,32 @@
       background: linear-gradient(145deg, rgba(123, 93, 246, 0.15), rgba(255, 122, 47, 0.08));
     }
 
+    .template-card.grand-show-card {
+      border: 1.5px solid rgba(246, 211, 101, 0.65);
+      box-shadow: 0 10px 26px rgba(136, 19, 55, 0.28);
+    }
+
+    .grand-show-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #be123c, #7e22ce);
+      border: 1px solid rgba(246, 211, 101, 0.85);
+      color: #fff8e7;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
     .upload-placeholder-card {
       background: var(--card-bg);
       backdrop-filter: blur(4px);
@@ -2043,6 +2069,8 @@
 
       // Premium badge is now handled by server-side verification in the window load event
 
+      const GRAND_SHOW_REGEX = /(?:^|\/)(birthday21|anniversary11|proposal16|festival7|sorry4|thankyou4)\.html$/i;
+
       async function loadAvailableTemplates(event) {
         const templatesList = [];
         const promises = [];
@@ -2063,10 +2091,15 @@
         // Wait for all checks to complete
         const results = await Promise.all(promises);
 
-        // Filter out nulls and sort by index
+        // Place Grand Show templates first, keeping sequential order for the rest
+        const featured = [];
+        const regular = [];
         results.forEach(result => {
-          if (result) templatesList.push(result);
+          if (!result) return;
+          if (GRAND_SHOW_REGEX.test(result)) featured.push(result);
+          else regular.push(result);
         });
+        templatesList.push(...featured, ...regular);
 
         return templatesList;
       }
@@ -2137,7 +2170,8 @@
         listContainer.innerHTML = "";
         templates.forEach((tplPath, index) => {
           const card = document.createElement("div");
-          card.className = "template-card";
+          const isGrandShow = GRAND_SHOW_REGEX.test(String(tplPath || ''));
+          card.className = isGrandShow ? "template-card grand-show-card" : "template-card";
           const iframeSrc = `${tplPath}?mode=preview`;
           const iframe = document.createElement("iframe");
           iframe.title = "template preview";
@@ -2148,6 +2182,13 @@
           const skeleton = document.createElement("div");
           skeleton.className = "loading-skeleton";
           card.appendChild(skeleton);
+
+          if (isGrandShow) {
+            const badge = document.createElement("div");
+            badge.className = "grand-show-badge";
+            badge.textContent = currentLang === 'hi' ? '🎭 ग्रैंड शो' : '🎭 GRAND SHOW';
+            card.appendChild(badge);
+          }
 
           // Preload first 3 templates immediately
           if (index < 3) {

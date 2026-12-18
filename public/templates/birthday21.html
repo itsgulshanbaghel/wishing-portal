@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-greeter-grand-show="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Grand Birthday Show ✨ — TheGreeter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/greeter-grand-show.css">
+</head>
+<body data-gs-occasion="birthday">
+  <canvas id="gs-ambient-frame" aria-hidden="true"></canvas>
+
+  <main class="page gs-page" data-greeter-grand-show="1">
+    <section class="gs-act-hero" id="act1">
+      <div class="gs-spotlight-left" aria-hidden="true"></div>
+      <div class="gs-spotlight-right" aria-hidden="true"></div>
+      <div class="gs-crest-ring" aria-hidden="true"></div>
+
+      <span class="gs-act-kicker">ACT I · PREMIERE OPENING</span>
+      <div class="gs-crown-wrap" aria-hidden="true">👑</div>
+      <div id="gs-banner" class="gs-ribbon-banner">THE GRAND BIRTHDAY SHOW</div>
+      <div id="gs-ornam" class="gs-hero-ornam">✨ A Starlit Celebration ✨</div>
+      <h1 id="heroTitle">Happy Birthday,</h1>
+      <h2 id="heroName">Dearest Star</h2>
+      <p id="nameSub">Tonight every spotlight shines for your smiles, dreams, and the bright year ahead.</p>
+
+      <div class="gs-hero-actions">
+        <button type="button" id="heroFireworksBtn" class="gs-btn-gold">🎆 Launch Finale Fireworks</button>
+        <a href="#act2" class="gs-btn-velvet" style="text-decoration:none;">✨ Enter Act II</a>
+      </div>
+      <a class="gs-scroll-cue" href="#act2">▼ Scroll Into Act II ▼</a>
+    </section>
+
+    <section class="gs-section" id="act2">
+      <div class="gs-velvet-card">
+        <div class="gs-seal-badge" aria-hidden="true">🎂</div>
+        <div style="text-align:center;"><span class="gs-act-kicker">ACT II · SPOTLIGHT TRIBUTE</span></div>
+        <h2 id="storyTop">Dear Dearest Star,</h2>
+        <p id="storyBody">Here is to another radiant trip around the sun! May this year surround you with genuine laughter, bold adventures, warm friendships, and moments that leave your heart smiling long after the final curtain falls.</p>
+        <div id="storySig" class="gs-story-sig">With endless birthday cheer 🎂✨</div>
+      </div>
+    </section>
+
+    <section class="gs-section" id="act3">
+      <div class="gs-stage-heading">
+        <span id="gs-act3-tag" class="gs-act-kicker">ACT III · BIRTHDAY WISHES & MEMORIES</span>
+        <h2 id="gs-act3-head">Spotlights & Toast Moments</h2>
+        <p id="gs-act3-sub">Tap any velvet keepsake card or blow out the stage candles to make your birthday wish.</p>
+      </div>
+      <div id="gs-occasion-widget"></div>
+      <div id="gallery" class="gs-gallery-grid"></div>
+    </section>
+
+    <section class="gs-section" id="act4">
+      <div class="gs-velvet-card gs-finale-card">
+        <span class="gs-act-kicker">ACT IV · GRAND FINALE</span>
+        <h2 id="wishHead">One Final Birthday Toast</h2>
+        <p id="wishText">May every candle you blow out tonight turn into a wish fulfilled tomorrow. Happy Birthday!</p>
+        <button type="button" id="celBtn" class="gs-btn-gold">🍾 Raise a Birthday Toast</button>
+      </div>
+      <div id="sections-container" class="gs-sections-container"></div>
+    </section>
+
+    <footer class="gs-encore-footer">
+      <div class="gs-encore-tag">🎭 ENCORE · CURTAIN CALL</div>
+      <h3 id="gs-encore-sub" class="gs-encore-sub">Curtain Call · Keep Shining Bright</h3>
+      <div class="gs-encore-actions">
+        <button type="button" id="encoreFireworksBtn" class="gs-btn-gold">🎆 Grand Finale Encore</button>
+        <button type="button" id="encoreTopBtn" class="gs-btn-velvet">⬆️ Return to Act I</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    window.GREETER_GRAND_SHOW_CFG = {
+      occasion: 'birthday',
+      crown: '👑',
+      accent: '#f6d365',
+      bgMid: '#230616'
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
+  <script src="/assets/js/greeter-grand-show.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-greeter-grand-show="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Gratitude Gala 🏆 — TheGreeter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/greeter-grand-show.css">
+</head>
+<body data-gs-occasion="thankyou">
+  <canvas id="gs-ambient-frame" aria-hidden="true"></canvas>
+
+  <main class="page gs-page" data-greeter-grand-show="1">
+    <section class="gs-act-hero" id="act1">
+      <div class="gs-spotlight-left" aria-hidden="true"></div>
+      <div class="gs-spotlight-right" aria-hidden="true"></div>
+      <div class="gs-crest-ring" aria-hidden="true"></div>
+
+      <span class="gs-act-kicker">ACT I · GRATITUDE GALA</span>
+      <div class="gs-crown-wrap" aria-hidden="true">🏆</div>
+      <div id="gs-banner" class="gs-ribbon-banner">THE GRATITUDE GALA</div>
+      <div id="gs-ornam" class="gs-hero-ornam">🙏 Standing Ovation · Thank You 🙏</div>
+      <h1 id="heroTitle">Thank You So Much,</h1>
+      <h2 id="heroName">Wonderful Soul</h2>
+      <p id="nameSub">A standing ovation under golden spotlights for your kindness, generosity, and presence.</p>
+
+      <div class="gs-hero-actions">
+        <button type="button" id="heroFireworksBtn" class="gs-btn-gold">🎆 Launch Ovation Fireworks</button>
+        <a href="#act2" class="gs-btn-velvet" style="text-decoration:none;">✨ Enter Act II</a>
+      </div>
+      <a class="gs-scroll-cue" href="#act2">▼ Scroll Into Act II ▼</a>
+    </section>
+
+    <section class="gs-section" id="act2">
+      <div class="gs-velvet-card">
+        <div class="gs-seal-badge" aria-hidden="true">🌿</div>
+        <div style="text-align:center;"><span class="gs-act-kicker">ACT II · NOTE OF APPRECIATION</span></div>
+        <h2 id="storyTop">With Deep Gratitude,</h2>
+        <p id="storyBody">Some people quietly make the entire world feel kinder just by being themselves. Your thoughtfulness, time, and generosity meant more than words can easily hold — thank you from the very bottom of my heart!</p>
+        <div id="storySig" class="gs-story-sig">With endless appreciation 🌿✨</div>
+      </div>
+    </section>
+
+    <section class="gs-section" id="act3">
+      <div class="gs-stage-heading">
+        <span id="gs-act3-tag" class="gs-act-kicker">ACT III · HALL OF GRATITUDE</span>
+        <h2 id="gs-act3-head">Honors Under the Spotlight</h2>
+        <p id="gs-act3-sub">Every tap celebrates the difference your kindness made.</p>
+      </div>
+      <div id="gs-occasion-widget"></div>
+      <div id="gallery" class="gs-gallery-grid"></div>
+    </section>
+
+    <section class="gs-section" id="act4">
+      <div class="gs-velvet-card gs-finale-card">
+        <span class="gs-act-kicker">ACT IV · GRAND FINALE</span>
+        <h2 id="wishHead">Forever Appreciated</h2>
+        <p id="wishText">May the same warmth you so freely give away return to you multiplied tenfold.</p>
+        <button type="button" id="celBtn" class="gs-btn-gold">👏 Give a Standing Ovation</button>
+      </div>
+      <div id="sections-container" class="gs-sections-container"></div>
+    </section>
+
+    <footer class="gs-encore-footer">
+      <div class="gs-encore-tag">🎭 ENCORE · CURTAIN CALL</div>
+      <h3 id="gs-encore-sub" class="gs-encore-sub">Curtain Call · Heartfelt Thanks</h3>
+      <div class="gs-encore-actions">
+        <button type="button" id="encoreFireworksBtn" class="gs-btn-gold">🎆 Grand Finale Encore</button>
+        <button type="button" id="encoreTopBtn" class="gs-btn-velvet">⬆️ Return to Act I</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    window.GREETER_GRAND_SHOW_CFG = {
+      occasion: 'thankyou',
+      crown: '🏆',
+      accent: '#f6d365',
+      bgMid: '#05231c'
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
+  <script src="/assets/js/greeter-grand-show.js"></script>
+</body>
+</html>

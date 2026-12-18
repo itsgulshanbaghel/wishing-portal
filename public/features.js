@@ -518,7 +518,7 @@
             const link = doc.createElement('link');
             link.id = 'magic-custom-fonts';
             link.rel = 'stylesheet';
-            link.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@700&family=Caveat:wght@700&family=Poppins:wght@400;600;700&family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap';
+            link.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Dancing+Script:wght@700&family=Caveat:wght@700&family=Poppins:wght@400;600;700&family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap';
             (doc.head || doc.body)?.appendChild(link);
         }
     }
@@ -3301,6 +3301,992 @@
         };
     }));
 
+    const CONCERT_CURTAIN_PALETTES = {
+        'royal-crimson': {
+            deep: '#3d040c', mid: '#800f1f', light: '#b81d33', spec: '#f07185',
+            trim: '#fbbf24', trimDark: '#92400e', rod: '#f59e0b', stars: false,
+            btnBg: 'linear-gradient(135deg, #be123c 0%, #f59e0b 100%)',
+            btnText: '#ffffff',
+            btnShadow: 'rgba(245, 158, 11, 0.48)',
+            defaultAtmosphere: 'warm-gala'
+        },
+        'blush-silk': {
+            deep: '#6b2239', mid: '#b8506e', light: '#ec8aa5', spec: '#ffd5e2',
+            trim: '#fce2ea', trimDark: '#ba7f91', rod: '#e3b2be', stars: false,
+            btnBg: 'linear-gradient(135deg, #e83a59 0%, #ff758f 100%)',
+            btnText: '#ffffff',
+            btnShadow: 'rgba(232, 58, 89, 0.45)',
+            defaultAtmosphere: 'warm-gala'
+        },
+        'midnight-starlight': {
+            deep: '#060314', mid: '#140c36', light: '#28186b', spec: '#543bb0',
+            trim: '#e0c0ff', trimDark: '#7a52a8', rod: '#c4a8f0', stars: true,
+            btnBg: 'linear-gradient(135deg, #9333ea 0%, #ec4899 100%)',
+            btnText: '#ffffff',
+            btnShadow: 'rgba(199, 125, 255, 0.55)',
+            defaultAtmosphere: 'dark-arena'
+        },
+        'emerald-palace': {
+            deep: '#01140e', mid: '#043829', light: '#076348', spec: '#13966e',
+            trim: '#fbbf24', trimDark: '#92670c', rod: '#eab308', stars: false,
+            btnBg: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+            btnText: '#ffffff',
+            btnShadow: 'rgba(16, 185, 129, 0.50)',
+            defaultAtmosphere: 'emerald-gala'
+        },
+        'champagne-gold': {
+            deep: '#4f3a18', mid: '#8e6c38', light: '#cba76e', spec: '#f7e6bf',
+            trim: '#fff7e0', trimDark: '#9e7c3e', rod: '#dfc07c', stars: false,
+            btnBg: 'linear-gradient(135deg, #8b5e34 0%, #c08a3e 100%)',
+            btnText: '#ffffff',
+            btnShadow: 'rgba(192, 138, 62, 0.48)',
+            defaultAtmosphere: 'warm-gala'
+        }
+    };
+
+    const CONCERT_STAGE_ATMOSPHERES = {
+        'dark-arena': { primary: '#F43F5E', accent: '#FFD166', secondary: '#A855F7', isDark: true },
+        'emerald-gala': { primary: '#10B981', accent: '#FBBF24', secondary: '#34D399', isDark: true },
+        'warm-gala': { primary: '#D93848', accent: '#F59E0B', secondary: '#FB7185', isDark: false }
+    };
+
+    function createConcertStageKit(d, w, userName, customText, customEmoji) {
+        const opts = (customText && typeof customText === 'object' && !Array.isArray(customText))
+            ? customText
+            : { text: typeof customText === 'string' ? customText : '' };
+
+        const rawThemeKey = String((opts.emoji || customEmoji || 'royal-crimson')).trim();
+        const themeKey = CONCERT_CURTAIN_PALETTES[rawThemeKey] ? rawThemeKey : 'royal-crimson';
+        const pal = CONCERT_CURTAIN_PALETTES[themeKey];
+
+        const experienceMode = (opts.experienceMode === 'intro-only') ? 'intro-only' : 'side-decor';
+        const isIntroOnly = experienceMode === 'intro-only';
+        const theme = CONCERT_STAGE_ATMOSPHERES[pal.defaultAtmosphere] || CONCERT_STAGE_ATMOSPHERES['warm-gala'];
+
+        const curtainSpeed = opts.curtainSpeed === 'fast' ? 0.82 : (opts.curtainSpeed === 'dramatic' ? 1.75 : 1.15);
+        const decorSides = opts.decorSides !== false;
+        const decorTop = opts.decorTop !== undefined ? opts.decorTop !== false : (opts.decorMarquee !== false);
+        const decorBottomFixed = opts.decorBottomFixed === true;
+        const decorMarquee = opts.decorMarquee !== false;
+        const decorBalloons = opts.decorBalloons !== false;
+        const decorSpotlights = opts.decorSpotlights !== false;
+        const fxFireworks = (opts.fxFireworks === 'off' || opts.fxFireworks === 'subtle') ? opts.fxFireworks : 'grand';
+        const soundEnabled = opts.soundEnabled !== false;
+
+        const cleanUser = String(userName || '').trim();
+        const displayUser = (cleanUser && cleanUser !== 'Loved One' && cleanUser !== 'Special One') ? cleanUser : 'You';
+        const rawBtn = String(opts.text || '').trim();
+        const btnLabel = rawBtn || '✨ Open Surprise';
+
+        const resolveOccasionData = () => {
+            try {
+                if (w && typeof w.getEventData === 'function') return w.getEventData() || {};
+                if (typeof window !== 'undefined' && typeof window.getEventData === 'function') return window.getEventData() || {};
+            } catch (e) { }
+            const cfg = (w && (w._magicConfig || w.config)) || (typeof window !== 'undefined' && (window._magicConfig || window.config)) || {};
+            const ud = cfg.userData || {};
+            let storedUd = {};
+            try {
+                const rawLS = (w && w.localStorage && w.localStorage.getItem('userData')) || (typeof localStorage !== 'undefined' && localStorage.getItem('userData'));
+                if (rawLS) storedUd = JSON.parse(rawLS) || {};
+            } catch (e) { }
+            let rawEv = String(opts.occasion || cfg.eventType || ud.event || storedUd.event || '');
+            const tplName = String(cfg.templateName || ud.templateName || '');
+            if (!rawEv && (tplName || (d && d.querySelector && d.querySelector('.festival-cta-section')))) {
+                if (/festival|diwali|holi|eid|christmas|rakhi|navratri|newyear/i.test(tplName) || (d && d.querySelector('.festival-cta-section'))) rawEv = 'festival';
+                else if (/proposal|love|crush/i.test(tplName)) rawEv = 'proposal';
+                else if (/anniversary/i.test(tplName)) rawEv = 'anniversary';
+                else if (/wedding/i.test(tplName)) rawEv = 'wedding';
+                else if (/sorry|apology/i.test(tplName)) rawEv = 'sorry';
+                else if (/thank/i.test(tplName)) rawEv = 'thankyou';
+            }
+            return {
+                event: (rawEv || 'birthday').toLowerCase(),
+                festivalName: opts.festivalName || ud.festivalName || storedUd.festivalName || ''
+            };
+        };
+
+        const evData = resolveOccasionData();
+        const occ = String(evData.event || 'birthday').toLowerCase();
+        let defW1 = 'Happy', defW2 = 'Birthday', defBanner = 'THE GRAND BIRTHDAY SHOW';
+        if (occ.includes('anniversary')) { defW1 = 'Happy'; defW2 = 'Anniversary'; defBanner = 'THE GRAND ANNIVERSARY SHOW'; }
+        else if (occ.includes('proposal') || occ.includes('love') || occ.includes('valentine')) { defW1 = 'A Magical'; defW2 = 'Question For'; defBanner = 'A SPECIAL MOMENT FOR'; }
+        else if (occ.includes('wedding')) { defW1 = 'Celebrating'; defW2 = 'Forever Love'; defBanner = 'THE GRAND WEDDING SHOW'; }
+        else if (occ.includes('festival')) {
+            const fName = String(evData.festivalName || 'Celebration').trim();
+            defW1 = 'Happy'; defW2 = fName; defBanner = `${fName.toUpperCase()} SHOW`;
+        } else if (occ.includes('sorry')) { defW1 = 'From'; defW2 = 'My Heart'; defBanner = 'A HEARTFELT MESSAGE'; }
+        else if (occ.includes('thank')) { defW1 = 'Warmest'; defW2 = 'Thank You'; defBanner = 'A GRATITUDE TRIBUTE'; }
+
+        const word1 = String(opts.word1Override || '').trim() || defW1;
+        const word2 = String(opts.word2Override || '').trim() || defW2;
+        const showBannerText = (String(opts.title || opts.showHeadline || '').trim() || defBanner).toUpperCase();
+        const heroNameText = (displayUser === 'You') ? 'Special One' : displayUser;
+        const heroSubText = String(opts.heroSubText || '').trim() || '✨ Let the Celebration Begin! ✨';
+        const encoreText = String(opts.encoreText || '').trim() || `Every moment with ${heroNameText} deserves a standing ovation ✨`;
+
+        const clamp01 = v => Math.max(0, Math.min(1, v));
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+        const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const easeOutExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+        const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+        const hexToRgba = (hex, a) => {
+            const h = String(hex || '#ffffff').replace('#', '');
+            const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h.padEnd(6, '0');
+            const n = parseInt(full, 16);
+            return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${clamp01(a).toFixed(3)})`;
+        };
+        const drawRoundedRectPath = (ctx, x, y, rw, rh, r) => {
+            const rad = Math.min(r, rw / 2, rh / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.arcTo(x + rw, y, x + rw, y + rh, rad);
+            ctx.arcTo(x + rw, y + rh, x, y + rh, rad);
+            ctx.arcTo(x, y + rh, x, y, rad);
+            ctx.arcTo(x, y, x + rw, y, rad);
+            ctx.closePath();
+        };
+        const drawSparkleStar = (ctx, sx, sy, sr, col) => {
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const rad = i % 2 === 0 ? sr : sr * 0.28;
+                const ang = (i / 8) * Math.PI * 2;
+                const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        };
+
+        const drawCurtainSide = (ctx, side, vw, vh, openP, tSec) => {
+            const cx = vw * 0.5;
+            const isLeft = side === 'left';
+            const retractSpan = cx + vw * 0.035;
+            const openCurve = (t) => 1 - Math.pow(1 - clamp01(t), 2.35);
+            const topX = isLeft ? (cx - retractSpan * openCurve(openP)) : (cx + retractSpan * openCurve(openP));
+            const midLag = openCurve(clamp01(Math.pow(openP, 1.08)));
+            const botLag = openCurve(clamp01(Math.pow(openP, 1.18)));
+            const gatherPush = Math.sin(openP * Math.PI) * vw * 0.048;
+            const flutter = Math.sin(openP * Math.PI) * 14 * Math.sin(tSec * 4.2 + (isLeft ? 0 : 1.7));
+            const waistX = isLeft ? (cx - retractSpan * midLag + gatherPush + flutter * 0.5) : (cx + retractSpan * midLag - gatherPush - flutter * 0.5);
+            const botX = isLeft ? (cx - retractSpan * botLag + gatherPush * 0.65 + flutter) : (cx + retractSpan * botLag - gatherPush * 0.65 - flutter);
+            const outerX = isLeft ? -16 : vw + 16;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+            ctx.shadowBlur = 42 * (1 - openP * 0.35);
+            ctx.shadowOffsetX = isLeft ? 18 : -18;
+            ctx.beginPath();
+            ctx.moveTo(outerX, -10);
+            ctx.lineTo(topX, -10);
+            ctx.bezierCurveTo(topX, vh * 0.25, waistX, vh * 0.42, waistX, vh * 0.57);
+            ctx.bezierCurveTo(waistX, vh * 0.72, botX, vh * 0.88, botX, vh + 10);
+            ctx.lineTo(outerX, vh + 10);
+            ctx.closePath();
+            ctx.fillStyle = pal.deep;
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.clip();
+
+            const innerBound = isLeft ? Math.max(topX, waistX, botX) : Math.min(topX, waistX, botX);
+            const totalW = Math.max(40, Math.abs(innerBound - outerX));
+            const stepW = totalW / 11;
+            for (let i = 0; i < 11; i++) {
+                const f0 = i / 11, f1 = (i + 1) / 11;
+                const xStart = isLeft ? outerX + f0 * totalW : outerX - f0 * totalW;
+                const xEnd = isLeft ? outerX + f1 * totalW : outerX - f1 * totalW;
+                const xMin = Math.min(xStart, xEnd), xMax = Math.max(xStart, xEnd);
+                const g = ctx.createLinearGradient(xMin, 0, xMax, 0);
+                const sway = 0.08 * Math.sin(openP * Math.PI + i * 0.9);
+                g.addColorStop(0.00, pal.deep);
+                g.addColorStop(clamp01(0.28 + sway), pal.mid);
+                g.addColorStop(clamp01(0.54 + sway), pal.light);
+                g.addColorStop(clamp01(0.66 + sway), pal.spec);
+                g.addColorStop(0.86, pal.mid);
+                g.addColorStop(1.00, pal.deep);
+                ctx.fillStyle = g;
+                ctx.fillRect(xMin - 0.5, -10, stepW + 1, vh + 20);
+            }
+            const vertShade = ctx.createLinearGradient(0, 0, 0, vh);
+            vertShade.addColorStop(0, 'rgba(0,0,0,0.48)');
+            vertShade.addColorStop(0.16, 'rgba(0,0,0,0.06)');
+            vertShade.addColorStop(0.62, 'rgba(255,255,255,0.04)');
+            vertShade.addColorStop(1, 'rgba(0,0,0,0.44)');
+            ctx.fillStyle = vertShade;
+            ctx.fillRect(0, 0, vw, vh);
+
+            if (pal.stars) {
+                for (let s = 0; s < 14; s++) {
+                    const sx = lerp(outerX, innerBound, ((s * 0.37) % 0.85) + 0.08);
+                    const sy = (((s * 0.29) % 0.78) + 0.12) * vh;
+                    const tw = 0.35 + 0.65 * Math.abs(Math.sin(tSec * 2.8 + s * 1.4));
+                    ctx.fillStyle = `rgba(253, 230, 138, ${tw.toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 2.5 + (s % 2) * 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(topX, -10);
+            ctx.bezierCurveTo(topX, vh * 0.25, waistX, vh * 0.42, waistX, vh * 0.57);
+            ctx.bezierCurveTo(waistX, vh * 0.72, botX, vh * 0.88, botX, vh + 10);
+            ctx.strokeStyle = pal.trimDark; ctx.lineWidth = 12; ctx.stroke();
+            ctx.strokeStyle = pal.trim; ctx.lineWidth = 6; ctx.stroke();
+
+            if (openP > 0.16 && openP < 0.96) {
+                const tieAlpha = clamp01((openP - 0.16) / 0.20) * clamp01((0.96 - openP) / 0.15);
+                const tieOuterX = isLeft ? 0 : vw;
+                const waistY = vh * 0.57;
+                ctx.save();
+                ctx.globalAlpha *= tieAlpha;
+                ctx.beginPath();
+                ctx.moveTo(tieOuterX, waistY - 26);
+                ctx.quadraticCurveTo((tieOuterX + waistX) * 0.5, waistY + 54, waistX, waistY + 2);
+                ctx.strokeStyle = pal.trimDark; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.stroke();
+                ctx.strokeStyle = pal.trim; ctx.lineWidth = 6; ctx.stroke();
+                const tasSwing = Math.sin(openP * Math.PI) * (isLeft ? -16 : 16);
+                ctx.fillStyle = pal.trim;
+                ctx.beginPath(); ctx.arc(waistX, waistY + 4, 8, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(waistX - 5, waistY + 10); ctx.lineTo(waistX + 5, waistY + 10);
+                ctx.lineTo(waistX + 10 + tasSwing, waistY + 46); ctx.lineTo(waistX - 10 + tasSwing, waistY + 46);
+                ctx.closePath(); ctx.fill();
+                ctx.restore();
+            }
+            ctx.restore();
+        };
+
+        const drawRealisticCurtains = (ctx, vw, vh, openP, tSec) => {
+            const clampedP = clamp01(openP);
+            const cx = vw * 0.5;
+            if (clampedP < 0.96) {
+                ctx.save();
+                if (clampedP <= 0.02) {
+                    const darkMask = ctx.createRadialGradient(cx, vh * 0.48, Math.min(vw, vh) * 0.08, cx, vh * 0.48, Math.max(vw, vh) * 0.65);
+                    darkMask.addColorStop(0, 'rgba(6, 3, 14, 0.04)');
+                    darkMask.addColorStop(0.55, 'rgba(6, 3, 14, 0.44)');
+                    darkMask.addColorStop(1, 'rgba(2, 1, 8, 0.82)');
+                    ctx.fillStyle = darkMask;
+                    ctx.fillRect(0, 0, vw, vh);
+                } else {
+                    const beamW = lerp(18, vw * 0.42, easeOutCubic(clampedP));
+                    const beamAlpha = Math.sin(clampedP * Math.PI) * 0.14;
+                    const bg = ctx.createRadialGradient(cx, vh * 0.48, 8, cx, vh * 0.48, beamW * 1.1);
+                    bg.addColorStop(0, `rgba(110, 120, 165, ${beamAlpha.toFixed(3)})`);
+                    bg.addColorStop(1, 'rgba(2, 1, 8, 0)');
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, vw, vh);
+                }
+                ctx.restore();
+            }
+            drawCurtainSide(ctx, 'left', vw, vh, clampedP, tSec);
+            drawCurtainSide(ctx, 'right', vw, vh, clampedP, tSec);
+
+            if (clampedP < 0.28) {
+                const closedAmt = clamp01(1 - clampedP / 0.28);
+                ctx.save();
+                const rim = ctx.createRadialGradient(cx, vh * 0.50, Math.min(vw, vh) * 0.05, cx, vh * 0.50, Math.max(vw, vh) * 0.66);
+                rim.addColorStop(0, 'rgba(4, 2, 10, 0.0)');
+                rim.addColorStop(0.45, `rgba(4, 2, 10, ${(0.34 * closedAmt).toFixed(3)})`);
+                rim.addColorStop(1, `rgba(2, 1, 8, ${(0.76 * closedAmt).toFixed(3)})`);
+                ctx.fillStyle = rim;
+                ctx.fillRect(0, 0, vw, vh);
+                const seamPulse = 0.55 + 0.45 * Math.sin(tSec * 5.2);
+                const seamA = (0.28 + 0.38 * clamp01(clampedP / 0.08)) * closedAmt * seamPulse;
+                const sg = ctx.createLinearGradient(cx - 22, 0, cx + 22, 0);
+                sg.addColorStop(0, 'rgba(255, 224, 130, 0)');
+                sg.addColorStop(0.5, `rgba(255, 228, 150, ${seamA.toFixed(3)})`);
+                sg.addColorStop(1, 'rgba(255, 224, 130, 0)');
+                ctx.fillStyle = sg;
+                ctx.fillRect(cx - 22, 40, 44, vh - 80);
+                ctx.restore();
+            }
+
+            const liftY = clamp01((clampedP - 0.72) / 0.28);
+            ctx.save();
+            ctx.translate(0, -liftY * 140);
+            ctx.globalAlpha *= (1 - liftY * 0.75);
+            const rodGrad = ctx.createLinearGradient(0, 6, 0, 22);
+            rodGrad.addColorStop(0, '#fff4c2'); rodGrad.addColorStop(0.4, pal.rod); rodGrad.addColorStop(1, pal.trimDark);
+            ctx.fillStyle = rodGrad; ctx.fillRect(0, 8, vw, 12);
+
+            const span = cx - vw * 0.085;
+            const ringCurve = (t) => 1 - Math.pow(1 - clamp01(t), 2.35);
+            const leftInner = cx - span * ringCurve(clampedP), rightInner = cx + span * ringCurve(clampedP);
+            for (let r = 0; r < 8; r++) {
+                [lerp(18, leftInner, r / 7), lerp(vw - 18, rightInner, r / 7)].forEach(pos => {
+                    ctx.strokeStyle = pal.trim; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.arc(pos, 16, 8, 0, Math.PI * 2); ctx.stroke();
+                });
+            }
+            const swags = 5, sw = vw / swags;
+            const vGrad = ctx.createLinearGradient(0, 0, 0, 118);
+            vGrad.addColorStop(0, pal.deep); vGrad.addColorStop(0.55, pal.mid); vGrad.addColorStop(1, pal.light);
+            ctx.fillStyle = vGrad;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(vw, 0); ctx.lineTo(vw, 72);
+            for (let i = swags - 1; i >= 0; i--) ctx.quadraticCurveTo((i + 0.5) * sw, 132, i * sw, 72);
+            ctx.closePath();
+            ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8; ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.beginPath(); ctx.moveTo(0, 72);
+            for (let i = 0; i < swags; i++) ctx.quadraticCurveTo((i + 0.5) * sw, 132, (i + 1) * sw, 72);
+            ctx.strokeStyle = pal.trim; ctx.lineWidth = 5; ctx.stroke();
+            ctx.restore();
+        };
+
+        const drawStageSpotlights = (ctx, vw, vh, pCard, alphaScale = 1) => {
+            if (!decorSpotlights) return;
+            const beamSweep = Math.sin(pCard * Math.PI * 1.6) * (vw * 0.08);
+            const beamAlpha = easeOutCubic(clamp01(pCard / 0.26)) * alphaScale;
+            if (beamAlpha <= 0.01) return;
+            ctx.save();
+            ctx.globalAlpha *= beamAlpha;
+            [
+                { sx: vw * 0.10, tx: vw * 0.54 + beamSweep, col: theme.isDark ? '#FFE28A' : theme.primary },
+                { sx: vw * 0.90, tx: vw * 0.46 - beamSweep, col: theme.isDark ? theme.primary : '#D97706' }
+            ].forEach(({ sx, tx, col }) => {
+                const grad = ctx.createLinearGradient(sx, 0, tx, vh * 0.88);
+                grad.addColorStop(0, hexToRgba(col, theme.isDark ? 0.34 : 0.26));
+                grad.addColorStop(0.50, hexToRgba(col, theme.isDark ? 0.13 : 0.10));
+                grad.addColorStop(1, hexToRgba(col, 0));
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(sx - 34, -20); ctx.lineTo(sx + 34, -20);
+                ctx.lineTo(tx + vw * 0.24, vh * 0.96); ctx.lineTo(tx - vw * 0.24, vh * 0.96);
+                ctx.closePath(); ctx.fill();
+                const lens = ctx.createRadialGradient(sx, 26, 2, sx, 26, 46);
+                lens.addColorStop(0, 'rgba(255, 252, 232, 0.92)');
+                lens.addColorStop(0.35, hexToRgba(col, 0.55));
+                lens.addColorStop(1, hexToRgba(col, 0));
+                ctx.fillStyle = lens;
+                ctx.beginPath(); ctx.arc(sx, 26, 46, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.restore();
+        };
+
+        const drawSideStageSconces = (ctx, vw, vh, lightsP, pCard, isPersistent = false) => {
+            if (!decorSides || lightsP <= 0.02) return;
+            const isTall = vh > vw * 1.15;
+            const trimScale = isPersistent ? (isTall ? 0.62 : 0.72) : 1.0;
+            const sxOff = isPersistent ? (isTall ? vw * 0.032 : vw * 0.026) : (isTall ? vw * 0.068 : vw * 0.055);
+            const ySlots = isTall ? [0.26, 0.50, 0.74] : [0.28, 0.70];
+            [-1, 1].forEach((side, sIdx) => {
+                const x = side < 0 ? sxOff : (vw - sxOff);
+                ySlots.forEach((yf, idx) => {
+                    const stP = clamp01((lightsP - idx * 0.16) / 0.55);
+                    if (stP <= 0.02) return;
+                    const y = vh * yf;
+                    const fade = easeOutCubic(stP);
+                    const flicker = 0.85 + 0.15 * Math.sin(pCard * 18 + idx * 2.1 + sIdx * 1.3);
+                    ctx.save();
+                    ctx.globalAlpha *= fade;
+                    const poolR = (isTall ? 112 : 135) * trimScale * (0.45 + 0.55 * fade);
+                    const pg = ctx.createRadialGradient(x, y, 4, x, y, poolR);
+                    pg.addColorStop(0, `rgba(255, 224, 140, ${(0.58 * flicker).toFixed(2)})`);
+                    pg.addColorStop(0.45, hexToRgba(theme.accent, 0.24 * flicker));
+                    pg.addColorStop(1, 'rgba(255, 190, 80, 0)');
+                    ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(x, y, poolR, 0, Math.PI * 2); ctx.fill();
+
+                    ctx.fillStyle = '#B45309';
+                    ctx.beginPath();
+                    ctx.moveTo(x - side * 12 * trimScale, y - 4 * trimScale);
+                    ctx.lineTo(x + side * 4 * trimScale, y - 9 * trimScale);
+                    ctx.lineTo(x + side * 4 * trimScale, y + 9 * trimScale);
+                    ctx.closePath(); ctx.fill();
+
+                    ctx.fillStyle = '#FFF9DC';
+                    ctx.shadowColor = '#FFD166'; ctx.shadowBlur = 14 * trimScale;
+                    ctx.beginPath(); ctx.arc(x, y, 8 * trimScale * (0.65 + 0.35 * fade), 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    ctx.strokeStyle = 'rgba(255, 232, 165, 0.75)'; ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.moveTo(x, y + 7 * trimScale); ctx.lineTo(x, y + 24 * trimScale); ctx.stroke();
+                    drawSparkleStar(ctx, x, y + 26 * trimScale, 6.5 * trimScale * fade, '#FFF8D6');
+                    ctx.restore();
+                });
+            });
+        };
+
+        const drawFestiveEdgeTrim = (ctx, edgeLen, swagCount, swagDip, buntDip, swagsN, flagSteps, fW, fH, pCard, seedOffset, bulbLitFrac) => {
+            const swagW = edgeLen / swagCount;
+            const colAlt = theme.isDark ? '#3B155F' : theme.accent;
+            const colDeep = theme.isDark ? '#140624' : '#7C152B';
+            for (let s = 0; s < swagCount; s++) {
+                const x0 = s * swagW, x1 = x0 + swagW, mx = (x0 + x1) / 2;
+                const sg = ctx.createLinearGradient(mx, 0, mx, swagDip);
+                sg.addColorStop(0, colDeep);
+                sg.addColorStop(0.65, (s + seedOffset) % 2 === 0 ? theme.primary : colAlt);
+                sg.addColorStop(1, theme.accent);
+                ctx.fillStyle = sg;
+                ctx.beginPath(); ctx.moveTo(x0, -4); ctx.lineTo(x1, -4);
+                ctx.quadraticCurveTo(mx, swagDip * 1.35, x0, -4); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = theme.isDark ? '#FFE28A' : '#F6C453'; ctx.lineWidth = 2.6;
+                ctx.beginPath(); ctx.moveTo(x0, 0); ctx.quadraticCurveTo(mx, swagDip * 1.35, x1, 0); ctx.stroke();
+            }
+
+            const flagCols = theme.isDark
+                ? [theme.primary, '#FFD166', theme.secondary, '#FF4D94', '#4CC9F0']
+                : [theme.primary, '#F59E0B', '#7C3AED', '#E11D48', '#0EA5E9'];
+            const segSpan = (edgeLen + 20) / swagsN;
+            const perSwagBulbs = Math.max(1, flagSteps - 1);
+            const totalBulbs = Math.max(1, swagsN * perSwagBulbs - 1);
+            for (let swIdx = 0; swIdx < swagsN; swIdx++) {
+                const x0 = -10 + swIdx * segSpan, x1 = x0 + segSpan + 10, midX = (x0 + x1) / 2;
+                ctx.strokeStyle = theme.isDark ? 'rgba(255, 226, 138, 0.58)' : 'rgba(180, 95, 30, 0.48)';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(x0, 11); ctx.quadraticCurveTo(midX, buntDip, x1, 11); ctx.stroke();
+
+                for (let i = 1; i < flagSteps; i++) {
+                    const t = i / flagSteps, omt = 1 - t;
+                    const px = omt * omt * x0 + 2 * omt * t * midX + t * t * x1;
+                    const py = omt * omt * 11 + 2 * omt * t * buntDip + t * t * 11;
+                    const dx = 2 * omt * (midX - x0) + 2 * t * (x1 - midX);
+                    const dy = 2 * omt * (buntDip - 11) + 2 * t * (11 - buntDip);
+                    const seqFrac = (swIdx * perSwagBulbs + (i - 1)) / totalBulbs;
+                    const bPower = bulbLitFrac >= 0.99 ? 1 : clamp01((bulbLitFrac - seqFrac * 0.72) / 0.28);
+
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(Math.atan2(dy, dx));
+                    ctx.fillStyle = flagCols[(i + swIdx * 2 + seedOffset) % flagCols.length];
+                    ctx.beginPath(); ctx.moveTo(-fW / 2, 0); ctx.lineTo(fW / 2, 0); ctx.lineTo(0, fH); ctx.closePath(); ctx.fill();
+                    ctx.strokeStyle = 'rgba(255,255,255,0.62)'; ctx.lineWidth = 1.1; ctx.stroke();
+
+                    if (bPower > 0.03) {
+                        const twinkle = 0.52 + 0.48 * Math.sin(pCard * 22 + i * 1.9 + swIdx + seedOffset);
+                        const flash = bPower < 0.98 ? Math.sin(bPower * Math.PI) * 0.45 : 0;
+                        const lum = clamp01(bPower * twinkle + flash);
+                        const bg = ctx.createRadialGradient(0, -3, 1, 0, -3, 16 + flash * 12);
+                        bg.addColorStop(0, `rgba(255, 245, 175, ${(0.95 * lum).toFixed(2)})`);
+                        bg.addColorStop(1, 'rgba(255, 185, 45, 0)');
+                        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, -3, 16 + flash * 12, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = `rgba(255, 251, 224, ${(0.35 + 0.65 * bPower).toFixed(2)})`;
+                        ctx.beginPath(); ctx.arc(0, -3, 3.8, 0, Math.PI * 2); ctx.fill();
+                    } else {
+                        ctx.fillStyle = 'rgba(130, 115, 100, 0.42)';
+                        ctx.beginPath(); ctx.arc(0, -3, 3.2, 0, Math.PI * 2); ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+        };
+
+        const drawShowCanopyHeader = (ctx, vw, vh, pCard, optsCanopy) => {
+            const { sideP, topBotP, bulbLitFrac, cornerP, isPersistent, skipBottom } = optsCanopy;
+            const isTall = vh > vw * 1.15;
+            const isSquare = Math.abs(vw - vh) < 60;
+            const slideInSide = isPersistent ? 0 : 120 * (1 - sideP);
+            const slideInTB = isPersistent ? 0 : 120 * (1 - topBotP);
+            const sMul = isPersistent ? (isTall ? 0.44 : 0.62) : 1.0;
+
+            if (decorSides && sideP > 0.02) {
+                const sideSwags = isTall ? 7 : 4;
+                const sideDip = (isTall ? 44 : (isSquare ? 42 : 52)) * sMul;
+                const sideBunt = (isTall ? 88 : (isSquare ? 78 : 94)) * sMul;
+                const sideCordN = isTall ? 3 : 2;
+                const sideSteps = isTall ? 6 : 7;
+                const fW = 19 * (isPersistent ? 0.72 : 1), fH = 25 * (isPersistent ? 0.72 : 1);
+
+                ctx.save(); ctx.globalAlpha *= clamp01(sideP * 1.2);
+                ctx.translate(-slideInSide, vh); ctx.rotate(-Math.PI / 2);
+                drawFestiveEdgeTrim(ctx, vh, sideSwags, sideDip, sideBunt, sideCordN, sideSteps, fW, fH, pCard, 2, bulbLitFrac);
+                ctx.restore();
+
+                ctx.save(); ctx.globalAlpha *= clamp01(sideP * 1.2);
+                ctx.translate(vw + slideInSide, 0); ctx.rotate(Math.PI / 2);
+                drawFestiveEdgeTrim(ctx, vh, sideSwags, sideDip, sideBunt, sideCordN, sideSteps, fW, fH, pCard, 3, bulbLitFrac);
+                ctx.restore();
+            }
+
+            const tbMul = isPersistent ? (isTall ? 0.48 : 0.64) : 1.0;
+            const fWTop = (isTall ? 22 : 22) * (isPersistent ? 0.76 : 1), fHTop = (isTall ? 30 : 29) * (isPersistent ? 0.76 : 1);
+
+            if (decorTop && topBotP > 0.02) {
+                ctx.save(); ctx.globalAlpha *= clamp01(topBotP * 1.2);
+                ctx.translate(0, -slideInTB);
+                drawFestiveEdgeTrim(ctx, vw, isTall ? 4 : 6, (isTall ? 62 : 58) * tbMul, (isTall ? 118 : 96) * tbMul, 2, isTall ? 7 : 10, fWTop, fHTop, pCard, 0, bulbLitFrac);
+                ctx.restore();
+            }
+
+            const drawBotInFrame = !skipBottom && (isIntroOnly ? true : decorBottomFixed);
+            if (drawBotInFrame && topBotP > 0.02) {
+                ctx.save(); ctx.globalAlpha *= clamp01(topBotP * 1.2);
+                ctx.translate(vw, vh + slideInTB); ctx.rotate(Math.PI);
+                drawFestiveEdgeTrim(ctx, vw, isTall ? 4 : 6, (isTall ? 52 : 46) * tbMul, (isTall ? 98 : 80) * tbMul, 2, isTall ? 7 : 10, fWTop * 0.92, fHTop * 0.92, pCard, 1, bulbLitFrac);
+                ctx.restore();
+            }
+
+            const showTopCorners = decorTop || decorSides;
+            const showBotCorners = drawBotInFrame;
+            if ((showTopCorners || showBotCorners) && cornerP > 0.02) {
+                const cornerOff = isPersistent ? (isTall ? 16 : 20) : (isTall ? 28 : 26);
+                const cScale = isPersistent ? 0.75 : 1.0;
+                const pts = [];
+                if (showTopCorners) pts.push([cornerOff, cornerOff], [vw - cornerOff, cornerOff]);
+                if (showBotCorners) pts.push([cornerOff, vh - cornerOff], [vw - cornerOff, vh - cornerOff]);
+                pts.forEach(([cxC, cyC], cIdx) => {
+                    ctx.save();
+                    ctx.globalAlpha *= cornerP;
+                    const rg = ctx.createRadialGradient(cxC, cyC, 2, cxC, cyC, 18 * cScale);
+                    rg.addColorStop(0, '#FFF8D6'); rg.addColorStop(0.55, '#F6C453'); rg.addColorStop(1, hexToRgba(theme.primary, 0.85));
+                    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cxC, cyC, 13 * cScale, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.6; ctx.stroke();
+                    drawSparkleStar(ctx, cxC, cyC, (8 + Math.sin(pCard * 14 + cIdx) * 1.4) * cScale, '#FFFDF2');
+                    ctx.restore();
+                });
+            }
+        };
+
+        const drawStarFoilBalloon = (ctx, x, y, r, rot, colLight, colMid, colDark) => {
+            ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+            ctx.strokeStyle = 'rgba(218, 165, 32, 0.72)'; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(0, r * 0.72); ctx.bezierCurveTo(-12, r + 34, 14, r + 68, -4, r + 102); ctx.stroke();
+            const g = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.08, 0, 0, r);
+            g.addColorStop(0, colLight); g.addColorStop(0.55, colMid); g.addColorStop(1, colDark);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const ang = (i / 8) * Math.PI * 2 - Math.PI / 2;
+                const rad = i % 2 === 0 ? r : r * 0.44;
+                if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.beginPath(); ctx.ellipse(-r * 0.16, -r * 0.16, r * 0.12, r * 0.26, -0.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        };
+
+        const drawIntroBalloon = (ctx, x, y, scale, bobPhase, colMain, colHi, colShade, tilt) => {
+            ctx.save();
+            ctx.translate(x, y + Math.sin(bobPhase) * 10);
+            ctx.rotate(tilt + Math.sin(bobPhase * 0.8) * 0.04);
+            ctx.scale(scale, scale);
+            ctx.strokeStyle = 'rgba(218, 165, 32, 0.72)'; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(0, 56); ctx.bezierCurveTo(-14, 92, 16, 126, -6, 164); ctx.stroke();
+            ctx.fillStyle = colShade;
+            ctx.beginPath(); ctx.moveTo(-6, 56); ctx.lineTo(6, 56); ctx.lineTo(0, 47); ctx.closePath(); ctx.fill();
+            const bg = ctx.createRadialGradient(-16, -22, 6, 0, 0, 62);
+            bg.addColorStop(0, colHi); bg.addColorStop(0.55, colMain); bg.addColorStop(1, colShade);
+            ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, 0, 46, 54, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.56)'; ctx.beginPath(); ctx.ellipse(-16, -20, 9, 17, -0.45, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; ctx.beginPath(); ctx.arc(-20, -32, 3.8, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        };
+
+        const drawWingPartyBouquet = (ctx, side, vw, vh, pCard, isPersistent = false) => {
+            if (!decorBalloons) return;
+            const enter = isPersistent ? 1 : easeOutBack(clamp01((pCard - 0.05) / 0.20));
+            if (enter <= 0.04) return;
+            const isTall = vh > vw * 1.15;
+            const scale = (isPersistent ? (isTall ? 0.34 : 0.60) : (isTall ? 0.64 : 0.86)) * enter;
+            const liftY = isPersistent ? 0 : (1 - enter) * 200;
+            const bob = pCard * 6 + (side > 0 ? 1.5 : 0);
+            const bx = isPersistent
+                ? (side < 0 ? (isTall ? vw * 0.068 : vw * 0.065) : (isTall ? vw * 0.932 : vw * 0.935))
+                : (side < 0 ? (isTall ? vw * 0.135 : vw * 0.095) : (isTall ? vw * 0.865 : vw * 0.905));
+            const by = (isPersistent ? (isTall ? vh * 0.915 : vh * 0.815) : (isTall ? vh * 0.79 : vh * 0.71)) + liftY;
+
+            ctx.save();
+            if (isPersistent) ctx.globalAlpha *= 0.94;
+            [{ dx: -side * 12, len: 150, col: theme.accent, phase: 0.4 }, { dx: side * 18, len: 125, col: theme.primary, phase: 1.9 }].forEach(({ dx, len, col, phase }) => {
+                ctx.strokeStyle = hexToRgba(col, 0.78); ctx.lineWidth = 4.2 * Math.max(0.7, scale); ctx.lineCap = 'round';
+                ctx.beginPath();
+                for (let s = 0; s <= 18; s++) {
+                    const f = s / 18;
+                    const sx = bx + dx + Math.sin(f * Math.PI * 3.2 + bob * 0.6 + phase) * (14 * scale);
+                    const sy = by + 70 * scale - f * len * scale;
+                    if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+            });
+            drawStarFoilBalloon(ctx, bx + side * 22 * scale, by - 78 * scale + Math.sin(bob) * 8, 42 * scale, side * 0.14 + Math.sin(bob * 0.7) * 0.05, '#FFF8D6', '#F4C430', '#A16207');
+            drawIntroBalloon(ctx, bx - side * 26 * scale, by - 48 * scale, scale * 0.82, bob + 1.1, '#FFF1F2', '#FFFFFF', '#E2B4BD', -side * 0.14);
+            drawIntroBalloon(ctx, bx + side * 30 * scale, by - 12 * scale, scale * 0.88, bob + 2.3, side < 0 ? '#E11D48' : '#7C3AED', side < 0 ? '#FDA4AF' : '#DDD6FE', side < 0 ? '#881337' : '#4C1D95', side * 0.14);
+            drawIntroBalloon(ctx, bx, by + 16 * scale, scale * 1.0, bob, side < 0 ? theme.primary : theme.accent, '#FFE4EC', theme.isDark ? '#581C87' : '#9F1239', -side * 0.06);
+            ctx.restore();
+        };
+
+        const drawRoyalPartyCrown = (ctx, cx, y, scale, alpha) => {
+            if (alpha <= 0.02) return;
+            ctx.save(); ctx.translate(cx, y); ctx.scale(scale, scale); ctx.globalAlpha *= alpha;
+            const cg = ctx.createRadialGradient(0, 0, 4, 0, 0, 56);
+            cg.addColorStop(0, 'rgba(255, 224, 110, 0.75)'); cg.addColorStop(1, 'rgba(255, 200, 60, 0)');
+            ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+            const grad = ctx.createLinearGradient(-34, -22, 34, 22);
+            grad.addColorStop(0, '#D97706'); grad.addColorStop(0.35, '#FFE885'); grad.addColorStop(0.65, '#F59E0B'); grad.addColorStop(1, '#B45309');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(-30, 14); ctx.lineTo(-34, -14); ctx.lineTo(-14, 0); ctx.lineTo(0, -24);
+            ctx.lineTo(14, 0); ctx.lineTo(34, -14); ctx.lineTo(30, 14); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = theme.isDark ? '#FFFBEB' : '#92400E'; ctx.lineWidth = 2; ctx.stroke();
+            drawRoundedRectPath(ctx, -31, 12, 62, 10, 4); ctx.fillStyle = '#F59E0B'; ctx.fill(); ctx.stroke();
+            [[-34, -16, '#FFF8D6'], [0, -26, '#FF2A7A'], [34, -16, '#FFF8D6']].forEach(([px, py, pcol]) => {
+                ctx.fillStyle = pcol; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.restore();
+        };
+
+        const drawSwallowtailBanner = (ctx, text, cx, y, fontSize, alpha, isHeroTop) => {
+            if (alpha <= 0.01 || !text) return;
+            ctx.save(); ctx.globalAlpha *= alpha;
+            ctx.font = `800 ${fontSize}px 'Outfit', 'Inter', sans-serif`;
+            const padX = isHeroTop ? 44 : 32, tw = ctx.measureText(text).width;
+            const wRect = tw + padX * 2, hRect = fontSize + 24, x = cx - wRect / 2, top = y - hRect / 2, tailW = isHeroTop ? 24 : 16;
+            if (isHeroTop) {
+                [-1, 1].forEach(dir => {
+                    ctx.fillStyle = theme.isDark ? '#4C1D95' : '#881337';
+                    ctx.beginPath();
+                    const edgeX = dir < 0 ? x + 8 : x + wRect - 8, wingX = dir < 0 ? x - tailW : x + wRect + tailW;
+                    ctx.moveTo(edgeX, top + 6); ctx.lineTo(wingX, top + 6);
+                    ctx.lineTo(wingX - dir * 10, y + 4); ctx.lineTo(wingX, top + hRect + 4); ctx.lineTo(edgeX, top + hRect + 4);
+                    ctx.closePath(); ctx.fill();
+                });
+                drawRoundedRectPath(ctx, x, top, wRect, hRect, 10);
+                const bg = ctx.createLinearGradient(x, top, x + wRect, top);
+                bg.addColorStop(0, theme.isDark ? '#6D28D9' : '#9F1239');
+                bg.addColorStop(0.5, theme.isDark ? '#BE185D' : theme.primary);
+                bg.addColorStop(1, theme.isDark ? '#6D28D9' : '#9F1239');
+                ctx.fillStyle = bg; ctx.shadowColor = hexToRgba(theme.primary, 0.35); ctx.shadowBlur = 18; ctx.fill();
+                ctx.shadowBlur = 0; ctx.strokeStyle = '#FCD34D'; ctx.lineWidth = 2.2; ctx.stroke();
+                ctx.fillStyle = '#FFFDF5';
+            } else {
+                drawRoundedRectPath(ctx, x, top, wRect, hRect, hRect / 2);
+                ctx.fillStyle = theme.isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.92)'; ctx.fill();
+                ctx.strokeStyle = hexToRgba(theme.accent, 0.50); ctx.lineWidth = 1.8; ctx.stroke();
+                ctx.fillStyle = theme.isDark ? '#FFF8E8' : '#58111F';
+            }
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, y + 1);
+            ctx.restore();
+        };
+
+        const drawFireworksOverlay = (ctx, vw, vh, tSec, boostAlpha, shells = 5) => {
+            if (fxFireworks === 'off' && boostAlpha <= 0) return;
+            const cols = theme.isDark
+                ? ['#ffd166', '#ff4d88', '#00f5d4', theme.primary, theme.accent]
+                : ['#b80d48', '#6b21a8', '#c2410c', '#0369a1', '#047857'];
+            const tipCol = theme.isDark ? '#ffffff' : null;
+            for (let s = 0; s < shells; s++) {
+                const cycle = 2.6, localT = ((tSec + s * 0.62) % cycle) / cycle;
+                const fx = vw * (0.14 + ((s * 0.21 + 0.05) % 0.76));
+                const fy = vh * (0.14 + ((s * 0.17) % 0.28));
+                const col = cols[s % cols.length];
+                ctx.save();
+                if (localT < 0.24) {
+                    const rp = easeOutCubic(localT / 0.24), ry = lerp(vh * 0.65, fy, rp);
+                    ctx.strokeStyle = col; ctx.globalAlpha = (theme.isDark ? 0.85 : 0.78) * boostAlpha; ctx.lineWidth = theme.isDark ? 3 : 3.5;
+                    ctx.beginPath(); ctx.moveTo(fx, ry + 45 * (1 - rp)); ctx.lineTo(fx, ry); ctx.stroke();
+                } else {
+                    const bp = (localT - 0.24) / 0.76, fade = clamp01(1 - bp * 1.1) * boostAlpha;
+                    const maxR = Math.min(vw, vh) * (0.14 + (s % 2) * 0.04);
+                    for (let k = 0; k < 22; k++) {
+                        const ang = (k / 22) * Math.PI * 2 + s * 0.3, dist = maxR * easeOutCubic(bp), drop = bp * bp * 38;
+                        const px = fx + Math.cos(ang) * dist, py = fy + Math.sin(ang) * dist + drop;
+                        const tx = fx + Math.cos(ang) * dist * 0.72, ty = fy + Math.sin(ang) * dist * 0.72 + drop * 0.55;
+                        ctx.globalAlpha = fade * (theme.isDark ? 0.90 : 0.82); ctx.strokeStyle = col;
+                        ctx.lineWidth = (theme.isDark ? 2.6 : 3.4) * (1 - bp * 0.45);
+                        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(px, py); ctx.stroke();
+                        ctx.fillStyle = tipCol || col;
+                        ctx.beginPath(); ctx.arc(px, py, (theme.isDark ? 3.0 : 3.6) * (1 - bp * 0.4), 0, Math.PI * 2); ctx.fill();
+                    }
+                }
+                ctx.restore();
+            }
+        };
+
+        const computeViewportMetrics = (cssW, cssH, dprCap = 2) => {
+            const aspect = cssW / Math.max(1, cssH);
+            const isLandscape = aspect >= 1.15;
+            const vw = aspect >= 1.0 ? Math.max(1080, Math.round(1080 * aspect)) : 1080;
+            const vh = aspect >= 1.0 ? 1080 : Math.max(1080, Math.round(1080 / Math.max(0.35, aspect)));
+            const dpr = Math.min(dprCap, (w && w.devicePixelRatio) || window.devicePixelRatio || 1);
+            return { vw, vh, isLandscape, isSquare: !isLandscape && Math.abs(vw - vh) < 240, targetPxW: Math.round(cssW * dpr), targetPxH: Math.round(cssH * dpr) };
+        };
+
+        const playBurstFanfare = () => {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = (w && (w.AudioContext || w.webkitAudioContext)) || window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                const base = ctx.currentTime + 0.02;
+                [72, 76, 79, 84, 88].forEach((m, idx) => {
+                    const osc = ctx.createOscillator(), g = ctx.createGain();
+                    osc.type = idx < 2 ? 'triangle' : 'sine';
+                    osc.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+                    const t0 = base + idx * 0.04;
+                    g.gain.setValueAtTime(0.0001, t0);
+                    g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.015);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
+                    osc.connect(g); g.connect(ctx.destination);
+                    osc.start(t0); osc.stop(t0 + 0.60);
+                });
+                setTimeout(() => { try { ctx.close(); } catch (e) {} }, 900);
+            } catch (e) { }
+        };
+
+        return {
+            opts, themeKey, pal, theme, experienceMode, curtainSpeed,
+            decorSides, decorTop, decorBottomFixed, decorMarquee, decorBalloons, decorSpotlights, fxFireworks, soundEnabled,
+            btnLabel, word1, word2, showBannerText, heroNameText, heroSubText, encoreText,
+            clamp01, lerp, easeOutCubic, easeInOutCubic, easeOutExpo, easeOutBack, hexToRgba,
+            drawRoundedRectPath, drawSparkleStar, drawFestiveEdgeTrim, drawRealisticCurtains, drawStageSpotlights,
+            drawSideStageSconces, drawShowCanopyHeader, drawWingPartyBouquet, drawRoyalPartyCrown,
+            drawSwallowtailBanner, drawFireworksOverlay, computeViewportMetrics, playBurstFanfare
+        };
+    }
+
+    function teardownCurtainSideDecor(d) {
+        if (!d) return;
+        const frameRoot = d.getElementById('magic-concert-stage-frame');
+        if (frameRoot) {
+            if (typeof frameRoot._cleanup === 'function') frameRoot._cleanup();
+            frameRoot.remove();
+        }
+        const botFooter = d.getElementById('magic-concert-bottom-footer');
+        if (botFooter) {
+            if (typeof botFooter._cleanup === 'function') botFooter._cleanup();
+            botFooter.remove();
+        }
+        d.getElementById('magic-curtain-decor-skin')?.remove();
+        if (d.body) {
+            d.body.classList.remove('magic-curtain-decor-active');
+            delete d.body.dataset.curtainFrameActive;
+        }
+    }
+
+    function applyDecorSafePadding(d, kit) {
+        if (!d || !d.body) return;
+        const isGrandShowTemplate = !!(d.documentElement && d.documentElement.dataset.greeterGrandShow === '1');
+        if (isGrandShowTemplate || kit.experienceMode === 'intro-only') {
+            d.getElementById('magic-curtain-decor-skin')?.remove();
+            d.body.classList.remove('magic-curtain-decor-active');
+            return;
+        }
+        let skin = d.getElementById('magic-curtain-decor-skin');
+        if (!skin) {
+            skin = d.createElement('style');
+            skin.id = 'magic-curtain-decor-skin';
+            (d.head || d.body).appendChild(skin);
+        }
+        const padTop = kit.decorTop ? 'clamp(46px, 6.2vh, 64px)' : '14px';
+        const padBot = kit.decorBottomFixed ? 'clamp(50px, 7vh, 72px)' : '14px';
+        const padSide = kit.decorSides ? 'clamp(22px, 4.6vw, 66px)' : '14px';
+        skin.textContent = `
+            body.magic-curtain-decor-active {
+                --curtain-pad-side: ${padSide};
+                --curtain-pad-bot: ${padBot};
+                box-sizing: border-box !important;
+                padding-top: ${padTop} !important;
+                padding-bottom: ${padBot} !important;
+                padding-left: ${padSide} !important;
+                padding-right: ${padSide} !important;
+                overflow-x: hidden !important;
+            }
+            @media (max-width: 640px) {
+                body.magic-curtain-decor-active {
+                    --curtain-pad-side: ${kit.decorSides ? '18px' : '10px'};
+                    --curtain-pad-bot: ${kit.decorBottomFixed ? '44px' : '10px'};
+                    padding-top: ${kit.decorTop ? '40px' : '10px'} !important;
+                    padding-bottom: var(--curtain-pad-bot) !important;
+                    padding-left: var(--curtain-pad-side) !important;
+                    padding-right: var(--curtain-pad-side) !important;
+                }
+            }
+            #magic-concert-bottom-footer {
+                position: relative !important;
+                display: block !important;
+                width: calc(100% + var(--curtain-pad-side, 0px) * 2) !important;
+                max-width: none !important;
+                margin-left: calc(var(--curtain-pad-side, 0px) * -1) !important;
+                margin-right: calc(var(--curtain-pad-side, 0px) * -1) !important;
+                margin-bottom: calc(var(--curtain-pad-bot, 0px) * -1) !important;
+                margin-top: 22px !important;
+                height: 92px !important;
+                pointer-events: none !important;
+                z-index: 2147483001 !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
+            }
+        `;
+        d.body.classList.add('magic-curtain-decor-active');
+    }
+
+    function syncBottomPageFooter(d, w, kit) {
+        const existingFooter = d.getElementById('magic-concert-bottom-footer');
+        if (kit.decorBottomFixed || kit.experienceMode === 'intro-only') {
+            if (existingFooter) {
+                if (typeof existingFooter._cleanup === 'function') existingFooter._cleanup();
+                existingFooter.remove();
+            }
+            return;
+        }
+        if (!existingFooter) {
+            const botFooter = d.createElement('div');
+            botFooter.id = 'magic-concert-bottom-footer';
+            const fCvs = d.createElement('canvas');
+            fCvs.style.cssText = 'width:100%; height:100%; display:block;';
+            botFooter.appendChild(fCvs);
+            d.body.appendChild(botFooter);
+
+            let footRaf = 0;
+            const startMs = performance.now();
+            const drawFooter = (nowMs) => {
+                if (!botFooter.isConnected) return;
+                const liveKit = botFooter._kit;
+                if (!liveKit) return;
+                if (!d.hidden) {
+                    const rect = botFooter.getBoundingClientRect();
+                    const clientW = d.documentElement?.clientWidth || rect.width || 375;
+                    const cssW = Math.max(240, Math.min(rect.width || clientW, clientW));
+                    const cssH = Math.max(72, rect.height || 92);
+                    const dpr = Math.min(1.5, (w && w.devicePixelRatio) || window.devicePixelRatio || 1);
+                    const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+                    if (fCvs.width !== pw || fCvs.height !== ph) {
+                        fCvs.width = pw; fCvs.height = ph;
+                    }
+                    const ctx = fCvs.getContext('2d');
+                    if (ctx) {
+                        const vw = 1080;
+                        const vh = Math.max(92, Math.round(cssH * (vw / cssW)));
+                        ctx.setTransform(pw / vw, 0, 0, ph / vh, 0, 0);
+                        ctx.clearRect(0, 0, vw, vh);
+                        const tSec = (nowMs - startMs) / 1000;
+                        const isTall = (d.documentElement?.clientHeight || 800) > cssW * 1.15;
+                        const tbMul = isTall ? 0.50 : 0.64;
+                        const fW = (isTall ? 22 : 22) * 0.76, fH = (isTall ? 30 : 29) * 0.76;
+                        ctx.save();
+                        ctx.translate(vw, vh);
+                        ctx.rotate(Math.PI);
+                        liveKit.drawFestiveEdgeTrim(ctx, vw, isTall ? 4 : 6, (isTall ? 52 : 46) * tbMul, (isTall ? 98 : 80) * tbMul, 2, isTall ? 7 : 10, fW * 0.92, fH * 0.92, tSec * 0.28, 1, 1);
+                        ctx.restore();
+                        const cornerOff = isTall ? 16 : 20;
+                        [[cornerOff, vh - cornerOff], [vw - cornerOff, vh - cornerOff]].forEach(([cxC, cyC], cIdx) => {
+                            ctx.save();
+                            const rg = ctx.createRadialGradient(cxC, cyC, 2, cxC, cyC, 14);
+                            rg.addColorStop(0, '#FFF8D6'); rg.addColorStop(0.55, '#F6C453'); rg.addColorStop(1, liveKit.hexToRgba(liveKit.theme.primary, 0.85));
+                            ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cxC, cyC, 10, 0, Math.PI * 2); ctx.fill();
+                            ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+                            liveKit.drawSparkleStar(ctx, cxC, cyC, 6 + Math.sin(tSec * 4 + cIdx) * 1.1, '#FFFDF2');
+                            ctx.restore();
+                        });
+                    }
+                }
+                footRaf = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(drawFooter);
+            };
+            botFooter._cleanup = () => {
+                if (footRaf) {
+                    try { (w && w.cancelAnimationFrame ? w.cancelAnimationFrame : cancelAnimationFrame)(footRaf); } catch (e) { }
+                    footRaf = 0;
+                }
+            };
+            botFooter._kit = kit;
+            footRaf = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(drawFooter);
+        } else {
+            existingFooter._kit = kit;
+            d.body.appendChild(existingFooter);
+        }
+    }
+
+    function mountCurtainSideDecor(d, w, kit) {
+        if (!d || !d.body) return;
+        if (kit.experienceMode === 'intro-only') {
+            teardownCurtainSideDecor(d);
+            return;
+        }
+
+        d.body.dataset.curtainFrameActive = '1';
+        applyDecorSafePadding(d, kit);
+        syncBottomPageFooter(d, w, kit);
+
+        let frameRoot = d.getElementById('magic-concert-stage-frame');
+        if (!frameRoot) {
+            frameRoot = d.createElement('div');
+            frameRoot.id = 'magic-concert-stage-frame';
+            frameRoot.style.cssText = 'position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:2147483000; overflow:hidden;';
+            const cvs = d.createElement('canvas');
+            cvs.style.cssText = 'width:100%; height:100%; display:block;';
+            frameRoot.appendChild(cvs);
+            d.body.appendChild(frameRoot);
+
+            let stageRaf = 0;
+            const startMs = performance.now();
+            frameRoot._balloonStartMs = kit._balloonCarryStartMs || startMs;
+            const drawPersistentFrame = (nowMs) => {
+                if (!frameRoot.isConnected) return;
+                const liveKit = frameRoot._kit;
+                if (!liveKit) return;
+                if (!d.hidden) {
+                    const rect = frameRoot.getBoundingClientRect();
+                    const clientW = (d.documentElement && d.documentElement.clientWidth) ? d.documentElement.clientWidth : (rect.width || 375);
+                    const cssW = Math.max(240, Math.min(rect.width || clientW, clientW));
+                    const cssH = Math.max(320, rect.height || (d.documentElement && d.documentElement.clientHeight) || (w && w.innerHeight) || 667);
+                    const { vw, vh, targetPxW, targetPxH } = liveKit.computeViewportMetrics(cssW, cssH, 1.5);
+                    if (cvs.width !== targetPxW || cvs.height !== targetPxH) {
+                        cvs.width = targetPxW;
+                        cvs.height = targetPxH;
+                    }
+                    const ctx = cvs.getContext('2d');
+                    if (ctx) {
+                        ctx.setTransform(targetPxW / vw, 0, 0, targetPxH / vh, 0, 0);
+                        ctx.clearRect(0, 0, vw, vh);
+                        const tSec = (nowMs - startMs) / 1000;
+                        const pCycle = 0.55 + (tSec * 0.14);
+
+                        // Concert spotlights turn on gently after reveal settles (~1.0s..2.4s)
+                        const concertLightAlpha = liveKit.easeOutCubic(liveKit.clamp01((tSec - 0.65) / 1.45)) * 0.34;
+                        if (concertLightAlpha > 0.01) {
+                            liveKit.drawStageSpotlights(ctx, vw, vh, pCycle, concertLightAlpha);
+                        }
+
+                        liveKit.drawSideStageSconces(ctx, vw, vh, 1, tSec * 0.25, true);
+
+                        // Balloons fade away smoothly after a couple of seconds so reading stays crisp
+                        const bElapsed = (nowMs - (frameRoot._balloonStartMs || startMs)) / 1000;
+                        const balloonFade = liveKit.clamp01(1 - Math.max(0, bElapsed - 1.4) / 1.6);
+                        if (balloonFade > 0.02) {
+                            ctx.save();
+                            ctx.globalAlpha *= balloonFade;
+                            liveKit.drawWingPartyBouquet(ctx, -1, vw, vh, tSec * 0.22, true);
+                            liveKit.drawWingPartyBouquet(ctx, 1, vw, vh, tSec * 0.22, true);
+                            ctx.restore();
+                        }
+
+                        liveKit.drawShowCanopyHeader(ctx, vw, vh, tSec * 0.28, {
+                            sideP: 1, topBotP: 1, bulbLitFrac: 1, cornerP: 1, isPersistent: true,
+                            skipBottom: !liveKit.decorBottomFixed
+                        });
+                        // Note: Fireworks are intentionally stopped once the intro / reveal settles
+                    }
+                }
+                stageRaf = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(drawPersistentFrame);
+            };
+            frameRoot._cleanup = () => {
+                if (stageRaf) {
+                    try { (w && w.cancelAnimationFrame ? w.cancelAnimationFrame : cancelAnimationFrame)(stageRaf); } catch (e) { }
+                    stageRaf = 0;
+                }
+            };
+            frameRoot._kit = kit;
+            stageRaf = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(drawPersistentFrame);
+        } else {
+            if (kit.decorBalloons && frameRoot._kit && !frameRoot._kit.decorBalloons) {
+                frameRoot._balloonStartMs = performance.now();
+            }
+            frameRoot._kit = kit;
+        }
+    }
+
     const featureMap = {
         lock: {
             enable(d, w, userName, lockConfig) {
@@ -3313,9 +4299,32 @@
             }
         }, curtainReveal: {
             enable(d, w, userName, customText, images, customEmoji, audio) {
-                if (d.getElementById("magic-curtain-reveal-root")) return;
+                injectFontsIfNeeded(d);
+                const opts = (customText && typeof customText === 'object' && !Array.isArray(customText))
+                    ? customText
+                    : { text: typeof customText === 'string' ? customText : '' };
+                const kit = createConcertStageKit(d, w, userName, opts, customEmoji);
 
-                // If countdown is active, defer curtains until countdown finishes
+                // Side Decor Only / Live Update mode (after curtains already opened)
+                if (opts.stageOnly) {
+                    const existingRoot = d.getElementById("magic-curtain-reveal-root");
+                    if (existingRoot) {
+                        if (typeof existingRoot._forceCleanup === 'function') existingRoot._forceCleanup();
+                        existingRoot.remove();
+                    }
+                    mountCurtainSideDecor(d, w, kit);
+                    return { cleanups: [() => teardownCurtainSideDecor(d)] };
+                }
+
+                const existingRoot = d.getElementById("magic-curtain-reveal-root");
+                if (existingRoot) {
+                    if (typeof existingRoot._updateClosedConfig === 'function' && existingRoot._state === 'closed') {
+                        existingRoot._updateClosedConfig(kit);
+                    }
+                    return;
+                }
+
+                // Defer curtains if Countdown or Lock is active
                 if (d.getElementById("magic-countdown-overlay") && ((w && w.countdownFinished === false) || (typeof window !== 'undefined' && window.countdownFinished === false))) {
                     const onCountdownDone = () => {
                         window.removeEventListener('countdownFinished', onCountdownDone);
@@ -3328,8 +4337,6 @@
                     if (d && typeof d.addEventListener === 'function') d.addEventListener('countdownFinished', onCountdownDone);
                     return;
                 }
-
-                // If lock screen is currently active and not unlocked, defer curtains until lock is unlocked
                 if (d.getElementById("lock-overlay") && ((w && w.lockUnlocked === false) || (typeof window !== 'undefined' && window.lockUnlocked === false))) {
                     const onLockDone = () => {
                         window.removeEventListener('lockUnlocked', onLockDone);
@@ -3343,92 +4350,68 @@
                     return;
                 }
 
-                // Ensure welcome typing overlay is removed if curtains are being shown
                 const existingWelcome = d.getElementById("magic-welcome-typing-root");
                 if (existingWelcome) {
                     existingWelcome.remove();
                     if (d.body) d.body.classList.remove('magic-noscroll');
                 }
-                const CURTAIN_THEMES = {
-                    'royal-crimson': {
-                        drape: 'repeating-linear-gradient(90deg,#5a0000 0,#8a0000 40px,#5a0000 80px)',
-                        trim: 'gold',
-                        btnBg: 'linear-gradient(145deg, #7b5df6 0%, #ff7a2f 100%)',
-                        btnText: '#ffffff',
-                        btnShadow: 'rgba(123, 93, 246, 0.45)',
-                        stars: false
-                    },
-                    'blush-silk': {
-                        drape: 'repeating-linear-gradient(90deg, #d88ca0 0px, #f5b8c8 36px, #ffe0e9 54px, #d88ca0 80px)',
-                        trim: '#f7d6e0',
-                        btnBg: 'linear-gradient(135deg, #e83a59 0%, #ff758f 100%)',
-                        btnText: '#ffffff',
-                        btnShadow: 'rgba(232, 58, 89, 0.45)',
-                        stars: false
-                    },
-                    'midnight-starlight': {
-                        drape: 'repeating-linear-gradient(90deg, #0b0724 0px, #1d154a 36px, #2d216b 54px, #0b0724 80px)',
-                        trim: '#d8b4fe',
-                        btnBg: 'linear-gradient(135deg, #9333ea 0%, #ec4899 100%)',
-                        btnText: '#ffffff',
-                        btnShadow: 'rgba(199, 125, 255, 0.55)',
-                        stars: true
-                    },
-                    'emerald-palace': {
-                        drape: 'repeating-linear-gradient(90deg, #022c22 0px, #065f46 36px, #047857 54px, #022c22 80px)',
-                        trim: '#fbbf24',
-                        btnBg: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                        btnText: '#ffffff',
-                        btnShadow: 'rgba(16, 185, 129, 0.5)',
-                        stars: false
-                    },
-                    'champagne-gold': {
-                        drape: 'repeating-linear-gradient(90deg, #bfa26a 0px, #e7d4ab 36px, #fbf3df 54px, #bfa26a 80px)',
-                        trim: '#fff5d6',
-                        btnBg: 'linear-gradient(135deg, #8b5e34 0%, #b08a46 100%)',
-                        btnText: '#ffffff',
-                        btnShadow: 'rgba(176, 138, 70, 0.5)',
-                        stars: false
-                    }
-                };
-                const themeKey = (typeof customEmoji === 'string' && CURTAIN_THEMES[customEmoji.trim()]) ? customEmoji.trim() : 'royal-crimson';
-                const cTheme = CURTAIN_THEMES[themeKey];
-                const btnLabel = (typeof customText === 'string' && customText.trim()) ? customText.trim() : '✨ Open Curtains ✨';
-                const escapedBtnLabel = btnLabel.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+                let liveKit = kit;
+                let pal = liveKit.pal;
+                let theme = liveKit.theme;
+                let isIntroOnly = liveKit.experienceMode === 'intro-only';
 
                 const cd = d.createElement("div");
                 cd.id = "magic-curtain-reveal-root";
-                cd.style.cssText = "position:fixed; inset:0; z-index:2147483647; display:flex; pointer-events:auto; overflow:hidden; visibility:visible !important; opacity:1 !important;";
+                cd.style.cssText = "position:fixed; inset:0; z-index:2147483647; overflow:hidden; background:#020108; pointer-events:auto; opacity:1; transition:opacity 0.55s ease; visibility:visible !important;";
 
-                // Inject pulse animation for button if not present
+                if (!isIntroOnly) {
+                    applyDecorSafePadding(d, liveKit);
+                }
+
                 if (!d.getElementById("magic-curtain-style")) {
                     const cs = d.createElement("style");
                     cs.id = "magic-curtain-style";
                     cs.textContent = `
-                    @keyframes magicCurtainPulse {
-                        0%, 100% { transform: translate(-50%, -50%) scale(1); }
-                        50% { transform: translate(-50%, -50%) scale(1.06); }
+                    @keyframes magicCurtainBtnPulse {
+                        0%, 100% { transform: scale(1); filter: brightness(1); }
+                        50% { transform: scale(1.045); filter: brightness(1.08); }
                     }
-                    @keyframes magicCurtainTwinkle {
-                        0%, 100% { opacity: 0.25; transform: scale(0.8); }
-                        50% { opacity: 0.95; transform: scale(1.2); }
+                    @keyframes magicLightsBtnGlow {
+                        0%, 100% { transform: scale(1); box-shadow: 0 10px 38px rgba(0,0,0,0.65), 0 0 26px rgba(251, 191, 36, 0.30), inset 0 1px 0 rgba(255, 250, 224, 0.25); }
+                        50% { transform: scale(1.04); box-shadow: 0 12px 46px rgba(0,0,0,0.72), 0 0 42px rgba(253, 224, 71, 0.55), inset 0 1px 0 rgba(255, 250, 224, 0.45); }
                     }
+                    @keyframes magicBulbFlicker {
+                        0%, 100% { box-shadow: 0 0 14px rgba(253, 224, 71, 0.85), 0 0 28px rgba(245, 158, 11, 0.55); transform: scale(1); }
+                        50% { box-shadow: 0 0 20px rgba(255, 248, 196, 1), 0 0 40px rgba(251, 191, 36, 0.8); transform: scale(1.08); }
+                    }
+                    #curtain-open-btn:hover { transform: scale(1.06) !important; filter: brightness(1.1); }
+                    #curtain-lights-btn:hover { transform: scale(1.06) !important; border-color: rgba(254, 240, 138, 0.92) !important; background: rgba(28, 15, 42, 0.90) !important; }
                 `;
                     (d.head || d.body)?.appendChild(cs);
                 }
 
-                const starsHtml = cTheme.stars ? Array.from({ length: 16 }).map((_, idx) => {
-                    const lx = 6 + ((idx * 17) % 88);
-                    const ty = 10 + ((idx * 23) % 78);
-                    const dur = (2.0 + (idx % 4) * 0.6).toFixed(1);
-                    return `<span style="position:absolute;left:${lx}%;top:${ty}%;width:4px;height:4px;border-radius:50%;background:#fde68a;box-shadow:0 0 8px #fde68a;pointer-events:none;animation:magicCurtainTwinkle ${dur}s ease-in-out infinite;"></span>`;
-                }).join('') : '';
+                const canvas = d.createElement("canvas");
+                canvas.style.cssText = "position:absolute; inset:0; width:100%; height:100%; display:block;";
+                cd.appendChild(canvas);
 
-                cd.innerHTML = `
-                <div class="left" style="flex:1; position:relative; background:${cTheme.drape}; transition:transform 3.2s cubic-bezier(0.4, 0, 0.2, 1); transform-origin:left; box-shadow: 10px 0 30px rgba(0,0,0,0.5); border-right: 2px solid ${cTheme.trim};">${starsHtml}</div>
-                <div class="right" style="flex:1; position:relative; background:${cTheme.drape}; transition:transform 3.2s cubic-bezier(0.4, 0, 0.2, 1); transform-origin:right; box-shadow: -10px 0 30px rgba(0,0,0,0.5); border-left: 2px solid ${cTheme.trim};">${starsHtml}</div>
-                <button id="curtain-open-btn" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); background:${cTheme.btnBg}; color:${cTheme.btnText}; border:none; padding:16px 34px; border-radius:50px; font-size:19px; font-weight:800; cursor:pointer; box-shadow:0 8px 20px ${cTheme.btnShadow}; pointer-events:auto; z-index:2147483648; animation:magicCurtainPulse 2s infinite ease-in-out; letter-spacing:0.5px; white-space:nowrap;">${escapedBtnLabel}</button>
-            `;
+                const centerWrap = d.createElement("div");
+                centerWrap.style.cssText = "position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; padding:24px; text-align:center;";
+                centerWrap.innerHTML = `
+                    <button id="curtain-open-btn" type="button" style="background:${pal.btnBg}; color:${pal.btnText}; border:2px solid rgba(255,244,205,0.68); padding:15px 34px; border-radius:999px; font-family:'Outfit','Poppins',sans-serif; font-size:clamp(16px,3.8vw,20px); font-weight:800; cursor:pointer; box-shadow:0 12px 32px ${pal.btnShadow}, 0 0 26px rgba(0,0,0,0.45); pointer-events:auto; animation:magicCurtainBtnPulse 2.1s infinite ease-in-out; letter-spacing:0.35px; max-width:90vw; line-height:1.25;">${escapeHtml(liveKit.btnLabel)}</button>
+                `;
+                cd.appendChild(centerWrap);
+
+                const lightsWrap = d.createElement("div");
+                lightsWrap.id = "curtain-lights-wrap";
+                lightsWrap.style.cssText = "position:absolute; inset:0; display:none; align-items:center; justify-content:center; pointer-events:none; padding:24px; text-align:center; opacity:0; transition:opacity 0.45s ease;";
+                lightsWrap.innerHTML = `
+                    <button id="curtain-lights-btn" type="button" style="display:inline-flex; align-items:center; gap:13px; background:rgba(16, 8, 28, 0.80); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); color:#fffbeb; border:1.5px solid rgba(253, 224, 71, 0.62); padding:13px 28px 13px 16px; border-radius:999px; font-family:'Outfit','Poppins',sans-serif; font-size:clamp(15px,3.8vw,19px); font-weight:700; cursor:pointer; pointer-events:auto; animation:magicLightsBtnGlow 2.4s infinite ease-in-out; letter-spacing:0.35px; max-width:90vw; line-height:1.2; transition:all 0.22s ease;">
+                        <span style="width:36px; height:36px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:radial-gradient(circle at 38% 35%, #fffbeb 0%, #fde047 45%, #d97706 100%); font-size:18px; animation:magicBulbFlicker 2.4s infinite ease-in-out; flex-shrink:0;">💡</span>
+                        <span style="text-shadow:0 0 14px rgba(253,224,71,0.45);">Turn on the Lights</span>
+                    </button>
+                `;
+                cd.appendChild(lightsWrap);
 
                 if (d.body) {
                     cd._prevOverflow = d.body.style.overflow;
@@ -3438,7 +4421,6 @@
                     d.documentElement.appendChild(cd);
                 }
 
-                // Ensure secret letter envelope is hidden while curtains are closed
                 const existingEnv = d.getElementById("magic-old-letter-envelope");
                 if (existingEnv) {
                     existingEnv.style.opacity = "0";
@@ -3446,30 +4428,683 @@
                     existingEnv.style.pointerEvents = "none";
                 }
 
-                const btn = cd.querySelector("#curtain-open-btn");
-                let opened = false;
-                const openCurtains = () => {
-                    if (opened) return;
-                    opened = true;
-                    cd._isOpening = true;
-                    if (w) w.curtainsOpening = true;
-                    if (typeof window !== 'undefined') window.curtainsOpening = true;
-                    cd.style.pointerEvents = "none";
-                    if (d.body) d.body.style.overflow = cd._prevOverflow || "";
-                    const l = cd.querySelector(".left");
-                    const r = cd.querySelector(".right");
-                    const v = cd.querySelector(".valance");
-                    if (l) l.style.transform = "translateX(-100%)";
-                    if (r) r.style.transform = "translateX(100%)";
-                    if (v) { v.style.transform = "translateY(-100%)"; v.style.opacity = "0"; }
-                    if (btn) btn.remove();
-                    try {
-                        if (w && typeof w.scrollTo === 'function') {
-                            w.scrollTo({ top: 0, behavior: 'smooth' });
+                let audioCtx = null;
+                let sfxMaster = null;
+                const stopSfxCleanly = () => {
+                    if (sfxMaster && audioCtx && audioCtx.state === 'running') {
+                        try {
+                            const now = audioCtx.currentTime;
+                            sfxMaster.gain.cancelScheduledValues(now);
+                            sfxMaster.gain.setValueAtTime(Math.max(0.0001, sfxMaster.gain.value), now);
+                            sfxMaster.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+                        } catch (e) { }
+                    }
+                    setTimeout(() => {
+                        if (audioCtx && audioCtx.state !== 'closed') {
+                            try { audioCtx.close(); } catch (e) { }
                         }
-                    } catch (err) { }
+                        audioCtx = null;
+                        sfxMaster = null;
+                    }, 180);
+                };
 
-                    // Reveal secret letter 1.5s after curtain starts opening
+                const CURTAIN_SEC = liveKit.curtainSpeed;
+                const getShowSec = () => (liveKit.experienceMode === 'intro-only' ? 5.98 : 3.20);
+
+                const ensureAudioCtx = () => {
+                    if (!liveKit.soundEnabled) return null;
+                    try {
+                        const AudioCtx = (w && (w.AudioContext || w.webkitAudioContext)) || window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return null;
+                        if (!audioCtx || audioCtx.state === 'closed') {
+                            audioCtx = new AudioCtx();
+                            const comp = audioCtx.createDynamicsCompressor();
+                            sfxMaster = audioCtx.createGain();
+                            sfxMaster.gain.value = 0.85;
+                            comp.connect(sfxMaster);
+                            sfxMaster.connect(audioCtx.destination);
+                            audioCtx._comp = comp;
+                        }
+                        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                        return audioCtx;
+                    } catch (e) { return null; }
+                };
+
+                let noiseBufCache = null;
+                const playSfxCue = (mode) => {
+                    const ctx = ensureAudioCtx();
+                    if (!ctx || !ctx._comp) return;
+                    try {
+                        const comp = ctx._comp;
+                        const getNoise = () => {
+                            if (noiseBufCache) return noiseBufCache;
+                            const len = Math.floor(ctx.sampleRate * 1.1);
+                            noiseBufCache = ctx.createBuffer(1, len, ctx.sampleRate);
+                            const ch = noiseBufCache.getChannelData(0);
+                            for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+                            return noiseBufCache;
+                        };
+                        const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+                        const baseT = ctx.currentTime + 0.01;
+                        const chime = (off, midi, dur, gainVal, pan = 0, type = 'sine') => {
+                            const t = baseT + off;
+                            const osc = ctx.createOscillator(), over = ctx.createOscillator();
+                            const g = ctx.createGain(), og = ctx.createGain();
+                            const f = midiHz(midi);
+                            osc.type = type; osc.frequency.value = f;
+                            over.type = 'triangle'; over.frequency.value = f * 2;
+                            og.gain.setValueAtTime(gainVal * 0.28, t);
+                            og.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.45);
+                            g.gain.setValueAtTime(0.0001, t);
+                            g.gain.exponentialRampToValueAtTime(Math.max(0.001, gainVal), t + 0.012);
+                            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                            const panNode = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+                            osc.connect(g); over.connect(og); og.connect(g);
+                            if (panNode) { panNode.pan.value = pan; g.connect(panNode); panNode.connect(comp); } else g.connect(comp);
+                            osc.start(t); over.start(t); osc.stop(t + dur + 0.04); over.stop(t + dur + 0.04);
+                        };
+                        const subHit = (off, sHz, eHz, dur, gainVal) => {
+                            const t = baseT + off;
+                            const osc = ctx.createOscillator(), g = ctx.createGain();
+                            osc.type = 'sine'; osc.frequency.setValueAtTime(sHz, t); osc.frequency.exponentialRampToValueAtTime(eHz, t + dur * 0.7);
+                            g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gainVal, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                            osc.connect(g); g.connect(comp); osc.start(t); osc.stop(t + dur + 0.04);
+                        };
+                        const noiseSweep = (off, dur, f0, f1, q, gainPeak, pan = 0) => {
+                            const t = baseT + off;
+                            const src = ctx.createBufferSource(); src.buffer = getNoise();
+                            const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.Q.value = q;
+                            flt.frequency.setValueAtTime(f0, t); flt.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + dur);
+                            const g = ctx.createGain();
+                            g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.001, gainPeak), t + dur * 0.35);
+                            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                            const panNode = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+                            src.connect(flt); flt.connect(g);
+                            if (panNode) { panNode.pan.value = pan; g.connect(panNode); panNode.connect(comp); } else g.connect(comp);
+                            src.start(t, 0, Math.min(1.1, dur));
+                        };
+
+                        if (mode === 'curtain-open') {
+                            noiseSweep(0.00, 0.78, 130, 960, 1.3, 0.16, -0.25);
+                            noiseSweep(0.05, 0.72, 160, 1120, 1.3, 0.15, 0.25);
+                            [84, 88, 91, 96].forEach((m, i) => chime(0.08 + i * 0.075, m, 0.55, 0.06, i % 2 === 0 ? -0.3 : 0.3));
+                        } else if (mode === 'lights-intro') {
+                            const SHOW_DUR = 5.98;
+                            noiseSweep(0.05, 0.52, 1400, 4600, 1.5, 0.09, 0);
+                            [67, 71, 74, 79, 83, 88].forEach((m, i) => chime(0.08 + i * 0.06, m, 0.80, 0.08, (i - 2.5) * 0.14, i < 2 ? 'triangle' : 'sine'));
+                            const w1T = 0.38 * SHOW_DUR;
+                            subHit(w1T, 155, 46, 0.26, 0.30);
+                            noiseSweep(w1T, 0.18, 900, 3400, 1.6, 0.11, -0.15);
+                            chime(w1T, 72, 0.55, 0.12, -0.2);
+                            chime(w1T + 0.04, 79, 0.65, 0.13, 0.2);
+                            const w2T = 0.47 * SHOW_DUR;
+                            subHit(w2T, 180, 52, 0.24, 0.28);
+                            noiseSweep(w2T, 0.20, 1200, 4200, 1.5, 0.12, 0.15);
+                            chime(w2T, 76, 0.55, 0.13, -0.25);
+                            chime(w2T + 0.04, 83, 0.65, 0.13, 0.25);
+                            const heroT = 0.56 * SHOW_DUR;
+                            subHit(heroT, 140, 38, 0.36, 0.38);
+                            noiseSweep(heroT, 0.55, 1600, 5200, 1.2, 0.16, 0);
+                            [72, 76, 79, 83, 84, 88].forEach((m, i) => chime(heroT + i * 0.042, m, 0.95 - i * 0.06, 0.11, i % 2 === 0 ? -0.35 : 0.35, i < 2 ? 'triangle' : 'sine'));
+                            noiseSweep(heroT + 0.08, 0.24, 2200, 6200, 0.9, 0.12, -0.35);
+                            noiseSweep(heroT + 0.22, 0.28, 1900, 5800, 0.9, 0.10, 0.35);
+                        } else if (mode === 'lights-decor') {
+                            noiseSweep(0.02, 0.48, 1200, 4200, 1.4, 0.10, 0);
+                            [72, 76, 79, 84].forEach((m, i) => chime(0.10 + i * 0.075, m, 0.72, 0.09, (i - 1.5) * 0.22));
+                            subHit(1.05, 140, 42, 0.32, 0.28);
+                            [72, 79, 84, 88].forEach((m, i) => chime(1.08 + i * 0.05, m, 0.85, 0.10, (i - 1.5) * 0.25));
+                        }
+                    } catch (e) { }
+                };
+
+                let state = 'closed';
+                cd._state = state;
+                let playStartMs = 0;
+                let lightsStartMs = 0;
+                let idleStartMs = performance.now();
+                let rafId = 0;
+                let finishedDispatched = false;
+                let welcomeTriggered = false;
+                let balloonCarryStartMs = 0;
+                let welcomeDoneCleanup = null;
+
+                cd._updateClosedConfig = (newKit) => {
+                    liveKit = newKit;
+                    pal = newKit.pal;
+                    theme = newKit.theme;
+                    isIntroOnly = newKit.experienceMode === 'intro-only';
+                    const b = centerWrap.querySelector("#curtain-open-btn");
+                    if (b) {
+                        b.textContent = newKit.btnLabel;
+                        b.style.background = pal.btnBg;
+                        b.style.color = pal.btnText;
+                        b.style.boxShadow = `0 12px 32px ${pal.btnShadow}, 0 0 26px rgba(0,0,0,0.45)`;
+                    }
+                    if (!isIntroOnly) applyDecorSafePadding(d, newKit);
+                    else {
+                        d.getElementById('magic-curtain-decor-skin')?.remove();
+                        d.body?.classList?.remove('magic-curtain-decor-active');
+                    }
+                };
+
+                const enterAwaitingLights = () => {
+                    if (state === 'awaiting-lights' || state === 'lights-on' || state === 'done') return;
+                    state = 'awaiting-lights';
+                    cd._state = state;
+                    cd.style.zIndex = "2147483647";
+                    cd.style.background = "transparent";
+                    cd.style.pointerEvents = "auto";
+                    lightsWrap.style.display = "flex";
+                    requestAnimationFrame(() => { lightsWrap.style.opacity = "1"; });
+                };
+
+                const launchWelcomeInDarkRoom = () => {
+                    if (welcomeTriggered) return;
+                    welcomeTriggered = true;
+                    const wData = liveKit.opts.welcomeData || {};
+                    cd._inCurtainWelcome = true;
+                    const cleanupListeners = () => {
+                        if (welcomeDoneCleanup) { welcomeDoneCleanup(); welcomeDoneCleanup = null; }
+                    };
+                    const onWFinish = () => {
+                        cleanupListeners();
+                        cd._inCurtainWelcome = false;
+                        if (state === 'done') return;
+                        enterAwaitingLights();
+                    };
+                    window.addEventListener('welcomeTypingFinished', onWFinish);
+                    if (w && w !== window) w.addEventListener('welcomeTypingFinished', onWFinish);
+                    if (d && typeof d.addEventListener === 'function') d.addEventListener('welcomeTypingFinished', onWFinish);
+                    welcomeDoneCleanup = () => {
+                        window.removeEventListener('welcomeTypingFinished', onWFinish);
+                        if (w && w !== window) w.removeEventListener('welcomeTypingFinished', onWFinish);
+                        if (d && typeof d.removeEventListener === 'function') d.removeEventListener('welcomeTypingFinished', onWFinish);
+                    };
+
+                    try {
+                        featureMap.welcomeTyping.enable(
+                            d, w, userName,
+                            wData.text || "", wData.images || [], wData.emoji || "", wData.audio || "", wData.mediaUrl || "",
+                            { inCurtainStage: true }
+                        );
+                        // Ensure welcome overlay exists; otherwise proceed straight to Turn on the Lights
+                        if (!d.getElementById('magic-welcome-typing-root')) {
+                            onWFinish();
+                        }
+                    } catch (e) {
+                        onWFinish();
+                    }
+                };
+
+                const renderStage = (nowMs) => {
+                    if (state === 'done') return;
+                    const rect = cd.getBoundingClientRect();
+                    const clientW = (d.documentElement && d.documentElement.clientWidth) ? d.documentElement.clientWidth : (rect.width || 375);
+                    const cssW = Math.max(240, Math.min(rect.width || clientW, clientW));
+                    const cssH = Math.max(320, rect.height || (w && w.innerHeight) || 667);
+                    const { vw, vh, isLandscape, isSquare, targetPxW, targetPxH } = liveKit.computeViewportMetrics(cssW, cssH, 2);
+                    if (canvas.width !== targetPxW || canvas.height !== targetPxH) {
+                        canvas.width = targetPxW;
+                        canvas.height = targetPxH;
+                    }
+                    const cx = vw * 0.5, cy = vh * 0.5;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) return;
+                    ctx.setTransform(targetPxW / vw, 0, 0, targetPxH / vh, 0, 0);
+                    ctx.clearRect(0, 0, vw, vh);
+
+                    const idleSec = (nowMs - idleStartMs) / 1000;
+
+                    if (state === 'closed') {
+                        ctx.fillStyle = '#020108';
+                        ctx.fillRect(0, 0, vw, vh);
+                        liveKit.drawRealisticCurtains(ctx, vw, vh, 0, idleSec);
+                        rafId = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(renderStage);
+                        return;
+                    }
+
+                    if (state === 'opening') {
+                        const elapsedOpen = Math.max(0, (nowMs - playStartMs) / 1000);
+                        const curtainOpenP = liveKit.clamp01(elapsedOpen / CURTAIN_SEC);
+                        ctx.fillStyle = '#020108';
+                        ctx.fillRect(0, 0, vw, vh);
+                        liveKit.drawRealisticCurtains(ctx, vw, vh, curtainOpenP, elapsedOpen);
+
+                        if (liveKit.opts.welcomeActive && !welcomeTriggered && curtainOpenP >= 0.42 && !(w && w.welcomeFinished)) {
+                            launchWelcomeInDarkRoom();
+                        }
+
+                        if (curtainOpenP >= 1) {
+                            if (liveKit.opts.welcomeActive && d.getElementById('magic-welcome-typing-root')) {
+                                state = 'waiting-welcome';
+                                cd._state = state;
+                                cd.style.zIndex = "2147483645";
+                                cd.style.pointerEvents = "none";
+                            } else {
+                                enterAwaitingLights();
+                            }
+                        }
+                        rafId = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(renderStage);
+                        return;
+                    }
+
+                    if (state === 'waiting-welcome' || state === 'awaiting-lights') {
+                        const ambientSec = (nowMs - idleStartMs) / 1000;
+                        // Actual dim dark room (~85-92% dark veil so the hall gently ghosts through + dim stage silhouettes)
+                        const maxR = Math.hypot(cx, cy) * 0.95;
+                        const roomShadow = ctx.createRadialGradient(cx, cy * 0.92, Math.min(vw, vh) * 0.06, cx, cy, maxR);
+                        roomShadow.addColorStop(0, 'rgba(14, 7, 26, 0.84)');
+                        roomShadow.addColorStop(0.55, 'rgba(6, 3, 14, 0.91)');
+                        roomShadow.addColorStop(1, 'rgba(2, 1, 6, 0.96)');
+                        ctx.fillStyle = roomShadow;
+                        ctx.fillRect(0, 0, vw, vh);
+
+                        // Faint unlit side drapes tucked along far edges & dim unlit canopy outline
+                        ctx.save();
+                        const edgeGL = ctx.createLinearGradient(0, 0, vw * 0.14, 0);
+                        edgeGL.addColorStop(0, 'rgba(46, 10, 22, 0.42)');
+                        edgeGL.addColorStop(1, 'rgba(46, 10, 22, 0)');
+                        ctx.fillStyle = edgeGL; ctx.fillRect(0, 0, vw * 0.14, vh);
+                        const edgeGR = ctx.createLinearGradient(vw, 0, vw * 0.86, 0);
+                        edgeGR.addColorStop(0, 'rgba(46, 10, 22, 0.42)');
+                        edgeGR.addColorStop(1, 'rgba(46, 10, 22, 0)');
+                        ctx.fillStyle = edgeGR; ctx.fillRect(vw * 0.86, 0, vw * 0.14, vh);
+
+                        // Very faint moonlight beam & dim marquee outlines in the dark hall
+                        ctx.globalAlpha = 0.18;
+                        liveKit.drawShowCanopyHeader(ctx, vw, vh, ambientSec * 0.12, {
+                            sideP: 1, topBotP: 1, bulbLitFrac: 0, cornerP: 1, isPersistent: true,
+                            skipBottom: !liveKit.decorBottomFixed
+                        });
+                        ctx.restore();
+
+                        const switchAura = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.min(vw, vh) * 0.36);
+                        switchAura.addColorStop(0, 'rgba(255, 204, 102, 0.12)');
+                        switchAura.addColorStop(0.55, 'rgba(255, 165, 60, 0.04)');
+                        switchAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        ctx.fillStyle = switchAura;
+                        ctx.fillRect(0, 0, vw, vh);
+
+                        for (let m = 0; m < 22; m++) {
+                            const mx = vw * (0.08 + ((m * 0.31) % 0.84));
+                            const my = vh * (0.12 + ((m * 0.23 - ambientSec * 0.04 + 10) % 0.76));
+                            const tw = 0.28 + 0.55 * Math.sin(ambientSec * 2.2 + m * 1.7);
+                            ctx.fillStyle = `rgba(255, 232, 165, ${(0.30 * tw).toFixed(2)})`;
+                            ctx.beginPath(); ctx.arc(mx, my, 1.5 + (m % 2), 0, Math.PI * 2); ctx.fill();
+                        }
+                        rafId = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(renderStage);
+                        return;
+                    }
+
+                    // state === 'lights-on'
+                    const SHOW_SEC = getShowSec();
+                    const elapsedLights = Math.max(0, (nowMs - lightsStartMs) / 1000);
+                    const pShow = liveKit.clamp01(elapsedLights / SHOW_SEC);
+
+                    if (!isIntroOnly) {
+                        // CURTAINS + SIDE DECOR sequence after clicking "Turn on the Lights":
+                        // 1. Decor materializes FIRST along all borders while bulbs/lights are still OFF (pShow 0.00 -> 0.38)
+                        // 2. Bulbs chase & Wing Sconces glow ON (pShow 0.36 -> 0.74)
+                        // 3. Dark room clears warmly onto real website content (pShow 0.46 -> 0.92)
+                        const decorAppearP = liveKit.clamp01(pShow / 0.28);
+                        const sideP = pShow <= 0.02 ? 0 : liveKit.easeOutBack(liveKit.clamp01((pShow - 0.02) / 0.24));
+                        const topBotP = pShow <= 0.08 ? 0 : liveKit.easeOutBack(liveKit.clamp01((pShow - 0.08) / 0.24));
+                        const cornerP = liveKit.easeOutCubic(liveKit.clamp01((pShow - 0.12) / 0.22));
+
+                        const bulbLitFrac = liveKit.clamp01((pShow - 0.36) / 0.36);
+                        const wingLightP = liveKit.easeOutCubic(liveKit.clamp01((pShow - 0.38) / 0.34));
+                        const roomRevealP = liveKit.easeInOutCubic(liveKit.clamp01((pShow - 0.48) / 0.44));
+
+                        const centerVeil = Math.max(0, (1 - roomRevealP) * 0.86);
+                        const edgeVeil = Math.max(0, (1 - Math.pow(roomRevealP, 0.72)) * 0.94);
+                        if (edgeVeil > 0.005) {
+                            ctx.save();
+                            const maxR = Math.hypot(cx, cy) * (0.65 + roomRevealP * 0.75);
+                            const rg = ctx.createRadialGradient(cx, cy, Math.max(10, vw * 0.08 * roomRevealP), cx, cy, maxR);
+                            rg.addColorStop(0, `rgba(10, 5, 20, ${centerVeil.toFixed(3)})`);
+                            rg.addColorStop(0.55, `rgba(5, 2, 12, ${((centerVeil + edgeVeil) * 0.5).toFixed(3)})`);
+                            rg.addColorStop(1, `rgba(2, 1, 6, ${edgeVeil.toFixed(3)})`);
+                            ctx.fillStyle = rg;
+                            ctx.fillRect(0, 0, vw, vh);
+                            ctx.restore();
+                        }
+
+                        if (wingLightP > 0.01 && roomRevealP < 0.98) {
+                            ctx.save();
+                            const glowDim = wingLightP * (1 - roomRevealP * 0.85);
+                            [
+                                [vw * 0.07, vh * 0.48, Math.max(vw, vh) * 0.42],
+                                [vw * 0.93, vh * 0.48, Math.max(vw, vh) * 0.42],
+                                [cx, cy * 0.95, Math.max(vw, vh) * 0.52]
+                            ].forEach(([lx, ly, lr], li) => {
+                                const lg = ctx.createRadialGradient(lx, ly, 8, lx, ly, lr);
+                                lg.addColorStop(0, `rgba(255, 206, 120, ${(0.28 * glowDim).toFixed(3)})`);
+                                lg.addColorStop(0.48, liveKit.hexToRgba(li < 2 ? theme.accent : theme.primary, 0.14 * glowDim));
+                                lg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                                ctx.fillStyle = lg;
+                                ctx.fillRect(0, 0, vw, vh);
+                            });
+                            if (pShow > 0.02 && pShow < 0.92) {
+                                const moteA = Math.sin(liveKit.clamp01(pShow / 0.92) * Math.PI) * 0.55;
+                                for (let m = 0; m < 18; m++) {
+                                    const mx = vw * (0.10 + ((m * 0.31) % 0.80));
+                                    const my = vh * (0.15 + ((m * 0.23 - pShow * 0.18 + 1) % 0.72));
+                                    const tw = 0.4 + 0.6 * Math.sin(pShow * 20 + m * 1.7);
+                                    ctx.fillStyle = `rgba(255, 232, 165, ${(moteA * tw).toFixed(2)})`;
+                                    ctx.beginPath(); ctx.arc(mx, my, 2 + (m % 3), 0, Math.PI * 2); ctx.fill();
+                                }
+                            }
+                            ctx.restore();
+                        }
+
+                        if (decorAppearP > 0.01) {
+                            ctx.save();
+                            ctx.globalAlpha = liveKit.easeOutCubic(decorAppearP);
+                            liveKit.drawSideStageSconces(ctx, vw, vh, 0.15 + 0.85 * wingLightP, pShow * 0.35, true);
+                            liveKit.drawWingPartyBouquet(ctx, -1, vw, vh, liveKit.clamp01((pShow - 0.12) / 0.28), true);
+                            liveKit.drawWingPartyBouquet(ctx, 1, vw, vh, liveKit.clamp01((pShow - 0.12) / 0.28), true);
+                            liveKit.drawShowCanopyHeader(ctx, vw, vh, pShow * 0.35, {
+                                sideP, topBotP, bulbLitFrac, cornerP, isPersistent: true,
+                                skipBottom: !liveKit.decorBottomFixed
+                            });
+                            ctx.restore();
+                        }
+
+                        // Intro fireworks burst during opening only (fade out completely before persistent handoff)
+                        if (pShow > 0.12 && pShow < 0.95 && liveKit.fxFireworks !== 'off') {
+                            const fwFade = Math.sin(liveKit.clamp01((pShow - 0.12) / 0.83) * Math.PI);
+                            const fwAlpha = (liveKit.fxFireworks === 'grand' ? 0.62 : 0.38) * fwFade;
+                            const shells = liveKit.fxFireworks === 'grand' ? 3 : 2;
+                            liveKit.drawFireworksOverlay(ctx, vw, vh, (pShow - 0.12) * 3.2, fwAlpha, shells);
+                        }
+
+                        if (pShow >= 1) {
+                            finishShow();
+                            return;
+                        }
+                        rafId = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(renderStage);
+                        return;
+                    }
+
+                    // INTRO-ONLY full Celebration Show canvas
+                    const curtainOpenP = 1;
+
+                    ctx.fillStyle = theme.isDark ? '#0B061D' : '#FFF7F0';
+                    ctx.fillRect(0, 0, vw, vh);
+
+                    const wingLightP = kit.easeOutCubic(kit.clamp01((pShow - 0.02) / 0.22));
+                    const roomLightP = kit.easeInOutCubic(kit.clamp01((pShow - 0.22) / 0.34));
+                    if (roomLightP < 0.995) {
+                        ctx.save();
+                        ctx.fillStyle = `rgba(2, 1, 8, ${((1 - roomLightP) * 0.98).toFixed(3)})`;
+                        ctx.fillRect(0, 0, vw, vh);
+                        if (wingLightP > 0.02) {
+                            const glowDim = wingLightP * (1 - roomLightP * 0.55);
+                            [
+                                [vw * 0.08, vh * 0.48, Math.max(vw, vh) * 0.40],
+                                [vw * 0.92, vh * 0.48, Math.max(vw, vh) * 0.40],
+                                [cx, vh * 0.93, vw * 0.52]
+                            ].forEach(([lx, ly, lr], li) => {
+                                const lg = ctx.createRadialGradient(lx, ly, 8, lx, ly, lr);
+                                lg.addColorStop(0, `rgba(255, 200, 110, ${(0.26 * glowDim).toFixed(3)})`);
+                                lg.addColorStop(0.50, kit.hexToRgba(li < 2 ? theme.accent : theme.primary, 0.13 * glowDim));
+                                lg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                                ctx.fillStyle = lg; ctx.fillRect(0, 0, vw, vh);
+                            });
+                        }
+                        if (pShow > 0.02 && pShow < 0.72) {
+                            const moteA = Math.sin(kit.clamp01((pShow - 0.02) / 0.70) * Math.PI) * 0.52;
+                            for (let m = 0; m < 16; m++) {
+                                const mx = vw * (0.12 + ((m * 0.31) % 0.76));
+                                const my = vh * (0.18 + ((m * 0.23 - pShow * 0.14 + 1) % 0.68));
+                                const tw = 0.4 + 0.6 * Math.sin(pShow * 24 + m * 1.7);
+                                ctx.fillStyle = `rgba(255, 232, 165, ${(moteA * tw).toFixed(2)})`;
+                                ctx.beginPath(); ctx.arc(mx, my, 2 + (m % 3), 0, Math.PI * 2); ctx.fill();
+                            }
+                        }
+                        ctx.restore();
+                    }
+
+                    const framePad = isLandscape ? 54 : 44;
+                    const frameP = kit.easeOutExpo(kit.clamp01((pShow - 0.18) / 0.20));
+                    if (frameP > 0.01) {
+                        ctx.save();
+                        ctx.globalAlpha *= frameP;
+                        const stageVignette = ctx.createRadialGradient(cx, cy, Math.min(vw, vh) * 0.20, cx, cy, Math.max(vw, vh) * 0.74);
+                        if (theme.isDark) {
+                            stageVignette.addColorStop(0, kit.hexToRgba(theme.primary, 0.22 * roomLightP));
+                            stageVignette.addColorStop(0.55, 'rgba(10, 5, 24, 0.16)');
+                            stageVignette.addColorStop(1, 'rgba(3, 1, 10, 0.62)');
+                        } else {
+                            stageVignette.addColorStop(0, `rgba(255, 255, 255, ${(0.88 * roomLightP).toFixed(2)})`);
+                            stageVignette.addColorStop(0.56, `rgba(255, 242, 228, ${(0.36 * roomLightP).toFixed(2)})`);
+                            stageVignette.addColorStop(1, kit.hexToRgba(theme.primary, 0.22 * roomLightP));
+                        }
+                        ctx.fillStyle = stageVignette; ctx.fillRect(0, 0, vw, vh);
+
+                        [[0.18, 0.24, 24], [0.82, 0.28, 28], [0.22, 0.78, 22], [0.78, 0.74, 26], [0.14, 0.42, 16], [0.86, 0.44, 18]].forEach(([xf, yf, br], bIdx) => {
+                            const pulse = 0.4 + 0.45 * Math.sin(pShow * 8 + bIdx * 1.4);
+                            const bx = vw * xf, by = vh * yf - pShow * 22;
+                            const bg = ctx.createRadialGradient(bx, by, 2, bx, by, br);
+                            bg.addColorStop(0, kit.hexToRgba(theme.accent, (theme.isDark ? 0.30 : 0.24) * pulse));
+                            bg.addColorStop(1, kit.hexToRgba(theme.accent, 0));
+                            ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+                        });
+
+                        kit.drawRoundedRectPath(ctx, framePad, framePad, vw - framePad * 2, vh - framePad * 2, 26);
+                        ctx.strokeStyle = kit.hexToRgba(theme.accent, 0.48); ctx.lineWidth = 2.2; ctx.stroke();
+
+                        const br = framePad + 16, bLen = 28;
+                        ctx.strokeStyle = theme.isDark ? '#FFE08A' : theme.primary; ctx.lineWidth = 3.2;
+                        ctx.beginPath();
+                        ctx.moveTo(br, br + bLen); ctx.lineTo(br, br); ctx.lineTo(br + bLen, br);
+                        ctx.moveTo(vw - br - bLen, br); ctx.lineTo(vw - br, br); ctx.lineTo(vw - br, br + bLen);
+                        ctx.moveTo(br, vh - br - bLen); ctx.lineTo(br, vh - br); ctx.lineTo(br + bLen, vh - br);
+                        ctx.moveTo(vw - br - bLen, vh - br); ctx.lineTo(vw - br, vh - br); ctx.lineTo(vw - br, vh - br - bLen);
+                        ctx.stroke(); ctx.restore();
+                    }
+
+                    kit.drawStageSpotlights(ctx, vw, vh, kit.clamp01((pShow - 0.19) / 0.66), 1);
+
+                    const sideLightsP = kit.clamp01((pShow - 0.02) / 0.22);
+                    const sideP = pShow <= 0.02 ? 0 : kit.easeOutBack(kit.clamp01((pShow - 0.02) / 0.17));
+                    const topBotP = pShow <= 0.16 ? 0 : kit.easeOutBack(kit.clamp01((pShow - 0.16) / 0.18));
+                    const bulbLitFrac = kit.clamp01((pShow - 0.14) / 0.26);
+                    const cornerP = kit.easeOutCubic(kit.clamp01((pShow - 0.20) / 0.18));
+
+                    kit.drawSideStageSconces(ctx, vw, vh, sideLightsP, pShow, false);
+                    kit.drawWingPartyBouquet(ctx, -1, vw, vh, pShow, false);
+                    kit.drawWingPartyBouquet(ctx, 1, vw, vh, pShow, false);
+                    kit.drawShowCanopyHeader(ctx, vw, vh, pShow, { sideP, topBotP, bulbLitFrac, cornerP, isPersistent: false });
+
+                    const craneScale = kit.lerp(0.97, 1.02, kit.easeOutCubic(pShow));
+                    ctx.save(); ctx.translate(cx, cy); ctx.scale(craneScale, craneScale); ctx.translate(-cx, -cy);
+
+                    const crownY = cy - vh * (isLandscape ? 0.355 : (isSquare ? 0.345 : 0.315));
+                    const badgeY = cy - vh * (isLandscape ? 0.285 : (isSquare ? 0.275 : 0.258));
+                    const word1Y = cy - vh * (isLandscape ? 0.180 : (isSquare ? 0.172 : 0.165));
+                    const word2Y = cy - vh * (isLandscape ? 0.055 : (isSquare ? 0.055 : 0.062));
+                    const nameY  = cy + vh * (isLandscape ? 0.115 : (isSquare ? 0.105 : 0.092));
+                    const divY   = cy + vh * (isLandscape ? 0.242 : (isSquare ? 0.228 : 0.208));
+                    const footY  = cy + vh * (isLandscape ? 0.312 : (isSquare ? 0.295 : 0.270));
+
+                    const pillAlpha = kit.easeOutCubic(kit.clamp01((pShow - 0.32) / 0.12));
+                    const crownScale = (isLandscape ? 0.96 : 0.88) * kit.easeOutBack(kit.clamp01((pShow - 0.30) / 0.14));
+                    kit.drawRoyalPartyCrown(ctx, cx, crownY, crownScale, pillAlpha);
+                    kit.drawSwallowtailBanner(ctx, kit.showBannerText, cx, badgeY, isLandscape ? 20 : 21, pillAlpha, true);
+
+                    const b1Raw = kit.clamp01((pShow - 0.38) / 0.11);
+                    const b1Alpha = kit.easeOutCubic(kit.clamp01((pShow - 0.38) / 0.07));
+                    if (b1Alpha > 0.01) {
+                        const b1Scale = kit.lerp(1.48, 1.0, kit.easeOutBack(b1Raw));
+                        ctx.save(); ctx.translate(cx, word1Y); ctx.scale(b1Scale, b1Scale); ctx.globalAlpha *= b1Alpha;
+                        const w1Size = isLandscape ? 82 : (isSquare ? 74 : 96);
+                        ctx.font = `italic 700 ${w1Size}px 'Playfair Display', Georgia, serif`;
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillStyle = theme.isDark ? 'rgba(8, 2, 20, 0.58)' : 'rgba(110, 24, 34, 0.18)';
+                        ctx.fillText(kit.word1, 3, 5);
+                        const g1 = ctx.createLinearGradient(0, -w1Size * 0.5, 0, w1Size * 0.5);
+                        if (theme.isDark) { g1.addColorStop(0, '#FFF8E8'); g1.addColorStop(1, '#FFD166'); }
+                        else { g1.addColorStop(0, '#6B1222'); g1.addColorStop(1, theme.primary); }
+                        ctx.fillStyle = g1; ctx.fillText(kit.word1, 0, 0);
+                        const w1Half = ctx.measureText(kit.word1).width / 2 + 34;
+                        [-1, 1].forEach(dir => kit.drawSparkleStar(ctx, dir * w1Half, -2, 11, theme.accent));
+                        ctx.restore();
+                    }
+
+                    const b2Raw = kit.clamp01((pShow - 0.47) / 0.12);
+                    if (b2Raw > 0.01) {
+                        const wipeW = kit.lerp(0, vw, kit.easeOutCubic(b2Raw));
+                        const b2Pop = kit.lerp(1.14, 1.0, kit.easeOutBack(kit.clamp01(b2Raw * 1.2)));
+                        ctx.save(); ctx.beginPath(); ctx.rect(cx - wipeW / 2, word2Y - 140, wipeW, 280); ctx.clip();
+                        ctx.translate(cx, word2Y); ctx.scale(b2Pop, b2Pop);
+                        let curW2 = isLandscape ? 136 : (isSquare ? 120 : 158);
+                        ctx.font = `700 ${curW2}px 'Dancing Script', cursive`;
+                        while (ctx.measureText(kit.word2).width > vw * 0.72 && curW2 > 54) {
+                            curW2 -= 4; ctx.font = `700 ${curW2}px 'Dancing Script', cursive`;
+                        }
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.shadowColor = theme.isDark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(130, 28, 42, 0.24)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+                        const g2 = ctx.createLinearGradient(0, -curW2 * 0.5, 0, curW2 * 0.5);
+                        if (theme.isDark) { g2.addColorStop(0, '#FFF6D8'); g2.addColorStop(0.55, '#FFD166'); g2.addColorStop(1, theme.primary); }
+                        else { g2.addColorStop(0, theme.primary); g2.addColorStop(0.55, '#D93848'); g2.addColorStop(1, '#E07A22'); }
+                        ctx.fillStyle = g2; ctx.fillText(kit.word2, 0, 0); ctx.restore();
+                    }
+
+                    const b3Raw = kit.clamp01((pShow - 0.56) / 0.11);
+                    if (b3Raw > 0.01) {
+                        const bloomProg = kit.clamp01((pShow - 0.56) / 0.18);
+                        const bloomR = Math.max(40, kit.easeOutExpo(bloomProg) * (isLandscape ? 390 : 320));
+                        const bloom = ctx.createRadialGradient(cx, nameY, 20, cx, nameY, bloomR);
+                        bloom.addColorStop(0, kit.hexToRgba(theme.accent, theme.isDark ? 0.36 : 0.38));
+                        bloom.addColorStop(0.55, kit.hexToRgba(theme.primary, theme.isDark ? 0.14 : 0.12));
+                        bloom.addColorStop(1, kit.hexToRgba(theme.primary, 0));
+                        ctx.fillStyle = bloom; ctx.beginPath(); ctx.arc(cx, nameY, bloomR, 0, Math.PI * 2); ctx.fill();
+
+                        const flareAlpha = kit.easeOutCubic(kit.clamp01((pShow - 0.56) / 0.14)) * (theme.isDark ? 0.18 : 0.14);
+                        ctx.save(); ctx.translate(cx, nameY); ctx.rotate(pShow * 0.65); ctx.globalAlpha *= flareAlpha;
+                        for (let r = 0; r < 14; r++) {
+                            ctx.save(); ctx.rotate((r / 14) * Math.PI * 2);
+                            const rg = ctx.createLinearGradient(0, 0, 0, -290);
+                            rg.addColorStop(0, theme.accent); rg.addColorStop(1, kit.hexToRgba(theme.accent, 0));
+                            ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(14, 0); ctx.lineTo(44, -290); ctx.lineTo(-44, -290); ctx.closePath(); ctx.fill();
+                            ctx.restore();
+                        }
+                        ctx.restore();
+
+                        const b3Scale = kit.lerp(1.48, 1.0, kit.easeOutBack(b3Raw));
+                        const b3Alpha = kit.easeOutCubic(kit.clamp01(b3Raw / 0.35));
+                        const maxNameW = isLandscape ? vw * 0.56 : (isSquare ? vw * 0.60 : vw * 0.72);
+                        let fontSize = isLandscape ? 146 : (isSquare ? 128 : 158);
+                        ctx.font = `900 ${fontSize}px 'Outfit', 'Inter', sans-serif`;
+                        while (ctx.measureText(kit.heroNameText).width > maxNameW && fontSize > 52) {
+                            fontSize -= 4; ctx.font = `900 ${fontSize}px 'Outfit', 'Inter', sans-serif`;
+                        }
+                        const halfNameMeasured = Math.min(maxNameW / 2, ctx.measureText(kit.heroNameText).width / 2);
+
+                        ctx.save(); ctx.translate(cx, nameY); ctx.scale(b3Scale, b3Scale); ctx.globalAlpha *= b3Alpha;
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillStyle = theme.isDark ? 'rgba(12, 4, 28, 0.86)' : 'rgba(115, 22, 34, 0.25)';
+                        for (let dd = 1; dd <= 6; dd++) ctx.fillText(kit.heroNameText, dd * 1.1, dd * 1.7);
+                        ctx.strokeStyle = theme.isDark ? 'rgba(255, 240, 200, 0.32)' : 'rgba(255, 255, 255, 0.96)';
+                        ctx.lineWidth = theme.isDark ? 3.5 : 8; ctx.lineJoin = 'round';
+                        ctx.strokeText(kit.heroNameText, 0, 0);
+                        const shineBand = kit.clamp01((pShow - 0.62) / 0.22);
+                        const nameGrad = ctx.createLinearGradient(0, -fontSize * 0.52, 0, fontSize * 0.52);
+                        if (theme.isDark) {
+                            nameGrad.addColorStop(0, '#FFFFFF');
+                            nameGrad.addColorStop(kit.clamp01(0.35 + shineBand * 0.25), '#FFE28A');
+                            nameGrad.addColorStop(1, theme.primary);
+                        } else {
+                            nameGrad.addColorStop(0, '#4A0B18');
+                            nameGrad.addColorStop(kit.clamp01(0.45 + shineBand * 0.18), '#B51F35');
+                            nameGrad.addColorStop(1, '#E05636');
+                        }
+                        ctx.fillStyle = nameGrad; ctx.shadowColor = kit.hexToRgba(theme.primary, theme.isDark ? 0.42 : 0.22); ctx.shadowBlur = 22;
+                        ctx.fillText(kit.heroNameText, 0, 0); ctx.restore();
+
+                        const starCols = theme.isDark ? ['#FFE699', theme.accent, '#FFFFFF'] : [theme.primary, '#D97706', '#BE123C'];
+                        [[-(halfNameMeasured + 38), -fontSize * 0.26], [halfNameMeasured + 38, -fontSize * 0.26], [-(halfNameMeasured + 24), fontSize * 0.28], [halfNameMeasured + 24, fontSize * 0.28]].forEach(([ox, oy], sIdx) => {
+                            ctx.save(); ctx.globalAlpha *= b3Alpha * (0.45 + 0.55 * Math.sin(pShow * 16 + sIdx * 1.8));
+                            kit.drawSparkleStar(ctx, cx + ox, nameY + oy, 11, starCols[sIdx % starCols.length]);
+                            ctx.restore();
+                        });
+
+                        const cannonP = kit.clamp01((pShow - 0.55) / 0.42);
+                        if (cannonP > 0 && kit.fxFireworks !== 'off') {
+                            const cCols = theme.isDark ? [theme.primary, theme.accent, theme.secondary, '#FF4D94', '#4CC9F0', '#FFD166'] : [theme.primary, '#C9184A', '#7B2CBF', '#0284C7', '#D97706', '#047857'];
+                            [-1, 1].forEach((side, sideIdx) => {
+                                const originX = side < 0 ? vw * 0.08 : vw * 0.92, originY = vh * 0.94;
+                                for (let c = 0; c < 18; c++) {
+                                    const cp = kit.clamp01((cannonP - (c % 5) * 0.04) / 0.86);
+                                    if (cp <= 0) continue;
+                                    const spreadAng = (-Math.PI * 0.5) - side * (0.22 + (c / 18) * 0.65);
+                                    const speed = (vh * 0.68) + (c % 4) * (vh * 0.14);
+                                    const px = originX + Math.cos(spreadAng) * speed * kit.easeOutCubic(cp);
+                                    const py = originY + Math.sin(spreadAng) * speed * kit.easeOutCubic(cp) + cp * cp * (vh * 0.36);
+                                    ctx.save(); ctx.globalAlpha = (1 - cp * 0.72) * 0.92; ctx.fillStyle = cCols[(c + sideIdx * 3) % cCols.length];
+                                    ctx.translate(px, py); ctx.rotate(cp * 8 + c * 1.1); ctx.fillRect(-9, -4.5, 18, 9); ctx.restore();
+                                }
+                            });
+                        }
+                    }
+
+                    const divP = kit.easeOutExpo(kit.clamp01((pShow - 0.62) / 0.14));
+                    if (divP > 0.02) {
+                        const lineW = (isLandscape ? 420 : 340) * divP;
+                        ctx.save();
+                        const divGrad = ctx.createLinearGradient(cx - lineW / 2, 0, cx + lineW / 2, 0);
+                        divGrad.addColorStop(0, kit.hexToRgba(theme.accent, 0)); divGrad.addColorStop(0.5, theme.accent); divGrad.addColorStop(1, kit.hexToRgba(theme.accent, 0));
+                        ctx.strokeStyle = divGrad; ctx.lineWidth = 2.6;
+                        ctx.beginPath(); ctx.moveTo(cx - lineW / 2, divY); ctx.lineTo(cx + lineW / 2, divY); ctx.stroke();
+                        kit.drawSparkleStar(ctx, cx, divY, 9 * divP, theme.accent); ctx.restore();
+                    }
+                    const footAlpha = kit.easeOutCubic(kit.clamp01((pShow - 0.67) / 0.13));
+                    kit.drawSwallowtailBanner(ctx, kit.heroSubText, cx, footY, isLandscape ? 21 : 22, footAlpha, false);
+                    ctx.restore();
+
+                    if (pShow > 0.53) {
+                        const fwShells = kit.fxFireworks === 'subtle' ? 2 : 5;
+                        kit.drawFireworksOverlay(ctx, vw, vh, pShow * 4.2, kit.clamp01((pShow - 0.53) / 0.16), fwShells);
+                    }
+                    if (pShow >= 1) {
+                        finishShow();
+                        return;
+                    }
+                    rafId = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(renderStage);
+                };
+
+                let opened = false;
+                let autoTimer = 0;
+                const finishShow = () => {
+                    if (finishedDispatched) return;
+                    finishedDispatched = true;
+                    state = 'done';
+                    cd._state = state;
+                    if (welcomeDoneCleanup) { welcomeDoneCleanup(); welcomeDoneCleanup = null; }
+                    if (rafId) {
+                        try { (w && w.cancelAnimationFrame ? w.cancelAnimationFrame : cancelAnimationFrame)(rafId); } catch (e) { }
+                        rafId = 0;
+                    }
+                    clearTimeout(autoTimer);
+                    if (w) w.curtainsOpening = false;
+                    if (typeof window !== 'undefined') window.curtainsOpening = false;
+                    cd._isOpening = false;
+                    if (d.body) d.body.style.overflow = cd._prevOverflow || "";
+
+                    // Mount persistent 4-sided side decor ONLY when selected (never alters template hero/bg/cards)
+                    if (liveKit.experienceMode !== 'intro-only') {
+                        liveKit._balloonCarryStartMs = balloonCarryStartMs || performance.now();
+                        mountCurtainSideDecor(d, w, liveKit);
+                    } else {
+                        teardownCurtainSideDecor(d);
+                    }
+
+                    cd.style.pointerEvents = "none";
+                    cd.style.transition = isIntroOnly ? "opacity 0.55s ease" : "opacity 0.14s ease";
+                    cd.style.opacity = "0";
+                    try { if (w && typeof w.scrollTo === 'function') w.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { }
+
                     setTimeout(() => {
                         const envEl = d.getElementById("magic-old-letter-envelope");
                         if (envEl) {
@@ -3477,83 +5112,141 @@
                             envEl.style.visibility = "visible";
                             envEl.style.pointerEvents = "auto";
                         }
-                    }, 1500);
+                    }, 900);
 
-                    // Dispatch curtainOpened immediately as the user opens curtains
-                    // so the welcome screen appears right behind the opening curtains!
-                    try { if (w && typeof w.dispatchEvent === 'function') w.dispatchEvent(new CustomEvent('curtainOpened')); } catch (e) { }
-                    try { if (typeof window !== 'undefined' && window !== w) window.dispatchEvent(new CustomEvent('curtainOpened')); } catch (e) { }
-                    try { if (d && typeof d.dispatchEvent === 'function') d.dispatchEvent(new CustomEvent('curtainOpened')); } catch (e) { }
-
-                    // Clean up curtain element after 3.2s animation finishes
+                    const fadeMs = isIntroOnly ? 580 : 140;
                     setTimeout(() => {
-                        cd._isOpening = false;
+                        stopSfxCleanly();
                         cd?.remove();
-                    }, 3500);
+                        try { if (w && typeof w.dispatchEvent === 'function') w.dispatchEvent(new CustomEvent('curtainOpened')); } catch (e) { }
+                        try { if (typeof window !== 'undefined' && window !== w) window.dispatchEvent(new CustomEvent('curtainOpened')); } catch (e) { }
+                        try { if (d && typeof d.dispatchEvent === 'function') d.dispatchEvent(new CustomEvent('curtainOpened')); } catch (e) { }
+                    }, fadeMs);
                 };
 
+                const openCurtains = () => {
+                    if (opened) return;
+                    opened = true;
+                    state = 'opening';
+                    cd._state = state;
+                    playStartMs = performance.now();
+                    cd._isOpening = true;
+                    if (w) w.curtainsOpening = true;
+                    if (typeof window !== 'undefined') window.curtainsOpening = true;
+                    centerWrap.style.display = "none";
+                    // Draw immediately on click & kick audio async so zero delay before curtain moves
+                    setTimeout(() => playSfxCue('curtain-open'), 0);
+                };
+
+                const turnOnLights = () => {
+                    if (state !== 'awaiting-lights') return;
+                    state = 'lights-on';
+                    cd._state = state;
+                    lightsWrap.style.display = "none";
+                    cd.style.pointerEvents = "none";
+                    cd.style.background = isIntroOnly ? "#020108" : "transparent";
+                    lightsStartMs = performance.now();
+                    balloonCarryStartMs = lightsStartMs;
+                    setTimeout(() => playSfxCue(isIntroOnly ? 'lights-intro' : 'lights-decor'), 0);
+                };
+
+                cd._forceCleanup = () => {
+                    state = 'done';
+                    cd._state = state;
+                    if (welcomeDoneCleanup) { welcomeDoneCleanup(); welcomeDoneCleanup = null; }
+                    if (cd._inCurtainWelcome && featureMap.welcomeTyping?.disable) {
+                        featureMap.welcomeTyping.disable(d, w);
+                    }
+                    if (rafId) {
+                        try { (w && w.cancelAnimationFrame ? w.cancelAnimationFrame : cancelAnimationFrame)(rafId); } catch (e) { }
+                        rafId = 0;
+                    }
+                    clearTimeout(autoTimer);
+                    stopSfxCleanly();
+                    if (w) w.curtainsOpening = false;
+                    if (typeof window !== 'undefined') window.curtainsOpening = false;
+                    cd._isOpening = false;
+                    if (d.body && cd._prevOverflow !== undefined) d.body.style.overflow = cd._prevOverflow || "";
+                };
+
+                const btn = centerWrap.querySelector("#curtain-open-btn");
                 if (btn) btn.onclick = openCurtains;
-                // Fail-safe: Auto open curtains after 25s if user doesn't tap
-                const autoTimer = setTimeout(() => { if (!opened) openCurtains(); }, 25000);
+                const lBtn = lightsWrap.querySelector("#curtain-lights-btn");
+                if (lBtn) lBtn.onclick = turnOnLights;
+                rafId = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(renderStage);
+
+                const isEditorIframe = (() => {
+                    try {
+                        return w && w.parent && w.parent !== w && /customize/i.test(String(w.parent.location?.pathname || ''));
+                    } catch (e) { return false; }
+                })();
+                if (!isEditorIframe) {
+                    autoTimer = setTimeout(() => { if (!opened) openCurtains(); }, 25000);
+                }
+
                 return {
-                    cleanups: [() => { clearTimeout(autoTimer); if (d.body) d.body.style.overflow = cd._prevOverflow || ""; }]
+                    cleanups: [() => {
+                        if (typeof cd._forceCleanup === 'function') cd._forceCleanup();
+                        teardownCurtainSideDecor(d);
+                    }]
                 };
             },
-            disable(d) {
+            disable(d, w) {
                 const el = d?.getElementById("magic-curtain-reveal-root");
                 if (el) {
-                    if (el._isOpening) return; // Don't remove while opening animation is actively playing
-                    if (d.body && el._prevOverflow !== undefined) d.body.style.overflow = el._prevOverflow || "";
+                    if (typeof el._forceCleanup === 'function') el._forceCleanup();
+                    else if (d.body && el._prevOverflow !== undefined) d.body.style.overflow = el._prevOverflow || "";
                     el.remove();
                 }
+                teardownCurtainSideDecor(d);
             }
         },
 
         welcomeTyping: {
-            enable(d, w, userName, customText, images, customEmoji, audio, mediaUrl) {
+            enable(d, w, userName, customText, images, customEmoji, audio, mediaUrl, stageOpts) {
                 if (d.getElementById("magic-welcome-typing-root")) return;
+                const inCurtainStage = !!(stageOpts && stageOpts.inCurtainStage);
 
-                // Defer welcome typing if countdown, lock, or unopened curtains are active
-                if (d.getElementById("magic-countdown-overlay") && ((w && w.countdownFinished === false) || (typeof window !== 'undefined' && window.countdownFinished === false))) {
-                    const onCountdownDone = () => {
-                        window.removeEventListener('countdownFinished', onCountdownDone);
-                        if (w && w !== window) w.removeEventListener('countdownFinished', onCountdownDone);
-                        if (d && typeof d.removeEventListener === 'function') d.removeEventListener('countdownFinished', onCountdownDone);
-                        featureMap.welcomeTyping.enable(d, w, userName, customText);
-                    };
-                    window.addEventListener('countdownFinished', onCountdownDone);
-                    if (w && w !== window) w.addEventListener('countdownFinished', onCountdownDone);
-                    if (d && typeof d.addEventListener === 'function') d.addEventListener('countdownFinished', onCountdownDone);
-                    return {};
-                }
-                if (d.getElementById("lock-overlay") && ((w && w.lockUnlocked === false) || (typeof window !== 'undefined' && window.lockUnlocked === false))) {
-                    const onLockDone = () => {
-                        window.removeEventListener('lockUnlocked', onLockDone);
-                        if (w && w !== window) w.removeEventListener('lockUnlocked', onLockDone);
-                        if (d && typeof d.removeEventListener === 'function') d.removeEventListener('lockUnlocked', onLockDone);
-                        featureMap.welcomeTyping.enable(d, w, userName, customText);
-                    };
-                    window.addEventListener('lockUnlocked', onLockDone);
-                    if (w && w !== window) w.addEventListener('lockUnlocked', onLockDone);
-                    if (d && typeof d.addEventListener === 'function') d.addEventListener('lockUnlocked', onLockDone);
-                    return {};
-                }
+                if (!inCurtainStage) {
+                    // Defer welcome typing if countdown, lock, or unopened curtains are active
+                    if (d.getElementById("magic-countdown-overlay") && ((w && w.countdownFinished === false) || (typeof window !== 'undefined' && window.countdownFinished === false))) {
+                        const onCountdownDone = () => {
+                            window.removeEventListener('countdownFinished', onCountdownDone);
+                            if (w && w !== window) w.removeEventListener('countdownFinished', onCountdownDone);
+                            if (d && typeof d.removeEventListener === 'function') d.removeEventListener('countdownFinished', onCountdownDone);
+                            featureMap.welcomeTyping.enable(d, w, userName, customText, images, customEmoji, audio, mediaUrl);
+                        };
+                        window.addEventListener('countdownFinished', onCountdownDone);
+                        if (w && w !== window) w.addEventListener('countdownFinished', onCountdownDone);
+                        if (d && typeof d.addEventListener === 'function') d.addEventListener('countdownFinished', onCountdownDone);
+                        return {};
+                    }
+                    if (d.getElementById("lock-overlay") && ((w && w.lockUnlocked === false) || (typeof window !== 'undefined' && window.lockUnlocked === false))) {
+                        const onLockDone = () => {
+                            window.removeEventListener('lockUnlocked', onLockDone);
+                            if (w && w !== window) w.removeEventListener('lockUnlocked', onLockDone);
+                            if (d && typeof d.removeEventListener === 'function') d.removeEventListener('lockUnlocked', onLockDone);
+                            featureMap.welcomeTyping.enable(d, w, userName, customText, images, customEmoji, audio, mediaUrl);
+                        };
+                        window.addEventListener('lockUnlocked', onLockDone);
+                        if (w && w !== window) w.addEventListener('lockUnlocked', onLockDone);
+                        if (d && typeof d.addEventListener === 'function') d.addEventListener('lockUnlocked', onLockDone);
+                        return {};
+                    }
 
-                const curtainEl = d.getElementById("magic-curtain-reveal-root");
-                const isCurtainOpening = (curtainEl && curtainEl._isOpening) || (w && w.curtainsOpening) || (typeof window !== 'undefined' && window.curtainsOpening);
-                const isCurtainClosed = curtainEl && !isCurtainOpening;
-
-                if (isCurtainClosed || (!isCurtainOpening && ((w && w.curtainOpened === false) || (typeof window !== 'undefined' && window.curtainOpened === false)))) {
-                    const onCurtainDone = () => {
-                        window.removeEventListener('curtainOpened', onCurtainDone);
-                        if (w && w !== window) w.removeEventListener('curtainOpened', onCurtainDone);
-                        if (d && typeof d.removeEventListener === 'function') d.removeEventListener('curtainOpened', onCurtainDone);
-                        featureMap.welcomeTyping.enable(d, w, userName, customText);
-                    };
-                    window.addEventListener('curtainOpened', onCurtainDone);
-                    if (w && w !== window) w.addEventListener('curtainOpened', onCurtainDone);
-                    if (d && typeof d.addEventListener === 'function') d.addEventListener('curtainOpened', onCurtainDone);
-                    return {};
+                    const curtainEl = d.getElementById("magic-curtain-reveal-root");
+                    if (curtainEl || (w && w.curtainOpened === false) || (typeof window !== 'undefined' && window.curtainOpened === false)) {
+                        const onCurtainDone = () => {
+                            window.removeEventListener('curtainOpened', onCurtainDone);
+                            if (w && w !== window) w.removeEventListener('curtainOpened', onCurtainDone);
+                            if (d && typeof d.removeEventListener === 'function') d.removeEventListener('curtainOpened', onCurtainDone);
+                            featureMap.welcomeTyping.enable(d, w, userName, customText, images, customEmoji, audio, mediaUrl);
+                        };
+                        window.addEventListener('curtainOpened', onCurtainDone);
+                        if (w && w !== window) w.addEventListener('curtainOpened', onCurtainDone);
+                        if (d && typeof d.addEventListener === 'function') d.addEventListener('curtainOpened', onCurtainDone);
+                        return {};
+                    }
                 }
 
                 if (typeof injectFontsIfNeeded === 'function') injectFontsIfNeeded(d);
@@ -3652,7 +5345,7 @@
                 const startTyping = () => {
                     const overlay = d.createElement("div");
                     overlay.id = "magic-welcome-typing-root";
-                    overlay.style.cssText = "position: fixed; inset: 0; background: radial-gradient(circle at center, #6a0000, #2a0000); z-index: 2147483646; pointer-events: none; transition: opacity 1.5s ease; opacity: 1;";
+                    overlay.style.cssText = `position: fixed; inset: 0; background: radial-gradient(circle at center, #6a0000, #2a0000); z-index: 2147483646; pointer-events: ${inCurtainStage ? 'auto' : 'none'}; transition: opacity 1.0s ease; opacity: 1;`;
                     const container = d.createElement("div");
                     container.style.cssText = "position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; transform: scale(0.5); opacity: 0; transition: transform 4s ease, opacity 4s ease;";
 
@@ -4626,7 +6319,7 @@
                 const countdown = d.getElementById("magic-countdown-overlay");
                 const welcome = d.getElementById("magic-welcome-typing-root");
 
-                const isCurtainBlocking = curtain && !curtain._isOpening && !curtain.classList.contains('open') && curtain.style.display !== 'none';
+                const isCurtainBlocking = !!curtain;
                 const isLockBlocking = !!lock;
                 const isCountdownBlocking = !!countdown;
 
@@ -4638,7 +6331,7 @@
                         const cur = d.getElementById("magic-curtain-reveal-root");
                         const lk = d.getElementById("lock-overlay");
                         const cd = d.getElementById("magic-countdown-overlay");
-                        if ((cur && !cur._isOpening && !cur.classList.contains('open') && cur.style.display !== 'none') || lk || cd) {
+                        if (cur || lk || cd) {
                             return; // still blocked
                         }
                         window.oldPaperLetterTimeout = setTimeout(showEnvelope, 1500);

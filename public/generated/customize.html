@@ -5252,7 +5252,7 @@
           refreshTooltip: "प्रीव्यू रिफ्रेश करें",
           catOpening: "🎬 शुरुआती जादू / INTRO & REVEAL", catFloral: "🌸 फूल और प्रकृति / FLORAL & NATURE", catPlayful: "🎈 मस्ती भरे इंटरैक्शन / PLAYFUL INTERACTIONS",
           catMemories: "📸 यादें और कहानियां / MEMORIES & STORIES", catHeart: "❤️ दिल और भावनाएं / HEART & EMOTIONS", catFinale: "✨ भव्य समापन / GRAND FINALE",
-          featLock: "🔒 लॉक", featCurtainReveal: "🎭 पर्दा", featWelcomeTyping: "💬 स्वागत संदेश", featFireworksText: "🎆 पटाखे वाला टेक्स्ट",
+          featLock: "🔒 लॉक", featCurtainReveal: "🎭 पर्दा और साइड डेकोर", featWelcomeTyping: "💬 स्वागत संदेश", featFireworksText: "🎆 पटाखे वाला टेक्स्ट",
           featFlowerRain: "🌸 फूलों की बारिश", featFlyingSwans: "🕊️ उड़ते पंछी", featFlowerBouquet: "💐 फ्लावर बुके",
           featBalloonParty: "🎈 क्लासिक गुब्बारे", featFloatingBalloonsNamed: "🎈 नाम वाले गुब्बारे", featFireworksClick: "✨ क्लिक पर पटाखे",
           featBombExplosion: "💣 बम धमाका", featGiftBoxOpen: "🎁 गिफ्ट बॉक्स", featTextFormation: "✍️ टाइपिंग कार्ड",
@@ -6813,6 +6813,9 @@
             });
           }
         });
+        if (typeof window._syncCurtainPanelUI === 'function') {
+          try { window._syncCurtainPanelUI(); } catch (e) {}
+        }
       }
 
       function updateImagePreview(previewDiv, images, featureId, customPanel) {
@@ -6954,8 +6957,20 @@
       }
       function escapeHtml(str) { return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m] || m)); }
       window.escapeHtml = escapeHtml;
-      function injectFontsIfNeeded(doc) { if (!doc || doc.getElementById('greeter-google-fonts')) return; const link = doc.createElement('link'); link.id = 'greeter-google-fonts'; link.rel = 'stylesheet'; link.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500;700&display=swap'; doc.head.appendChild(link); const faLink = doc.createElement('link'); faLink.rel = 'stylesheet'; faLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css'; doc.head.appendChild(faLink); }
-      function adjustIframePadding(activeFeatures) { const doc = getIframeDocument(); if (!doc) return; let style = doc.getElementById('greeter-padding-style'); if (!style) { style = doc.createElement('style'); style.id = 'greeter-padding-style'; doc.head.appendChild(style); } let bottomPad = activeFeatures.has('textFormation') ? 80 : 0; style.textContent = `body { padding-bottom: ${bottomPad}px !important; transition: padding 0.3s; }`; }
+      function injectFontsIfNeeded(doc) { const target = doc && (doc.head || doc.body || doc.documentElement); if (!target || doc.getElementById('greeter-google-fonts')) return; const link = doc.createElement('link'); link.id = 'greeter-google-fonts'; link.rel = 'stylesheet'; link.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500;700&display=swap'; target.appendChild(link); const faLink = doc.createElement('link'); faLink.rel = 'stylesheet'; faLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css'; target.appendChild(faLink); }
+      function adjustIframePadding(activeFeatures) { const doc = getIframeDocument(); const target = doc && (doc.head || doc.body || doc.documentElement); if (!target) return; let style = doc.getElementById('greeter-padding-style'); if (!style) { style = doc.createElement('style'); style.id = 'greeter-padding-style'; target.appendChild(style); } let bottomPad = activeFeatures.has('textFormation') ? 80 : 0; style.textContent = `body { padding-bottom: ${bottomPad}px !important; transition: padding 0.3s; }`; }
+      function buildCurtainPayload(extra) {
+        const curData = (typeof customData !== 'undefined' && customData.get) ? (customData.get('curtainReveal') || {}) : {};
+        const ev = (typeof getEventData === 'function') ? getEventData() : {};
+        const wActive = !!(typeof activeFeatureStates !== 'undefined' && activeFeatureStates.get && activeFeatureStates.get('welcomeTyping') && !window.welcomeFinished);
+        const wData = (typeof customData !== 'undefined' && customData.get && activeFeatureStates.get && activeFeatureStates.get('welcomeTyping')) ? (customData.get('welcomeTyping') || {}) : null;
+        return Object.assign({}, curData, {
+          occasion: ev.event || curData.occasion || 'birthday',
+          festivalName: ev.festivalName || curData.festivalName || '',
+          welcomeActive: wActive,
+          welcomeData: wData
+        }, extra || {});
+      }
       function debouncedRefreshAll() {
         if (refreshDebounceTimer) clearTimeout(refreshDebounceTimer);
         refreshDebounceTimer = setTimeout(() => {
@@ -7071,12 +7086,11 @@
             applyFeature('lock', false);
             window.lockUnlocked = true;
 
+            const curtainData = customData.get('curtainReveal') || {};
             if (curtainActive && !window.curtainOpened) {
-              const data = customData.get('curtainReveal') || {};
               applyFeature('welcomeTyping', false);
-              applyFeature('curtainReveal', true, name, data.text || "", data.images || [], data.emoji || "");
-
               window.welcomeFinished = !welcomeActive;
+              applyFeature('curtainReveal', true, name, buildCurtainPayload({ stageOnly: false, welcomeActive: !!welcomeActive, welcomeData: welcomeActive ? (customData.get('welcomeTyping') || {}) : null }), curtainData.images || [], curtainData.emoji || "");
 
               window._curtainOpenedHandler = () => {
                 window.removeEventListener('curtainOpened', window._curtainOpenedHandler);
@@ -7088,7 +7102,11 @@
               return;
             }
 
-            applyFeature('curtainReveal', false);
+            if (curtainActive && curtainData.experienceMode !== 'intro-only') {
+              applyFeature('curtainReveal', true, name, buildCurtainPayload({ stageOnly: true }), curtainData.images || [], curtainData.emoji || "");
+            } else {
+              applyFeature('curtainReveal', false);
+            }
             window.curtainOpened = true;
 
             if (welcomeActive && !window.welcomeFinished) {
@@ -8079,7 +8097,20 @@
               const effEmoji = (typeof customEmoji === 'string' && customEmoji) ? customEmoji : (curData.title || "");
               feature.enable(doc, win, userName, effText, images, effEmoji, audio, spotifyEmbedUrl, youtubeEmbedUrl, instagramEmbedUrl, mediaUrl);
             }
-            else if (id === "welcomeTyping" || id === "curtainReveal") feature.enable(doc, win, userName, customText, images, customEmoji, audio, mediaUrl);
+            else if (id === "curtainReveal") {
+              const curData = (typeof customData !== 'undefined' && customData.get) ? (customData.get('curtainReveal') || {}) : {};
+              const evData = (typeof getEventData === 'function') ? getEventData() : {};
+              const crOpts = (customText && typeof customText === 'object' && !Array.isArray(customText))
+                ? Object.assign({}, curData, { occasion: evData.event || '', festivalName: evData.festivalName || '' }, customText)
+                : Object.assign({}, curData, {
+                    occasion: evData.event || '',
+                    festivalName: evData.festivalName || '',
+                    ...(typeof customText === 'string' && customText ? { text: customText } : {}),
+                    ...(typeof customEmoji === 'string' && customEmoji ? { emoji: customEmoji } : {})
+                  });
+              feature.enable(doc, win, userName, crOpts, images, crOpts.emoji || customEmoji || '', audio, mediaUrl);
+            }
+            else if (id === "welcomeTyping") feature.enable(doc, win, userName, customText, images, customEmoji, audio, mediaUrl);
             else if (id === "finalSurprise") feature.enable(doc, win, userName, customText, images, customEmoji, audio, spotifyEmbedUrl, youtubeEmbedUrl, instagramEmbedUrl, mediaUrl);
             else feature.enable(doc, win, userName, customText, audio);
           } catch (err) {
@@ -8208,7 +8239,7 @@
             let textarea = null, emojiInput = null, previewDiv = null;
 
 
-            // ── CURTAIN REVEAL custom panel ──
+            // ── CURTAIN REVEAL & SIDE DECOR 3-Tab Panel ──
             if (id === "curtainReveal" && hasCustom) {
               const CURTAIN_OPTS = [
                 { id: 'royal-crimson', label: '🎭 Royal Velvet', swatch: 'linear-gradient(135deg, #6e0010, #d4af37)' },
@@ -8217,73 +8248,348 @@
                 { id: 'emerald-palace', label: '💚 Emerald', swatch: 'linear-gradient(135deg, #065f46, #fbbf24)' },
                 { id: 'champagne-gold', label: '✨ Champagne', swatch: 'linear-gradient(135deg, #f2dfb3, #b08a46)' }
               ];
-              const existingCr = customData.get('curtainReveal') || {};
-              let crTheme = existingCr.emoji || 'royal-crimson';
-              let crBtnText = existingCr.text || '';
+              const SPEED_OPTS = [
+                { id: 'fast', label: currentLang === 'hi' ? '⚡ तेज़' : '⚡ Fast' },
+                { id: 'classic', label: currentLang === 'hi' ? '🎬 क्लासिक' : '🎬 Classic' },
+                { id: 'dramatic', label: currentLang === 'hi' ? '👑 ग्रैंड' : '👑 Dramatic' }
+              ];
+              const FW_OPTS = [
+                { id: 'off', label: currentLang === 'hi' ? 'बंद' : 'Off' },
+                { id: 'subtle', label: currentLang === 'hi' ? '✨ हल्का' : '✨ Subtle' },
+                { id: 'grand', label: currentLang === 'hi' ? '🎆 भव्य' : '🎆 Grand' }
+              ];
 
-              const crWrap = document.createElement('div');
-              crWrap.style.cssText = 'background: #ffffff; border: 1.5px solid rgba(123, 93, 246, 0.18); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 12px rgba(123, 93, 246, 0.05); margin-top: 4px;';
-
-              const crLabel = document.createElement('div');
-              crLabel.style.cssText = 'font-size: 0.72rem; font-weight: 800; color: #666; text-transform: uppercase; letter-spacing: 0.5px;';
-              crLabel.innerText = currentLang === 'hi' ? 'पर्दे का स्टाइल चुनें' : 'Curtain Style';
-              crWrap.appendChild(crLabel);
-
-              const pillsRow = document.createElement('div');
-              pillsRow.style.cssText = 'display: flex; flex-wrap: wrap; gap: 6px;';
-
-              const syncCrAndRefresh = () => {
-                const ex = customData.get('curtainReveal') || {};
-                ex.emoji = crTheme;
-                ex.text = crBtnText;
-                customData.set('curtainReveal', ex);
-                if (activeFeatureStates.get('curtainReveal')) {
-                  window.curtainOpened = false;
-                  applyFeature('curtainReveal', false);
-                  debouncedRefreshAll();
-                }
-                autoSaveState();
+              const readCrState = () => {
+                const rawCr = Object.assign({
+                  emoji: 'royal-crimson',
+                  experienceMode: 'side-decor',
+                  curtainSpeed: 'classic',
+                  decorTop: true,
+                  decorSides: true,
+                  decorBottomFixed: false,
+                  decorBalloons: true,
+                  decorSpotlights: true,
+                  fxFireworks: 'subtle',
+                  soundEnabled: true,
+                  title: '',
+                  text: ''
+                }, customData.get('curtainReveal') || {});
+                if (rawCr.decorTop === undefined && rawCr.decorMarquee !== undefined) rawCr.decorTop = rawCr.decorMarquee !== false;
+                return rawCr;
               };
 
+              let crState = readCrState();
+              customData.set('curtainReveal', crState);
+
+              const crWrap = document.createElement('div');
+              crWrap.id = 'curtainRevealAdvancedPanel';
+              crWrap.style.cssText = 'background: #ffffff; border: 1.5px solid rgba(123, 93, 246, 0.22); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(123, 93, 246, 0.08); margin-top: 6px;';
+
+              // Mode Selector (Curtains + Side Decor vs Intro Only)
+              const modeLabel = document.createElement('div');
+              modeLabel.style.cssText = 'font-size: 0.7rem; font-weight: 800; color: #5b4b7a; text-transform: uppercase; letter-spacing: 0.6px;';
+              modeLabel.innerText = currentLang === 'hi' ? 'डिस्प्ले मोड' : 'Display Mode';
+              crWrap.appendChild(modeLabel);
+
+              const modeRow = document.createElement('div');
+              modeRow.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; gap: 6px;';
+              const modeBtns = new Map();
+              [
+                { id: 'side-decor', label: currentLang === 'hi' ? '🏮 पर्दा + साइड डेकोर' : '🏮 Curtains + Side Decor' },
+                { id: 'intro-only', label: currentLang === 'hi' ? '🎬 सिर्फ शुरुआती पर्दा' : '🎬 Intro Only' }
+              ].forEach(m => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.mode = m.id;
+                b.style.cssText = 'padding: 7px 8px; border-radius: 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; transition: all 0.16s ease; text-align: center; border: 1.5px solid rgba(0,0,0,0.1);';
+                b.innerText = m.label;
+                modeBtns.set(m.id, b);
+                modeRow.appendChild(b);
+              });
+              crWrap.appendChild(modeRow);
+
+              // 3 Clean Tabs
+              let activeCrTab = 'curtains';
+              const tabBar = document.createElement('div');
+              tabBar.style.cssText = 'display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #f4f1ff; padding: 4px; border-radius: 10px;';
+              const tabBtns = new Map();
+              const tabPanels = new Map();
+
+              [
+                { id: 'curtains', label: currentLang === 'hi' ? '🎨 पर्दे' : '🎨 Curtains' },
+                { id: 'decor', label: currentLang === 'hi' ? '✨ डेकोर' : '✨ Side Decor' },
+                { id: 'copy', label: currentLang === 'hi' ? '🎤 टेक्स्ट/साउंड' : '🎤 Copy & Sound' }
+              ].forEach(tb => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.crTab = tb.id;
+                btn.style.cssText = 'padding: 6px 6px; border-radius: 8px; border: none; font-size: 0.73rem; font-weight: 800; cursor: pointer; transition: all 0.15s ease;';
+                btn.innerText = tb.label;
+                tabBtns.set(tb.id, btn);
+                tabBar.appendChild(btn);
+
+                const pane = document.createElement('div');
+                pane.style.cssText = 'display: none; flex-direction: column; gap: 8px;';
+                tabPanels.set(tb.id, pane);
+              });
+              crWrap.appendChild(tabBar);
+              tabPanels.forEach(p => crWrap.appendChild(p));
+
+              // --- Tab 1: Curtains (Swatches + Speed) ---
+              const cPane = tabPanels.get('curtains');
+              const styleHdr = document.createElement('div');
+              styleHdr.style.cssText = 'font-size: 0.7rem; font-weight: 800; color: #666; text-transform: uppercase;';
+              styleHdr.innerText = currentLang === 'hi' ? 'वेलवेट स्टाइल' : 'Velvet Colorway';
+              cPane.appendChild(styleHdr);
+
+              const pillsRow = document.createElement('div');
+              pillsRow.style.cssText = 'display: flex; flex-wrap: wrap; gap: 5px;';
+              const styleBtnMap = new Map();
               CURTAIN_OPTS.forEach(opt => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                const active = crTheme === opt.id;
-                btn.style.cssText = 'display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; cursor: pointer; transition: all 0.16s ease; border: 1.5px solid ' +
-                  (active ? 'var(--accent-solid); background: rgba(123, 93, 246, 0.12); color: var(--accent-solid);' : 'rgba(0,0,0,0.1); background: #fff; color: #444;');
+                btn.dataset.crTheme = opt.id;
+                btn.style.cssText = 'display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1.5px solid rgba(0,0,0,0.1); transition: all 0.15s ease;';
                 const dot = document.createElement('span');
-                dot.style.cssText = `width: 11px; height: 11px; border-radius: 50%; background: ${opt.swatch}; display: inline-block; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.12);`;
+                dot.style.cssText = `width: 10px; height: 10px; border-radius: 50%; background: ${opt.swatch}; display: inline-block; flex-shrink: 0;`;
                 const txt = document.createElement('span');
                 txt.innerText = opt.label;
                 btn.appendChild(dot);
                 btn.appendChild(txt);
-                btn.onclick = (e) => {
-                  e.stopPropagation();
-                  crTheme = opt.id;
-                  Array.from(pillsRow.children).forEach(c => {
-                    c.style.borderColor = 'rgba(0,0,0,0.1)';
-                    c.style.background = '#fff';
-                    c.style.color = '#444';
-                  });
-                  btn.style.borderColor = 'var(--accent-solid)';
-                  btn.style.background = 'rgba(123, 93, 246, 0.12)';
-                  btn.style.color = 'var(--accent-solid)';
-                  syncCrAndRefresh();
-                };
+                styleBtnMap.set(opt.id, btn);
                 pillsRow.appendChild(btn);
               });
-              crWrap.appendChild(pillsRow);
+              cPane.appendChild(pillsRow);
+
+              const spdHdr = document.createElement('div');
+              spdHdr.style.cssText = 'font-size: 0.7rem; font-weight: 800; color: #666; text-transform: uppercase; margin-top: 2px;';
+              spdHdr.innerText = currentLang === 'hi' ? 'खुलने की गति' : 'Opening Pacing';
+              cPane.appendChild(spdHdr);
+
+              const spdRow = document.createElement('div');
+              spdRow.style.cssText = 'display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;';
+              const speedBtnMap = new Map();
+              SPEED_OPTS.forEach(sp => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.crSpeed = sp.id;
+                b.style.cssText = 'padding: 6px 4px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1.5px solid rgba(0,0,0,0.1);';
+                b.innerText = sp.label;
+                speedBtnMap.set(sp.id, b);
+                spdRow.appendChild(b);
+              });
+              cPane.appendChild(spdRow);
+
+              // --- Tab 2: Side Decor (2x2 toggles + Fireworks) ---
+              const dPane = tabPanels.get('decor');
+              const dNote = document.createElement('div');
+              dNote.style.cssText = 'font-size: 0.71rem; color: #4c1d95; background: rgba(123, 93, 246, 0.08); border: 1px solid rgba(123, 93, 246, 0.22); padding: 6px 8px; border-radius: 8px; font-weight: 600;';
+              dNote.innerText = currentLang === 'hi' ? 'फ्रेम और आतिशबाज़ी सेटिंग्स।' : 'Customize 4-sided stage frame & fireworks.';
+              dPane.appendChild(dNote);
+
+              const decorGrid = document.createElement('div');
+              decorGrid.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; gap: 6px;';
+              const decorBtnMap = new Map();
+              [
+                { key: 'decorTop', label: currentLang === 'hi' ? '🔼 ऊपर का डेकोर' : '🔼 Top Decor' },
+                { key: 'decorSides', label: currentLang === 'hi' ? '🏛️ साइड डेकोर' : '🏛️ Side Decor' },
+                { key: 'decorSpotlights', label: currentLang === 'hi' ? '🔦 कॉन्सर्ट लाइट' : '🔦 Spotlights' },
+                { key: 'decorBalloons', label: currentLang === 'hi' ? '🎈 इंट्रो गुब्बारे' : '🎈 Intro Balloons' },
+                { key: 'decorBottomFixed', full: true, label: currentLang === 'hi' ? '📌 बॉटम स्क्रीन पर फिक्स (बंद = पेज के नीचे)' : '📌 Bottom Fixed (On = Screen · Off = Page Bottom)' }
+              ].forEach(dItem => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.crDecorKey = dItem.key;
+                b.style.cssText = (dItem.full ? 'grid-column: span 2; text-align: center; ' : 'text-align: left; ') + 'padding: 7px 8px; border-radius: 9px; font-size: 0.71rem; font-weight: 700; cursor: pointer; border: 1.5px solid rgba(0,0,0,0.1); transition: all 0.15s ease;';
+                b.innerText = dItem.label;
+                decorBtnMap.set(dItem.key, b);
+                decorGrid.appendChild(b);
+              });
+              dPane.appendChild(decorGrid);
+
+              const fwHdr = document.createElement('div');
+              fwHdr.style.cssText = 'font-size: 0.7rem; font-weight: 800; color: #666; text-transform: uppercase; margin-top: 2px;';
+              fwHdr.innerText = currentLang === 'hi' ? 'आतिशबाज़ी स्तर' : 'Fireworks Intensity';
+              dPane.appendChild(fwHdr);
+
+              const fwRow = document.createElement('div');
+              fwRow.style.cssText = 'display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;';
+              const fwBtnMap = new Map();
+              FW_OPTS.forEach(fw => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.crFw = fw.id;
+                b.style.cssText = 'padding: 6px 4px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1.5px solid rgba(0,0,0,0.1);';
+                b.innerText = fw.label;
+                fwBtnMap.set(fw.id, b);
+                fwRow.appendChild(b);
+              });
+              dPane.appendChild(fwRow);
+
+              // --- Tab 3: Copy & Sound ---
+              const cpPane = tabPanels.get('copy');
+              const crTitleInp = document.createElement('input');
+              crTitleInp.type = 'text';
+              crTitleInp.placeholder = currentLang === 'hi' ? 'इंट्रो हेडलाइन — सिर्फ Intro Only में (e.g. THE GRAND SHOW)' : 'Intro Banner Headline — Intro Only (e.g. THE GRAND SHOW)';
+              crTitleInp.style.cssText = 'width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.12); font-size: 0.76rem; font-weight: 600; color: #333;';
 
               const crInp = document.createElement('input');
               crInp.type = 'text';
-              crInp.value = crBtnText;
-              crInp.placeholder = currentLang === 'hi' ? 'बटन टेक्स्ट (जैसे ✨ Open Curtains ✨)' : 'Button text (e.g. ✨ Open Curtains ✨)';
-              crInp.style.cssText = 'width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.12); font-size: 0.78rem; font-weight: 600; color: #333;';
-              crInp.oninput = () => {
-                crBtnText = crInp.value;
-                syncCrAndRefresh();
+              crInp.placeholder = currentLang === 'hi' ? 'बटन टेक्स्ट (जैसे ✨ Open Surprise)' : 'Button Label (e.g. ✨ Open Surprise)';
+              crInp.style.cssText = 'width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.12); font-size: 0.76rem; font-weight: 600; color: #333;';
+
+              const boolRow = document.createElement('div');
+              boolRow.style.cssText = 'display: flex;';
+              const sfxBtn = document.createElement('button');
+              sfxBtn.type = 'button';
+              sfxBtn.style.cssText = 'width: 100%; padding: 7px 10px; border-radius: 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1.5px solid rgba(0,0,0,0.1);';
+              sfxBtn.innerText = currentLang === 'hi' ? '🔊 शो साउंड' : '🔊 Show SFX';
+              boolRow.appendChild(sfxBtn);
+
+              cpPane.appendChild(crTitleInp);
+              cpPane.appendChild(crInp);
+              cpPane.appendChild(boolRow);
+
+              // Footer Replay Bar
+              const footerRow = document.createElement('div');
+              footerRow.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px dashed rgba(123, 93, 246, 0.22);';
+              const hintSpan = document.createElement('span');
+              hintSpan.style.cssText = 'font-size: 0.68rem; font-weight: 600; color: #6b7280;';
+              hintSpan.innerText = currentLang === 'hi' ? 'बदलाव तुरंत अपडेट होते हैं' : 'Updates apply live to stage';
+              const replayBtn = document.createElement('button');
+              replayBtn.type = 'button';
+              replayBtn.id = 'curtainReplayShowBtn';
+              replayBtn.style.cssText = 'padding: 6px 12px; border-radius: 999px; border: none; background: linear-gradient(135deg, #be123c, #7c3aed); color: #fff; font-size: 0.72rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);';
+              replayBtn.innerText = currentLang === 'hi' ? '🎭 फिर से दिखाएँ' : '🎭 Replay Show';
+              footerRow.appendChild(hintSpan);
+              footerRow.appendChild(replayBtn);
+              crWrap.appendChild(footerRow);
+
+              const paintCrUI = () => {
+                crState = readCrState();
+                const isSideDecor = crState.experienceMode !== 'intro-only';
+
+                modeBtns.forEach((btn, k) => {
+                  const on = (k === 'side-decor') === isSideDecor;
+                  btn.style.borderColor = on ? 'var(--accent-solid)' : 'rgba(0,0,0,0.12)';
+                  btn.style.background = on ? 'rgba(123, 93, 246, 0.13)' : '#ffffff';
+                  btn.style.color = on ? 'var(--accent-solid)' : '#374151';
+                });
+
+                tabBtns.forEach((btn, k) => {
+                  const on = k === activeCrTab;
+                  btn.style.background = on ? '#ffffff' : 'transparent';
+                  btn.style.color = on ? 'var(--accent-solid)' : '#6b7280';
+                  btn.style.boxShadow = on ? '0 2px 6px rgba(0,0,0,0.06)' : 'none';
+                  const pane = tabPanels.get(k);
+                  if (pane) pane.style.display = on ? 'flex' : 'none';
+                });
+
+                styleBtnMap.forEach((btn, k) => {
+                  const on = (crState.emoji || 'royal-crimson') === k;
+                  btn.style.borderColor = on ? 'var(--accent-solid)' : 'rgba(0,0,0,0.12)';
+                  btn.style.background = on ? 'rgba(123, 93, 246, 0.13)' : '#ffffff';
+                  btn.style.color = on ? 'var(--accent-solid)' : '#374151';
+                });
+
+                speedBtnMap.forEach((btn, k) => {
+                  const on = (crState.curtainSpeed || 'classic') === k;
+                  btn.style.borderColor = on ? 'var(--accent-solid)' : 'rgba(0,0,0,0.12)';
+                  btn.style.background = on ? 'rgba(123, 93, 246, 0.13)' : '#ffffff';
+                  btn.style.color = on ? 'var(--accent-solid)' : '#374151';
+                });
+
+                dNote.style.display = 'block';
+                dNote.innerText = isSideDecor
+                  ? (currentLang === 'hi' ? 'पर्दे खुलने पर कमरे की रोशनी के साथ साइड डेकोर दिखेगा।' : 'Room lights illuminate side decor around your website.')
+                  : (currentLang === 'hi' ? 'इंट्रो शो स्क्रीन पर दिखेगा (वेबसाइट खुलने पर हट जाएगा)।' : 'Shown on the Full Celebration Intro screen only.');
+                decorGrid.style.opacity = '1';
+                decorBtnMap.forEach((btn, k) => {
+                  const on = k === 'decorBottomFixed' ? (crState[k] === true) : (crState[k] !== false);
+                  btn.style.borderColor = on ? '#10b981' : 'rgba(0,0,0,0.12)';
+                  btn.style.background = on ? 'rgba(16, 185, 129, 0.12)' : '#f9fafb';
+                  btn.style.color = on ? '#065f46' : '#6b7280';
+                });
+
+                fwBtnMap.forEach((btn, k) => {
+                  const on = (crState.fxFireworks || 'subtle') === k;
+                  btn.style.borderColor = on ? 'var(--accent-solid)' : 'rgba(0,0,0,0.12)';
+                  btn.style.background = on ? 'rgba(123, 93, 246, 0.13)' : '#ffffff';
+                  btn.style.color = on ? 'var(--accent-solid)' : '#374151';
+                });
+
+                if (crTitleInp.value !== (crState.title || '')) crTitleInp.value = crState.title || '';
+                if (crInp.value !== (crState.text || '')) crInp.value = crState.text || '';
+
+                const sfxOn = crState.soundEnabled !== false;
+                sfxBtn.style.borderColor = sfxOn ? '#10b981' : 'rgba(0,0,0,0.12)';
+                sfxBtn.style.background = sfxOn ? 'rgba(16, 185, 129, 0.12)' : '#f9fafb';
+                sfxBtn.style.color = sfxOn ? '#065f46' : '#6b7280';
               };
-              crWrap.appendChild(crInp);
+
+              window._syncCurtainPanelUI = paintCrUI;
+
+              const commitCrUpdate = (replayCurtain) => {
+                customData.set('curtainReveal', crState);
+                paintCrUI();
+                autoSaveState();
+                if (!activeFeatureStates.get('curtainReveal')) return;
+                const fr = document.getElementById('frame');
+                const iWin = fr && fr.contentWindow;
+                if (replayCurtain) {
+                  window.curtainOpened = false;
+                  if (iWin) iWin.curtainOpened = false;
+                  if (activeFeatureStates.get('welcomeTyping')) {
+                    window.welcomeFinished = false;
+                    if (iWin) iWin.welcomeFinished = false;
+                  }
+                  applyFeature('curtainReveal', false);
+                  debouncedRefreshAll();
+                } else if (window.curtainOpened) {
+                  if (crState.experienceMode !== 'intro-only') {
+                    applyFeature('curtainReveal', true, getUserName(), buildCurtainPayload({ stageOnly: true }), crState.images || [], crState.emoji || '');
+                  } else {
+                    applyFeature('curtainReveal', false);
+                  }
+                } else {
+                  debouncedRefreshAll();
+                }
+              };
+
+              tabBtns.forEach((btn, k) => {
+                btn.onclick = (e) => { e.stopPropagation(); activeCrTab = k; paintCrUI(); };
+              });
+              modeBtns.forEach((btn, k) => {
+                btn.onclick = (e) => {
+                  e.stopPropagation();
+                  const prev = crState.experienceMode;
+                  crState.experienceMode = k;
+                  commitCrUpdate(prev === 'intro-only' && k === 'side-decor');
+                };
+              });
+              styleBtnMap.forEach((btn, k) => {
+                btn.onclick = (e) => { e.stopPropagation(); crState.emoji = k; commitCrUpdate(true); };
+              });
+              speedBtnMap.forEach((btn, k) => {
+                btn.onclick = (e) => { e.stopPropagation(); crState.curtainSpeed = k; commitCrUpdate(true); };
+              });
+              decorBtnMap.forEach((btn, k) => {
+                btn.onclick = (e) => {
+                  e.stopPropagation();
+                  const curOn = (k === 'decorBottomFixed') ? (crState[k] === true) : (crState[k] !== false);
+                  crState[k] = !curOn;
+                  commitCrUpdate(false);
+                };
+              });
+              fwBtnMap.forEach((btn, k) => {
+                btn.onclick = (e) => { e.stopPropagation(); crState.fxFireworks = k; commitCrUpdate(false); };
+              });
+              sfxBtn.onclick = (e) => { e.stopPropagation(); crState.soundEnabled = crState.soundEnabled === false; commitCrUpdate(false); };
+              crTitleInp.oninput = () => { crState.title = crTitleInp.value; commitCrUpdate(false); };
+              crInp.oninput = () => { crState.text = crInp.value; commitCrUpdate(false); };
+              replayBtn.onclick = (e) => { e.stopPropagation(); commitCrUpdate(true); };
+
+              paintCrUI();
               customPanel.appendChild(crWrap);
             }
 
@@ -11588,6 +11894,24 @@
                     ]
                   }, existingRj);
                   customData.set('reasonsJar', rjObj);
+                } else if (id === 'curtainReveal') {
+                  const exCr = existingData || {};
+                  customData.set('curtainReveal', Object.assign({
+                    emoji: 'royal-crimson',
+                    experienceMode: 'side-decor',
+                    curtainSpeed: 'classic',
+                    decorTop: true,
+                    decorSides: true,
+                    decorBottomFixed: false,
+                    decorBalloons: true,
+                    decorSpotlights: true,
+                    fxFireworks: 'subtle',
+                    soundEnabled: true,
+                    title: ''
+                  }, exCr, {
+                    text: exCr.text !== undefined ? exCr.text : customText,
+                    emoji: exCr.emoji || emojiVal || 'royal-crimson'
+                  }));
                 } else {
                   const storeData = { text: customText, images, emoji: emojiVal, audio, spotifyEmbedUrl, youtubeEmbedUrl, instagramEmbedUrl, mediaUrl };
                   customData.set(id, storeData);
@@ -11985,6 +12309,43 @@
         if (isRestoringSite && !loaded) {
           loadSelectedTemplate();
         }
+
+        // Auto-pair Curtain Reveal + 4-Sided Side Decor when a Grand Show template is freshly opened
+        try {
+          const GRAND_SHOW_THEME_MAP = {
+            birthday21: 'royal-crimson',
+            festival7: 'royal-crimson',
+            anniversary11: 'midnight-starlight',
+            proposal16: 'midnight-starlight',
+            sorry4: 'midnight-starlight',
+            thankyou4: 'emerald-palace'
+          };
+          const tpCand = (urlParams.get('template') || localStorage.getItem('selectedTemplate') || '');
+          const gsMatch = String(tpCand).match(/(birthday21|anniversary11|proposal16|festival7|sorry4|thankyou4)(?:\.html)?/i);
+          const gsKey = gsMatch ? gsMatch[1].toLowerCase() : null;
+          if (gsKey && (!loaded || (!activeFeatureStates.has('curtainReveal') && !customData.has('curtainReveal')))) {
+            activeFeatureStates.set('curtainReveal', true);
+            customData.set('curtainReveal', Object.assign({
+              emoji: GRAND_SHOW_THEME_MAP[gsKey] || 'royal-crimson',
+              experienceMode: 'side-decor',
+              curtainSpeed: 'classic',
+              decorTop: true,
+              decorSides: true,
+              decorBottomFixed: false,
+              decorBalloons: true,
+              decorSpotlights: true,
+              fxFireworks: 'subtle',
+              soundEnabled: true,
+              title: '',
+              text: ''
+            }, customData.get('curtainReveal') || {}));
+            window.curtainOpened = false;
+            const crToggle = document.getElementById('toggle-curtainReveal');
+            if (crToggle) crToggle.classList.add('active');
+            if (typeof window._syncCurtainPanelUI === 'function') window._syncCurtainPanelUI();
+            if (isFrameLoaded) refreshAll();
+          }
+        } catch (e) {}
 
         // Re-hydrate any pending media binary files cached in IndexedDB
         if (typeof rehydratePendingMediaFromIDB === 'function') {
@@ -13170,33 +13531,51 @@
         window.applyFeature('lock', false);
         window.lockUnlocked = true;
 
+        const curtainData = customData.get('curtainReveal') || {};
+        const _evLp = (() => { try { return JSON.parse(localStorage.getItem('userData') || '{}'); } catch (e) { return {}; } })();
         if (curtainActive && !window.curtainOpened) {
-          const data = customData.get('curtainReveal') || {};
           window.applyFeature('welcomeTyping', false);
-          window.applyFeature('curtainReveal', true, userName, data.text || "", data.images || [], data.emoji || "", data.audio || "");
-          
           window.welcomeFinished = !welcomeActive;
+          const crPayload = Object.assign({}, curtainData, {
+            occasion: _evLp.event || '',
+            festivalName: _evLp.festivalName || '',
+            stageOnly: false,
+            welcomeActive: !!welcomeActive,
+            welcomeData: welcomeActive ? (customData.get('welcomeTyping') || {}) : null
+          });
+          window.applyFeature('curtainReveal', true, userName, crPayload, curtainData.images || [], curtainData.emoji || "", curtainData.audio || "");
           showContent();
+
+          if (window._curtainSafetyTimer) clearTimeout(window._curtainSafetyTimer);
+          const armCurtainTimer = () => {
+            window._curtainSafetyTimer = setTimeout(() => {
+              if (!window.curtainOpened) {
+                if (window.curtainsOpening) { armCurtainTimer(); return; }
+                window.curtainOpened = true;
+                runStages();
+              }
+            }, 28000);
+          };
+          armCurtainTimer();
 
           window._curtainOpenedHandler = () => {
             window.removeEventListener('curtainOpened', window._curtainOpenedHandler);
+            if (window._curtainSafetyTimer) clearTimeout(window._curtainSafetyTimer);
             if (!window.curtainOpened) {
               window.curtainOpened = true;
               runStages();
             }
           };
           window.addEventListener('curtainOpened', window._curtainOpenedHandler);
-          // Safety timeout: Auto-advance after 28s if curtainOpened event fails to arrive
-          setTimeout(() => {
-            if (!window.curtainOpened) {
-              window.curtainOpened = true;
-              runStages();
-            }
-          }, 28000);
           return;
         }
 
-        window.applyFeature('curtainReveal', false);
+        if (curtainActive && curtainData.experienceMode !== 'intro-only') {
+          const crStage = Object.assign({}, curtainData, { occasion: _evLp.event || '', festivalName: _evLp.festivalName || '', stageOnly: true });
+          window.applyFeature('curtainReveal', true, userName, crStage, curtainData.images || [], curtainData.emoji || "", curtainData.audio || "");
+        } else {
+          window.applyFeature('curtainReveal', false);
+        }
         window.curtainOpened = true;
 
         if (welcomeActive && !window.welcomeFinished) {
@@ -14278,31 +14657,53 @@
         try { if (window.FEATURE_MAP.lock?.disable) window.FEATURE_MAP.lock.disable(document, window); } catch(e) {}
         window.lockUnlocked = true;
 
+        const curtainData = customData.get('curtainReveal') || {};
+        const _evFs = (() => { try { return JSON.parse(localStorage.getItem('userData') || '{}'); } catch (e) { return {}; } })();
         if (curtainActive && !window.curtainOpened) {
           try { if (window.FEATURE_MAP.welcomeTyping?.disable) window.FEATURE_MAP.welcomeTyping.disable(document, window); } catch(e) {}
+          window.welcomeFinished = !welcomeActive;
 
-          const data = customData.get('curtainReveal') || {};
           if (window.FEATURE_MAP.curtainReveal) {
             try {
-              window.FEATURE_MAP.curtainReveal.enable(document, window, userName, data.text || "", data.images || [], data.emoji || "", data.audio || "");
+              const crPayload = Object.assign({}, curtainData, {
+                occasion: _evFs.event || '',
+                festivalName: _evFs.festivalName || '',
+                stageOnly: false,
+                welcomeActive: !!welcomeActive,
+                welcomeData: welcomeActive ? (customData.get('welcomeTyping') || {}) : null
+              });
+              window.FEATURE_MAP.curtainReveal.enable(document, window, userName, crPayload, curtainData.images || [], curtainData.emoji || "", curtainData.audio || "");
             } catch(e) {}
           }
+          if (window._curtainSafetyTimer) clearTimeout(window._curtainSafetyTimer);
+          const armFsCurtainTimer = () => {
+            window._curtainSafetyTimer = setTimeout(() => {
+              if (!window.curtainOpened) {
+                if (window.curtainsOpening) { armFsCurtainTimer(); return; }
+                window.curtainOpened = true;
+                runStages();
+              }
+            }, 28000);
+          };
+          armFsCurtainTimer();
           window._curtainOpenedHandler = () => {
             window.removeEventListener('curtainOpened', window._curtainOpenedHandler);
+            if (window._curtainSafetyTimer) clearTimeout(window._curtainSafetyTimer);
             window.curtainOpened = true;
             runStages();
           };
           window.addEventListener('curtainOpened', window._curtainOpenedHandler);
-          setTimeout(() => {
-            if (!window.curtainOpened) {
-              window.curtainOpened = true;
-              runStages();
-            }
-          }, 28000);
           return;
         }
 
-        try { if (window.FEATURE_MAP.curtainReveal?.disable) window.FEATURE_MAP.curtainReveal.disable(document, window); } catch(e) {}
+        if (curtainActive && curtainData.experienceMode !== 'intro-only' && window.FEATURE_MAP.curtainReveal) {
+          try {
+            const crStage = Object.assign({}, curtainData, { occasion: _evFs.event || '', festivalName: _evFs.festivalName || '', stageOnly: true });
+            window.FEATURE_MAP.curtainReveal.enable(document, window, userName, crStage, curtainData.images || [], curtainData.emoji || "", curtainData.audio || "");
+          } catch(e) {}
+        } else {
+          try { if (window.FEATURE_MAP.curtainReveal?.disable) window.FEATURE_MAP.curtainReveal.disable(document, window); } catch(e) {}
+        }
         window.curtainOpened = true;
 
         if (welcomeActive && !window.welcomeFinished) {
@@ -16051,31 +16452,53 @@
         try { if (window.FEATURE_MAP.lock?.disable) window.FEATURE_MAP.lock.disable(document, window); } catch(e) { console.warn('lock disable error:', e); }
         window.lockUnlocked = true;
 
+        const curtainData = customData.get('curtainReveal') || {};
+        const _evPub = (typeof config !== 'undefined' && config && config.eventData) ? config.eventData : (() => { try { return JSON.parse(localStorage.getItem('userData') || '{}'); } catch (e) { return {}; } })();
         if (curtainActive && !window.curtainOpened) {
           try { if (window.FEATURE_MAP.welcomeTyping?.disable) window.FEATURE_MAP.welcomeTyping.disable(document, window); } catch(e) { console.warn('welcome disable error:', e); }
+          window.welcomeFinished = !welcomeActive;
 
-          const data = customData.get('curtainReveal') || {};
           if (window.FEATURE_MAP.curtainReveal) {
             try {
-              window.FEATURE_MAP.curtainReveal.enable(document, window, userName, data.text || "", data.images || [], data.emoji || "", data.audio || "");
+              const crPayload = Object.assign({}, curtainData, {
+                occasion: _evPub.event || '',
+                festivalName: _evPub.festivalName || '',
+                stageOnly: false,
+                welcomeActive: !!welcomeActive,
+                welcomeData: welcomeActive ? (customData.get('welcomeTyping') || {}) : null
+              });
+              window.FEATURE_MAP.curtainReveal.enable(document, window, userName, crPayload, curtainData.images || [], curtainData.emoji || "", curtainData.audio || "");
             } catch(e) { console.warn('curtain enable error:', e); }
           }
+          if (window._curtainSafetyTimer) clearTimeout(window._curtainSafetyTimer);
+          const armPubCurtainTimer = () => {
+            window._curtainSafetyTimer = setTimeout(() => {
+              if (!window.curtainOpened) {
+                if (window.curtainsOpening) { armPubCurtainTimer(); return; }
+                window.curtainOpened = true;
+                runStages();
+              }
+            }, 28000);
+          };
+          armPubCurtainTimer();
           window._curtainOpenedHandler = () => {
             window.removeEventListener('curtainOpened', window._curtainOpenedHandler);
+            if (window._curtainSafetyTimer) clearTimeout(window._curtainSafetyTimer);
             window.curtainOpened = true;
             runStages();
           };
           window.addEventListener('curtainOpened', window._curtainOpenedHandler);
-          setTimeout(() => {
-            if (!window.curtainOpened) {
-              window.curtainOpened = true;
-              runStages();
-            }
-          }, 28000);
           return;
         }
 
-        try { if (window.FEATURE_MAP.curtainReveal?.disable) window.FEATURE_MAP.curtainReveal.disable(document, window); } catch(e) { console.warn('curtain disable error:', e); }
+        if (curtainActive && curtainData.experienceMode !== 'intro-only' && window.FEATURE_MAP.curtainReveal) {
+          try {
+            const crStage = Object.assign({}, curtainData, { occasion: _evPub.event || '', festivalName: _evPub.festivalName || '', stageOnly: true });
+            window.FEATURE_MAP.curtainReveal.enable(document, window, userName, crStage, curtainData.images || [], curtainData.emoji || "", curtainData.audio || "");
+          } catch(e) { console.warn('curtain stage enable error:', e); }
+        } else {
+          try { if (window.FEATURE_MAP.curtainReveal?.disable) window.FEATURE_MAP.curtainReveal.disable(document, window); } catch(e) { console.warn('curtain disable error:', e); }
+        }
         window.curtainOpened = true;
 
         if (welcomeActive && !window.welcomeFinished) {

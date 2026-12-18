@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-greeter-grand-show="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Grand Proposal Show 💖 — TheGreeter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/greeter-grand-show.css">
+</head>
+<body data-gs-occasion="proposal">
+  <canvas id="gs-ambient-frame" aria-hidden="true"></canvas>
+
+  <main class="page gs-page" data-greeter-grand-show="1">
+    <section class="gs-act-hero" id="act1">
+      <div class="gs-spotlight-left" aria-hidden="true"></div>
+      <div class="gs-spotlight-right" aria-hidden="true"></div>
+      <div class="gs-crest-ring" aria-hidden="true"></div>
+
+      <span class="gs-act-kicker">ACT I · PREMIERE CONFESSION</span>
+      <div class="gs-crown-wrap" aria-hidden="true">💖</div>
+      <div id="gs-banner" class="gs-ribbon-banner">A GRAND PROPOSAL SHOW</div>
+      <div id="gs-ornam" class="gs-hero-ornam">💖 Under Every Star in the House 💖</div>
+      <h1 id="heroTitle">Will You Marry Me,</h1>
+      <h2 id="heroName">My Favorite Soul</h2>
+      <p id="nameSub">One spotlight, one heartbeat, and a question whispered from the deepest part of my heart.</p>
+
+      <div class="gs-hero-actions">
+        <button type="button" id="heroFireworksBtn" class="gs-btn-gold">🎆 Launch Romance Sparks</button>
+        <a href="#act2" class="gs-btn-velvet" style="text-decoration:none;">✨ Read My Heart</a>
+      </div>
+      <a class="gs-scroll-cue" href="#act2">▼ Scroll Into Act II ▼</a>
+    </section>
+
+    <section class="gs-section" id="act2">
+      <div class="gs-velvet-card">
+        <div class="gs-seal-badge" aria-hidden="true">💍</div>
+        <div style="text-align:center;"><span class="gs-act-kicker">ACT II · FROM THE HEART</span></div>
+        <h2 id="storyTop">My Dearest Soul,</h2>
+        <p id="storyBody">Before you walked into my world, life was just passing days. With you, even an ordinary Tuesday feels like poetry. Today I bring every light on stage to ask you for all our tomorrows.</p>
+        <div id="storySig" class="gs-story-sig">All my heart, waiting for your smile 💖💍</div>
+      </div>
+    </section>
+
+    <section class="gs-section" id="act3">
+      <div class="gs-stage-heading">
+        <span id="gs-act3-tag" class="gs-act-kicker">ACT III · THE GRAND QUESTION</span>
+        <h2 id="gs-act3-head">Reasons My Heart Chose You</h2>
+        <p id="gs-act3-sub">Scroll below to seal this moment under golden confetti.</p>
+      </div>
+      <div id="gs-occasion-widget"></div>
+      <div id="gallery" class="gs-gallery-grid"></div>
+    </section>
+
+    <section class="gs-section" id="act4">
+      <div class="gs-velvet-card gs-finale-card">
+        <span class="gs-act-kicker">ACT IV · GRAND FINALE</span>
+        <h2 id="wishHead">Now & Forever</h2>
+        <p id="wishText">No matter how many years pass, I want every joy and quiet evening to be beside you.</p>
+        <button type="button" id="celBtn" class="gs-btn-gold">💍 Celebrate Our Forever</button>
+      </div>
+      <div id="sections-container" class="gs-sections-container"></div>
+    </section>
+
+    <footer class="gs-encore-footer">
+      <div class="gs-encore-tag">🎭 ENCORE · CURTAIN CALL</div>
+      <h3 id="gs-encore-sub" class="gs-encore-sub">Curtain Call · Just the Beginning</h3>
+      <div class="gs-encore-actions">
+        <button type="button" id="encoreFireworksBtn" class="gs-btn-gold">🎆 Grand Finale Encore</button>
+        <button type="button" id="encoreTopBtn" class="gs-btn-velvet">⬆️ Return to Act I</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    window.GREETER_GRAND_SHOW_CFG = {
+      occasion: 'proposal',
+      crown: '💖',
+      accent: '#fda4af',
+      bgMid: '#28061a'
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
+  <script src="/assets/js/greeter-grand-show.js"></script>
+</body>
+</html>

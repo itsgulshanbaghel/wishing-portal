@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-greeter-grand-show="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Grand Festive Show 🪔 — TheGreeter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/greeter-grand-show.css">
+</head>
+<body data-gs-occasion="festival">
+  <canvas id="gs-ambient-frame" aria-hidden="true"></canvas>
+
+  <main class="page gs-page" data-greeter-grand-show="1">
+    <section class="gs-act-hero" id="act1">
+      <div class="gs-spotlight-left" aria-hidden="true"></div>
+      <div class="gs-spotlight-right" aria-hidden="true"></div>
+      <div class="gs-crest-ring" aria-hidden="true"></div>
+
+      <span class="gs-act-kicker">ACT I · FESTIVE OPENING</span>
+      <div class="gs-crown-wrap" aria-hidden="true">🪔</div>
+      <div id="gs-banner" class="gs-ribbon-banner">THE GRAND FESTIVE SHOW</div>
+      <div id="gs-ornam" class="gs-hero-ornam">🪔 Lights, Grace & Celebration 🪔</div>
+      <h1 id="heroTitle">Happy Festival,</h1>
+      <h2 id="heroName">Dear Friends & Family</h2>
+      <p id="nameSub">May sacred warmth, vibrant lights, and joyful prosperity illuminate every corner of your home.</p>
+
+      <div class="gs-hero-actions">
+        <button type="button" id="heroFireworksBtn" class="gs-btn-gold">🎆 Launch Festive Fireworks</button>
+        <a href="#act2" class="gs-btn-velvet" style="text-decoration:none;">✨ Enter Act II</a>
+      </div>
+      <a class="gs-scroll-cue" href="#act2">▼ Scroll Into Act II ▼</a>
+    </section>
+
+    <section class="gs-section" id="act2">
+      <div class="gs-velvet-card">
+        <div class="gs-seal-badge" aria-hidden="true">✨</div>
+        <div style="text-align:center;"><span class="gs-act-kicker">ACT II · FESTIVE BLESSINGS</span></div>
+        <h2 id="storyTop">Warm Festive Greetings,</h2>
+        <p id="storyBody">Festivals remind us to pause, gather our loved ones close, light up the dark with gratitude, and share sweetness that lingers all year long. Wishing you abundance, peace, and celebration!</p>
+        <div id="storySig" class="gs-story-sig">With festive warmth & blessings 🪔✨</div>
+      </div>
+    </section>
+
+    <section class="gs-section" id="act3">
+      <div class="gs-stage-heading">
+        <span id="gs-act3-tag" class="gs-act-kicker">ACT III · ILLUMINATE THE STAGE</span>
+        <h2 id="gs-act3-head">Light the Festive Diyas</h2>
+        <p id="gs-act3-sub">Tap each golden diya below to illuminate the stage with peace, prosperity & joy.</p>
+      </div>
+      <div id="gs-occasion-widget"></div>
+      <div id="gallery" class="gs-gallery-grid"></div>
+    </section>
+
+    <section class="gs-section" id="act4">
+      <div class="gs-velvet-card gs-finale-card">
+        <span class="gs-act-kicker">ACT IV · GRAND FINALE</span>
+        <h2 id="wishHead">A Season of Light</h2>
+        <p id="wishText">May every lamp lit tonight chase away shadows and bring radiant harmony into your life.</p>
+        <button type="button" id="celBtn" class="gs-btn-gold">🎆 Ignite Festive Fireworks</button>
+      </div>
+      <div id="sections-container" class="gs-sections-container"></div>
+    </section>
+
+    <footer class="gs-encore-footer">
+      <div class="gs-encore-tag">🎭 ENCORE · CURTAIN CALL</div>
+      <h3 id="gs-encore-sub" class="gs-encore-sub">Curtain Call · Peace & Light</h3>
+      <div class="gs-encore-actions">
+        <button type="button" id="encoreFireworksBtn" class="gs-btn-gold">🎆 Grand Finale Encore</button>
+        <button type="button" id="encoreTopBtn" class="gs-btn-velvet">⬆️ Return to Act I</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    window.GREETER_GRAND_SHOW_CFG = {
+      occasion: 'festival',
+      crown: '🪔',
+      accent: '#fbbf24',
+      bgMid: '#2c0b08'
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
+  <script src="/assets/js/greeter-grand-show.js"></script>
+</body>
+</html>
