@@ -4592,7 +4592,7 @@
                     state = 'awaiting-lights';
                     cd._state = state;
                     cd.style.zIndex = "2147483647";
-                    cd.style.background = "transparent";
+                    cd.style.background = "#03010a";
                     cd.style.pointerEvents = "auto";
                     lightsWrap.style.display = "flex";
                     requestAnimationFrame(() => { lightsWrap.style.opacity = "1"; });
@@ -4690,36 +4690,29 @@
 
                     if (state === 'waiting-welcome' || state === 'awaiting-lights') {
                         const ambientSec = (nowMs - idleStartMs) / 1000;
-                        // Actual dim dark room (~85-92% dark veil so the hall gently ghosts through + dim stage silhouettes)
-                        const maxR = Math.hypot(cx, cy) * 0.95;
-                        const roomShadow = ctx.createRadialGradient(cx, cy * 0.92, Math.min(vw, vh) * 0.06, cx, cy, maxR);
-                        roomShadow.addColorStop(0, 'rgba(14, 7, 26, 0.84)');
-                        roomShadow.addColorStop(0.55, 'rgba(6, 3, 14, 0.91)');
-                        roomShadow.addColorStop(1, 'rgba(2, 1, 6, 0.96)');
-                        ctx.fillStyle = roomShadow;
+                        // Opaque dark theater hall — zero website content leaks through; ONLY dim unlit decor is subtly visible
+                        ctx.fillStyle = '#03010a';
+                        ctx.fillRect(0, 0, vw, vh);
+                        const maxR = Math.hypot(cx, cy) * 0.98;
+                        const hallAmbience = ctx.createRadialGradient(cx, cy * 0.86, Math.min(vw, vh) * 0.06, cx, cy, maxR);
+                        hallAmbience.addColorStop(0, 'rgba(34, 18, 56, 0.42)');
+                        hallAmbience.addColorStop(0.50, 'rgba(14, 7, 26, 0.36)');
+                        hallAmbience.addColorStop(1, 'rgba(3, 1, 10, 0.0)');
+                        ctx.fillStyle = hallAmbience;
                         ctx.fillRect(0, 0, vw, vh);
 
-                        // Faint unlit side drapes tucked along far edges & dim unlit canopy outline
+                        // Dim unlit decor silhouettes along the 4 edges waiting to be lighted up
                         ctx.save();
-                        const edgeGL = ctx.createLinearGradient(0, 0, vw * 0.14, 0);
-                        edgeGL.addColorStop(0, 'rgba(46, 10, 22, 0.42)');
-                        edgeGL.addColorStop(1, 'rgba(46, 10, 22, 0)');
-                        ctx.fillStyle = edgeGL; ctx.fillRect(0, 0, vw * 0.14, vh);
-                        const edgeGR = ctx.createLinearGradient(vw, 0, vw * 0.86, 0);
-                        edgeGR.addColorStop(0, 'rgba(46, 10, 22, 0.42)');
-                        edgeGR.addColorStop(1, 'rgba(46, 10, 22, 0)');
-                        ctx.fillStyle = edgeGR; ctx.fillRect(vw * 0.86, 0, vw * 0.14, vh);
-
-                        // Very faint moonlight beam & dim marquee outlines in the dark hall
-                        ctx.globalAlpha = 0.18;
-                        liveKit.drawShowCanopyHeader(ctx, vw, vh, ambientSec * 0.12, {
+                        ctx.globalAlpha = 0.30;
+                        liveKit.drawSideStageSconces(ctx, vw, vh, 0.08, ambientSec * 0.10, true);
+                        liveKit.drawShowCanopyHeader(ctx, vw, vh, ambientSec * 0.10, {
                             sideP: 1, topBotP: 1, bulbLitFrac: 0, cornerP: 1, isPersistent: true,
                             skipBottom: !liveKit.decorBottomFixed
                         });
                         ctx.restore();
 
-                        const switchAura = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.min(vw, vh) * 0.36);
-                        switchAura.addColorStop(0, 'rgba(255, 204, 102, 0.12)');
+                        const switchAura = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.min(vw, vh) * 0.38);
+                        switchAura.addColorStop(0, 'rgba(255, 204, 102, 0.14)');
                         switchAura.addColorStop(0.55, 'rgba(255, 165, 60, 0.04)');
                         switchAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
                         ctx.fillStyle = switchAura;
@@ -4729,7 +4722,7 @@
                             const mx = vw * (0.08 + ((m * 0.31) % 0.84));
                             const my = vh * (0.12 + ((m * 0.23 - ambientSec * 0.04 + 10) % 0.76));
                             const tw = 0.28 + 0.55 * Math.sin(ambientSec * 2.2 + m * 1.7);
-                            ctx.fillStyle = `rgba(255, 232, 165, ${(0.30 * tw).toFixed(2)})`;
+                            ctx.fillStyle = `rgba(255, 232, 165, ${(0.32 * tw).toFixed(2)})`;
                             ctx.beginPath(); ctx.arc(mx, my, 1.5 + (m % 2), 0, Math.PI * 2); ctx.fill();
                         }
                         rafId = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(renderStage);
@@ -4743,20 +4736,20 @@
 
                     if (!isIntroOnly) {
                         // CURTAINS + SIDE DECOR sequence after clicking "Turn on the Lights":
-                        // 1. Decor materializes FIRST along all borders while bulbs/lights are still OFF (pShow 0.00 -> 0.38)
+                        // 1. Decor brightens cleanly FIRST on 100% opaque dark stage while bulbs/website wait (pShow 0.00 -> 0.38)
                         // 2. Bulbs chase & Wing Sconces glow ON (pShow 0.36 -> 0.74)
-                        // 3. Dark room clears warmly onto real website content (pShow 0.46 -> 0.92)
-                        const decorAppearP = liveKit.clamp01(pShow / 0.28);
-                        const sideP = pShow <= 0.02 ? 0 : liveKit.easeOutBack(liveKit.clamp01((pShow - 0.02) / 0.24));
-                        const topBotP = pShow <= 0.08 ? 0 : liveKit.easeOutBack(liveKit.clamp01((pShow - 0.08) / 0.24));
-                        const cornerP = liveKit.easeOutCubic(liveKit.clamp01((pShow - 0.12) / 0.22));
+                        // 3. Dark veil sweeps open to reveal website content ONLY after lights glow (pShow 0.52 -> 0.94)
+                        const decorAppearP = 0.30 + 0.70 * liveKit.easeOutCubic(liveKit.clamp01(pShow / 0.28));
+                        const sideP = 1;
+                        const topBotP = 1;
+                        const cornerP = 1;
 
-                        const bulbLitFrac = liveKit.clamp01((pShow - 0.36) / 0.36);
-                        const wingLightP = liveKit.easeOutCubic(liveKit.clamp01((pShow - 0.38) / 0.34));
-                        const roomRevealP = liveKit.easeInOutCubic(liveKit.clamp01((pShow - 0.48) / 0.44));
+                        const bulbLitFrac = liveKit.clamp01((pShow - 0.32) / 0.38);
+                        const wingLightP = liveKit.easeOutCubic(liveKit.clamp01((pShow - 0.34) / 0.36));
+                        const roomRevealP = liveKit.easeInOutCubic(liveKit.clamp01((pShow - 0.52) / 0.42));
 
-                        const centerVeil = Math.max(0, (1 - roomRevealP) * 0.86);
-                        const edgeVeil = Math.max(0, (1 - Math.pow(roomRevealP, 0.72)) * 0.94);
+                        const centerVeil = Math.max(0, (1 - roomRevealP) * 1.0);
+                        const edgeVeil = Math.max(0, (1 - Math.pow(roomRevealP, 0.72)) * 1.0);
                         if (edgeVeil > 0.005) {
                             ctx.save();
                             const maxR = Math.hypot(cx, cy) * (0.65 + roomRevealP * 0.75);
