@@ -273,6 +273,100 @@ async function listR2Websites() {
 }
 
 /**
+ * Safe stream to Buffer converter for AWS S3 / R2 GetObject response bodies.
+ */
+async function streamToBuffer(stream) {
+  if (!stream) return Buffer.alloc(0);
+  if (typeof stream.transformToByteArray === 'function') {
+    const arr = await stream.transformToByteArray();
+    return Buffer.from(arr);
+  }
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    stream.on('data', chunk => chunks.push(Buffer.from(chunk)));
+    stream.on('error', err => reject(err));
+    stream.on('end', () => resolve(Buffer.concat(chunks)));
+  });
+}
+
+/**
+ * Validates whether a remote media URL belongs to our configured Cloudflare R2 bucket/CDN.
+ * Prevents SSRF while allowing CORS-safe canvas/WebAudio proxying.
+ */
+function extractR2MediaTarget(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  let parsed;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch (_) {
+    return null;
+  }
+  if (parsed.protocol !== 'https:') return null;
+
+  const host = parsed.hostname.toLowerCase();
+  const configuredHost = (() => {
+    try { return R2_PUBLIC_BASE_URL ? new URL(R2_PUBLIC_BASE_URL).hostname.toLowerCase() : ''; } catch (_) { return ''; }
+  })();
+
+  const isAllowedHost = Boolean(
+    (configuredHost && host === configuredHost) ||
+    host.endsWith('.r2.dev') ||
+    host.endsWith('.r2.cloudflarestorage.com')
+  );
+  if (!isAllowedHost) return null;
+
+  const rawPath = decodeURIComponent(parsed.pathname || '').replace(/^\/+/, '');
+  if (!rawPath || rawPath.includes('..')) return null;
+
+  // Strip optional bucket name prefix if direct R2 endpoint URL was used
+  let key = rawPath;
+  if (host.endsWith('.r2.cloudflarestorage.com') && key.startsWith(`${R2_BUCKET}/`)) {
+    key = key.slice(R2_BUCKET.length + 1);
+  }
+  // Only allow media files inside free/ or premium/ prefixes (never JSON configs)
+  if (key.endsWith('.json')) return null;
+  if (!/^(free|premium)\//.test(key)) return null;
+
+  return { url: parsed.toString(), key };
+}
+
+/**
+ * Reads an image/audio asset from Cloudflare R2 for CORS-safe Canvas/WebAudio export.
+ */
+async function readMediaObject(rawUrl) {
+  const target = extractR2MediaTarget(rawUrl);
+  if (!target) return null;
+
+  if (r2Client) {
+    try {
+      const res = await r2Client.send(new GetObjectCommand({
+        Bucket: R2_BUCKET,
+        Key: target.key
+      }));
+      if (res && res.Body) {
+        const buffer = await streamToBuffer(res.Body);
+        return {
+          buffer,
+          contentType: res.ContentType || 'application/octet-stream'
+        };
+      }
+    } catch (_) {
+      // Fallback to verified public CDN fetch below
+    }
+  }
+
+  const res = await fetch(target.url, { redirect: 'error' });
+  if (!res.ok) return null;
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.startsWith('image/') && !contentType.startsWith('audio/')) {
+    return null;
+  }
+  const ab = await res.arrayBuffer();
+  if (ab.byteLength > 15 * 1024 * 1024) return null;
+  return { buffer: Buffer.from(ab), contentType };
+}
+
+/**
  * Reads website JSON config from Cloudflare R2 (checks premium/ first, then free/).
  */
 async function readWebsiteConfig(id) {
@@ -453,6 +547,8 @@ module.exports = {
   listSupabaseWebsites: listR2Websites,
   listSupabaseFilesDetailed: listR2FilesDetailed,
   readWebsiteConfig,
+  readMediaObject,
+  extractR2MediaTarget,
   deleteWebsiteConfig,
   r2Client
 };

@@ -6348,6 +6348,8 @@
             }
           }
 
+          window._activeVideoConfig = config.videoConfig ? JSON.parse(JSON.stringify(config.videoConfig)) : null;
+
           // Store premium status, purchased plan, and slug
           const serverPaymentStatus = (serverData.paymentStatus || (serverData.metadata && serverData.metadata.paymentStatus) || '').toLowerCase();
           const isPendingPayment = serverPaymentStatus === 'pending_payment' || serverPaymentStatus === 'unpaid';
@@ -6393,7 +6395,9 @@
           }
           if (typeof window.updateHubSummary === 'function') window.updateHubSummary();
           const initStageParams = new URLSearchParams(window.location.search);
-          if (initStageParams.get('stage') === '3' && typeof window.showStage === 'function') {
+          if (initStageParams.get('stage') === '2' && typeof window.showStage === 'function') {
+            setTimeout(() => window.showStage(2), 250);
+          } else if (initStageParams.get('stage') === '3' && typeof window.showStage === 'function') {
             setTimeout(() => window.showStage(3), 250);
           }
           if (typeof updatePricingUI === 'function') updatePricingUI();
@@ -12156,7 +12160,7 @@
 
           const blockedPhrases = [
             'cut the cake', 'virtual cake', 'virtual hug', 'a warm hug', 'a message for you',
-            'celebrate', 'make a wish', 'wish granted', 'happy birthday', 'happy anniversary',
+            'celebrate', 'celebrating', 'today and always', 'make a wish', 'wish granted', 'happy birthday', 'happy anniversary',
             'birthday celebration', 'loved one', 'special one', 'special recipient',
             'wonderful soul', 'brightest star', 'beautiful story', 'memory garden',
             'our story', 'tap to open', 'with all my love', 'party time', 'extra slice'
@@ -14057,6 +14061,26 @@
                 return {};
               }
             })(),
+            videoConfig: (function () {
+              try {
+                const activeId = window._activeWebsiteId || localStorage.getItem('activeCustomizerWebsiteId') || '';
+                const vc = window._activeVideoConfig
+                  || JSON.parse(localStorage.getItem('greeter_video_config_' + (activeId || 'draft')) || 'null')
+                  || JSON.parse(localStorage.getItem('greeter_video_config_draft') || 'null');
+                if (!vc || typeof vc !== 'object') return undefined;
+                const copy = JSON.parse(JSON.stringify(vc));
+                if (copy.audio && String(copy.audio.customMusicUrl || '').startsWith('blob:')) {
+                  copy.audio.customMusicUrl = '';
+                  if (copy.audio.trackMode === 'custom') copy.audio.trackMode = 'auto';
+                }
+                if (copy.overrides && Array.isArray(copy.overrides.photos)) {
+                  copy.overrides.photos = copy.overrides.photos.filter(p => p && p.url && !String(p.url).startsWith('blob:'));
+                }
+                return copy;
+              } catch (e) {
+                return undefined;
+              }
+            })(),
             isPremium: isPremium
           };
 
@@ -15468,7 +15492,9 @@
 
         if (typeof window.updateHubSummary === 'function') window.updateHubSummary();
         const initStageParams = new URLSearchParams(window.location.search);
-        if (initStageParams.get('stage') === '3' && typeof window.showStage === 'function') {
+        if (initStageParams.get('stage') === '2' && typeof window.showStage === 'function') {
+          setTimeout(() => window.showStage(2), 250);
+        } else if (initStageParams.get('stage') === '3' && typeof window.showStage === 'function') {
           setTimeout(() => window.showStage(3), 250);
         }
 

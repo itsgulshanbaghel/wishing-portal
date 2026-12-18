@@ -2,7 +2,7 @@ const EUROZONE = ['AT', 'BE', 'CY', 'EE', 'FI', 'FR', 'DE', 'GR', 'IE', 'IT', 'L
 
 const STATIC_PREFIXES = [
   'api', 'generated', 'blog', 'assets', 'templates', 'maintenance', 'admin', 
-  'create', 'dashboard', 'clear', 'privacy', 'pricing', 'about', 'contact', 'why', 'whygreeter', 
+  'create', 'dashboard', 'video-studio', 'clear', 'privacy', 'pricing', 'about', 'contact', 'why', 'whygreeter', 
   'edit', 'terms', 'birthday', 'romantic', 'anniversary', '1st', 'diwali', 
   'festival', 'valentines', 'wedding', 'online', 'digital'
 ];
@@ -10,6 +10,7 @@ const STATIC_PREFIXES = [
 const CLEAN_STATIC_ROUTES = {
   '/edit': '/edit.html',
   '/dashboard': '/dashboard.html',
+  '/video-studio': '/video-studio.html',
   '/create': '/create.html',
   '/templates': '/templates/index.html',
   '/Pricing': '/Pricing.html',

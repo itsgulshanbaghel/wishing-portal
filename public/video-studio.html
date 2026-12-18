@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>✨ Video Studio · TheGreeter</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon_io/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon_io/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Dancing+Script:wght@600;700&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/css/greeter-video-studio.css?v=10" />
+  <script src="/assets/config.js?v=24"></script>
+  <script src="/assets/tracker.js" defer></script>
+  <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js" defer></script>
+  <script src="/assets/js/mp4-muxer.js?v=10" defer></script>
+  <script src="/assets/js/greeter-video-themes.js?v=17" defer></script>
+  <script src="/assets/js/greeter-video-audio.js?v=14" defer></script>
+  <script src="/assets/js/greeter-video-renderer.js?v=38" defer></script>
+  <script src="/assets/js/greeter-video-studio.js?v=22" defer></script>
+</head>
+<body>
+  <script>
+    if (localStorage.getItem('gvs_studio_light') === '1') {
+      document.body.classList.add('studio-light');
+    }
+  </script>
+
+  <div class="nle-shell" id="gvsStudioShell">
+    <!-- Top Pro Header -->
+    <header class="nle-topbar">
+      <div class="nle-topbar-left">
+        <button type="button" class="nle-btn-ghost" id="gvsBackBtn" title="Return to Dashboard">
+          <i class="fas fa-chevron-left"></i>
+          <span id="gvsBackLabel">Dashboard</span>
+        </button>
+        <div class="nle-divider-v"></div>
+        <a href="/" class="nle-brand" aria-label="TheGreeter Home">
+          <img src="/assets/CLOGO.webp" alt="TheGreeter" />
+        </a>
+        <div class="nle-project-meta">
+          <div class="nle-project-row">
+            <h1 id="gvsProjectName">Surprise Reel</h1>
+            <span class="nle-saved-dot" id="gvsSavedBadge" title="Changes auto-saved locally">Saved</span>
+          </div>
+          <span class="nle-project-sub" id="gvsProjectSub">Loading story...</span>
+        </div>
+      </div>
+
+      <!-- Center: Simple Aspect Ratio Pills with visual proportions -->
+      <div class="nle-topbar-center">
+        <div class="nle-aspect-switch" id="gvsQuickAspectBar" role="group" aria-label="Video Aspect Ratio">
+          <button type="button" class="nle-seg-pill active" data-quick-aspect="9:16" title="Vertical Reels / Status (1080×1920)">
+            <span class="nle-ratio-box r-9-16"></span>
+            <span>9:16</span>
+          </button>
+          <button type="button" class="nle-seg-pill" data-quick-aspect="1:1" title="Square Post (1080×1080)">
+            <span class="nle-ratio-box r-1-1"></span>
+            <span>1:1</span>
+          </button>
+          <button type="button" class="nle-seg-pill" data-quick-aspect="16:9" title="Landscape Widescreen (1920×1080)">
+            <span class="nle-ratio-box r-16-9"></span>
+            <span>16:9</span>
+          </button>
+        </div>
+        <span class="nle-res-readout" id="gvsTopSummary">1080×1920 · 20s</span>
+      </div>
+
+      <!-- Right: History + Utility + Primary Export CTA -->
+      <div class="nle-topbar-right">
+        <div class="nle-undo-group" role="group" aria-label="Edit history">
+          <button type="button" class="nle-btn-icon" id="gvsUndoBtn" title="Undo (Ctrl+Z)" disabled>
+            <i class="fas fa-rotate-left"></i>
+          </button>
+          <button type="button" class="nle-btn-icon" id="gvsRedoBtn" title="Redo (Ctrl+Y)" disabled>
+            <i class="fas fa-rotate-right"></i>
+          </button>
+        </div>
+        <button type="button" class="nle-btn-ghost" id="gvsResetBtn" title="Reset edits back to website defaults">
+          <i class="fas fa-arrows-rotate"></i>
+          <span>Reset</span>
+        </button>
+        <button type="button" class="nle-btn-icon" id="gvsThemeBtn" title="Switch Studio Light / Dark UI" aria-label="Switch studio theme">
+          <i class="fas fa-sun" id="gvsThemeIcon"></i>
+        </button>
+        <button type="button" class="nle-btn-export" id="gvsExportBtn" disabled>
+          <i class="fas fa-clapperboard"></i>
+          <span id="gvsExportBtnLabel">Export HD MP4</span>
+        </button>
+        <a class="nle-btn-export nle-btn-download" id="gvsDownloadLink" style="display:none;" download="greeter-surprise.mp4">
+          <i class="fas fa-download"></i>
+          <span id="gvsDownloadLabel">Download MP4</span>
+        </a>
+        <button type="button" class="nle-btn-ghost" id="gvsShareBtn" style="display:none;">
+          <i class="fas fa-share-nodes"></i>
+          <span>Share</span>
+        </button>
+        <button type="button" class="nle-btn-ghost" id="gvsReEditBtn" style="display:none;">
+          <i class="fas fa-pen-to-square"></i>
+          <span>Edit Video</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-Blocking Notice / Progress Strip -->
+    <div class="nle-notice nle-notice-progress" id="gvsProgressBox" style="display:none;">
+      <div class="nle-notice-left">
+        <span class="nle-spin-dot"></span>
+        <span id="gvsProgressMsg">Preparing assets...</span>
+      </div>
+      <div class="nle-progress-track">
+        <div class="nle-progress-fill" id="gvsProgressFill"></div>
+      </div>
+      <span class="nle-prog-pct" id="gvsProgressPct">0%</span>
+      <button type="button" class="nle-btn-ghost nle-btn-xs" id="gvsCancelExportBtn">Cancel</button>
+    </div>
+
+    <div class="nle-notice nle-notice-upgrade" id="gvsUpgradeBox" style="display:none;">
+      <span><i class="fas fa-crown" style="color:#f59e0b;margin-right:6px;"></i><strong>Preview Mode</strong> — Customize every scene freely. Upgrade to a Pro plan to export full 1080p MP4 reels.</span>
+      <button type="button" class="nle-btn-export nle-btn-xs" id="gvsUpgradeBtn">👑 Upgrade to Pro &amp; Export</button>
+    </div>
+
+    <div class="nle-notice nle-notice-error" id="gvsErrorBox" style="display:none;">
+      <span id="gvsErrorMsg">Video Studio is available exclusively from your Dashboard for Pro+ websites.</span>
+      <a href="/dashboard" class="nle-btn-ghost nle-btn-xs" id="gvsGoDashboardBtn">Go to Dashboard</a>
+    </div>
+
+    <!-- Main Pro Workspace (Top Stage + Bottom Timeline) -->
+    <div class="nle-main">
+      <!-- Top Row: Icon Rail + Guided Tool Drawer + Cinema Monitor -->
+      <div class="nle-upper-row">
+        <!-- Far Left Vertical Tool Rail (CapCut / Canva Desktop ergonomics) -->
+        <nav class="nle-rail" role="tablist" aria-label="Video editor tools">
+          <button type="button" class="nle-rail-btn active" data-studio-tab="themes" role="tab" aria-selected="true" title="One-click visual themes & colors">
+            <i class="fas fa-palette"></i>
+            <span>Themes</span>
+          </button>
+          <button type="button" class="nle-rail-btn" data-studio-tab="effects" role="tab" aria-selected="false" title="Curtains, fireworks, petals & magic animations">
+            <i class="fas fa-wand-magic-sparkles"></i>
+            <span>Effects</span>
+          </button>
+          <button type="button" class="nle-rail-btn" data-studio-tab="scenes" role="tab" aria-selected="false" title="Turn scenes on/off & reorder">
+            <i class="fas fa-layer-group"></i>
+            <span>Scenes</span>
+          </button>
+          <button type="button" class="nle-rail-btn" data-studio-tab="media" role="tab" aria-selected="false" title="Upload & organize photos">
+            <i class="fas fa-images"></i>
+            <span>Media</span>
+          </button>
+          <button type="button" class="nle-rail-btn" data-studio-tab="text" role="tab" aria-selected="false" title="Edit messages, letter & titles">
+            <i class="fas fa-font"></i>
+            <span>Text</span>
+          </button>
+          <button type="button" class="nle-rail-btn" data-studio-tab="audio" role="tab" aria-selected="false" title="Music track, voice note & sound effects">
+            <i class="fas fa-music"></i>
+            <span>Audio</span>
+          </button>
+          <button type="button" class="nle-rail-btn" data-studio-tab="format" role="tab" aria-selected="false" title="Pacing, transitions & video style">
+            <i class="fas fa-sliders"></i>
+            <span>Style</span>
+          </button>
+        </nav>
+
+        <!-- Clean Context Tool Drawer (One clear panel at a time) -->
+        <aside class="nle-drawer" id="gvsDrawer">
+          <div class="nle-drawer-head">
+            <div>
+              <h2 id="gvsDrawerTitle">Video Themes</h2>
+              <p id="gvsDrawerHint">Pick an instant visual look in one click</p>
+            </div>
+            <button type="button" class="nle-btn-icon nle-drawer-collapse" id="gvsToggleDrawerBtn" title="Collapse/expand side panel">
+              <i class="fas fa-angles-left"></i>
+            </button>
+          </div>
+          <div class="nle-drawer-scroll" id="gvsInspectorBody">
+            <div class="nle-skeleton">Preparing your Video Studio...</div>
+          </div>
+        </aside>
+
+        <!-- Center Cinema Preview Monitor -->
+        <section class="nle-monitor-pane">
+          <div class="nle-monitor-stage" id="gvsViewport">
+            <div class="nle-canvas-frame" id="gvsCanvasFrame">
+              <canvas class="nle-preview-canvas" id="gvsPreviewCanvas" width="540" height="960" title="Click preview to Play / Pause"></canvas>
+              <div class="nle-safezone" id="gvsSafeZoneOverlay" aria-hidden="true">
+                <div class="nle-safezone-inner"><span>SAFE AREA</span></div>
+                <div class="nle-safezone-social"></div>
+              </div>
+              <video class="nle-result-video" id="gvsResultVideo" controls playsinline muted loop preload="auto"></video>
+              <div class="nle-stage-hud" id="gvsStageHud" aria-hidden="true"><i class="fas fa-play"></i></div>
+            </div>
+            <div class="nle-monitor-pill">
+              <span class="nle-live-dot"></span>
+              <span id="gvsStageCaptionText">Loading Studio...</span>
+              <button type="button" class="nle-stage-pill-btn" id="gvsUnmuteVideoBtn" style="display:none;">🔊 Unmute</button>
+            </div>
+          </div>
+
+          <!-- Clean Cinema Transport Bar -->
+          <div class="nle-transport" id="gvsTransportBar">
+            <div class="nle-transport-left">
+              <button type="button" class="nle-t-btn" id="gvsRewindBtn" title="Jump to start (Home)">
+                <i class="fas fa-angles-left"></i>
+              </button>
+              <button type="button" class="nle-t-btn" id="gvsPrevClipBtn" title="Previous clip (Shift + Left)">
+                <i class="fas fa-backward-step"></i>
+              </button>
+              <button type="button" class="nle-t-btn nle-t-step" id="gvsPrevFrameBtn" title="Step back 1 frame ([)">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button type="button" class="nle-t-play" id="gvsPlayPauseBtn" title="Play / Pause (Space)">
+                <i class="fas fa-pause"></i>
+              </button>
+              <button type="button" class="nle-t-btn nle-t-step" id="gvsNextFrameBtn" title="Step forward 1 frame (])">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+              <button type="button" class="nle-t-btn" id="gvsNextClipBtn" title="Next clip (Shift + Right)">
+                <i class="fas fa-forward-step"></i>
+              </button>
+              <span class="nle-timecode" id="gvsTimecodeLabel">00:00.0 / 00:20.0</span>
+            </div>
+
+            <div class="nle-transport-mid">
+              <button type="button" class="nle-t-chip" id="gvsEditActiveSceneBtn" title="Jump directly to edit the current scene's text & visuals">
+                <i class="fas fa-sliders"></i>
+                <span id="gvsActiveSceneLabel">Intro</span>
+              </button>
+              <button type="button" class="nle-t-chip nle-t-chip-fx" id="gvsOpenEffectsBtn" title="Customize curtains, fireworks, petals & reveal animations">
+                <i class="fas fa-wand-magic-sparkles"></i>
+                <span>Magic FX</span>
+              </button>
+            </div>
+
+            <div class="nle-transport-right">
+              <div class="nle-t-group">
+                <button type="button" class="nle-t-pill" id="gvsSpeedBtn" title="Cycle preview playback speed (0.75× / 1× / 1.25× / 1.5×)">1×</button>
+                <button type="button" class="nle-t-btn active" id="gvsLoopBtn" title="Toggle loop playback (L)"><i class="fas fa-repeat"></i></button>
+                <button type="button" class="nle-t-btn" id="gvsSafeZoneBtn" title="Show/hide social Reels safe-area guides (G)"><i class="fas fa-crop-simple"></i></button>
+                <button type="button" class="nle-t-btn" id="gvsSnapshotBtn" title="Save HD PNG snapshot of current frame"><i class="fas fa-camera"></i></button>
+                <button type="button" class="nle-t-btn" id="gvsPreviewAudioBtn" title="Mute / Unmute live preview audio">🔊</button>
+              </div>
+              <button type="button" class="nle-t-btn nle-drawer-reopen" id="gvsOpenDrawerBtn" style="display:none;" title="Show Editor Panel">
+                <i class="fas fa-sliders"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Multi-Track Timeline (Video Track + Audio Waveform Track + Scrubber Ruler) -->
+      <section class="nle-timeline-dock" id="gvsTimelineDock" aria-label="Multi-track video timeline">
+        <div class="nle-tl-toolbar">
+          <div class="nle-tl-left">
+            <span class="nle-tl-title"><i class="fas fa-film"></i> Timeline</span>
+            <span class="nle-tl-badge" id="gvsSceneCountLabel">0 clips</span>
+            <span class="nle-tl-tip">Hold clip to reorder · Drag fades &amp; SFX cues</span>
+          </div>
+          <div class="nle-tl-right">
+            <span class="nle-tl-pace-lbl">Zoom:</span>
+            <div class="nle-pace-mini" id="gvsTimelineZoomBar">
+              <button type="button" class="nle-pace-chip active" data-tl-zoom="fit" title="Fit entire video cleanly in view">Fit</button>
+              <button type="button" class="nle-pace-chip" data-tl-zoom="1.5x" title="Moderate 1.5× detail view">1.5×</button>
+              <button type="button" class="nle-pace-chip" data-tl-zoom="wide" title="Expand clips for fine trimming & scrubbing">Wide</button>
+            </div>
+            <span class="nle-tl-pace-lbl">Duration:</span>
+            <div class="nle-pace-mini" id="gvsMiniPacingBar">
+              <button type="button" class="nle-pace-chip" data-mini-pacing="quick" title="Brisk punchy reel (~28s+)">⚡ Brisk</button>
+              <button type="button" class="nle-pace-chip active" data-mini-pacing="balanced" title="Comfortable reading speed (~44s+)">✨ Calm</button>
+              <button type="button" class="nle-pace-chip" data-mini-pacing="full" title="Long unhurried story (~60s+)">📖 Story</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nle-tl-body">
+          <!-- Pro Multi-Track Control Headers -->
+          <div class="nle-tl-headers">
+            <div class="nle-th-ruler">
+              <span>Time</span>
+              <button type="button" class="nle-th-btn active" id="gvsSnapBtn" title="Toggle magnetic snap">🧲</button>
+            </div>
+            <div class="nle-th-video">
+              <span class="nle-th-lbl"><i class="fas fa-photo-film"></i> Scenes</span>
+            </div>
+            <div class="nle-th-audio-music">
+              <span class="nle-th-lbl"><i class="fas fa-music"></i> Music</span>
+              <button type="button" class="nle-th-btn" id="gvsTrackMusicMuteBtn" title="Mute / Unmute Music track">🔊</button>
+            </div>
+            <div class="nle-th-audio-sfx">
+              <span class="nle-th-lbl"><i class="fas fa-wand-sparkles"></i> SFX</span>
+              <div class="nle-th-acts">
+                <button type="button" class="nle-th-btn nle-th-add" id="gvsAddSfxBtn" title="Add custom sound cue at playhead">+</button>
+                <button type="button" class="nle-th-btn" id="gvsTrackSfxMuteBtn" title="Mute / Unmute SFX track">🔊</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive scrollable scrub viewport -->
+          <div class="nle-tl-scroll" id="gvsTimelineScroll">
+            <div class="nle-tl-lanes" id="gvsTimelineScrubArea">
+              <div class="nle-time-ruler" id="gvsTimeRuler"></div>
+              <div class="nle-lane nle-lane-video" id="gvsTimelineTrack">
+                <div class="nle-clip-placeholder" id="gvsClipPlaceholder" style="display:none;"></div>
+                <div class="nle-clip-drop-line" id="gvsClipDropLine">
+                  <span class="nle-drop-time-badge" id="gvsDropTimeBadge">0.00</span>
+                </div>
+              </div>
+              <div class="nle-lane nle-lane-audio" id="gvsAudioLane" title="Drag left edge to delay start · Drag waveform to slip song offset · Drag top handles to Fade In / Out">
+                <div class="nle-audio-clip" id="gvsAudioClipBar">
+                  <canvas class="nle-wave-canvas" id="gvsWaveCanvas" width="800" height="44"></canvas>
+                  <div class="nle-fade-shade nle-fade-in" id="gvsFadeInShade"></div>
+                  <div class="nle-fade-shade nle-fade-out" id="gvsFadeOutShade"></div>
+                  <span class="nle-fade-handle nle-fh-in" id="gvsFadeInHandle" title="Drag to adjust Music Fade In (0s–6s)"></span>
+                  <span class="nle-fade-handle nle-fh-out" id="gvsFadeOutHandle" title="Drag to adjust Music Fade Out (0s–6s)"></span>
+                  <span class="nle-delay-handle" id="gvsMusicDelayHandle" title="Drag left edge to delay Music start"></span>
+                  <span class="nle-audio-clip-label" id="gvsAudioLaneLabel">🎵 Studio Soundtrack</span>
+                  <span class="nle-audio-offset-pill" id="gvsMusicOffsetBadge" style="display:none;"></span>
+                  <div class="nle-vo-span" id="gvsVoiceSpanBar" style="display:none;" title="Voice Note + Auto Music Ducking"></div>
+                </div>
+              </div>
+              <div class="nle-lane nle-lane-sfx" id="gvsSfxLane" title="Drag any sound cue to re-time · Click cue to audition/edit · Double-click lane to add SFX">
+                <div class="nle-sfx-markers" id="gvsSfxMarkers"></div>
+              </div>
+              <div class="nle-tl-hover-tip" id="gvsTimelineHoverTip">00:00.0</div>
+              <!-- Synchronized Vertical Playhead Needle -->
+              <div class="nle-playhead" id="gvsPlayheadNeedle">
+                <div class="nle-playhead-cap"></div>
+                <div class="nle-playhead-line"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nle-sfx-popover" id="gvsSfxPopover" style="display:none;"></div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

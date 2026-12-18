@@ -246,6 +246,28 @@ app.post('/api/upload-audio', uploadMediaMiddleware, handleMediaUpload);
 app.post('/api/upload-photo', uploadMediaMiddleware, handleMediaUpload);
 app.post('/api/upload-media', uploadMediaMiddleware, handleMediaUpload);
 
+// CORS-safe proxy strictly for R2 user media (images/audio) during in-browser Canvas/WebAudio video export
+app.get('/api/media-proxy', async (req, res) => {
+  try {
+    const rawUrl = req.query.url;
+    if (!rawUrl || typeof rawUrl !== 'string') {
+      return res.status(400).json({ error: 'Missing media url parameter' });
+    }
+    const media = await storage.readMediaObject(rawUrl);
+    if (!media || !media.buffer) {
+      return res.status(403).json({ error: 'Media URL not allowed or not found' });
+    }
+    res.set('Content-Type', media.contentType || 'application/octet-stream');
+    res.set('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+    res.set('Access-Control-Allow-Origin', '*');
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+    return res.send(media.buffer);
+  } catch (err) {
+    console.warn('[Media Proxy] Error:', err.message);
+    return res.status(502).json({ error: 'Failed to load media asset' });
+  }
+});
+
 app.use(express.json({ limit: '10mb' })); // Reduced from 100mb to 10mb
 
 
@@ -1025,7 +1047,7 @@ app.post('/api/feedback', async (req, res) => {
 const RESERVED_SLUGS = new Set([
   'api', 'assets', 'generated', 'blog', 'admin', 'create', 'edit', 'index', 'share', 'privacy',
   'clear', 'terms', 'contactus', 'aboutus', 'whygreeter', 'templates', 'uploads', 'ping', 'testme',
-  'preview', 'customize', 'custom-url', 'login', 'logout', 'dashboard', 'support', 'help',
+  'preview', 'customize', 'custom-url', 'login', 'logout', 'dashboard', 'video-studio', 'support', 'help',
   'pricing', 'price', 'plans', 'null', 'undefined', 'favicon.ico', 'sitemap.xml', 'robots.txt', 'crossdomain.xml',
   'sorry-message-website', 'thank-you-message-website'
 ]);
@@ -1777,11 +1799,14 @@ app.get('/api/account/dashboard', auth.requireAuthMiddleware, async (req, res) =
         isExpired = expMs < Date.now();
       }
       const tplQuery = w.templateName ? `&template=${encodeURIComponent(w.templateName)}` : '';
+      const PRO_PLANS = ['pro', 'pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'];
+      const canExportVideo = isPaidSite && (PRO_PLANS.includes(planLower) || isLifetime);
       return {
         ...w,
         isPremium: isPaidSite,
         isPendingPayment: !isPaidSite,
         isLifetime,
+        canExportVideo,
         expiresAt,
         daysRemaining,
         isExpired,
@@ -2803,6 +2828,7 @@ app.get('/api/premium/check/:websiteId', async (req, res) => {
 
     const normPlan = (plan || 'free').toLowerCase();
     const canClaimFreeCustomUrl = isPremium && PRO_OR_HIGHER_PLANS.includes(normPlan);
+    const canExportVideo = isPremium && PRO_OR_HIGHER_PLANS.includes(normPlan);
 
     res.json({
       isPremium,
@@ -2811,6 +2837,7 @@ app.get('/api/premium/check/:websiteId', async (req, res) => {
       planName,
       planDays,
       canClaimFreeCustomUrl,
+      canExportVideo,
       paymentId,
       slug
     });
@@ -3807,6 +3834,10 @@ app.get(['/edit', '/edit.html'], (req, res) => {
 
 app.get(['/dashboard', '/dashboard.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+app.get(['/video-studio', '/video-studio.html'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'video-studio.html'));
 });
 
 const slugResolutionCache = new Map();

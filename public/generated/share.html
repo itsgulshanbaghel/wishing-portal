@@ -2543,6 +2543,8 @@
       const isPersonalized = urlParams.get('personalized') === '1';
       const linkInput = document.getElementById('shareLinkInput');
       let fullLink = '';
+      let resolvedSharePlan = null;
+      let resolvedIsPremium = false;
       
       // Server-side premium verification
       async function initShareLink() {
@@ -2557,6 +2559,7 @@
         }
 
         let isPremium = isLocalHost || isPaymentSuccess || (viewId && (localStorage.getItem(`premium_${viewId}`) === 'true' || sessionStorage.getItem(`premium_${viewId}`) === 'true'));
+        resolvedSharePlan = viewId ? (localStorage.getItem(`purchased_plan_${viewId}`) || sessionStorage.getItem(`purchased_plan_${viewId}`) || sessionStorage.getItem(`user_plan_${viewId}`) || null) : null;
 
         if (viewId && !isLocalHost) {
           try {
@@ -2565,6 +2568,7 @@
             if (premiumRes.ok) {
               const premiumData = await premiumRes.json();
               isPremium = !!premiumData.isPremium;
+              if (premiumData.plan) resolvedSharePlan = premiumData.plan;
               if (isPremium) {
                 localStorage.setItem(`premium_${viewId}`, 'true');
               } else {
@@ -2575,6 +2579,7 @@
             console.error('Premium check failed:', err);
           }
         }
+        resolvedIsPremium = isPremium;
 
         if (viewId) {
           try {
@@ -3160,8 +3165,8 @@
         : 'https://wishing-portal-4aui.onrender.com';
 
       const RESERVED_SLUGS_CLIENT = [
-        'api','assets','generated','blog','admin','create','index','share','privacy',
-        'terms','contactus','whygreeter','templates','uploads','ping','testme'
+        'api','assets','generated','blog','admin','create','edit','index','share','privacy',
+        'terms','contactus','whygreeter','templates','uploads','ping','testme','dashboard','video-studio'
       ];
 
       function slugify(str) {

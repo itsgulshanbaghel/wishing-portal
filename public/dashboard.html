@@ -467,6 +467,7 @@
           noDrafts: 'No unfinished cloud drafts saved.',
           noPayments: 'No payments yet.',
           editBtn: 'Edit', viewBtn: 'View', shareBtn: 'Share & QR', copyBtn: 'Copy',
+          exportVideoBtn: 'Export Video (MP4)',
           resumeBtn: 'Resume', deleteBtn: 'Delete',
           linkCopied: 'Link copied!', websiteLinked: 'Website linked to your account!', draftRemoved: 'Draft removed',
           retryBtn: 'Retry'
@@ -495,6 +496,7 @@
           noDrafts: 'अभी कोई अधूरा ड्राफ्ट सेव नहीं है।',
           noPayments: 'अभी तक कोई पेमेंट नहीं हुआ है।',
           editBtn: 'एडिट', viewBtn: 'देखें', shareBtn: 'शेयर व QR', copyBtn: 'कॉपी',
+          exportVideoBtn: 'वीडियो डाउनलोड (MP4)',
           resumeBtn: 'जारी रखें', deleteBtn: 'हटाएं',
           linkCopied: 'लिंक कॉपी हो गया!', websiteLinked: 'वेबसाइट आपके अकाउंट से जुड़ गई!', draftRemoved: 'ड्राफ्ट हटाया गया',
           retryBtn: 'पुनः प्रयास करें'
@@ -738,6 +740,12 @@
                   <button type="button" data-copy-url="${esc(w.shareUrl)}"><i class="fas fa-copy"></i> ${esc(t('copyBtn'))}</button>
                   <button type="button" class="btn-delete-icon" data-delete-site-id="${esc(w.id)}" data-delete-site-name="${esc(w.recipientName || 'this website')}" title="Delete website" aria-label="Delete website"><i class="fas fa-trash"></i></button>
                 </div>
+                ${w.canExportVideo ? `
+                <div class="site-actions" style="grid-template-columns: 1fr;">
+                  <button type="button" data-export-video-id="${esc(w.id)}" data-export-plan="${esc(w.plan || '')}" data-export-share="${esc(w.shareUrl || '')}" data-export-slug="${esc(w.slug || '')}" data-export-edit="${esc(w.checkoutUrl || (w.editUrl + '&stage=3'))}">
+                    <i class="fas fa-film"></i> ${esc(t('exportVideoBtn'))}
+                  </button>
+                </div>` : ''}
               </div>
             </div>
           `;
@@ -906,6 +914,23 @@
       });
 
       document.getElementById('websitesGrid').addEventListener('click', (e) => {
+        const videoBtn = e.target.closest('button[data-export-video-id]');
+        if (videoBtn) {
+          const vidId = videoBtn.getAttribute('data-export-video-id');
+          const vPlan = videoBtn.getAttribute('data-export-plan') || '';
+          const vShare = videoBtn.getAttribute('data-export-share') || '';
+          const vSlug = videoBtn.getAttribute('data-export-slug') || '';
+          const vUpgrade = videoBtn.getAttribute('data-export-edit') || '';
+          if (vidId) {
+            const q = new URLSearchParams({ id: vidId, from: 'dashboard' });
+            if (vPlan) q.set('plan', vPlan);
+            if (vSlug) q.set('slug', vSlug);
+            if (vShare) q.set('shareUrl', vShare);
+            if (vUpgrade) q.set('editUrl', vUpgrade);
+            window.location.href = `/video-studio?${q.toString()}`;
+          }
+          return;
+        }
         const copyBtn = e.target.closest('button[data-copy-url]');
         if (copyBtn) {
           copyText(copyBtn.getAttribute('data-copy-url') || '');
