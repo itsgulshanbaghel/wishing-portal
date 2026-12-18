@@ -2091,15 +2091,15 @@
         // Wait for all checks to complete
         const results = await Promise.all(promises);
 
-        // Place Grand Show templates first, keeping sequential order for the rest
-        const featured = [];
+        // Place Grand Show templates last, keeping sequential order within both groups
         const regular = [];
+        const featured = [];
         results.forEach(result => {
           if (!result) return;
           if (GRAND_SHOW_REGEX.test(result)) featured.push(result);
           else regular.push(result);
         });
-        templatesList.push(...featured, ...regular);
+        templatesList.push(...regular, ...featured);
 
         return templatesList;
       }
