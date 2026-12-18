@@ -4079,14 +4079,19 @@
             skin.id = 'magic-curtain-decor-skin';
             (d.head || d.body).appendChild(skin);
         }
-        const padTop = kit.decorTop ? 'clamp(46px, 6.2vh, 64px)' : '14px';
+        const padTop = kit.decorTop ? 'clamp(48px, 6.4vh, 66px)' : '14px';
         const padBot = kit.decorBottomFixed ? 'clamp(50px, 7vh, 72px)' : '14px';
         const padSide = kit.decorSides ? 'clamp(22px, 4.6vw, 66px)' : '14px';
         skin.textContent = `
+            html {
+                overflow-x: hidden !important;
+            }
             body.magic-curtain-decor-active {
                 --curtain-pad-side: ${padSide};
                 --curtain-pad-bot: ${padBot};
                 box-sizing: border-box !important;
+                width: 100% !important;
+                max-width: 100vw !important;
                 padding-top: ${padTop} !important;
                 padding-bottom: ${padBot} !important;
                 padding-left: ${padSide} !important;
@@ -4095,12 +4100,59 @@
             }
             @media (max-width: 640px) {
                 body.magic-curtain-decor-active {
-                    --curtain-pad-side: ${kit.decorSides ? '18px' : '10px'};
-                    --curtain-pad-bot: ${kit.decorBottomFixed ? '44px' : '10px'};
-                    padding-top: ${kit.decorTop ? '40px' : '10px'} !important;
+                    --curtain-pad-side: ${kit.decorSides ? '13px' : '8px'};
+                    --curtain-pad-bot: ${kit.decorBottomFixed ? '42px' : '10px'};
+                    padding-top: ${kit.decorTop ? '38px' : '10px'} !important;
                     padding-bottom: var(--curtain-pad-bot) !important;
                     padding-left: var(--curtain-pad-side) !important;
                     padding-right: var(--curtain-pad-side) !important;
+                }
+                body.magic-curtain-decor-active > .page,
+                body.magic-curtain-decor-active > main,
+                body.magic-curtain-decor-active > section:not([id^="magic-"]),
+                body.magic-curtain-decor-active > div:not([id^="magic-"]):not(.float-party):not(.surprise-toast) {
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    padding-left: 10px !important;
+                    padding-right: 10px !important;
+                    box-sizing: border-box !important;
+                }
+                body.magic-curtain-decor-active > .page:first-of-type {
+                    padding-top: 30px !important;
+                    padding-bottom: 30px !important;
+                }
+                body.magic-curtain-decor-active .book-wrap,
+                body.magic-curtain-decor-active .story-card,
+                body.magic-curtain-decor-active .wish-card,
+                body.magic-curtain-decor-active .gallery-strip,
+                body.magic-curtain-decor-active [class*="card"],
+                body.magic-curtain-decor-active [id^="magic-"][id$="-section"] {
+                    max-width: 100% !important;
+                    box-sizing: border-box !important;
+                }
+                body.magic-curtain-decor-active h1,
+                body.magic-curtain-decor-active h2,
+                body.magic-curtain-decor-active .hero-ornament,
+                body.magic-curtain-decor-active .name-sub {
+                    max-width: 100% !important;
+                    overflow-wrap: break-word !important;
+                }
+                body.magic-curtain-decor-active #magic-music-widget {
+                    top: ${kit.decorTop ? '28px' : '14px'} !important;
+                    right: 16px !important;
+                    width: 40px !important;
+                    height: 40px !important;
+                }
+                body.magic-curtain-decor-active #magic-music-tooltip {
+                    top: ${kit.decorTop ? '32px' : '18px'} !important;
+                    right: 64px !important;
+                }
+                body.magic-curtain-decor-active #magic-old-letter-envelope {
+                    width: 56px !important;
+                    height: 56px !important;
+                    font-size: 38px !important;
+                    bottom: ${kit.decorBottomFixed ? '46px' : '20px'} !important;
+                    left: 18px !important;
                 }
             }
             #magic-concert-bottom-footer {
@@ -4241,13 +4293,7 @@
                         ctx.setTransform(targetPxW / vw, 0, 0, targetPxH / vh, 0, 0);
                         ctx.clearRect(0, 0, vw, vh);
                         const tSec = (nowMs - startMs) / 1000;
-                        const pCycle = 0.55 + (tSec * 0.14);
-
-                        // Concert spotlights turn on gently after reveal settles (~1.0s..2.4s)
-                        const concertLightAlpha = liveKit.easeOutCubic(liveKit.clamp01((tSec - 0.65) / 1.45)) * 0.34;
-                        if (concertLightAlpha > 0.01) {
-                            liveKit.drawStageSpotlights(ctx, vw, vh, pCycle, concertLightAlpha);
-                        }
+                        // Show spotlights are kept strictly within the intro reveal and stay hidden once it finishes
 
                         liveKit.drawSideStageSconces(ctx, vw, vh, 1, tSec * 0.25, true);
 
@@ -4266,7 +4312,7 @@
                             sideP: 1, topBotP: 1, bulbLitFrac: 1, cornerP: 1, isPersistent: true,
                             skipBottom: !liveKit.decorBottomFixed
                         });
-                        // Note: Fireworks are intentionally stopped once the intro / reveal settles
+                        // Note: Show spotlights & fireworks stay hidden once the intro / reveal settles
                     }
                 }
                 stageRaf = (w && w.requestAnimationFrame ? w.requestAnimationFrame : requestAnimationFrame)(drawPersistentFrame);
@@ -4788,6 +4834,15 @@
                                 }
                             }
                             ctx.restore();
+                        }
+
+                        // Show spotlights turn ON with stage lighting and fade cleanly OUT before intro finishes
+                        const spotIn = liveKit.easeOutCubic(liveKit.clamp01((pShow - 0.34) / 0.18));
+                        const spotOut = liveKit.clamp01(1 - Math.max(0, pShow - 0.74) / 0.20);
+                        const spotAlpha = spotIn * spotOut * 0.80;
+                        if (spotAlpha > 0.01) {
+                            const spotSweepP = 0.28 + liveKit.clamp01((pShow - 0.34) / 0.60) * 0.72;
+                            liveKit.drawStageSpotlights(ctx, vw, vh, spotSweepP, spotAlpha);
                         }
 
                         if (decorAppearP > 0.01) {
@@ -7006,7 +7061,7 @@
                 audioEl.style.display = 'none';
                 d.body.appendChild(audioEl);
                 const btn = d.createElement("button"); btn.innerText = "\u2728 Final Message \u2728";
-                btn.style.cssText = "background:linear-gradient(135deg, #ffd700, #ff8c00); color:white; border:none; padding:20px 45px; border-radius:80px; font-weight:bold; font-size:1.4rem; cursor:pointer; box-shadow:0 15px 35px rgba(255,140,0,0.4); transition:0.3s; text-transform:uppercase; letter-spacing:1px;";
+                btn.style.cssText = "background:linear-gradient(135deg, #ffd700, #ff8c00); color:white; border:none; padding:clamp(14px, 3vw, 20px) clamp(22px, 5.5vw, 45px); border-radius:80px; font-weight:bold; font-size:clamp(1.02rem, 3.8vw, 1.38rem); cursor:pointer; box-shadow:0 15px 35px rgba(255,140,0,0.4); transition:0.3s; text-transform:uppercase; letter-spacing:1px; max-width:100%; box-sizing:border-box; line-height:1.25;";
                 btn.onmouseenter = () => { btn.style.transform = "scale(1.08) translateY(-5px)"; btn.style.boxShadow = "0 20px 45px rgba(255,140,0,0.6)"; };
                 btn.onmouseleave = () => { btn.style.transform = "scale(1)"; btn.style.boxShadow = "0 15px 35px rgba(255,140,0,0.4)"; };
                 btn.onclick = () => {
@@ -11381,11 +11436,11 @@
                 }
                 #magic-flower-bouquet-section {
                     width: 92% !important;
-                    max-width: 580px !important;
+                    max-width: min(580px, 100%) !important;
                     min-height: auto !important;
                     height: auto !important;
                     margin: 40px auto 60px auto !important;
-                    padding: 40px 24px 36px 24px !important;
+                    padding: clamp(26px, 5vw, 40px) clamp(14px, 4vw, 24px) clamp(24px, 5vw, 36px) !important;
                     text-align: center !important;
                     border-radius: 36px !important;
                     background: linear-gradient(145deg, rgba(255,242,250,0.92) 0%, rgba(255,249,235,0.88) 100%) !important;
@@ -11395,6 +11450,15 @@
                     position: relative !important;
                     overflow: visible !important;
                     clear: both !important;
+                }
+                @media (max-width: 640px) {
+                    #magic-flower-bouquet-section {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        padding: 26px 14px 24px !important;
+                        margin: 24px auto 34px !important;
+                        border-radius: 26px !important;
+                    }
                 }
                 .fb-header-label {
                     font-size: 0.76rem;
@@ -11416,8 +11480,9 @@
                     text-shadow: 0 2px 8px rgba(194, 59, 110, 0.12);
                 }
                 .fb-flip-scene {
-                    width: min(340px, 86vw) !important;
-                    height: 390px !important;
+                    width: 100% !important;
+                    max-width: min(340px, 100%) !important;
+                    height: clamp(280px, 80vw, 390px) !important;
                     margin: 0 auto 20px auto !important;
                     perspective: 1200px !important;
                     cursor: pointer !important;
@@ -12806,10 +12871,11 @@
                     font-weight: 600;
                     color: ${th.subColor};
                     opacity: 0.88;
-                    padding: 20px;
+                    padding: 18px 14px;
                     border: 1.5px dashed ${th.border};
                     border-radius: 18px;
                     width: 100%;
+                    box-sizing: border-box;
                     background: ${th.hintBg};
                     backdrop-filter: blur(4px);
                 }
@@ -12869,6 +12935,16 @@
                     gap: 8px;
                     align-items: flex-start;
                     animation: mrjTextFade 0.35s ease both;
+                }
+                @media (max-width: 640px) {
+                    #magic-reasons-jar-section {
+                        padding: 24px 14px 26px;
+                        border-radius: 24px;
+                        margin: 24px auto;
+                    }
+                    .mrj-note-card {
+                        padding: 18px 16px;
+                    }
                 }
             `;
             d.head.appendChild(styleEl);
