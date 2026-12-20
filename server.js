@@ -1049,7 +1049,7 @@ const RESERVED_SLUGS = new Set([
   'clear', 'terms', 'contactus', 'aboutus', 'whygreeter', 'templates', 'uploads', 'ping', 'testme',
   'preview', 'customize', 'custom-url', 'login', 'logout', 'dashboard', 'video-studio', 'support', 'help',
   'pricing', 'price', 'plans', 'null', 'undefined', 'favicon.ico', 'sitemap.xml', 'robots.txt', 'crossdomain.xml',
-  'sorry-message-website', 'thank-you-message-website'
+  'sorry-message-website', 'thank-you-message-website', 'instagram-giveaway'
 ]);
 
 app.post('/api/custom-url', async (req, res) => {
@@ -1413,9 +1413,9 @@ async function finalizePaymentSuccess(orderIdOrPayPalId, paymentMethod = 'paypal
     const amount = payment?.amount ?? extraMeta.amount ?? 0;
     const originalAmount = payment?.originalAmount ?? payment?.metadata?.originalAmount ?? null;
     const discountAmount = payment?.discountAmount ?? payment?.metadata?.discountAmount ?? null;
-    const offerCode = payment?.offerCode || payment?.metadata?.offerCode || null;
-    const userId = payment?.userId || payment?.metadata?.userId || null;
-    const customerEmail = payment?.metadata?.customerEmail || payment?.customerDetails?.customer_email || null;
+    const offerCode = payment?.offerCode || payment?.metadata?.offerCode || extraMeta.offerCode || null;
+    const userId = payment?.userId || payment?.metadata?.userId || extraMeta.userId || null;
+    const customerEmail = payment?.metadata?.customerEmail || payment?.customerDetails?.customer_email || extraMeta.customerEmail || null;
     const currency = payment?.currency || extraMeta.currency || (paymentMethod === 'paypal' ? 'USD' : 'INR');
     const paypalOrderId = payment?.paypalOrderId || (payment?.metadata && payment.metadata.paypalOrderId) || (paymentMethod === 'paypal' && orderIdOrPayPalId.length === 17 ? orderIdOrPayPalId : null);
 
@@ -1768,11 +1768,13 @@ app.get('/api/account/website-access/:id', auth.optionalAuthMiddleware, async (r
 app.get('/api/account/dashboard', auth.requireAuthMiddleware, async (req, res) => {
   setAuthNoCache(res);
   try {
-    const [{ user, welcomeOffer }, websites, drafts, payments] = await Promise.all([
+    const [{ user, welcomeOffer }, websites, drafts, payments, igEntry, igStats] = await Promise.all([
       resolveUserOfferStatus(req.authUser),
       dbGetWebsitesByUser(req.authUser.id, req.authUser.email),
       dbGetUserDrafts(req.authUser.id),
-      dbGetPaymentsByUser(req.authUser.id)
+      dbGetPaymentsByUser(req.authUser.id),
+      d1.getIgGiveawayEntryForUser(req.authUser.id, req.authUser.email).catch(() => null),
+      d1.getIgCampaignStatus().catch(() => null)
     ]);
 
     if (!user) {
@@ -1825,13 +1827,18 @@ app.get('/api/account/dashboard', auth.requireAuthMiddleware, async (req, res) =
         createdAt: user.createdAt
       },
       welcomeOffer,
+      igCampaign: {
+        entry: igEntry || null,
+        stats: igStats || null
+      },
       websites: enrichedWebsites,
       drafts: drafts || [],
       payments: (payments || []).filter(p => {
         if (!p) return false;
         const isLocal = String(p.orderId || '').startsWith('ORD_LOCAL_') || p.paymentMethod === 'localhost';
+        const isGiveaway = p.status === 'PAID' && p.paymentMethod === 'instagram_giveaway';
         const isRealPaid = p.status === 'PAID' && Number(p.amount || 0) > 0;
-        return isLocal || isRealPaid;
+        return isLocal || isGiveaway || isRealPaid;
       })
     });
   } catch (err) {
@@ -1984,6 +1991,273 @@ app.post('/api/account/claim-websites', auth.requireAuthMiddleware, async (req, 
 });
 
 // Cloud Drafts Endpoints
+// ============================================================
+// INSTAGRAM FOLLOWER & ENGAGEMENT GIVEAWAY CAMPAIGN ROUTES
+// ============================================================
+
+function buildWinnerDmText(entry, origin = 'https://thegreeter.in') {
+  const handle = entry?.instagramHandle ? `@${entry.instagramHandle}` : 'there';
+  const emailHint = entry?.email ? ` (${entry.email})` : '';
+  return `Hey ${handle}! 🎉 Congrats — you've been selected for a FREE 14-Day Starter Pass on TheGreeter! Sign in with Google${emailHint} at ${origin}/instagram-giveaway or ${origin}/dashboard to unlock any wish website free. Enjoy! 🎄✨`;
+}
+
+async function notifyIgGiveawayWinner(entry, req) {
+  const origin = auth.resolveRequestOrigin(req);
+  const dmText = buildWinnerDmText(entry, origin);
+  let emailSent = false;
+  if (entry?.email && typeof health.sendTransactionalEmail === 'function') {
+    const mailRes = await health.sendTransactionalEmail({
+      to: entry.email,
+      subject: '🎉 Your Free 14-Day Starter Pass on TheGreeter is Unlocked!',
+      text: `Hi @${entry.instagramHandle || 'Creator'},\n\nGreat news — your Instagram entry was approved!\n\nYou now have 1 Free 14-Day Starter Pass ready on your Google account (${entry.email}).\n\nHow to activate:\n1. Open ${origin}/instagram-giveaway or ${origin}/dashboard\n2. Sign in with Google (${entry.email})\n3. Create or select any wish website and click "Activate Free Starter (14 Days)"\n\nThank you for following @thegreeter.in!\n— Team TheGreeter`
+    });
+    emailSent = Boolean(mailRes?.sent);
+  }
+  return { dmText, emailSent };
+}
+
+// Public campaign stats & challenge config
+app.get('/api/ig-campaign/status', async (req, res) => {
+  try {
+    const status = await d1.getIgCampaignStatus();
+    res.set('Cache-Control', 'public, max-age=30, s-maxage=30');
+    return res.json({ success: true, ...status });
+  } catch (err) {
+    console.error('[IG Campaign] status error:', err.message);
+    return res.status(500).json({ error: 'Failed to load campaign status' });
+  }
+});
+
+// Current signed-in user's entry status
+app.get('/api/ig-campaign/me', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const [entry, stats] = await Promise.all([
+      d1.getIgGiveawayEntryForUser(req.authUser.id, req.authUser.email),
+      d1.getIgCampaignStatus()
+    ]);
+    return res.json({ success: true, entry: entry || null, stats });
+  } catch (err) {
+    console.error('[IG Campaign] me error:', err.message);
+    return res.status(500).json({ error: 'Failed to load your giveaway status' });
+  }
+});
+
+// Submit Instagram handle + engagement proof (requires Google Sign-In)
+app.post('/api/ig-campaign/submit', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  try {
+    const { instagramHandle, storyTagged, proofNote } = req.body || {};
+    const cleaned = d1.normalizeIgHandle(instagramHandle);
+    if (!/^[a-z0-9._]{2,30}$/.test(cleaned) || cleaned.startsWith('.') || cleaned.endsWith('.') || cleaned.includes('..')) {
+      return res.status(400).json({ error: 'Please enter a valid Instagram username (2-30 letters, numbers, dots, or underscores).' });
+    }
+    const result = await d1.submitIgGiveawayEntry({
+      userId: req.authUser.id,
+      email: req.authUser.email,
+      instagramHandle: cleaned,
+      storyTagged: Boolean(storyTagged),
+      proofNote: proofNote || ''
+    });
+    if (!result.ok) {
+      return res.status(result.statusCode || 400).json({
+        success: false,
+        error: result.error,
+        entry: result.entry || null
+      });
+    }
+    return res.json({ success: true, entry: result.entry, stats: result.stats });
+  } catch (err) {
+    console.error('[IG Campaign] submit error:', err.message);
+    return res.status(500).json({ error: 'Failed to submit giveaway entry' });
+  }
+});
+
+// Redeem approved 14-Day Starter Pass on an owned website
+app.post('/api/ig-campaign/redeem', auth.requireAuthMiddleware, async (req, res) => {
+  setAuthNoCache(res);
+  let consumedEntryId = null;
+  try {
+    const rawId = String(req.body?.websiteId || '').trim();
+    const editPin = req.body?.editPin ? String(req.body.editPin).trim() : '';
+    const websiteId = rawId.replace(/[^a-z0-9]/gi, '');
+    if (!websiteId) {
+      return res.status(400).json({ error: 'Please select or create a wish website first.' });
+    }
+
+    const entry = await d1.getIgGiveawayEntryForUser(req.authUser.id, req.authUser.email);
+    if (!entry) {
+      return res.status(403).json({ error: 'No approved giveaway entry found for this Google account.' });
+    }
+    if (entry.status === 'redeemed') {
+      return res.status(409).json({ error: 'Your free Starter pass has already been redeemed.', redeemedWebsiteId: entry.redeemedWebsiteId });
+    }
+    if (entry.status !== 'approved') {
+      return res.status(403).json({ error: 'Your entry is still pending review or not approved yet.' });
+    }
+
+    let rec = await d1.getRecord(websiteId).catch(() => null);
+    if (!rec) rec = await storage.readWebsiteConfig(websiteId).catch(() => null);
+    if (!rec) {
+      return res.status(404).json({ error: 'Website not found. Make sure you saved it first.' });
+    }
+
+    const meta = rec.metadata || rec;
+    const isAlreadyPaid = Boolean(
+      (rec.isPremium || rec.is_premium || meta.isPremium) &&
+      meta.paymentStatus !== 'pending_payment'
+    );
+    if (isAlreadyPaid) {
+      return res.status(409).json({ error: 'This website already has an active paid plan. Choose another draft website.' });
+    }
+
+    // Verify ownership (ownerUserId, ownerEmail, or matching Edit PIN for guest-created drafts)
+    const ownerId = rec.ownerUserId || meta.ownerUserId || null;
+    const ownerEmail = String(rec.ownerEmail || meta.ownerEmail || '').toLowerCase().trim();
+    const pinHash = meta.editPinHash || rec.editPinHash || null;
+    const matchesOwner = Boolean((ownerId && ownerId === req.authUser.id) || (ownerEmail && ownerEmail === req.authUser.email));
+    const matchesPin = Boolean(pinHash && editPin && verifyEditPin(editPin, pinHash));
+
+    if (ownerId && ownerId !== req.authUser.id && !matchesPin) {
+      return res.status(403).json({ error: 'This website belongs to another account.' });
+    }
+    if (!matchesOwner && pinHash && !matchesPin) {
+      return res.status(403).json({ error: 'Enter the 4-6 digit Edit PIN for this website to activate your pass.' });
+    }
+
+    await dbLinkWebsiteToUser(websiteId, req.authUser.id, req.authUser.email).catch(() => { });
+
+    const consumed = await d1.redeemIgGiveawayCredit({
+      entryId: entry.id,
+      userId: req.authUser.id,
+      email: req.authUser.email,
+      websiteId
+    });
+    if (!consumed) {
+      return res.status(409).json({ error: 'Pass could not be redeemed or was already used.' });
+    }
+    consumedEntryId = entry.id;
+
+    const orderId = `ORD_IG_${Date.now()}_${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    const finalized = await finalizePaymentSuccess(orderId, 'instagram_giveaway', null, {
+      websiteId,
+      plan: 'starter',
+      planName: '14 Days',
+      planDays: 14,
+      amount: 0,
+      currency: 'INR',
+      offerCode: 'IG_GIVEAWAY',
+      userId: req.authUser.id,
+      customerEmail: req.authUser.email
+    });
+
+    if (!finalized) {
+      await d1.revertIgGiveawayRedemption(entry.id).catch(() => { });
+      return res.status(500).json({ error: 'Failed to activate website. Your pass credit has been preserved.' });
+    }
+
+    await analytics.incrementPersistentCounter('website_created', true).catch(() => { });
+
+    return res.json({
+      success: true,
+      websiteId,
+      plan: 'starter',
+      planDays: 14,
+      orderId: finalized.orderId,
+      redirectUrl: `/generated/share.html?view=${encodeURIComponent(websiteId)}&payment=success`
+    });
+  } catch (err) {
+    if (consumedEntryId) {
+      await d1.revertIgGiveawayRedemption(consumedEntryId).catch(() => { });
+    }
+    console.error('[IG Campaign] redeem error:', err.message);
+    return res.status(500).json({ error: 'Failed to redeem Starter pass' });
+  }
+});
+
+// Admin IG Giveaway management routes
+app.get('/api/admin/ig-campaign', adminAuth, async (req, res) => {
+  try {
+    const status = String(req.query.status || 'all');
+    const search = String(req.query.search || '');
+    const [config, entries] = await Promise.all([
+      d1.getIgCampaignStatus(),
+      d1.listIgGiveawayEntries({ status, search })
+    ]);
+    return res.json({ success: true, config, entries });
+  } catch (err) {
+    console.error('[Admin IG Campaign] list error:', err.message);
+    return res.status(500).json({ error: 'Failed to fetch Instagram giveaway data' });
+  }
+});
+
+app.post('/api/admin/ig-campaign/config', adminAuth, async (req, res) => {
+  try {
+    const { isActive, maxWinners, pinnedPostUrl, campaignTitle } = req.body || {};
+    const config = await d1.updateIgCampaignSettings({ isActive, maxWinners, pinnedPostUrl, campaignTitle });
+    return res.json({ success: true, config });
+  } catch (err) {
+    console.error('[Admin IG Campaign] config error:', err.message);
+    return res.status(500).json({ error: 'Failed to update giveaway config' });
+  }
+});
+
+app.post('/api/admin/ig-campaign/approve', adminAuth, async (req, res) => {
+  try {
+    const { id, adminNote } = req.body || {};
+    if (!id) return res.status(400).json({ error: 'Entry ID is required.' });
+    const result = await d1.approveIgGiveawayEntry({ entryId: String(id), adminUser: ADMIN_USERNAME, adminNote });
+    if (!result.ok) {
+      return res.status(result.statusCode || 400).json({ success: false, error: result.error });
+    }
+    const notify = await notifyIgGiveawayWinner(result.entry, req);
+    return res.json({ success: true, entry: result.entry, stats: result.stats, ...notify });
+  } catch (err) {
+    console.error('[Admin IG Campaign] approve error:', err.message);
+    return res.status(500).json({ error: 'Failed to approve giveaway entry' });
+  }
+});
+
+app.post('/api/admin/ig-campaign/reject', adminAuth, async (req, res) => {
+  try {
+    const { id, adminNote } = req.body || {};
+    if (!id) return res.status(400).json({ error: 'Entry ID is required.' });
+    const result = await d1.rejectIgGiveawayEntry({ entryId: String(id), adminNote });
+    if (!result.ok) {
+      return res.status(result.statusCode || 400).json({ success: false, error: result.error });
+    }
+    return res.json({ success: true, entry: result.entry, stats: result.stats });
+  } catch (err) {
+    console.error('[Admin IG Campaign] reject error:', err.message);
+    return res.status(500).json({ error: 'Failed to reject giveaway entry' });
+  }
+});
+
+app.post('/api/admin/ig-campaign/direct-grant', adminAuth, async (req, res) => {
+  try {
+    const { email, instagramHandle, storyTagged, adminNote } = req.body || {};
+    const cleaned = d1.normalizeIgHandle(instagramHandle);
+    if (!/^[a-z0-9._]{2,30}$/.test(cleaned)) {
+      return res.status(400).json({ error: 'Enter a valid Instagram handle (2-30 chars).' });
+    }
+    const result = await d1.directGrantIgGiveaway({
+      email,
+      instagramHandle: cleaned,
+      storyTagged: Boolean(storyTagged),
+      adminUser: ADMIN_USERNAME,
+      adminNote
+    });
+    if (!result.ok) {
+      return res.status(result.statusCode || 400).json({ success: false, error: result.error });
+    }
+    const notify = await notifyIgGiveawayWinner(result.entry, req);
+    return res.json({ success: true, entry: result.entry, stats: result.stats, ...notify });
+  } catch (err) {
+    console.error('[Admin IG Campaign] direct-grant error:', err.message);
+    return res.status(500).json({ error: 'Failed to grant giveaway pass' });
+  }
+});
+
 app.get('/api/drafts', auth.requireAuthMiddleware, async (req, res) => {
   setAuthNoCache(res);
   try {
@@ -3929,6 +4203,11 @@ app.get('/api/cron/cleanup', async (req, res) => {
     console.error('[Cron Error] Cleanup failed:', err);
     res.status(500).json({ error: err.message });
   }
+});
+
+// JSON 404 for unmatched /api routes so clients never receive 404.html on API calls
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: `API endpoint not found: ${req.method} ${req.originalUrl}` });
 });
 
 // 404 handler for unmatched routes

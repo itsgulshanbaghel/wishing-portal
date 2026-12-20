@@ -419,6 +419,9 @@
       if (sec === 'custom-url') {
         loadCustomUrlAnalytics();
       }
+      if (sec === 'ig-giveaway') {
+        loadIgGiveawaySection();
+      }
       // Auto-close sidebar on mobile after selecting section
       const sb = document.getElementById('sidebar');
       const bd = document.getElementById('sidebarBackdrop');
@@ -2628,4 +2631,201 @@
     const [label, cls] = map[type] || [type, 'badge-purple'];
     return `<span class="badge ${cls}">${label}</span>`;
   }
+
+  // ── Instagram Giveaway Management ──
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c] || c));
+  }
+
+  function showWinnerDmBanner(dmText) {
+    const banner = document.getElementById('igDmBanner');
+    const preview = document.getElementById('igDmPreviewText');
+    if (banner && preview && dmText) {
+      preview.textContent = dmText;
+      banner.style.display = 'block';
+      try { navigator.clipboard?.writeText(dmText).catch(() => {}); } catch (_) {}
+    }
+  }
+
+  async function loadIgGiveawaySection() {
+    const tbody = document.querySelector('#igEntriesTable tbody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px;">Loading giveaway entries...</td></tr>';
+    try {
+      const status = document.getElementById('igStatusFilter')?.value || 'all';
+      const search = document.getElementById('igSearchInput')?.value?.trim() || '';
+      const q = new URLSearchParams({ status, search });
+      const data = await apiFetch(`/api/admin/ig-campaign?${q.toString()}`);
+      const cfg = data.config || {};
+      const entries = data.entries || [];
+
+      setText('igKpiPending', formatNum(cfg.pendingCount || 0));
+      setText('igKpiApproved', formatNum(cfg.approvedCount || 0));
+      setText('igKpiRedeemed', formatNum(cfg.redeemedCount || 0));
+      setText('igKpiRemaining', `${cfg.remainingSpots ?? 0} / ${cfg.maxWinners ?? 50}`);
+
+      const cfgActive = document.getElementById('igCfgActive');
+      const cfgTitle = document.getElementById('igCfgTitle');
+      const cfgPost = document.getElementById('igCfgPostUrl');
+      const cfgMax = document.getElementById('igCfgMaxWinners');
+      if (cfgActive) cfgActive.checked = Boolean(cfg.active);
+      if (cfgTitle) cfgTitle.value = cfg.campaignTitle || 'Christmas Creator Giveaway';
+      if (cfgPost) cfgPost.value = cfg.pinnedPostUrl || 'https://instagram.com/thegreeter.in';
+      if (cfgMax) cfgMax.value = cfg.maxWinners || 50;
+
+      if (!tbody) return;
+      if (entries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; opacity:0.65;">No giveaway entries match this filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = entries.map(e => {
+        const cleanH = escHtml(e.instagramHandle);
+        const statusCls = e.status === 'approved' ? 'badge-green' : e.status === 'redeemed' ? 'badge-purple' : e.status === 'rejected' ? 'badge-orange' : 'badge-blue';
+        const dt = e.createdAt ? new Date(e.createdAt).toLocaleString() : '--';
+        const dmMsg = `Hey @${e.instagramHandle}! 🎉 Congrats — you've been selected for a FREE 14-Day Starter Pass on TheGreeter! Sign in with Google (${e.email}) at https://thegreeter.in/instagram-giveaway or https://thegreeter.in/dashboard to unlock any wish website free. Enjoy! 🎄✨`;
+        const statusLabel = e.status === 'approved' ? 'selected' : e.status === 'rejected' ? 'not selected' : e.status;
+        const actions = e.status === 'redeemed'
+          ? `<a href="/generated/share.html?view=${encodeURIComponent(e.redeemedWebsiteId || '')}" target="_blank" class="action-btn" style="text-decoration:none;">View Site</a>`
+          : `
+            ${e.status !== 'approved' ? `<button type="button" class="action-btn" data-ig-approve="${escHtml(e.id)}" style="background:rgba(16,185,129,0.16); color:var(--green);">Select Winner</button>` : ''}
+            ${e.status !== 'rejected' ? `<button type="button" class="action-btn danger" data-ig-reject="${escHtml(e.id)}">Not Selected</button>` : ''}
+            <button type="button" class="action-btn" data-ig-copy="${escHtml(dmMsg)}">Copy DM</button>
+          `;
+        return `
+          <tr>
+            <td><a href="https://instagram.com/${cleanH}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700; text-decoration:none;">@${cleanH} <i class="fas fa-external-link-alt" style="font-size:0.7rem;"></i></a></td>
+            <td>${escHtml(e.email)}</td>
+            <td>${e.storyTagged ? '<span class="badge badge-orange">⚡ 2× Story Tag</span>' : '<span style="opacity:0.55;">Standard (1×)</span>'}</td>
+            <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis;">${escHtml(e.proofNote || '--')}</td>
+            <td><span class="badge ${statusCls}">${escHtml(statusLabel)}</span></td>
+            <td>${dt}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">${actions}</td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--red); padding:18px;">Failed to load IG giveaway data</td></tr>`;
+    }
+  }
+
+  document.getElementById('refreshIgCampaignBtn')?.addEventListener('click', loadIgGiveawaySection);
+  document.getElementById('pickRandomIgWinnerBtn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('pickRandomIgWinnerBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const data = await apiFetch('/api/admin/ig-campaign?status=pending');
+      const pool = data.entries || [];
+      if (pool.length === 0) {
+        alert('No pending entries in the draw pool right now.');
+        return;
+      }
+      if ((data.config?.remainingSpots ?? 0) <= 0) {
+        alert('Winner cap is already full. Increase Max Winners if you want to award more.');
+        return;
+      }
+      const tickets = [];
+      pool.forEach(entry => {
+        tickets.push(entry);
+        if (entry.storyTagged) tickets.push(entry); // 2x weight for Story mention
+      });
+      const picked = tickets[Math.floor(Math.random() * tickets.length)];
+      const ok = confirm(
+        `Randomly drawn from ${pool.length} entries (${tickets.length} weighted tickets):\n\n` +
+        `@${picked.instagramHandle} (${picked.email})${picked.storyTagged ? ' [⚡ 2× Story Tag]' : ''}\n\n` +
+        `Verify on instagram.com/${picked.instagramHandle} then click OK to award them a Free 14-Day Starter Pass.`
+      );
+      if (ok) {
+        const res = await apiFetch('/api/admin/ig-campaign/approve', { method: 'POST', body: JSON.stringify({ id: picked.id }) });
+        if (!res.success) throw new Error(res.error || 'Could not select winner');
+        showWinnerDmBanner(res.dmText);
+        await loadIgGiveawaySection();
+      }
+    } catch (err) {
+      alert(err.message || 'Random draw failed');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+  document.getElementById('igStatusFilter')?.addEventListener('change', loadIgGiveawaySection);
+  document.getElementById('igSearchInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') loadIgGiveawaySection(); });
+
+  document.getElementById('igConfigForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('igConfigMsg');
+    if (msg) msg.textContent = 'Saving...';
+    try {
+      await apiFetch('/api/admin/ig-campaign/config', {
+        method: 'POST',
+        body: JSON.stringify({
+          isActive: Boolean(document.getElementById('igCfgActive')?.checked),
+          campaignTitle: document.getElementById('igCfgTitle')?.value?.trim(),
+          pinnedPostUrl: document.getElementById('igCfgPostUrl')?.value?.trim(),
+          maxWinners: Number(document.getElementById('igCfgMaxWinners')?.value || 50)
+        })
+      });
+      if (msg) msg.textContent = 'Saved!';
+      await loadIgGiveawaySection();
+    } catch (err) {
+      if (msg) msg.textContent = err.message || 'Error saving config';
+    }
+  });
+
+  document.getElementById('igDirectGrantForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('igGrantMsg');
+    if (msg) { msg.style.color = 'var(--text-dim)'; msg.textContent = 'Granting...'; }
+    try {
+      const res = await apiFetch('/api/admin/ig-campaign/direct-grant', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: document.getElementById('igGrantEmail')?.value?.trim(),
+          instagramHandle: document.getElementById('igGrantHandle')?.value?.trim(),
+          storyTagged: Boolean(document.getElementById('igGrantStory')?.checked)
+        })
+      });
+      if (!res.success) throw new Error(res.error || 'Failed to grant pass');
+      if (msg) { msg.style.color = 'var(--green)'; msg.textContent = 'Starter Pass credited!'; }
+      document.getElementById('igDirectGrantForm')?.reset();
+      showWinnerDmBanner(res.dmText);
+      await loadIgGiveawaySection();
+    } catch (err) {
+      if (msg) { msg.style.color = 'var(--red)'; msg.textContent = err.message || 'Error granting pass'; }
+    }
+  });
+
+  document.querySelector('#igEntriesTable tbody')?.addEventListener('click', async (e) => {
+    const appBtn = e.target.closest('button[data-ig-approve]');
+    if (appBtn) {
+      const id = appBtn.getAttribute('data-ig-approve');
+      appBtn.disabled = true;
+      try {
+        const res = await apiFetch('/api/admin/ig-campaign/approve', { method: 'POST', body: JSON.stringify({ id }) });
+        if (!res.success) throw new Error(res.error || 'Approval failed');
+        showWinnerDmBanner(res.dmText);
+        await loadIgGiveawaySection();
+      } catch (err) {
+        alert(err.message);
+        appBtn.disabled = false;
+      }
+      return;
+    }
+    const rejBtn = e.target.closest('button[data-ig-reject]');
+    if (rejBtn) {
+      const id = rejBtn.getAttribute('data-ig-reject');
+      rejBtn.disabled = true;
+      try {
+        const res = await apiFetch('/api/admin/ig-campaign/reject', { method: 'POST', body: JSON.stringify({ id }) });
+        if (!res.success) throw new Error(res.error || 'Reject failed');
+        await loadIgGiveawaySection();
+      } catch (err) {
+        alert(err.message);
+        rejBtn.disabled = false;
+      }
+      return;
+    }
+    const copyBtn = e.target.closest('button[data-ig-copy]');
+    if (copyBtn) {
+      showWinnerDmBanner(copyBtn.getAttribute('data-ig-copy'));
+    }
+  });
 })();

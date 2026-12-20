@@ -293,6 +293,27 @@ Alert Details:
 }
 
 /**
+ * Send optional transactional notification email if SMTP is configured.
+ */
+async function sendTransactionalEmail({ to, subject, text }) {
+  if (!emailTransporter || !to || !subject || !text) {
+    return { sent: false, reason: 'smtp_unconfigured' };
+  }
+  try {
+    await emailTransporter.sendMail({
+      from: process.env.SMTP_USER,
+      to,
+      subject,
+      text
+    });
+    return { sent: true };
+  } catch (error) {
+    console.warn('[Health] Transactional email error:', error.message);
+    return { sent: false, reason: error.message };
+  }
+}
+
+/**
  * Start 5-minute in-memory health sampling (skipped in serverless mode).
  */
 function startMetricsCollection() {
@@ -384,6 +405,7 @@ module.exports = {
   getHistoricalMetrics,
   checkThresholds,
   sendAlertEmail,
+  sendTransactionalEmail,
   startMetricsCollection,
   cleanupOldMetrics,
   getSystemInfo,

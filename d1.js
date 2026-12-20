@@ -165,6 +165,30 @@ async function ensureAuthTablesExist() {
       template_name TEXT,
       payload TEXT NOT NULL,
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );`),
+    executeQuery(`CREATE TABLE IF NOT EXISTS ig_campaign_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      is_active INTEGER DEFAULT 1,
+      campaign_title TEXT DEFAULT 'Christmas Creator Giveaway',
+      pinned_post_url TEXT DEFAULT 'https://instagram.com/thegreeter.in',
+      max_winners INTEGER DEFAULT 50,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );`),
+    executeQuery(`CREATE TABLE IF NOT EXISTS ig_giveaway_entries (
+      id TEXT PRIMARY KEY,
+      user_id TEXT,
+      email TEXT NOT NULL UNIQUE,
+      instagram_handle TEXT NOT NULL UNIQUE,
+      story_tagged INTEGER DEFAULT 0,
+      proof_note TEXT,
+      status TEXT DEFAULT 'pending',
+      admin_note TEXT,
+      approved_at TEXT,
+      approved_by TEXT,
+      redeemed_website_id TEXT,
+      redeemed_at TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
     );`)
   ]);
 
@@ -182,7 +206,10 @@ async function ensureAuthTablesExist() {
     executeQuery(`CREATE INDEX IF NOT EXISTS idx_user_drafts_user_id ON user_drafts(user_id);`),
     executeQuery(`CREATE INDEX IF NOT EXISTS idx_payments_website_id ON payments(website_id);`),
     executeQuery(`CREATE INDEX IF NOT EXISTS idx_payments_user_id ON payments(user_id);`),
-    executeQuery(`CREATE INDEX IF NOT EXISTS idx_custom_slugs_website_id ON custom_slugs(website_id);`)
+    executeQuery(`CREATE INDEX IF NOT EXISTS idx_custom_slugs_website_id ON custom_slugs(website_id);`),
+    executeQuery(`CREATE UNIQUE INDEX IF NOT EXISTS idx_ig_entries_user_id ON ig_giveaway_entries(user_id) WHERE user_id IS NOT NULL;`),
+    executeQuery(`CREATE INDEX IF NOT EXISTS idx_ig_entries_status ON ig_giveaway_entries(status, created_at DESC);`),
+    executeQuery(`INSERT OR IGNORE INTO ig_campaign_settings (id) VALUES (1);`)
   ]);
 
   authTablesEnsured = true;
@@ -886,7 +913,7 @@ async function hasUserPaidOrders(userId) {
   if (!userId) return false;
   await ensureAuthTablesExist();
   const res = await executeQuery(
-    `SELECT order_id FROM payments WHERE user_id = ? AND status IN ('PAID', 'COMPLETED') LIMIT 1`,
+    `SELECT order_id FROM payments WHERE user_id = ? AND status IN ('PAID', 'COMPLETED') AND COALESCE(payment_method, '') != 'instagram_giveaway' LIMIT 1`,
     [userId]
   );
   return !!(res.success && res.results && res.results.length > 0);
@@ -1153,6 +1180,292 @@ async function incrementWebsiteView(websiteId) {
   }
 }
 
+function normalizeIgHandle(raw) {
+  return String(raw || '').trim().replace(/^@+/, '').toLowerCase();
+}
+
+function formatIgEntryRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    userId: row.user_id || null,
+    email: row.email || '',
+    instagramHandle: row.instagram_handle || '',
+    storyTagged: Boolean(row.story_tagged),
+    proofNote: row.proof_note || '',
+    status: row.status || 'pending',
+    adminNote: row.admin_note || '',
+    approvedAt: row.approved_at || null,
+    approvedBy: row.approved_by || null,
+    redeemedWebsiteId: row.redeemed_website_id || null,
+    redeemedAt: row.redeemed_at || null,
+    createdAt: row.created_at || null,
+    updatedAt: row.updated_at || null
+  };
+}
+
+async function getIgCampaignStatus() {
+  if (!isD1Configured) {
+    return {
+      active: true,
+      campaignTitle: 'Christmas Creator Giveaway',
+      pinnedPostUrl: 'https://instagram.com/thegreeter.in',
+      maxWinners: 50,
+      awardedCount: 0,
+      pendingCount: 0,
+      approvedCount: 0,
+      redeemedCount: 0,
+      rejectedCount: 0,
+      totalEntries: 0,
+      remainingSpots: 50
+    };
+  }
+  await ensureAuthTablesExist();
+  const [settingsRes, countsRes] = await Promise.all([
+    executeQuery(`SELECT * FROM ig_campaign_settings WHERE id = 1 LIMIT 1`),
+    executeQuery(`
+      SELECT
+        COUNT(*) as total_entries,
+        SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+        SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved_count,
+        SUM(CASE WHEN status = 'redeemed' THEN 1 ELSE 0 END) as redeemed_count,
+        SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejected_count
+      FROM ig_giveaway_entries
+    `)
+  ]);
+  const s = settingsRes.results?.[0] || {};
+  const c = countsRes.results?.[0] || {};
+  const maxWinners = Math.max(1, Number(s.max_winners ?? 50));
+  const pendingCount = Number(c.pending_count || 0);
+  const approvedCount = Number(c.approved_count || 0);
+  const redeemedCount = Number(c.redeemed_count || 0);
+  const rejectedCount = Number(c.rejected_count || 0);
+  const totalEntries = Number(c.total_entries || 0);
+  const awardedCount = approvedCount + redeemedCount;
+  const remainingSpots = Math.max(0, maxWinners - awardedCount);
+  return {
+    active: Boolean(s.is_active === undefined ? 1 : s.is_active),
+    campaignTitle: s.campaign_title || 'Christmas Creator Giveaway',
+    pinnedPostUrl: s.pinned_post_url || 'https://instagram.com/thegreeter.in',
+    maxWinners,
+    awardedCount,
+    pendingCount,
+    approvedCount,
+    redeemedCount,
+    rejectedCount,
+    totalEntries,
+    remainingSpots
+  };
+}
+
+async function updateIgCampaignSettings({ isActive, maxWinners, pinnedPostUrl, campaignTitle }) {
+  await ensureAuthTablesExist();
+  const current = await getIgCampaignStatus();
+  const nextActive = typeof isActive === 'boolean' ? (isActive ? 1 : 0) : (current.active ? 1 : 0);
+  const nextMax = Number.isFinite(Number(maxWinners)) ? Math.max(1, Math.min(5000, Math.floor(Number(maxWinners)))) : current.maxWinners;
+  const nextUrl = String(pinnedPostUrl || current.pinnedPostUrl || 'https://instagram.com/thegreeter.in').trim().slice(0, 300);
+  const nextTitle = String(campaignTitle || current.campaignTitle || 'Christmas Creator Giveaway').trim().slice(0, 120);
+  const nowIso = new Date().toISOString();
+  await executeQuery(
+    `INSERT INTO ig_campaign_settings (id, is_active, campaign_title, pinned_post_url, max_winners, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?)
+     ON CONFLICT (id) DO UPDATE SET
+       is_active = excluded.is_active,
+       campaign_title = excluded.campaign_title,
+       pinned_post_url = excluded.pinned_post_url,
+       max_winners = excluded.max_winners,
+       updated_at = excluded.updated_at`,
+    [nextActive, nextTitle, nextUrl, nextMax, nowIso]
+  );
+  return await getIgCampaignStatus();
+}
+
+async function getIgGiveawayEntryForUser(userId, email) {
+  if (!isD1Configured || (!userId && !email)) return null;
+  await ensureAuthTablesExist();
+  const normEmail = String(email || '').toLowerCase().trim();
+  const res = await executeQuery(
+    `SELECT * FROM ig_giveaway_entries WHERE (? != '' AND user_id = ?) OR (? != '' AND LOWER(email) = ?) LIMIT 1`,
+    [String(userId || ''), String(userId || ''), normEmail, normEmail]
+  );
+  const row = res.results?.[0] || null;
+  if (!row) return null;
+  if (userId && !row.user_id) {
+    await executeQuery(`UPDATE ig_giveaway_entries SET user_id = ?, updated_at = ? WHERE id = ? AND user_id IS NULL`, [userId, new Date().toISOString(), row.id]);
+    row.user_id = userId;
+  }
+  return formatIgEntryRow(row);
+}
+
+async function submitIgGiveawayEntry({ userId, email, instagramHandle, storyTagged = false, proofNote = '' }) {
+  await ensureAuthTablesExist();
+  const normEmail = String(email || '').toLowerCase().trim();
+  const normHandle = normalizeIgHandle(instagramHandle);
+  if (!userId || !normEmail || !normHandle) {
+    return { ok: false, statusCode: 400, error: 'Google sign-in and Instagram handle are required.' };
+  }
+
+  const stats = await getIgCampaignStatus();
+  if (!stats.active) {
+    return { ok: false, statusCode: 400, error: 'This Instagram giveaway wave is currently paused.' };
+  }
+  if (stats.remainingSpots <= 0) {
+    return { ok: false, statusCode: 400, error: 'All giveaway passes for this round have been claimed.' };
+  }
+
+  const existingUser = await getIgGiveawayEntryForUser(userId, normEmail);
+  if (existingUser) {
+    return { ok: false, statusCode: 409, error: 'Your Google account already has a giveaway entry.', entry: existingUser };
+  }
+
+  const dupHandle = await executeQuery(`SELECT id FROM ig_giveaway_entries WHERE LOWER(instagram_handle) = ? LIMIT 1`, [normHandle]);
+  if (dupHandle.results && dupHandle.results.length > 0) {
+    return { ok: false, statusCode: 409, error: `Instagram handle @${normHandle} has already been entered.` };
+  }
+
+  const id = `IG_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+  const nowIso = new Date().toISOString();
+  const safeNote = String(proofNote || '').trim().slice(0, 240);
+  const res = await executeQuery(
+    `INSERT INTO ig_giveaway_entries (id, user_id, email, instagram_handle, story_tagged, proof_note, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+    [id, userId, normEmail, normHandle, storyTagged ? 1 : 0, safeNote, nowIso, nowIso]
+  );
+  if (!res.success) {
+    return { ok: false, statusCode: 409, error: 'Duplicate Instagram handle or Google account entry.' };
+  }
+  const created = await getIgGiveawayEntryForUser(userId, normEmail);
+  return { ok: true, entry: created, stats: await getIgCampaignStatus() };
+}
+
+async function listIgGiveawayEntries({ status = 'all', search = '', limit = 250 } = {}) {
+  if (!isD1Configured) return [];
+  await ensureAuthTablesExist();
+  const params = [];
+  const clauses = [];
+  const normStatus = String(status || 'all').toLowerCase().trim();
+  if (['pending', 'approved', 'redeemed', 'rejected'].includes(normStatus)) {
+    clauses.push('status = ?');
+    params.push(normStatus);
+  }
+  const q = String(search || '').trim().replace(/^@+/, '').toLowerCase();
+  if (q) {
+    clauses.push('(LOWER(instagram_handle) LIKE ? OR LOWER(email) LIKE ?)');
+    params.push(`%${q}%`, `%${q}%`);
+  }
+  const whereSql = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const safeLimit = Math.max(1, Math.min(500, Number(limit) || 250));
+  params.push(safeLimit);
+  const res = await executeQuery(
+    `SELECT * FROM ig_giveaway_entries ${whereSql} ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 WHEN 'redeemed' THEN 2 ELSE 3 END, story_tagged DESC, created_at DESC LIMIT ?`,
+    params
+  );
+  return (res.results || []).map(formatIgEntryRow);
+}
+
+async function approveIgGiveawayEntry({ entryId, adminUser = 'admin', adminNote = '' }) {
+  await ensureAuthTablesExist();
+  const targetRes = await executeQuery(`SELECT * FROM ig_giveaway_entries WHERE id = ? LIMIT 1`, [entryId]);
+  const row = targetRes.results?.[0];
+  if (!row) return { ok: false, statusCode: 404, error: 'Giveaway entry not found.' };
+  if (row.status === 'redeemed') return { ok: false, statusCode: 409, error: 'Entry has already been redeemed.' };
+  if (row.status === 'approved') return { ok: true, entry: formatIgEntryRow(row), alreadyApproved: true };
+
+  const stats = await getIgCampaignStatus();
+  const nowIso = new Date().toISOString();
+  const res = await executeQuery(
+    `UPDATE ig_giveaway_entries
+     SET status = 'approved', approved_at = ?, approved_by = ?, admin_note = COALESCE(NULLIF(?, ''), admin_note), updated_at = ?
+     WHERE id = ? AND status IN ('pending', 'rejected')
+       AND (SELECT COUNT(*) FROM ig_giveaway_entries WHERE status IN ('approved', 'redeemed')) < ?`,
+    [nowIso, String(adminUser || 'admin'), String(adminNote || '').trim().slice(0, 200), nowIso, entryId, stats.maxWinners]
+  );
+  if (!res.success || (res.meta?.changes || 0) === 0) {
+    return { ok: false, statusCode: 409, error: `Cannot approve: campaign cap (${stats.maxWinners}) reached or state changed.` };
+  }
+  const updated = await executeQuery(`SELECT * FROM ig_giveaway_entries WHERE id = ? LIMIT 1`, [entryId]);
+  return { ok: true, entry: formatIgEntryRow(updated.results?.[0]), stats: await getIgCampaignStatus() };
+}
+
+async function rejectIgGiveawayEntry({ entryId, adminNote = '' }) {
+  await ensureAuthTablesExist();
+  const nowIso = new Date().toISOString();
+  const res = await executeQuery(
+    `UPDATE ig_giveaway_entries
+     SET status = 'rejected', admin_note = COALESCE(NULLIF(?, ''), admin_note), updated_at = ?
+     WHERE id = ? AND status IN ('pending', 'approved')`,
+    [String(adminNote || '').trim().slice(0, 200), nowIso, entryId]
+  );
+  if (!res.success || (res.meta?.changes || 0) === 0) {
+    return { ok: false, statusCode: 409, error: 'Entry cannot be rejected (missing or already redeemed).' };
+  }
+  const updated = await executeQuery(`SELECT * FROM ig_giveaway_entries WHERE id = ? LIMIT 1`, [entryId]);
+  return { ok: true, entry: formatIgEntryRow(updated.results?.[0]), stats: await getIgCampaignStatus() };
+}
+
+async function directGrantIgGiveaway({ email, instagramHandle, storyTagged = false, adminUser = 'admin', adminNote = 'Direct Instagram DM grant' }) {
+  await ensureAuthTablesExist();
+  const normEmail = String(email || '').toLowerCase().trim();
+  const normHandle = normalizeIgHandle(instagramHandle);
+  if (!normEmail || !normEmail.includes('@') || !normHandle) {
+    return { ok: false, statusCode: 400, error: 'Valid Google email and @instagram handle are required.' };
+  }
+  const existingUser = await getUserByEmail(normEmail);
+  const existingByEmail = await executeQuery(`SELECT * FROM ig_giveaway_entries WHERE LOWER(email) = ? LIMIT 1`, [normEmail]);
+  if (existingByEmail.results?.[0]) {
+    return await approveIgGiveawayEntry({ entryId: existingByEmail.results[0].id, adminUser, adminNote });
+  }
+  const existingByHandle = await executeQuery(`SELECT * FROM ig_giveaway_entries WHERE LOWER(instagram_handle) = ? LIMIT 1`, [normHandle]);
+  if (existingByHandle.results?.[0]) {
+    return { ok: false, statusCode: 409, error: `@${normHandle} is already linked to another email (${existingByHandle.results[0].email}).` };
+  }
+
+  const stats = await getIgCampaignStatus();
+  if (stats.remainingSpots <= 0) {
+    return { ok: false, statusCode: 409, error: `Campaign cap (${stats.maxWinners}) reached.` };
+  }
+
+  const id = `IG_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+  const nowIso = new Date().toISOString();
+  const insertRes = await executeQuery(
+    `INSERT INTO ig_giveaway_entries (id, user_id, email, instagram_handle, story_tagged, proof_note, status, admin_note, approved_at, approved_by, created_at, updated_at)
+     SELECT ?, ?, ?, ?, ?, 'Granted via Admin', 'approved', ?, ?, ?, ?, ?
+     WHERE (SELECT COUNT(*) FROM ig_giveaway_entries WHERE status IN ('approved', 'redeemed')) < ?`,
+    [id, existingUser?.id || null, normEmail, normHandle, storyTagged ? 1 : 0, String(adminNote || '').slice(0, 200), nowIso, String(adminUser || 'admin'), nowIso, nowIso, stats.maxWinners]
+  );
+  if (!insertRes.success || (insertRes.meta?.changes || 0) === 0) {
+    return { ok: false, statusCode: 409, error: 'Failed to grant pass (cap reached or duplicate entry).' };
+  }
+  const rowRes = await executeQuery(`SELECT * FROM ig_giveaway_entries WHERE id = ? LIMIT 1`, [id]);
+  return { ok: true, entry: formatIgEntryRow(rowRes.results?.[0]), stats: await getIgCampaignStatus() };
+}
+
+async function redeemIgGiveawayCredit({ entryId, userId, email, websiteId }) {
+  await ensureAuthTablesExist();
+  const nowIso = new Date().toISOString();
+  const normEmail = String(email || '').toLowerCase().trim();
+  const res = await executeQuery(
+    `UPDATE ig_giveaway_entries
+     SET user_id = ?, status = 'redeemed', redeemed_website_id = ?, redeemed_at = ?, updated_at = ?
+     WHERE id = ? AND (user_id = ? OR LOWER(email) = ?) AND status = 'approved' AND redeemed_at IS NULL`,
+    [userId, websiteId, nowIso, nowIso, entryId, userId, normEmail]
+  );
+  return Boolean(res.success && (res.meta?.changes || 0) === 1);
+}
+
+async function revertIgGiveawayRedemption(entryId) {
+  if (!entryId) return false;
+  await ensureAuthTablesExist();
+  const nowIso = new Date().toISOString();
+  const res = await executeQuery(
+    `UPDATE ig_giveaway_entries
+     SET status = 'approved', redeemed_website_id = NULL, redeemed_at = NULL, updated_at = ?
+     WHERE id = ? AND status = 'redeemed'`,
+    [nowIso, entryId]
+  );
+  return Boolean(res.success && (res.meta?.changes || 0) > 0);
+}
+
 module.exports = {
   isD1Configured,
   executeQuery,
@@ -1197,5 +1510,16 @@ module.exports = {
   deleteUserDraft,
   deleteAllUserDrafts,
   deleteUserAccount,
-  getAccountAdminStats
+  getAccountAdminStats,
+  normalizeIgHandle,
+  getIgCampaignStatus,
+  updateIgCampaignSettings,
+  getIgGiveawayEntryForUser,
+  submitIgGiveawayEntry,
+  listIgGiveawayEntries,
+  approveIgGiveawayEntry,
+  rejectIgGiveawayEntry,
+  directGrantIgGiveaway,
+  redeemIgGiveawayCredit,
+  revertIgGiveawayRedemption
 };

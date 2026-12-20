@@ -4,7 +4,7 @@ const STATIC_PREFIXES = [
   'api', 'generated', 'blog', 'assets', 'templates', 'maintenance', 'admin', 
   'create', 'dashboard', 'video-studio', 'clear', 'privacy', 'pricing', 'about', 'contact', 'why', 'whygreeter', 
   'edit', 'terms', 'birthday', 'romantic', 'anniversary', '1st', 'diwali', 
-  'festival', 'valentines', 'wedding', 'online', 'digital'
+  'festival', 'valentines', 'wedding', 'online', 'digital', 'instagram-giveaway'
 ];
 
 const CLEAN_STATIC_ROUTES = {
@@ -51,6 +51,7 @@ const CLEAN_STATIC_ROUTES = {
   '/valentines-day-website': '/valentines-day-website.html',
   '/sorry-message-website': '/sorry-message-website.html',
   '/thank-you-message-website': '/thank-you-message-website.html',
+  '/instagram-giveaway': '/instagram-giveaway.html',
   '/blog': '/blog/index.html',
   '/blog/': '/blog/index.html'
 };
@@ -288,7 +289,7 @@ export default {
         const originCacheControl = response.headers.get('Cache-Control');
 
         if (!originCacheControl) {
-          if (path.startsWith('/api/auth') || path.startsWith('/api/account') || path.startsWith('/api/drafts') || path.startsWith('/api/payment') || path.startsWith('/api/admin') || path.startsWith('/api/upload') || request.method !== 'GET') {
+          if (path.startsWith('/api/auth') || path.startsWith('/api/account') || path.startsWith('/api/drafts') || path.startsWith('/api/payment') || path.startsWith('/api/admin') || path.startsWith('/api/upload') || path.startsWith('/api/ig-campaign/me') || request.method !== 'GET') {
             responseHeaders.set('Cache-Control', 'no-cache, no-store, must-revalidate');
           } else {
             responseHeaders.set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');

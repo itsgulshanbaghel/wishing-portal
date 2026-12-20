@@ -73,6 +73,7 @@
         <a href="#" class="nav-item" data-section="feedback"><i class="fas fa-comments"></i> Feedback</a>
         <a href="#" class="nav-item" data-section="realtime"><i class="fas fa-bolt"></i> Real-time</a>
         <a href="#" class="nav-item" data-section="custom-url"><i class="fas fa-link"></i> Custom URL</a>
+        <a href="#" class="nav-item" data-section="ig-giveaway"><i class="fab fa-instagram"></i> IG Giveaway</a>
         <a href="#" class="nav-item" data-section="system-health"><i class="fas fa-heartbeat"></i> System Health</a>
       </nav>
       <div class="sidebar-footer">
@@ -761,6 +762,111 @@
                     <th>Event Type</th>
                     <th>Location</th>
                     <th>Payment Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- INSTAGRAM GIVEAWAY SECTION -->
+        <section id="sec-ig-giveaway" class="section">
+          <div class="kpi-grid">
+            <div class="kpi-card accent-orange">
+              <div class="kpi-icon"><i class="fas fa-hourglass-half"></i></div>
+              <div class="kpi-info"><span class="kpi-value" id="igKpiPending">0</span><span class="kpi-label">In Draw Pool</span></div>
+            </div>
+            <div class="kpi-card accent-green">
+              <div class="kpi-icon"><i class="fas fa-check-circle"></i></div>
+              <div class="kpi-info"><span class="kpi-value" id="igKpiApproved">0</span><span class="kpi-label">Selected (Unclaimed)</span></div>
+            </div>
+            <div class="kpi-card accent-purple">
+              <div class="kpi-icon"><i class="fas fa-gift"></i></div>
+              <div class="kpi-info"><span class="kpi-value" id="igKpiRedeemed">0</span><span class="kpi-label">Redeemed (Starter 14d)</span></div>
+            </div>
+            <div class="kpi-card accent-cyan">
+              <div class="kpi-icon"><i class="fas fa-ticket-alt"></i></div>
+              <div class="kpi-info"><span class="kpi-value" id="igKpiRemaining">--</span><span class="kpi-label">Spots Remaining</span></div>
+            </div>
+          </div>
+
+          <div class="chart-row" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+            <div class="table-card" style="margin-bottom:0;">
+              <h3 style="margin-bottom:14px;"><i class="fas fa-sliders-h"></i> Campaign Settings (@thegreeter.in)</h3>
+              <form id="igConfigForm" style="display:flex; flex-direction:column; gap:12px;">
+                <label style="display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer;">
+                  <input type="checkbox" id="igCfgActive" style="width:16px; height:16px;">
+                  <span>Campaign Active (Accepting New Entries)</span>
+                </label>
+                <div>
+                  <label style="display:block; font-size:0.78rem; color:var(--text-dim); margin-bottom:4px;">Campaign Title</label>
+                  <input type="text" id="igCfgTitle" class="period-select" style="width:100%;" placeholder="Christmas Creator Giveaway">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.78rem; color:var(--text-dim); margin-bottom:4px;">Latest Giveaway Post / Reel URL</label>
+                  <input type="url" id="igCfgPostUrl" class="period-select" style="width:100%;" placeholder="https://instagram.com/thegreeter.in">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.78rem; color:var(--text-dim); margin-bottom:4px;">Max Winners Cap</label>
+                  <input type="number" id="igCfgMaxWinners" class="period-select" style="width:140px;" min="1" max="5000" value="50">
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <button type="submit" class="refresh-btn"><i class="fas fa-save"></i> Save Config</button>
+                  <span id="igConfigMsg" style="font-size:0.8rem; color:var(--green);"></span>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-card" style="margin-bottom:0;">
+              <h3 style="margin-bottom:14px;"><i class="fas fa-user-plus"></i> Direct Starter Credit (Instagram DMs)</h3>
+              <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:12px;">Grant a 14-Day Starter Pass directly to a user's Gmail without requiring the web entry form first.</p>
+              <form id="igDirectGrantForm" style="display:flex; flex-direction:column; gap:10px;">
+                <input type="email" id="igGrantEmail" class="period-select" style="width:100%;" placeholder="Winner's Gmail (e.g. riya@gmail.com)" required>
+                <input type="text" id="igGrantHandle" class="period-select" style="width:100%;" placeholder="@instagram_handle" required>
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; cursor:pointer;">
+                  <input type="checkbox" id="igGrantStory">
+                  <span>Tagged @thegreeter.in on Story</span>
+                </label>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                  <button type="submit" class="refresh-btn"><i class="fas fa-gift"></i> Credit Starter Pass</button>
+                  <span id="igGrantMsg" style="font-size:0.8rem;"></span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="table-card" style="margin-top:20px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+              <h3 style="margin:0;"><i class="fab fa-instagram"></i> Giveaway Entries</h3>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <select id="igStatusFilter" class="period-select">
+                  <option value="all">All Statuses</option>
+                  <option value="pending" selected>In Draw Pool</option>
+                  <option value="approved">Selected Winner</option>
+                  <option value="redeemed">Redeemed</option>
+                  <option value="rejected">Not Selected</option>
+                </select>
+                <input type="text" id="igSearchInput" class="period-select" placeholder="Search @handle or email...">
+                <button type="button" class="refresh-btn small" id="pickRandomIgWinnerBtn" style="background:linear-gradient(135deg,#f59e0b,#dd2a7b); color:#fff; border-color:transparent;"><i class="fas fa-dice"></i> Pick Random Winner</button>
+                <button type="button" class="refresh-btn small" id="refreshIgCampaignBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+              </div>
+            </div>
+            <div id="igDmBanner" style="display:none; margin-bottom:12px; padding:12px 14px; border-radius:10px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); font-size:0.82rem;">
+              <div style="font-weight:700; color:var(--green); margin-bottom:4px;">Ready to DM on Instagram (copied to clipboard if supported):</div>
+              <code id="igDmPreviewText" style="display:block; word-break:break-word;"></code>
+            </div>
+            <div class="table-scroll">
+              <table id="igEntriesTable">
+                <thead>
+                  <tr>
+                    <th>@Instagram</th>
+                    <th>Google Email</th>
+                    <th>Priority</th>
+                    <th>Note</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody></tbody>

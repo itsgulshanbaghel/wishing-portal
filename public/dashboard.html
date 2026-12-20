@@ -353,6 +353,17 @@
         </div>
       </div>
 
+      <div id="igPassBanner" class="offer-banner" style="display:none; background:linear-gradient(135deg, rgba(221, 42, 123, 0.10), rgba(16, 185, 129, 0.14)); border-color:rgba(16, 185, 129, 0.48);">
+        <div>
+          <div id="igPassBannerTitle" style="font-weight:800; font-size:1.04rem;"><i class="fab fa-instagram" style="color:#dd2a7b;"></i> Instagram Winner · 1 Free 14-Day Starter Pass Ready!</div>
+          <p id="igPassBannerSub" style="font-size:0.86rem; color:var(--text-secondary); margin-top:4px;">Click "Activate Starter Free" on any unpaid website below, or create a new one.</p>
+        </div>
+        <div class="offer-actions">
+          <a href="/instagram-giveaway" class="btn-soft" style="padding:9px 14px; font-size:0.82rem;">Giveaway Hub</a>
+          <a href="/create" class="btn-grad" id="igPassCreateBtn" style="padding:10px 18px; font-size:0.86rem;">Create Free Wish →</a>
+        </div>
+      </div>
+
       <div class="section-head">
         <h2><i class="fas fa-globe" style="color:var(--accent);"></i> <span id="sitesSectionTitle">My Wish Websites</span></h2>
       </div>
@@ -655,6 +666,7 @@
 
       function renderWebsites(list) {
         const grid = document.getElementById('websitesGrid');
+        const hasApprovedIgPass = lastDashboardData?.igCampaign?.entry?.status === 'approved';
         if (!list || list.length === 0) {
           grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">${esc(t('noSites'))}</div>`;
           return;
@@ -664,6 +676,13 @@
           const isPaid = Boolean(w.isPremium && !w.isPendingPayment);
           if (!isPaid) {
             const payUrl = w.checkoutUrl || (w.editUrl + '&stage=3');
+            const igActivateBtnHtml = hasApprovedIgPass
+              ? `<div class="site-actions" style="grid-template-columns: 1fr;">
+                  <button type="button" class="primary" style="background:linear-gradient(135deg,#10b981,#059669); box-shadow:0 8px 20px rgba(16,185,129,0.28);" data-redeem-ig-id="${esc(w.id)}">
+                    <i class="fas fa-gift"></i> ${currentLang === 'hi' ? 'फ्री Starter पास एक्टिवेट करें (14 दिन)' : 'Activate Free Starter (14 Days)'}
+                  </button>
+                 </div>`
+              : '';
             return `
               <div class="site-card">
                 <div>
@@ -683,6 +702,7 @@
                   </div>
                 </div>
                 <div class="site-actions-wrap">
+                  ${igActivateBtnHtml}
                   <div class="site-actions">
                     <a href="${esc(payUrl)}" class="primary"><i class="fas fa-bolt"></i> ${currentLang === 'hi' ? 'पे करें और पब्लिश करें' : 'Pay & Publish'}</a>
                     <a href="${esc(w.editUrl)}"><i class="fas fa-pen"></i> ${esc(t('editBtn'))}</a>
@@ -913,7 +933,31 @@
         });
       });
 
-      document.getElementById('websitesGrid').addEventListener('click', (e) => {
+      document.getElementById('websitesGrid').addEventListener('click', async (e) => {
+        const redeemBtn = e.target.closest('button[data-redeem-ig-id]');
+        if (redeemBtn) {
+          const siteId = redeemBtn.getAttribute('data-redeem-ig-id');
+          if (!siteId) return;
+          const orig = redeemBtn.innerHTML;
+          redeemBtn.disabled = true;
+          redeemBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Activating Starter...';
+          try {
+            const res = await fetch(`${API_BASE}/api/ig-campaign/redeem`, {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ websiteId: siteId })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Could not activate Starter pass.');
+            window.location.href = data.redirectUrl || `/generated/share.html?view=${encodeURIComponent(siteId)}&payment=success`;
+          } catch (err) {
+            redeemBtn.disabled = false;
+            redeemBtn.innerHTML = orig;
+            showToast(err.message || 'Activation failed');
+          }
+          return;
+        }
         const videoBtn = e.target.closest('button[data-export-video-id]');
         if (videoBtn) {
           const vidId = videoBtn.getAttribute('data-export-video-id');
@@ -1034,8 +1078,9 @@
         const visiblePayments = (payments || []).filter(p => {
           if (!p) return false;
           const isLocal = String(p.orderId || '').startsWith('ORD_LOCAL_') || p.paymentMethod === 'localhost';
+          const isGiveaway = p.status === 'PAID' && p.paymentMethod === 'instagram_giveaway';
           const isRealPaid = p.status === 'PAID' && Number(p.amount || 0) > 0;
-          return isLocal || isRealPaid;
+          return isLocal || isGiveaway || isRealPaid;
         });
         if (visiblePayments.length === 0) {
           box.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-secondary);">${esc(t('noPayments'))}</div>`;
@@ -1113,6 +1158,18 @@
 
           const offerBanner = document.getElementById('welcomeOfferCard');
           offerBanner.style.display = data.welcomeOffer?.eligible ? 'flex' : 'none';
+
+          const igBanner = document.getElementById('igPassBanner');
+          const igEntry = data.igCampaign?.entry;
+          if (igBanner) {
+            const hasApproved = Boolean(igEntry && igEntry.status === 'approved');
+            igBanner.style.display = hasApproved ? 'flex' : 'none';
+            if (hasApproved && document.getElementById('igPassBannerTitle')) {
+              document.getElementById('igPassBannerTitle').innerHTML = currentLang === 'hi'
+                ? `<i class="fab fa-instagram" style="color:#dd2a7b;"></i> Instagram विनर (@${esc(igEntry.instagramHandle)}) · 1 फ्री 14-Day Starter पास तैयार!`
+                : `<i class="fab fa-instagram" style="color:#dd2a7b;"></i> Instagram Winner (@${esc(igEntry.instagramHandle)}) · 1 Free 14-Day Starter Pass Ready!`;
+            }
+          }
 
           renderWebsites(data.websites || []);
           renderDrafts(data.drafts || []);

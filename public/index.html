@@ -7769,109 +7769,256 @@
             }
         }
 
-        /* ---------- SEASONAL CHRISTMAS EDITORIAL UI ---------- */
+        /* ---------- SEASONAL EDITORIAL TOP RIBBON ---------- */
         .holiday-ribbon {
             position: relative;
             z-index: 120;
-            background: linear-gradient(90deg, #102a22 0%, #24183b 52%, #4c1122 100%);
-            color: #f8fafc;
-            border-bottom: 1px solid rgba(251, 191, 36, 0.25);
-            padding: 9px 44px 9px 16px;
-            font-size: 0.84rem;
-            backdrop-filter: blur(12px);
+            width: 100%;
+            background: linear-gradient(90deg, #f5ce72 0%, #fde9ab 50%, #f2b44b 100%);
+            color: #1c140a;
+            border-bottom: 1px solid rgba(28, 20, 10, 0.08);
+            padding: 5px 14px;
+            font-size: 0.72rem;
+            line-height: 1.2;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: background 0.4s ease;
+        }
+
+        .holiday-ribbon.theme-ig {
+            background: linear-gradient(90deg, #f5ce72 0%, #fde9ab 50%, #f2b44b 100%);
+        }
+
+        .holiday-ribbon-progress {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1.5px;
+            background: rgba(28, 20, 10, 0.06);
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .holiday-ribbon-progress-bar {
+            width: 50%;
+            height: 100%;
+            background: rgba(28, 20, 10, 0.26);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .holiday-ribbon.theme-ig .holiday-ribbon-progress-bar {
+            transform: translateX(100%);
+        }
+
+        .ribbon-short { display: none; }
+
+        .holiday-ribbon a,
+        .holiday-ribbon button,
+        .ig-campaign-card a,
+        .xmas-spotlight-section a {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .holiday-ribbon.is-hidden {
             display: none;
         }
 
-        .holiday-ribbon-inner {
-            max-width: 1280px;
+        .holiday-ribbon-shell {
+            position: relative;
+            width: 100%;
+            max-width: 1440px;
             margin: 0 auto;
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .holiday-ribbon-track {
+            flex: 1;
+            min-width: 0;
+            display: flex;
             justify-content: center;
-            gap: 10px 14px;
-            flex-wrap: wrap;
+        }
+
+        .holiday-ribbon-slide {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            min-width: 0;
+            max-width: 100%;
             text-align: center;
+        }
+
+        .holiday-ribbon-slide.is-active {
+            display: flex;
+            animation: ribbonSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes ribbonSlideIn {
+            from { opacity: 0; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .holiday-ribbon-pill {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #c81e32 0%, #e11d48 100%);
-            color: #ffffff;
-            font-size: 0.7rem;
+            padding: 0;
+            border-radius: 0;
+            background: transparent;
+            border: none;
+            color: #1c140a;
+            font-size: inherit;
             font-weight: 800;
-            letter-spacing: 0.08em;
+            letter-spacing: inherit;
             text-transform: uppercase;
-            box-shadow: 0 2px 10px rgba(200, 30, 50, 0.4);
+            white-space: nowrap;
+            flex-shrink: 0;
+            box-shadow: none;
+        }
+
+        .holiday-ribbon-pill::after {
+            content: '·';
+            margin-left: 4px;
+            opacity: 0.7;
+        }
+
+        .holiday-ribbon-pill-ig {
+            background: transparent;
+            border: none;
+            box-shadow: none;
         }
 
         .holiday-ribbon-copy {
-            color: rgba(248, 250, 252, 0.92);
-            font-weight: 500;
+            color: #1c140a;
+            font-weight: 600;
+            line-height: 1.2;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .holiday-ribbon-actions {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            flex-shrink: 0;
         }
 
         .holiday-ribbon-cta {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 4px 12px;
-            border-radius: 999px;
-            background: #ffffff;
-            color: #16241d;
-            font-size: 0.78rem;
+            gap: 4px;
+            padding: 0;
+            border-radius: 0;
+            background: transparent;
+            color: #1c140a;
+            font-size: inherit;
             font-weight: 700;
-            text-decoration: none;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-decoration-thickness: 1.2px;
+            white-space: nowrap;
+            box-shadow: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .holiday-ribbon-cta-ig {
+            background: transparent;
+            color: #1c140a;
+        }
+
+        .holiday-ribbon-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .holiday-ribbon-nav {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: rgba(28, 20, 10, 0.5);
+            font-size: 0.62rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        .holiday-ribbon-nav:hover {
+            background: rgba(28, 20, 10, 0.08);
+            color: #1c140a;
+        }
+
+        .holiday-ribbon-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0 2px;
+        }
+
+        .holiday-ribbon-dot {
+            width: 5px;
+            height: 5px;
+            padding: 0;
+            border-radius: 999px;
+            border: none;
+            background: rgba(28, 20, 10, 0.24);
+            cursor: pointer;
+            transition: width 0.25s ease, background 0.25s ease;
+        }
+
+        .holiday-ribbon-dot.is-active {
+            width: 12px;
+            background: #1c140a;
         }
 
         .holiday-ribbon-cta:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 14px rgba(255, 255, 255, 0.25);
+            opacity: 0.78;
+            transform: none;
+            box-shadow: none;
         }
 
         .holiday-ribbon-demo {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.26);
-            color: #fde68a;
-            font-size: 0.76rem;
+            padding: 0;
+            border-radius: 0;
+            border: none;
+            color: rgba(28, 20, 10, 0.78);
+            font-size: inherit;
             font-weight: 600;
-            text-decoration: none;
-            transition: background 0.2s ease, border-color 0.2s ease;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-decoration-color: rgba(28, 20, 10, 0.35);
+            transition: color 0.2s ease, opacity 0.2s ease;
         }
 
         .holiday-ribbon-demo:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(253, 230, 138, 0.55);
+            background: transparent;
+            color: #1c140a;
         }
 
         .holiday-ribbon-close {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 26px;
-            height: 26px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            background: rgba(255, 255, 255, 0.08);
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 0.9rem;
+            border: none;
+            background: transparent;
+            color: rgba(28, 20, 10, 0.52);
+            font-size: 0.92rem;
             line-height: 1;
             cursor: pointer;
             display: inline-flex;
@@ -7881,8 +8028,8 @@
         }
 
         .holiday-ribbon-close:hover {
-            background: rgba(255, 255, 255, 0.2);
-            color: #ffffff;
+            background: rgba(28, 20, 10, 0.08);
+            color: #1c140a;
         }
 
         #winterSnowCanvas {
@@ -8145,6 +8292,9 @@
             .xmas-stage-sleigh {
                 animation: none;
             }
+            .holiday-ribbon-slide.is-active {
+                animation: none;
+            }
         }
 
         @media (max-width: 960px) {
@@ -8155,21 +8305,85 @@
             }
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 768px) {
+            .ribbon-long { display: none; }
+            .ribbon-short { display: inline; }
             .holiday-ribbon {
-                padding: 8px 36px 8px 12px;
-                font-size: 0.78rem;
+                padding: 5px 8px;
+                font-size: 0.65rem;
+                letter-spacing: 0.05em;
             }
-            .holiday-ribbon-demo {
+            .holiday-ribbon-shell {
+                gap: 4px;
+            }
+            .holiday-ribbon-track {
+                justify-content: center;
+            }
+            .holiday-ribbon-slide.is-active {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                gap: 5px;
+            }
+            .holiday-ribbon-pill {
+                font-size: inherit;
+                padding: 0;
+            }
+            .holiday-ribbon-pill::after {
+                margin-left: 3px;
+            }
+            .holiday-ribbon-copy {
+                flex: 0 1 auto;
+                min-width: 0;
+                font-size: inherit;
+                font-weight: 600;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .holiday-ribbon-actions {
+                gap: 4px;
+            }
+            .holiday-ribbon-cta {
+                padding: 0;
+                font-size: inherit;
+            }
+            .holiday-ribbon-demo,
+            .holiday-ribbon-nav,
+            .holiday-ribbon-dots {
                 display: none;
             }
+            .holiday-ribbon-close {
+                width: 18px;
+                height: 18px;
+                font-size: 0.88rem;
+            }
+        }
+
+        @media (max-width: 600px) {
             .xmas-spotlight-section {
+                margin: 14px 0 32px;
                 padding: 22px 16px;
                 border-radius: 26px;
+            }
+            .xmas-spot-chips {
+                gap: 6px;
+                margin-bottom: 16px;
+            }
+            .xmas-spot-chip {
+                font-size: 0.74rem;
+                padding: 5px 10px;
             }
             .xmas-spot-actions {
                 flex-direction: column;
                 align-items: stretch;
+            }
+            .xmas-spot-btn-primary,
+            .xmas-spot-btn-secondary {
+                min-height: 44px;
             }
             .xmas-stage-frame {
                 min-height: 245px;
@@ -8185,6 +8399,14 @@
             }
         }
 
+        @media (max-width: 390px) {
+            .holiday-ribbon {
+                font-size: 0.6rem;
+                letter-spacing: 0.04em;
+                padding: 4px 6px;
+            }
+        }
+
         @media (max-width: 360px) {
             .qr-phone-mockup {
                 max-width: 270px;
@@ -8193,6 +8415,143 @@
             .qr-image-wrapper {
                 width: 150px;
                 height: 150px;
+            }
+        }
+
+        .ig-campaign-card {
+            margin: 26px 0 42px;
+            padding: 30px 34px;
+            border-radius: 32px;
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(221, 42, 123, 0.22);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        body.dark .ig-campaign-card {
+            border-color: rgba(244, 114, 182, 0.28);
+        }
+
+        .ig-campaign-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #f58529 0%, #dd2a7b 55%, #8134af 100%);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .ig-campaign-spots {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            color: #059669;
+            font-size: 0.75rem;
+            font-weight: 800;
+            margin-left: 8px;
+        }
+
+        body.dark .ig-campaign-spots {
+            color: #34d399;
+        }
+
+        .ig-campaign-title {
+            font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+            font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .ig-campaign-desc {
+            font-size: 0.94rem;
+            color: var(--text-secondary);
+            max-width: 610px;
+            line-height: 1.55;
+        }
+
+        .ig-campaign-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .ig-campaign-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 22px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #f58529 0%, #dd2a7b 55%, #8134af 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.92rem;
+            text-decoration: none;
+            box-shadow: 0 12px 26px -6px rgba(221, 42, 123, 0.42);
+            transition: transform 0.2s ease;
+        }
+
+        .ig-campaign-cta:hover {
+            transform: translateY(-2px);
+        }
+
+        .ig-campaign-follow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 12px 18px;
+            border-radius: 999px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        @media (max-width: 640px) {
+            .ig-campaign-card {
+                margin: 18px 0 32px;
+                padding: 20px 16px;
+                gap: 16px;
+                border-radius: 24px;
+            }
+            .ig-campaign-pill {
+                margin-bottom: 8px;
+            }
+            .ig-campaign-title {
+                font-size: 1.26rem;
+                line-height: 1.25;
+            }
+            .ig-campaign-desc {
+                font-size: 0.88rem;
+            }
+            .ig-campaign-actions {
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .ig-campaign-cta, .ig-campaign-follow {
+                justify-content: center;
+                min-height: 44px;
             }
         }
     </style>
@@ -8212,16 +8571,36 @@
 
 
 
-    <div class="holiday-ribbon" id="holidayRibbon" role="region" aria-label="Christmas 2026 announcement">
-        <div class="holiday-ribbon-inner">
-            <span class="holiday-ribbon-pill" id="ribbonPill">🎄 CHRISTMAS 2026</span>
-            <span class="holiday-ribbon-copy" id="ribbonCopy">New 3D Winter Wonderland template — light-up tree, flying sleigh &amp; rising gift note.</span>
-            <div class="holiday-ribbon-actions">
-                <a href="/create?event=festival&festivalName=Christmas" class="holiday-ribbon-cta" id="ribbonCta">Build Christmas Card <i class="fas fa-arrow-right"></i></a>
-                <a href="/templates/festival2.html?mode=preview" target="_blank" rel="noopener" class="holiday-ribbon-demo" id="ribbonDemo">Live Demo</a>
+    <div class="holiday-ribbon theme-xmas" id="holidayRibbon" role="region" aria-label="Featured announcements">
+        <div class="holiday-ribbon-shell">
+            <div class="holiday-ribbon-track">
+                <div class="holiday-ribbon-slide is-active" data-theme="theme-xmas">
+                    <span class="holiday-ribbon-pill" id="ribbonPill"><span class="ribbon-long">Christmas 2026</span><span class="ribbon-short">Xmas 2026</span></span>
+                    <span class="holiday-ribbon-copy" id="ribbonCopy"><span class="ribbon-long">New 3D Winter Wonderland template —</span><span class="ribbon-short">3D Winter Card ·</span></span>
+                    <div class="holiday-ribbon-actions">
+                        <a href="/create?event=festival&festivalName=Christmas" class="holiday-ribbon-cta" id="ribbonCta"><span class="ribbon-long">Create Yours</span><span class="ribbon-short">Create</span> <span aria-hidden="true">&rarr;</span></a>
+                        <a href="/templates/festival2.html?mode=preview" target="_blank" rel="noopener" class="holiday-ribbon-demo" id="ribbonDemo">Live Demo</a>
+                    </div>
+                </div>
+                <div class="holiday-ribbon-slide" data-theme="theme-ig">
+                    <span class="holiday-ribbon-pill holiday-ribbon-pill-ig" id="ribbonIgPill"><span class="ribbon-long">IG Giveaway</span><span class="ribbon-short">Giveaway</span></span>
+                    <span class="holiday-ribbon-copy" id="ribbonIgCopy"><span class="ribbon-long">Stand a chance to get a Free 14-Day Starter Pass —</span><span class="ribbon-short">Free Starter Pass ·</span></span>
+                    <div class="holiday-ribbon-actions">
+                        <a href="/instagram-giveaway" class="holiday-ribbon-cta holiday-ribbon-cta-ig" id="ribbonIgCta"><span class="ribbon-long">Enter Draw</span><span class="ribbon-short">Enter Draw</span> <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                </div>
+            </div>
+            <div class="holiday-ribbon-controls">
+                <button type="button" class="holiday-ribbon-nav" id="ribbonPrevBtn" aria-label="Previous announcement"><i class="fas fa-chevron-left"></i></button>
+                <div class="holiday-ribbon-dots" role="tablist" aria-label="Announcement slides">
+                    <button type="button" class="holiday-ribbon-dot is-active" data-slide="0" aria-label="Show Christmas 2026 announcement" aria-selected="true"></button>
+                    <button type="button" class="holiday-ribbon-dot" data-slide="1" aria-label="Show Instagram Giveaway announcement" aria-selected="false"></button>
+                </div>
+                <button type="button" class="holiday-ribbon-nav" id="ribbonNextBtn" aria-label="Next announcement"><i class="fas fa-chevron-right"></i></button>
+                <button type="button" class="holiday-ribbon-close" id="holidayRibbonClose" aria-label="Dismiss announcement">&times;</button>
             </div>
         </div>
-        <button type="button" class="holiday-ribbon-close" id="holidayRibbonClose" aria-label="Dismiss announcement">&times;</button>
+        <div class="holiday-ribbon-progress" aria-hidden="true"><div class="holiday-ribbon-progress-bar"></div></div>
     </div>
 
     <div class="bg-gradient"></div>
@@ -8766,11 +9145,21 @@
 
         </div>
 
-
-
-
-
-
+        <!-- INSTAGRAM GIVEAWAY CAMPAIGN SECTION -->
+        <section class="ig-campaign-card animate-on-scroll" id="igGiveawaySection">
+            <div>
+                <div>
+                    <span class="ig-campaign-pill" id="igCampPill"><i class="fab fa-instagram"></i> @THEGREETER.IN GIVEAWAY</span>
+                    <span class="ig-campaign-spots" id="igCampSpots" style="display:none;"></span>
+                </div>
+                <h2 class="ig-campaign-title" id="igCampTitle">Stand a Chance to Get a Free 14-Day Starter Pass</h2>
+                <p class="ig-campaign-desc" id="igCampDesc">Follow @thegreeter.in on Instagram, comment &amp; tag 2 friends on our latest post, and submit your handle to enter the lucky draw.</p>
+            </div>
+            <div class="ig-campaign-actions">
+                <a href="/instagram-giveaway" class="ig-campaign-cta" id="igCampCta">Enter Giveaway <i class="fas fa-arrow-right"></i></a>
+                <a href="https://instagram.com/thegreeter.in" target="_blank" rel="noopener noreferrer" class="ig-campaign-follow" id="igCampFollow"><i class="fab fa-instagram" style="color:#dd2a7b;"></i> @thegreeter.in</a>
+            </div>
+        </section>
 
         <!-- STEPS -->
 
@@ -9561,10 +9950,19 @@
                 nav: ["Home", "Create", "Why Greeter", "Pricing", "Blog", "Contact Us"], signin: "Sign in",
 
                 heroBadge: `<span class="badge-sparkle">✨</span> <span class="badge-text">PERSONALIZED SURPRISE WEBSITES</span>`,
-                ribbonPill: "🎄 CHRISTMAS 2026",
-                ribbonCopy: "New 3D Winter Wonderland template — light-up tree, flying sleigh & rising gift note.",
-                ribbonCta: "Build Christmas Card",
+                ribbonPill: "Christmas 2026",
+                ribbonPillShort: "Xmas 2026",
+                ribbonCopy: "New 3D Winter Wonderland template —",
+                ribbonCopyShort: "3D Winter Card ·",
+                ribbonCta: "Create Yours",
+                ribbonCtaShort: "Create",
                 ribbonDemo: "Live Demo",
+                ribbonIgPill: "IG Giveaway",
+                ribbonIgPillShort: "Giveaway",
+                ribbonIgCopy: "Stand a chance to get a Free 14-Day Starter Pass —",
+                ribbonIgCopyShort: "Free Starter Pass ·",
+                ribbonIgCta: "Enter Draw",
+                ribbonIgCtaShort: "Enter Draw",
                 mockSeasonTag: "Dec 25",
                 xmasSpotPill: "❄️ SEASONAL SPOTLIGHT · DEC 25",
                 xmasSpotTitle: `Send a <span class="xmas-spot-grad">3D Christmas Card</span> That Comes Alive`,
@@ -9572,6 +9970,10 @@
                 xmasChips: ["🛷 3D Sleigh & Snow", "🎄 5-Blessing Light Tree", "🎁 Emerging Gift Note", "⚡ Ready in 60s"],
                 xmasSpotPrimary: "Create Christmas Page",
                 xmasSpotSecondary: "Live 3D Demo",
+                igCampPill: "@THEGREETER.IN GIVEAWAY",
+                igCampTitle: "Stand a Chance to Get a Free 14-Day Starter Pass",
+                igCampDesc: "Follow @thegreeter.in on Instagram, comment & tag 2 friends on our latest post, and submit your handle to enter the lucky draw.",
+                igCampCta: "Enter Giveaway",
                 heroTitleHtml: `Create Beautiful <span class="gradient-surprise">Surprise Websites</span> for People You Love`,
                 heroDesc: `Create personalized websites for <strong>Birthdays, Proposals, Anniversaries</strong> and more. Add beautiful animations, photos, music, heartfelt messages and interactive surprises. No coding required.`,
                 btnPerson: "Create Now",
@@ -9654,10 +10056,19 @@
                 nav: ["होम", "बनाएं", "ग्रीटर क्यों?", "मूल्य (Pricing)", "ब्लॉग", "संपर्क करें"], signin: "लॉगिन करें",
 
                 heroBadge: `<span class="badge-sparkle">✨</span> <span class="badge-text">पर्सनलाइज़्ड सरप्राइज़ वेबसाइट्स</span>`,
-                ribbonPill: "🎄 क्रिसमस 2026",
-                ribbonCopy: "नया 3D विंटर वंडरलैंड टेम्पलेट — चमकता क्रिसमस ट्री और अनोखा गिफ्ट नोट।",
-                ribbonCta: "क्रिसमस कार्ड बनाएं",
-                ribbonDemo: "लाइव डेमो",
+                ribbonPill: "क्रिसमस 2026",
+                ribbonPillShort: "क्रिसमस",
+                ribbonCopy: "नया 3D विंटर वंडरलैंड कार्ड —",
+                ribbonCopyShort: "3D कार्ड ·",
+                ribbonCta: "अभी बनाएं",
+                ribbonCtaShort: "बनाएं",
+                ribbonDemo: "डेमो",
+                ribbonIgPill: "IG गिवअवे",
+                ribbonIgPillShort: "गिवअवे",
+                ribbonIgCopy: "फ्री 14-Day Starter Pass पाने का मौका —",
+                ribbonIgCopyShort: "Starter ड्रॉ ·",
+                ribbonIgCta: "ड्रॉ में जुड़ें",
+                ribbonIgCtaShort: "जुड़ें",
                 mockSeasonTag: "25 Dec",
                 xmasSpotPill: "❄️ सीज़नल स्पेशल · 25 दिसंबर",
                 xmasSpotTitle: `भेजें एक <span class="xmas-spot-grad">3D क्रिसमस कार्ड</span> जो दिल जीत ले`,
@@ -9665,6 +10076,10 @@
                 xmasChips: ["🛷 3D सांता स्लेज", "🎄 चमकता क्रिसमस ट्री", "🎁 गिफ्ट बॉक्स नोट", "⚡ 60 सेकंड में तैयार"],
                 xmasSpotPrimary: "क्रिसमस पेज बनाएं",
                 xmasSpotSecondary: "लाइव 3D डेमो",
+                igCampPill: "@THEGREETER.IN गिवअवे",
+                igCampTitle: "फ्री 14-Day Starter Pass पाने का मौका पाएं",
+                igCampDesc: "Instagram पर @thegreeter.in को फॉलो करें, लेटेस्ट पोस्ट पर कमेंट करके 2 दोस्तों को टैग करें और लकी ड्रॉ में शामिल होने के लिए अपना हैंडल सबमिट करें।",
+                igCampCta: "गिवअवे में भाग लें",
                 heroTitleHtml: `अपनों के लिए बनाएं खूबसूरत <span class="gradient-surprise">सरप्राइज़ वेबसाइट्स</span>`,
                 heroDesc: `<strong>जन्मदिन, प्रपोज़ल और सालगिरह</strong> आदि के लिए पर्सनलाइज़्ड वेबसाइट बनाएं। खूबसूरत एनिमेशन, फोटो, संगीत, दिल छू लेने वाले संदेश और इंटरैक्टिव सरप्राइज़ जोड़ें — बिना किसी कोडिंग के।`,
                 btnPerson: "अभी बनाएं",
@@ -9773,10 +10188,18 @@
             if (document.getElementById('navPricing')) document.getElementById('navPricing').innerText = t.nav[3];
             document.getElementById('navShowcase').innerText = t.nav[4];
             if (document.getElementById('navContact')) document.getElementById('navContact').innerText = t.nav[5];
-            if (document.getElementById('ribbonPill') && t.ribbonPill) document.getElementById('ribbonPill').textContent = t.ribbonPill;
-            if (document.getElementById('ribbonCopy') && t.ribbonCopy) document.getElementById('ribbonCopy').textContent = t.ribbonCopy;
-            if (document.getElementById('ribbonCta') && t.ribbonCta) document.getElementById('ribbonCta').innerHTML = `${t.ribbonCta} <i class="fas fa-arrow-right"></i>`;
+            const setDualText = (id, longVal, shortVal, prefixHtml = '', suffixHtml = '') => {
+                const el = document.getElementById(id);
+                if (!el || !longVal) return;
+                el.innerHTML = `${prefixHtml}<span class="ribbon-long">${longVal}</span><span class="ribbon-short">${shortVal || longVal}</span>${suffixHtml}`;
+            };
+            setDualText('ribbonPill', t.ribbonPill, t.ribbonPillShort);
+            setDualText('ribbonCopy', t.ribbonCopy, t.ribbonCopyShort);
+            setDualText('ribbonCta', t.ribbonCta, t.ribbonCtaShort, '', ' <span aria-hidden="true">&rarr;</span>');
             if (document.getElementById('ribbonDemo') && t.ribbonDemo) document.getElementById('ribbonDemo').textContent = t.ribbonDemo;
+            setDualText('ribbonIgPill', t.ribbonIgPill, t.ribbonIgPillShort);
+            setDualText('ribbonIgCopy', t.ribbonIgCopy, t.ribbonIgCopyShort);
+            setDualText('ribbonIgCta', t.ribbonIgCta, t.ribbonIgCtaShort, '', ' <span aria-hidden="true">&rarr;</span>');
             if (document.getElementById('mockSeasonTag') && t.mockSeasonTag) document.getElementById('mockSeasonTag').textContent = t.mockSeasonTag;
             if (document.getElementById('xmasSpotPill') && t.xmasSpotPill) document.getElementById('xmasSpotPill').textContent = t.xmasSpotPill;
             if (document.getElementById('xmasSpotTitle') && t.xmasSpotTitle) document.getElementById('xmasSpotTitle').innerHTML = t.xmasSpotTitle;
@@ -9789,6 +10212,10 @@
             }
             if (document.getElementById('xmasSpotPrimary') && t.xmasSpotPrimary) document.getElementById('xmasSpotPrimary').innerHTML = `${t.xmasSpotPrimary} <i class="fas fa-arrow-right"></i>`;
             if (document.getElementById('xmasSpotSecondary') && t.xmasSpotSecondary) document.getElementById('xmasSpotSecondary').innerHTML = `<i class="fas fa-play-circle" style="color: #c81e32;"></i> ${t.xmasSpotSecondary}`;
+            if (document.getElementById('igCampPill') && t.igCampPill) document.getElementById('igCampPill').innerHTML = `<i class="fab fa-instagram"></i> ${t.igCampPill}`;
+            if (document.getElementById('igCampTitle') && t.igCampTitle) document.getElementById('igCampTitle').textContent = t.igCampTitle;
+            if (document.getElementById('igCampDesc') && t.igCampDesc) document.getElementById('igCampDesc').textContent = t.igCampDesc;
+            if (document.getElementById('igCampCta') && t.igCampCta) document.getElementById('igCampCta').innerHTML = `${t.igCampCta} <i class="fas fa-arrow-right"></i>`;
 
 
 
@@ -10364,19 +10791,94 @@
             window.location.href = 'create';
         };
 
-        // Top Holiday Ribbon dismiss & Ambient Winter Snowfall (subtle, reduced-motion safe)
+        // Top Seasonal & Giveaway Rotating Ribbon + Ambient Winter Snowfall
         (function initChristmasHomeAtmosphere() {
             const ribbon = document.getElementById('holidayRibbon');
             const closeBtn = document.getElementById('holidayRibbonClose');
+            const slides = Array.from(document.querySelectorAll('.holiday-ribbon-slide'));
+            const dots = Array.from(document.querySelectorAll('.holiday-ribbon-dot'));
+            const prevBtn = document.getElementById('ribbonPrevBtn');
+            const nextBtn = document.getElementById('ribbonNextBtn');
+            let activeSlide = 0;
+            let rotateTimer = null;
+            let touchStartX = null;
+
+            function setRibbonSlide(idx) {
+                if (!slides.length) return;
+                activeSlide = ((idx % slides.length) + slides.length) % slides.length;
+                slides.forEach((s, i) => s.classList.toggle('is-active', i === activeSlide));
+                dots.forEach((d, i) => {
+                    d.classList.toggle('is-active', i === activeSlide);
+                    d.setAttribute('aria-selected', i === activeSlide ? 'true' : 'false');
+                });
+                const themeCls = slides[activeSlide]?.getAttribute('data-theme');
+                if (ribbon) {
+                    ribbon.classList.remove('theme-xmas', 'theme-ig');
+                    if (themeCls) ribbon.classList.add(themeCls);
+                }
+            }
+
+            function stopAutoRotate() {
+                if (rotateTimer) {
+                    clearInterval(rotateTimer);
+                    rotateTimer = null;
+                }
+            }
+
+            function startAutoRotate() {
+                stopAutoRotate();
+                if (slides.length < 2 || ribbon?.classList.contains('is-hidden')) return;
+                rotateTimer = setInterval(() => setRibbonSlide(activeSlide + 1), 4500);
+            }
+
             try {
                 if (ribbon && sessionStorage.getItem('greeter_xmas_ribbon') === 'closed') {
                     ribbon.classList.add('is-hidden');
                 }
                 closeBtn?.addEventListener('click', () => {
+                    stopAutoRotate();
                     ribbon?.classList.add('is-hidden');
                     try { sessionStorage.setItem('greeter_xmas_ribbon', 'closed'); } catch (e) {}
                 });
             } catch (e) {}
+
+            prevBtn?.addEventListener('click', () => {
+                setRibbonSlide(activeSlide - 1);
+                startAutoRotate();
+            });
+            nextBtn?.addEventListener('click', () => {
+                setRibbonSlide(activeSlide + 1);
+                startAutoRotate();
+            });
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    setRibbonSlide(Number(dot.getAttribute('data-slide') || 0));
+                    startAutoRotate();
+                });
+            });
+
+            if (ribbon) {
+                ribbon.addEventListener('mouseenter', stopAutoRotate);
+                ribbon.addEventListener('mouseleave', startAutoRotate);
+                ribbon.addEventListener('focusin', stopAutoRotate);
+                ribbon.addEventListener('focusout', startAutoRotate);
+                ribbon.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches?.[0]?.clientX ?? null;
+                    stopAutoRotate();
+                }, { passive: true });
+                ribbon.addEventListener('touchend', (e) => {
+                    const endX = e.changedTouches?.[0]?.clientX ?? null;
+                    if (touchStartX !== null && endX !== null) {
+                        const dx = endX - touchStartX;
+                        if (Math.abs(dx) > 40) {
+                            setRibbonSlide(activeSlide + (dx < 0 ? 1 : -1));
+                        }
+                    }
+                    touchStartX = null;
+                    startAutoRotate();
+                }, { passive: true });
+                startAutoRotate();
+            }
 
             const canvas = document.getElementById('winterSnowCanvas');
             if (!canvas) return;
@@ -10433,6 +10935,28 @@
                 requestAnimationFrame(drawSnow);
             }
             requestAnimationFrame(drawSnow);
+        })();
+
+        (function hydrateIgCampaignBanner() {
+            if (typeof fetch !== 'function') return;
+            const apiBase = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) ? window.APP_CONFIG.API_BASE_URL : '';
+            fetch(`${apiBase}/api/ig-campaign/status`)
+                .then(r => r.ok ? r.json() : null)
+                .then(d => {
+                    const chip = document.getElementById('igCampSpots');
+                    if (!chip || !d) return;
+                    if (!d.active) {
+                        chip.textContent = '⏸ Wave Paused';
+                        chip.style.display = 'inline-flex';
+                    } else if (Number(d.remainingSpots) <= 0) {
+                        chip.textContent = '✨ Draw Closed';
+                        chip.style.display = 'inline-flex';
+                    } else {
+                        chip.textContent = '';
+                        chip.style.display = 'none';
+                    }
+                })
+                .catch(() => {});
         })();
 
         const ctaBtn = document.getElementById('ctaBtn');
