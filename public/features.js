@@ -3351,15 +3351,18 @@
     };
 
     function createConcertStageKit(d, w, userName, customText, customEmoji) {
-        const opts = (customText && typeof customText === 'object' && !Array.isArray(customText))
-            ? customText
-            : { text: typeof customText === 'string' ? customText : '' };
+        const isPlainStringOpts = !(customText && typeof customText === 'object' && !Array.isArray(customText));
+        const opts = isPlainStringOpts
+            ? { text: typeof customText === 'string' ? customText : '', experienceMode: 'curtain-only' }
+            : customText;
 
         const rawThemeKey = String((opts.emoji || customEmoji || 'royal-crimson')).trim();
         const themeKey = CONCERT_CURTAIN_PALETTES[rawThemeKey] ? rawThemeKey : 'royal-crimson';
         const pal = CONCERT_CURTAIN_PALETTES[themeKey];
 
-        const experienceMode = (opts.experienceMode === 'intro-only') ? 'intro-only' : 'side-decor';
+        const experienceMode = (opts.experienceMode === 'intro-only' || opts.experienceMode === 'curtain-only')
+            ? opts.experienceMode
+            : 'side-decor';
         const isIntroOnly = experienceMode === 'intro-only';
         const theme = CONCERT_STAGE_ATMOSPHERES[pal.defaultAtmosphere] || CONCERT_STAGE_ATMOSPHERES['warm-gala'];
 
@@ -4068,7 +4071,7 @@
     function applyDecorSafePadding(d, kit) {
         if (!d || !d.body) return;
         const isGrandShowTemplate = !!(d.documentElement && d.documentElement.dataset.greeterGrandShow === '1');
-        if (isGrandShowTemplate || kit.experienceMode === 'intro-only') {
+        if (isGrandShowTemplate || kit.experienceMode !== 'side-decor') {
             d.getElementById('magic-curtain-decor-skin')?.remove();
             d.body.classList.remove('magic-curtain-decor-active');
             return;
@@ -4176,7 +4179,7 @@
 
     function syncBottomPageFooter(d, w, kit) {
         const existingFooter = d.getElementById('magic-concert-bottom-footer');
-        if (kit.decorBottomFixed || kit.experienceMode === 'intro-only') {
+        if (kit.decorBottomFixed || kit.experienceMode !== 'side-decor') {
             if (existingFooter) {
                 if (typeof existingFooter._cleanup === 'function') existingFooter._cleanup();
                 existingFooter.remove();
@@ -4252,7 +4255,7 @@
 
     function mountCurtainSideDecor(d, w, kit) {
         if (!d || !d.body) return;
-        if (kit.experienceMode === 'intro-only') {
+        if (kit.experienceMode !== 'side-decor') {
             teardownCurtainSideDecor(d);
             return;
         }
@@ -4406,12 +4409,13 @@
                 let pal = liveKit.pal;
                 let theme = liveKit.theme;
                 let isIntroOnly = liveKit.experienceMode === 'intro-only';
+                let isCurtainOnly = liveKit.experienceMode === 'curtain-only';
 
                 const cd = d.createElement("div");
                 cd.id = "magic-curtain-reveal-root";
-                cd.style.cssText = "position:fixed; inset:0; z-index:2147483647; overflow:hidden; background:#020108; pointer-events:auto; opacity:1; transition:opacity 0.55s ease; visibility:visible !important;";
+                cd.style.cssText = "position:fixed; inset:0; z-index:2147483647; overflow:hidden; background:" + (isCurtainOnly ? "transparent" : "#020108") + "; pointer-events:auto; opacity:1; transition:opacity 0.55s ease; visibility:visible !important;";
 
-                if (!isIntroOnly) {
+                if (liveKit.experienceMode === 'side-decor') {
                     applyDecorSafePadding(d, liveKit);
                 }
 
@@ -4615,10 +4619,22 @@
                 let welcomeDoneCleanup = null;
 
                 cd._updateClosedConfig = (newKit) => {
+                    const prevWelcomeActive = liveKit?.opts?.welcomeActive;
+                    const prevWelcomeData = liveKit?.opts?.welcomeData;
                     liveKit = newKit;
+                    if (liveKit.opts && liveKit.opts.welcomeActive === undefined && prevWelcomeActive !== undefined) {
+                        liveKit.opts.welcomeActive = prevWelcomeActive;
+                    }
+                    if (liveKit.opts && liveKit.opts.welcomeData === undefined && prevWelcomeData !== undefined) {
+                        liveKit.opts.welcomeData = prevWelcomeData;
+                    }
                     pal = newKit.pal;
                     theme = newKit.theme;
                     isIntroOnly = newKit.experienceMode === 'intro-only';
+                    isCurtainOnly = newKit.experienceMode === 'curtain-only';
+                    if (cd._state === 'closed') {
+                        cd.style.background = isCurtainOnly ? "transparent" : "#020108";
+                    }
                     const b = centerWrap.querySelector("#curtain-open-btn");
                     if (b) {
                         b.textContent = newKit.btnLabel;
@@ -4626,7 +4642,7 @@
                         b.style.color = pal.btnText;
                         b.style.boxShadow = `0 12px 32px ${pal.btnShadow}, 0 0 26px rgba(0,0,0,0.45)`;
                     }
-                    if (!isIntroOnly) applyDecorSafePadding(d, newKit);
+                    if (newKit.experienceMode === 'side-decor') applyDecorSafePadding(d, newKit);
                     else {
                         d.getElementById('magic-curtain-decor-skin')?.remove();
                         d.body?.classList?.remove('magic-curtain-decor-active');
@@ -4712,15 +4728,21 @@
                     if (state === 'opening') {
                         const elapsedOpen = Math.max(0, (nowMs - playStartMs) / 1000);
                         const curtainOpenP = liveKit.clamp01(elapsedOpen / CURTAIN_SEC);
-                        ctx.fillStyle = '#020108';
-                        ctx.fillRect(0, 0, vw, vh);
+                        if (!isCurtainOnly) {
+                            ctx.fillStyle = '#020108';
+                            ctx.fillRect(0, 0, vw, vh);
+                        }
                         liveKit.drawRealisticCurtains(ctx, vw, vh, curtainOpenP, elapsedOpen);
 
-                        if (liveKit.opts.welcomeActive && !welcomeTriggered && curtainOpenP >= 0.42 && !(w && w.welcomeFinished)) {
+                        if (!isCurtainOnly && liveKit.opts.welcomeActive && !welcomeTriggered && curtainOpenP >= 0.42 && !(w && w.welcomeFinished)) {
                             launchWelcomeInDarkRoom();
                         }
 
                         if (curtainOpenP >= 1) {
+                            if (isCurtainOnly) {
+                                finishShow();
+                                return;
+                            }
                             if (liveKit.opts.welcomeActive && d.getElementById('magic-welcome-typing-root')) {
                                 state = 'waiting-welcome';
                                 cd._state = state;
@@ -5141,7 +5163,7 @@
                     if (d.body) d.body.style.overflow = cd._prevOverflow || "";
 
                     // Mount persistent 4-sided side decor ONLY when selected (never alters template hero/bg/cards)
-                    if (liveKit.experienceMode !== 'intro-only') {
+                    if (liveKit.experienceMode === 'side-decor') {
                         liveKit._balloonCarryStartMs = balloonCarryStartMs || performance.now();
                         mountCurtainSideDecor(d, w, liveKit);
                     } else {
@@ -5149,7 +5171,7 @@
                     }
 
                     cd.style.pointerEvents = "none";
-                    cd.style.transition = isIntroOnly ? "opacity 0.55s ease" : "opacity 0.14s ease";
+                    cd.style.transition = (isIntroOnly || isCurtainOnly) ? "opacity 0.45s ease" : "opacity 0.14s ease";
                     cd.style.opacity = "0";
                     try { if (w && typeof w.scrollTo === 'function') w.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { }
 
@@ -5162,7 +5184,7 @@
                         }
                     }, 900);
 
-                    const fadeMs = isIntroOnly ? 580 : 140;
+                    const fadeMs = (isIntroOnly || isCurtainOnly) ? 450 : 140;
                     setTimeout(() => {
                         stopSfxCleanly();
                         cd?.remove();

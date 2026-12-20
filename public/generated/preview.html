@@ -2099,6 +2099,17 @@
           if (GRAND_SHOW_REGEX.test(result)) featured.push(result);
           else regular.push(result);
         });
+        if (event === 'festival') {
+          const sp = new URLSearchParams(window.location.search);
+          const festCtx = String(sp.get('festivalName') || sp.get('festival') || userData?.festival || userData?.festivalName || '');
+          if (/christmas|xmas|क्रिसमस/i.test(festCtx)) {
+            const xmasIdx = regular.findIndex(p => /(?:^|\/)festival2\.html$/i.test(p));
+            if (xmasIdx > 0) {
+              const [xmasTpl] = regular.splice(xmasIdx, 1);
+              regular.unshift(xmasTpl);
+            }
+          }
+        }
         templatesList.push(...regular, ...featured);
 
         return templatesList;
@@ -2231,7 +2242,14 @@
         if (previewFrame) {
           previewFrame.src = path + "?mode=preview&lang=" + currentLang;
           previewFrame.onload = () => {
-            try { if (previewFrame.contentWindow) previewFrame.contentWindow.localStorage.setItem("userData", JSON.stringify(userData)); } catch (e) { }
+            try {
+              if (previewFrame.contentWindow) {
+                previewFrame.contentWindow.localStorage.setItem("userData", JSON.stringify(userData));
+                if (typeof previewFrame.contentWindow.applyLanguageAndData === 'function') {
+                  previewFrame.contentWindow.applyLanguageAndData();
+                }
+              }
+            } catch (e) { }
           };
         }
         document.querySelectorAll(".template-card").forEach(card => card.classList.remove("active"));

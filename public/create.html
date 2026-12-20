@@ -457,6 +457,44 @@
       box-shadow: 0 0 0 3px var(--glow);
     }
 
+    .festival-role-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .festival-role-pill {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .festival-role-pill:hover {
+      border-color: var(--accent-solid);
+      color: var(--text-primary);
+    }
+
+    .festival-role-pill.active {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 8px 18px -6px var(--glow);
+    }
+
     /* Fix autofill background in dark mode */
     body.dark input:-webkit-autofill,
     body.dark select:-webkit-autofill,
@@ -1943,6 +1981,13 @@
               <datalist id="festivalList"></datalist>
               <div id="festivalError" class="error-message" style="display: none;"><i
                   class="fas fa-exclamation-circle"></i> Please enter festival name</div>
+              <div id="festivalRoleWrapper" style="margin-top: 14px;">
+                <label id="festivalRoleLabel"><i class="fas fa-user-tag"></i> Name is for</label>
+                <div class="festival-role-group" id="festivalRoleGroup" role="group" aria-label="Festival name role">
+                  <button type="button" class="festival-role-pill" id="roleRecipientBtn" data-role="recipient">✨ For Someone (Recipient)</button>
+                  <button type="button" class="festival-role-pill active" id="roleSenderBtn" data-role="sender">🎁 From Me / Family (Sender)</button>
+                </div>
+              </div>
             </div>
             <div id="proposalContainer" style="display: none; margin-top: 16px;">
               <label id="proposalForLabel"><i class="fas fa-ring"></i> Proposal for</label>
@@ -2007,6 +2052,10 @@
           <div id="ageContainer">
             <label id="ageLabel"><i class="far fa-calendar"></i> Age (optional)</label>
             <input id="age" type="number" placeholder="Optional" inputmode="numeric">
+          </div>
+          <div id="festivalSecondaryContainer" style="display: none;">
+            <label id="festivalSecondaryLabel"><i class="far fa-smile-beam"></i> For (Recipient Name, optional)</label>
+            <input id="festivalSecondaryName" type="text" placeholder="e.g. Riya, Friends (optional)">
           </div>
         </div>
 
@@ -2593,6 +2642,11 @@
       const festivalContainer = document.getElementById('festivalContainer');
       const festivalInput = document.getElementById('festivalInput');
       const festivalError = document.getElementById('festivalError');
+      const festivalSecondaryContainer = document.getElementById('festivalSecondaryContainer');
+      const festivalSecondaryName = document.getElementById('festivalSecondaryName');
+      const roleRecipientBtn = document.getElementById('roleRecipientBtn');
+      const roleSenderBtn = document.getElementById('roleSenderBtn');
+      let festivalNameRole = 'sender';
       const creatingForInput = document.getElementById('creatingForInput');
       const creatingForError = document.getElementById('creatingForError');
       const eventSelect = document.getElementById('event');
@@ -2629,6 +2683,10 @@
         en: {
           mainTitle: "Create Your Surprise", subhead: "Design beautiful websites for your loved ones ✨", eventLabel: "Select Event", moodLabel: "Select Mood",
           festivalLabel: "Festival Name", festivalPlaceholder: "Select or type festival name", festivalErrorMsg: "Please enter festival name",
+          festivalRoleLabel: "Name is for", festivalRoleRecipient: "✨ For Someone (Recipient)", festivalRoleSender: "🎁 From Me / Family (Sender)",
+          nameRecipientLabel: "Recipient Name", nameSenderLabel: "Your Name", nameRecipientPlaceholder: "Enter their name (required)",
+          festivalSecondaryForLabel: "For (Recipient Name, optional)", festivalSecondaryForPlaceholder: "e.g. Riya, Friends (optional)",
+          festivalSecondaryFromLabel: "From (Your Name, optional)", festivalSecondaryFromPlaceholder: "e.g. Rahul & Family (optional)",
           creatingForLabel: "Creating for (Current Relation)", creatingForPlaceholder: "Select or type relation (e.g., Bestfriend, Brother...)", creatingForErrorMsg: "Please specify relation (optional, but helps personalization)",
           nameLabel: "Name", ageLabel: "Age (optional)", storyLabel: "Story / Message", wishesLabel: "Special Wishes",
           continueBtn: "Generate Surprise & Preview ✨", namePlaceholder: "Enter name (required)", nameFestivalPlaceholder: "Enter your name", agePlaceholder: "Optional",
@@ -2647,6 +2705,10 @@
         hi: {
           mainTitle: "अपना सरप्राइज़ बनाएं", subhead: "अपनों के लिए खूबसूरत वेबसाइट डिज़ाइन करें ✨", eventLabel: "मौका चुनें", moodLabel: "मूड चुनें",
           festivalLabel: "त्योहार का नाम", festivalPlaceholder: "त्योहार चुनें या लिखें", festivalErrorMsg: "कृपया त्योहार का नाम डालें",
+          festivalRoleLabel: "नाम किसका है", festivalRoleRecipient: "✨ किसी खास के लिए (Recipient)", festivalRoleSender: "🎁 मेरी तरफ़ से (Sender)",
+          nameRecipientLabel: "जिन्हें भेजना है उनका नाम", nameSenderLabel: "आपका नाम", nameRecipientPlaceholder: "उनका नाम लिखें (ज़रूरी)",
+          festivalSecondaryForLabel: "किसके लिए (वैकल्पिक)", festivalSecondaryForPlaceholder: "जैसे: रिया, दोस्त (वैकल्पिक)",
+          festivalSecondaryFromLabel: "प्रेषक का नाम (वैकल्पिक)", festivalSecondaryFromPlaceholder: "जैसे: राहुल और परिवार (वैकल्पिक)",
           creatingForLabel: "किसके लिए बना रहे हैं (रिश्ता)", creatingForPlaceholder: "रिश्ता चुनें या लिखें (जैसे: दोस्त, भाई...)", creatingForErrorMsg: "कृपया रिश्ता बताएं (वैकल्पिक, लेकिन निजीकरण में मदद करता है)",
           nameLabel: "नाम", ageLabel: "उम्र (वैकल्पिक)", storyLabel: "कहानी / संदेश", wishesLabel: "खास शुभकामनाएं",
           continueBtn: "सरप्राइज़ बनाएं और प्रीव्यू देखें ✨", namePlaceholder: "नाम लिखें (ज़रूरी)", nameFestivalPlaceholder: "अपना नाम लिखें", agePlaceholder: "वैकल्पिक",
@@ -2674,6 +2736,10 @@
         document.getElementById('festivalLabel').innerHTML = `<i class="fas fa-gift"></i> ${t.festivalLabel}`;
         festivalInput.placeholder = t.festivalPlaceholder;
         festivalError.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${t.festivalErrorMsg}`;
+        const fRoleLbl = document.getElementById('festivalRoleLabel');
+        if (fRoleLbl) fRoleLbl.innerHTML = `<i class="fas fa-user-tag"></i> ${t.festivalRoleLabel}`;
+        if (roleRecipientBtn) roleRecipientBtn.innerText = t.festivalRoleRecipient;
+        if (roleSenderBtn) roleSenderBtn.innerText = t.festivalRoleSender;
         document.getElementById('creatingForLabel').innerHTML = `<i class="fas fa-heart"></i> ${t.creatingForLabel}`;
         creatingForInput.placeholder = t.creatingForPlaceholder;
         creatingForError.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${t.creatingForErrorMsg}`;
@@ -2683,6 +2749,7 @@
         document.getElementById('wishesLabel').innerHTML = `<i class="far fa-star"></i> ${t.wishesLabel}`;
         document.querySelector('#continueBtnText').innerText = t.continueBtn;
         document.getElementById('name').placeholder = eventSelect.value === 'festival' ? t.nameFestivalPlaceholder : t.namePlaceholder;
+        if (typeof syncFestivalRoleUI === 'function' && eventSelect.value === 'festival') syncFestivalRoleUI();
         document.getElementById('age').placeholder = t.agePlaceholder;
         document.getElementById('story').placeholder = t.storyPlaceholder;
         document.getElementById('wishes').placeholder = t.wishesPlaceholder;
@@ -2733,6 +2800,29 @@
       document.getElementById('langToggleBtn').onclick = toggleLanguage;
       function getCurrentLang() { return currentLang; }
 
+      function syncFestivalRoleUI() {
+        const t = translations[currentLang] || translations.en;
+        const isRec = festivalNameRole === 'recipient';
+        if (roleRecipientBtn) roleRecipientBtn.classList.toggle('active', isRec);
+        if (roleSenderBtn) roleSenderBtn.classList.toggle('active', !isRec);
+        if (eventSelect.value === 'festival') {
+          const nLbl = document.getElementById('nameLabel');
+          if (nLbl) nLbl.innerHTML = `<i class="far fa-user"></i> ${isRec ? t.nameRecipientLabel : t.nameSenderLabel} <span style="color:#ff7a2f;">*</span>`;
+          nameInput.placeholder = isRec ? t.nameRecipientPlaceholder : t.nameFestivalPlaceholder;
+          const secLbl = document.getElementById('festivalSecondaryLabel');
+          if (secLbl) secLbl.innerHTML = `<i class="far fa-smile-beam"></i> ${isRec ? t.festivalSecondaryFromLabel : t.festivalSecondaryForLabel}`;
+          if (festivalSecondaryName) festivalSecondaryName.placeholder = isRec ? t.festivalSecondaryFromPlaceholder : t.festivalSecondaryForPlaceholder;
+        }
+      }
+
+      function setFestivalRole(newRole) {
+        festivalNameRole = (newRole === 'recipient') ? 'recipient' : 'sender';
+        syncFestivalRoleUI();
+        if (typeof autoSaveCreateDraft === 'function') autoSaveCreateDraft();
+      }
+      if (roleRecipientBtn) roleRecipientBtn.addEventListener('click', () => setFestivalRole('recipient'));
+      if (roleSenderBtn) roleSenderBtn.addEventListener('click', () => setFestivalRole('sender'));
+
       function toggleFestivalField() {
         const relationContainer = document.getElementById('relationContainer');
         const ageContainer = document.getElementById('ageContainer');
@@ -2742,20 +2832,24 @@
         // Hide all optional fields first
         festivalContainer.style.display = 'none';
         proposalContainer.style.display = 'none';
+        if (festivalSecondaryContainer) festivalSecondaryContainer.style.display = 'none';
 
         if (eventSelect.value === 'festival') {
           festivalContainer.style.display = 'block';
           relationContainer.style.display = 'none';
           ageContainer.style.display = 'none';
-          nameInput.placeholder = t.nameFestivalPlaceholder;
+          if (festivalSecondaryContainer) festivalSecondaryContainer.style.display = 'block';
+          syncFestivalRoleUI();
         } else if (eventSelect.value === 'proposal') {
           proposalContainer.style.display = 'block';
           relationContainer.style.display = 'block';
           ageContainer.style.display = 'block';
+          document.getElementById('nameLabel').innerHTML = `<i class="far fa-user"></i> ${t.nameLabel} <span style="color:#ff7a2f;">*</span>`;
           nameInput.placeholder = t.namePlaceholder;
         } else {
           relationContainer.style.display = 'block';
           ageContainer.style.display = 'block';
+          document.getElementById('nameLabel').innerHTML = `<i class="far fa-user"></i> ${t.nameLabel} <span style="color:#ff7a2f;">*</span>`;
           nameInput.placeholder = t.namePlaceholder;
         }
 
@@ -2764,6 +2858,7 @@
           festivalInput.value = '';
           festivalError.style.display = 'none';
           festivalInput.classList.remove('error-border');
+          if (festivalSecondaryName) festivalSecondaryName.value = '';
         }
         if (eventSelect.value !== 'proposal') {
           document.getElementById('proposalForSelect').value = '';
@@ -3144,15 +3239,28 @@
         };
 
         if (eventSelect.value === 'festival') {
-          // For festivals, use user name and create general messages
-          const userName = nameInput.value.trim();
+          // For festivals, respect recipient vs sender name role
+          const primaryName = nameInput.value.trim();
+          const secondaryName = (festivalSecondaryName ? festivalSecondaryName.value.trim() : '');
+          const recipientName = festivalNameRole === 'recipient' ? primaryName : secondaryName;
+          const senderName = festivalNameRole === 'sender' ? primaryName : secondaryName;
           const festivalName = festivalInput.value.trim();
           const emojis = getSimpleEmojis(mood);
 
           if (lang === 'hi') {
-            return `${userName} द्वारा ${festivalName} के अवसर पर सभी अपनों को भेजने के लिए एक सुंदर और दिल को छू लेने वाला त्यौहार संदेश लिखें। मूड: ${mood}। संदेश ${userName} के रूप में लिखा जाना चाहिए। **संदेश में अवश्य "${userName}" का नाम स्वाभाविक रूप से शामिल करें।** बोली जाने वाली स्वाभाविक, मीठी और त्यौहार के आनंद से भरी भाषा का उपयोग करें। इमोजी: ${emojis}। **केवल संदेश ही आउटपुट करें, कोई भूमिका या <think> टैग न लिखें।**`;
+            if (recipientName && senderName) {
+              return `${senderName} की ओर से ${recipientName} को ${festivalName} के अवसर पर भेजने के लिए एक सुंदर, दिल को छू लेने वाला त्यौहार संदेश लिखें। मूड: ${mood}। **संदेश में "${recipientName}" और "${senderName}" दोनों के नाम स्वाभाविक रूप से शामिल करें।** इमोजी: ${emojis}। **केवल संदेश ही आउटपुट करें, कोई भूमिका या <think> टैग न लिखें।**`;
+            } else if (recipientName) {
+              return `${recipientName} के लिए ${festivalName} के अवसर पर एक सुंदर और दिल को छू लेने वाला त्यौहार संदेश लिखें। मूड: ${mood}। **संदेश में अवश्य "${recipientName}" का नाम शामिल करें।** इमोजी: ${emojis}। **केवल संदेश ही आउटपुट करें, कोई भूमिका या <think> टैग न लिखें।**`;
+            }
+            return `${primaryName} द्वारा ${festivalName} के अवसर पर सभी अपनों को भेजने के लिए एक सुंदर और दिल को छू लेने वाला त्यौहार संदेश लिखें। मूड: ${mood}। संदेश ${primaryName} के रूप में लिखा जाना चाहिए। **संदेश में अवश्य "${primaryName}" का नाम स्वाभाविक रूप से शामिल करें।** बोली जाने वाली स्वाभाविक, मीठी और त्यौहार के आनंद से भरी भाषा का उपयोग करें। इमोजी: ${emojis}। **केवल संदेश ही आउटपुट करें, कोई भूमिका या <think> टैग न लिखें।**`;
           } else {
-            return `Write a warm, festive, and joyful ${festivalName} message from ${userName} to share with family and friends. Mood: ${mood}. Write naturally as ${userName}. **You MUST naturally include "${userName}" in the message.** Use warm, expressive, everyday conversational language. Emojis: ${emojis}. **Output ONLY the message directly. Do NOT include any intro, thoughts, or <think> tags.**`;
+            if (recipientName && senderName) {
+              return `Write a warm, festive ${festivalName} message addressed to ${recipientName} from ${senderName}. Mood: ${mood}. **You MUST naturally include both "${recipientName}" and "${senderName}" in the message.** Use warm, expressive language. Emojis: ${emojis}. **Output ONLY the message directly. Do NOT include any intro, thoughts, or <think> tags.**`;
+            } else if (recipientName) {
+              return `Write a warm, festive, and joyful ${festivalName} message for ${recipientName}. Mood: ${mood}. **You MUST naturally include "${recipientName}" in the message.** Use warm, expressive conversational language. Emojis: ${emojis}. **Output ONLY the message directly. Do NOT include any intro, thoughts, or <think> tags.**`;
+            }
+            return `Write a warm, festive, and joyful ${festivalName} message from ${primaryName} to share with family and friends. Mood: ${mood}. Write naturally as ${primaryName}. **You MUST naturally include "${primaryName}" in the message.** Use warm, expressive, everyday conversational language. Emojis: ${emojis}. **Output ONLY the message directly. Do NOT include any intro, thoughts, or <think> tags.**`;
           }
         } else {
           // For non-festival events
@@ -3864,14 +3972,24 @@
         const proposalFor = eventSelect.value === 'proposal' ? (document.getElementById('proposalForSelect')?.value || null) : null;
         const rawQuestion = eventSelect.value === 'proposal' ? document.getElementById('proposalQuestionInput')?.value?.trim() : null;
         const proposalQuestion = rawQuestion || (proposalFor ? (defaultProposalQuestions[proposalFor] || 'Will you marry me?') : null);
+        const isFestival = eventSelect.value === 'festival';
+        const festVal = isFestival ? festivalInput.value.trim() : null;
+        const primaryName = nameInput.value.trim();
+        const secondaryVal = isFestival && festivalSecondaryName ? festivalSecondaryName.value.trim() : '';
+        const festRecipient = isFestival ? (festivalNameRole === 'recipient' ? primaryName : (secondaryVal || null)) : null;
+        const festSender = isFestival ? (festivalNameRole === 'sender' ? primaryName : (secondaryVal || null)) : null;
         return {
           event: eventSelect.value,
-          festival: eventSelect.value === 'festival' ? festivalInput.value.trim() : null,
+          festival: festVal,
+          festivalName: festVal,
+          festivalNameRole: isFestival ? festivalNameRole : null,
+          recipientName: festRecipient,
+          senderName: festSender,
           proposalFor: proposalFor,
           proposalQuestion: proposalQuestion,
           mood: moodSelect.value,
           creatingFor: creatingForInput.value.trim() || null,
-          name: nameInput.value.trim(),
+          name: primaryName,
           age: document.getElementById('age').value,
           story: storyTextarea.value,
           wishes: wishesTextarea.value,
@@ -3928,7 +4046,7 @@
       });
 
       const formFieldsToTrack = [
-        eventSelect, moodSelect, nameInput, creatingForInput,
+        eventSelect, moodSelect, nameInput, festivalSecondaryName, creatingForInput,
         document.getElementById('age'), storyTextarea, wishesTextarea,
         festivalInput, document.getElementById('proposalForSelect'),
         document.getElementById('proposalQuestionInput')
@@ -4024,8 +4142,15 @@
           const data = JSON.parse(stored);
           if (data.event) {
             eventSelect.value = data.event;
+            if (data.festivalNameRole === 'recipient' || data.festivalNameRole === 'sender') {
+              festivalNameRole = data.festivalNameRole;
+            }
             toggleFestivalField();
             if (data.festival && festivalInput) festivalInput.value = data.festival;
+            if (festivalSecondaryName) {
+              const secVal = festivalNameRole === 'recipient' ? (data.senderName || '') : (data.recipientName || '');
+              if (secVal) festivalSecondaryName.value = secVal;
+            }
           }
           if (data.mood) moodSelect.value = data.mood;
           if (data.creatingFor) creatingForInput.value = data.creatingFor;
@@ -4061,6 +4186,7 @@
       const urlProposalFor = urlParams.get('proposalFor');
       const urlMood = urlParams.get('mood');
       const urlName = urlParams.get('name');
+      const urlRole = urlParams.get('role');
       const urlLang = urlParams.get('lang');
       const action = urlParams.get('action');
       const orderIdParam = urlParams.get('orderId');
@@ -4090,10 +4216,17 @@
           festivalContainer.style.display = 'block';
           document.getElementById('relationContainer').style.display = 'none';
           document.getElementById('ageContainer').style.display = 'none';
+          if (festivalSecondaryContainer) festivalSecondaryContainer.style.display = 'block';
           if (urlFestivalName) {
             festivalInput.value = urlFestivalName;
           }
-          nameInput.placeholder = translations[currentLang].nameFestivalPlaceholder;
+          if (urlRole === 'recipient' || urlRole === 'sender') {
+            festivalNameRole = urlRole;
+          } else if (urlName) {
+            // Quick-start bars (like Christmas page) pass ?name=TheirName
+            festivalNameRole = 'recipient';
+          }
+          syncFestivalRoleUI();
         }
         if (normalizedEvent === 'proposal' && urlProposalFor) {
           const pSel = document.getElementById('proposalForSelect');

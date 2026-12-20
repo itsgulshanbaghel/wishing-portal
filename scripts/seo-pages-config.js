@@ -505,8 +505,8 @@ module.exports = [
     heroLead: 'Skip boring forwarded Christmas images. Send family, friends, coworkers, and loved ones a personalized Merry Christmas 2026 webpage complete with snowfall sparkles, holiday music, photos, and warm blessings.',
     primaryCtaText: 'Create Christmas Wish Page',
     primaryCtaHref: '/create?event=festival&festivalName=Christmas&mood=happy',
-    demoBtnText: 'See Festival Demo',
-    demoHref: '/templates/festival1.html?mode=preview',
+    demoBtnText: 'See Christmas Demo',
+    demoHref: '/templates/festival2.html?mode=preview',
     features: [
       { icon: '❄️', title: 'Festive Snow & Sparkle Magic', desc: 'Enchanting winter glow, floating celebration particles, and warm holiday visuals right on screen.' },
       { icon: '🎶', title: 'Holiday Carols & Music', desc: 'Set classic Christmas jingles or cozy winter music to greet everyone the second the page opens.' },

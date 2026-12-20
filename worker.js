@@ -453,8 +453,18 @@ export default {
           headers
         });
       }
-      // Short edge/browser cache for mutable core auth/config scripts
-      if (assetRes.status === 200 && (path === '/assets/config.js' || path === '/assets/auth.js')) {
+      // Short edge/browser cache for mutable core auth/config & feature runtime scripts/styles
+      if (assetRes.status === 200 && (
+        path === '/assets/config.js' ||
+        path === '/assets/auth.js' ||
+        path === '/features.js' ||
+        path === '/assets/features.js' ||
+        path === '/assets/js/greeter-lock-screens.js' ||
+        path === '/assets/js/greeter-grand-show.js' ||
+        path === '/assets/css/greeter-grand-show.css' ||
+        path.startsWith('/assets/js/greeter-video-') ||
+        path === '/assets/css/greeter-video-studio.css'
+      )) {
         const headers = new Headers(assetRes.headers);
         headers.set('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=3600');
         headers.set('X-Served-By', 'Cloudflare-Edge-Assets');

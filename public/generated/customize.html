@@ -54,7 +54,7 @@
   </script>
   <script src="/assets/config.js?v=24"></script>
   <script src="/assets/js/greeter-lock-screens.js"></script>
-  <script src="/features.js?v=1795901000000"></script>
+  <script src="/features.js?v=1797650000000"></script>
 
   <style>
     /* ---------- MEDIA / ANIMATION THEME PRESET SELECTOR ---------- */
@@ -6222,6 +6222,7 @@
         else if (base === 'anniversary') t = 'anniversary1.html';
         else if (base === 'proposal') t = 'proposal1.html';
         else if (base === 'festival') t = 'festival1.html';
+        else if (base === 'christmas' || base === 'xmas') t = 'festival2.html';
         else if (base === 'valentine') t = 'proposal1.html';
         else if (base === 'newyear') t = 'festival1.html';
         else if (base === 'diwali') t = 'festival1.html';
@@ -7102,7 +7103,7 @@
               return;
             }
 
-            if (curtainActive && curtainData.experienceMode !== 'intro-only') {
+            if (curtainActive && curtainData.experienceMode !== 'intro-only' && curtainData.experienceMode !== 'curtain-only') {
               applyFeature('curtainReveal', true, name, buildCurtainPayload({ stageOnly: true }), curtainData.images || [], curtainData.emoji || "");
             } else {
               applyFeature('curtainReveal', false);
