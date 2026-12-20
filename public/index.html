@@ -7769,6 +7769,422 @@
             }
         }
 
+        /* ---------- SEASONAL CHRISTMAS EDITORIAL UI ---------- */
+        .holiday-ribbon {
+            position: relative;
+            z-index: 120;
+            background: linear-gradient(90deg, #102a22 0%, #24183b 52%, #4c1122 100%);
+            color: #f8fafc;
+            border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+            padding: 9px 44px 9px 16px;
+            font-size: 0.84rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .holiday-ribbon.is-hidden {
+            display: none;
+        }
+
+        .holiday-ribbon-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px 14px;
+            flex-wrap: wrap;
+            text-align: center;
+        }
+
+        .holiday-ribbon-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #c81e32 0%, #e11d48 100%);
+            color: #ffffff;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            box-shadow: 0 2px 10px rgba(200, 30, 50, 0.4);
+        }
+
+        .holiday-ribbon-copy {
+            color: rgba(248, 250, 252, 0.92);
+            font-weight: 500;
+        }
+
+        .holiday-ribbon-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .holiday-ribbon-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #16241d;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .holiday-ribbon-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(255, 255, 255, 0.25);
+        }
+
+        .holiday-ribbon-demo {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            color: #fde68a;
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .holiday-ribbon-demo:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(253, 230, 138, 0.55);
+        }
+
+        .holiday-ribbon-close {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .holiday-ribbon-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        #winterSnowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .mock-card-christmas {
+            position: relative;
+            border: 1.5px solid rgba(200, 30, 50, 0.22);
+            background: linear-gradient(160deg, #ffffff 0%, #fff5f5 55%, #f0fdf4 100%);
+        }
+
+        body.dark .mock-card-christmas {
+            background: linear-gradient(160deg, rgba(35, 22, 60, 0.92) 0%, rgba(58, 16, 34, 0.7) 58%, rgba(14, 52, 36, 0.65) 100%);
+            border-color: rgba(251, 113, 133, 0.35);
+        }
+
+        .mock-card-season-tag {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+            color: #ffffff;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(21, 128, 61, 0.28);
+        }
+
+        .xmas-spotlight-section {
+            margin: 18px 0 48px;
+            padding: 34px 36px;
+            border-radius: 36px;
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(200, 30, 50, 0.16);
+            box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            display: grid;
+            grid-template-columns: 1.12fr 0.88fr;
+            gap: 32px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.dark .xmas-spotlight-section {
+            border-color: rgba(251, 113, 133, 0.25);
+            box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .xmas-spot-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(200, 30, 50, 0.09);
+            border: 1px solid rgba(200, 30, 50, 0.22);
+            color: #b91c1c;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        body.dark .xmas-spot-pill {
+            background: rgba(225, 29, 72, 0.18);
+            border-color: rgba(251, 113, 133, 0.35);
+            color: #fda4af;
+        }
+
+        .xmas-spot-title {
+            font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+            font-size: clamp(1.65rem, 2.9vw, 2.35rem);
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -0.028em;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .xmas-spot-grad {
+            background: linear-gradient(135deg, #c81e32 0%, #d97706 55%, #15803d 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        body.dark .xmas-spot-grad {
+            background: linear-gradient(135deg, #fb7185 0%, #fbbf24 55%, #34d399 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .xmas-spot-desc {
+            font-size: 0.98rem;
+            line-height: 1.62;
+            color: var(--text-secondary);
+            margin-bottom: 18px;
+            max-width: 560px;
+        }
+
+        .xmas-spot-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .xmas-spot-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--card-border);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .xmas-spot-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .xmas-spot-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 24px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #c81e32 0%, #9f1239 100%);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            box-shadow: 0 12px 26px -6px rgba(200, 30, 50, 0.45);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .xmas-spot-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px -6px rgba(200, 30, 50, 0.55);
+        }
+
+        .xmas-spot-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 999px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            font-weight: 700;
+            font-size: 0.92rem;
+            text-decoration: none;
+            transition: transform 0.22s ease, border-color 0.22s ease;
+        }
+
+        .xmas-spot-btn-secondary:hover {
+            transform: translateY(-2px);
+            border-color: #c81e32;
+        }
+
+        .xmas-stage-frame {
+            position: relative;
+            border-radius: 26px;
+            min-height: 292px;
+            padding: 20px;
+            background: linear-gradient(180deg, #dff0fe 0%, #f3f9ff 58%, #fff3f2 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 44px rgba(20, 83, 45, 0.14);
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .xmas-stage-snowhill {
+            position: absolute;
+            left: -10%;
+            right: -10%;
+            bottom: -36px;
+            height: 92px;
+            border-radius: 50% 50% 0 0;
+            background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+            box-shadow: 0 -6px 20px rgba(148, 163, 184, 0.2);
+            z-index: 1;
+        }
+
+        .xmas-stage-sleigh {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            width: 118px;
+            height: auto;
+            z-index: 2;
+            filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.16));
+            animation: xmasSpotFloat 4.2s ease-in-out infinite alternate;
+        }
+
+        .xmas-stage-tree {
+            position: relative;
+            width: 185px;
+            height: auto;
+            z-index: 3;
+            filter: drop-shadow(0 12px 24px rgba(20, 83, 45, 0.24));
+        }
+
+        .xmas-stage-gift {
+            position: relative;
+            width: 96px;
+            height: auto;
+            margin-left: -14px;
+            margin-bottom: 4px;
+            z-index: 4;
+            filter: drop-shadow(0 12px 20px rgba(159, 18, 57, 0.24));
+        }
+
+        .xmas-stage-tag {
+            position: absolute;
+            right: 14px;
+            top: 14px;
+            z-index: 5;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(200, 30, 50, 0.18);
+            color: #14532d;
+            font-size: 0.72rem;
+            font-weight: 700;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+        }
+
+        @keyframes xmasSpotFloat {
+            0% { transform: translateY(0px) translateX(0px); }
+            100% { transform: translateY(-6px) translateX(6px); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .xmas-stage-sleigh {
+                animation: none;
+            }
+        }
+
+        @media (max-width: 960px) {
+            .xmas-spotlight-section {
+                grid-template-columns: 1fr;
+                padding: 26px 22px;
+                gap: 24px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .holiday-ribbon {
+                padding: 8px 36px 8px 12px;
+                font-size: 0.78rem;
+            }
+            .holiday-ribbon-demo {
+                display: none;
+            }
+            .xmas-spotlight-section {
+                padding: 22px 16px;
+                border-radius: 26px;
+            }
+            .xmas-spot-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .xmas-stage-frame {
+                min-height: 245px;
+            }
+            .xmas-stage-sleigh {
+                width: 92px;
+            }
+            .xmas-stage-tree {
+                width: 150px;
+            }
+            .xmas-stage-gift {
+                width: 78px;
+            }
+        }
+
         @media (max-width: 360px) {
             .qr-phone-mockup {
                 max-width: 270px;
@@ -7796,7 +8212,20 @@
 
 
 
+    <div class="holiday-ribbon" id="holidayRibbon" role="region" aria-label="Christmas 2026 announcement">
+        <div class="holiday-ribbon-inner">
+            <span class="holiday-ribbon-pill" id="ribbonPill">🎄 CHRISTMAS 2026</span>
+            <span class="holiday-ribbon-copy" id="ribbonCopy">New 3D Winter Wonderland template — light-up tree, flying sleigh &amp; rising gift note.</span>
+            <div class="holiday-ribbon-actions">
+                <a href="/create?event=festival&festivalName=Christmas" class="holiday-ribbon-cta" id="ribbonCta">Build Christmas Card <i class="fas fa-arrow-right"></i></a>
+                <a href="/templates/festival2.html?mode=preview" target="_blank" rel="noopener" class="holiday-ribbon-demo" id="ribbonDemo">Live Demo</a>
+            </div>
+        </div>
+        <button type="button" class="holiday-ribbon-close" id="holidayRibbonClose" aria-label="Dismiss announcement">&times;</button>
+    </div>
+
     <div class="bg-gradient"></div>
+    <canvas id="winterSnowCanvas" aria-hidden="true"></canvas>
 
 
 
@@ -8022,19 +8451,23 @@
 
 
 
-                    <div class="mock-card" data-event="festival">
+                    <div class="mock-card mock-card-christmas" data-event="festival" data-festival="Christmas">
 
 
 
-                        <i class="fas fa-gift" style="color: #ff7a2f;"></i>
+                        <span class="mock-card-season-tag" id="mockSeasonTag">Dec 25</span>
 
 
 
-                        <h4 id="mock4Title">Festival</h4>
+                        <i class="fas fa-holly-berry" style="color: #c81e32;"></i>
 
 
 
-                        <p id="mock4Desc">Diwali · Eid · Christmas 🎊</p>
+                        <h4 id="mock4Title">Christmas</h4>
+
+
+
+                        <p id="mock4Desc">3D Sleigh, Tree &amp; Gift 🎄</p>
 
 
 
@@ -8051,6 +8484,32 @@
 
 
         </div>
+
+        <!-- SEASONAL HOLIDAY SPOTLIGHT -->
+        <section class="xmas-spotlight-section animate-on-scroll" id="xmasSpotlightSection">
+            <div>
+                <div class="xmas-spot-pill" id="xmasSpotPill">❄️ SEASONAL SPOTLIGHT · DEC 25</div>
+                <h2 class="xmas-spot-title" id="xmasSpotTitle">Send a <span class="xmas-spot-grad">3D Christmas Card</span> That Comes Alive</h2>
+                <p class="xmas-spot-desc" id="xmasSpotDesc">Skip generic forwarded images. Share a private snowy link with Santa's gliding sleigh, a tree your recipient illuminates branch by branch, and a keepsake message note rising straight out of the velvet gift box.</p>
+                <div class="xmas-spot-chips">
+                    <span class="xmas-spot-chip" id="xmasChip1">🛷 3D Sleigh &amp; Snow</span>
+                    <span class="xmas-spot-chip" id="xmasChip2">🎄 5-Blessing Light Tree</span>
+                    <span class="xmas-spot-chip" id="xmasChip3">🎁 Emerging Gift Note</span>
+                    <span class="xmas-spot-chip" id="xmasChip4">⚡ Ready in 60s</span>
+                </div>
+                <div class="xmas-spot-actions">
+                    <a href="/create?event=festival&festivalName=Christmas" class="xmas-spot-btn-primary" id="xmasSpotPrimary">Create Christmas Page <i class="fas fa-arrow-right"></i></a>
+                    <a href="/templates/festival2.html?mode=preview" target="_blank" rel="noopener" class="xmas-spot-btn-secondary" id="xmasSpotSecondary"><i class="fas fa-play-circle" style="color: #c81e32;"></i> Live 3D Demo</a>
+                </div>
+            </div>
+            <div class="xmas-stage-frame" aria-hidden="true">
+                <span class="xmas-stage-tag">✨ Interactive 3D Edition</span>
+                <img src="/assets/christmas/santa-sleigh-3d.webp" alt="3D Santa sleigh illustration" class="xmas-stage-sleigh" loading="lazy" width="118" height="72">
+                <img src="/assets/christmas/tree-3d.webp" alt="3D lit Christmas tree with snowman and penguin" class="xmas-stage-tree" loading="lazy" width="185" height="190">
+                <img src="/assets/christmas/gift-box-3d.webp" alt="3D crimson velvet Christmas gift box" class="xmas-stage-gift" loading="lazy" width="96" height="96">
+                <div class="xmas-stage-snowhill"></div>
+            </div>
+        </section>
 
         <!-- QR CODE & CUSTOM URL SHOWCASE -->
         <section class="qr-showcase-section animate-on-scroll" id="qrShowcaseSection">
@@ -8793,7 +9252,7 @@
                             <li><a href="birthday-wishes-for-crush">For Crush</a></li>
                             <li><a href="30th-birthday-wishes-website">30th Birthday</a></li>
                             <li><a href="hindi-birthday-wishes-website">Hindi Birthday</a></li>
-                            <li><a href="christmas-wishing-website-maker">Christmas 2026</a></li>
+                            <li><a href="christmas-wishing-website-maker">Christmas 2026 🎄</a></li>
                             <li><a href="new-year-wishing-website-maker">New Year 2027</a></li>
                             <li><a href="diwali-wishing-website-maker">Diwali Maker</a></li>
                             <li><a href="festival-greetings-website" id="footerFestival">Festival Wishes</a></li>
@@ -9102,6 +9561,17 @@
                 nav: ["Home", "Create", "Why Greeter", "Pricing", "Blog", "Contact Us"], signin: "Sign in",
 
                 heroBadge: `<span class="badge-sparkle">✨</span> <span class="badge-text">PERSONALIZED SURPRISE WEBSITES</span>`,
+                ribbonPill: "🎄 CHRISTMAS 2026",
+                ribbonCopy: "New 3D Winter Wonderland template — light-up tree, flying sleigh & rising gift note.",
+                ribbonCta: "Build Christmas Card",
+                ribbonDemo: "Live Demo",
+                mockSeasonTag: "Dec 25",
+                xmasSpotPill: "❄️ SEASONAL SPOTLIGHT · DEC 25",
+                xmasSpotTitle: `Send a <span class="xmas-spot-grad">3D Christmas Card</span> That Comes Alive`,
+                xmasSpotDesc: "Skip generic forwarded images. Share a private snowy link with Santa's gliding sleigh, a tree your recipient illuminates branch by branch, and a keepsake message note rising straight out of the velvet gift box.",
+                xmasChips: ["🛷 3D Sleigh & Snow", "🎄 5-Blessing Light Tree", "🎁 Emerging Gift Note", "⚡ Ready in 60s"],
+                xmasSpotPrimary: "Create Christmas Page",
+                xmasSpotSecondary: "Live 3D Demo",
                 heroTitleHtml: `Create Beautiful <span class="gradient-surprise">Surprise Websites</span> for People You Love`,
                 heroDesc: `Create personalized websites for <strong>Birthdays, Proposals, Anniversaries</strong> and more. Add beautiful animations, photos, music, heartfelt messages and interactive surprises. No coding required.`,
                 btnPerson: "Create Now",
@@ -9111,7 +9581,7 @@
 
 
 
-                mockTitles: ["Proposal", "Birthday", "Anniversary", "Festival"], mockDescs: ["Ask someone for - yes! ✨", "Colorful Balloons 🎈", "Timeline of love💑", "Diwali · Eid · Christmas 🎊"],
+                mockTitles: ["Proposal", "Birthday", "Anniversary", "Christmas"], mockDescs: ["Ask someone for - yes! ✨", "Colorful Balloons 🎈", "Timeline of love💑", "3D Sleigh, Tree & Gift 🎄"],
 
 
 
@@ -9184,6 +9654,17 @@
                 nav: ["होम", "बनाएं", "ग्रीटर क्यों?", "मूल्य (Pricing)", "ब्लॉग", "संपर्क करें"], signin: "लॉगिन करें",
 
                 heroBadge: `<span class="badge-sparkle">✨</span> <span class="badge-text">पर्सनलाइज़्ड सरप्राइज़ वेबसाइट्स</span>`,
+                ribbonPill: "🎄 क्रिसमस 2026",
+                ribbonCopy: "नया 3D विंटर वंडरलैंड टेम्पलेट — चमकता क्रिसमस ट्री और अनोखा गिफ्ट नोट।",
+                ribbonCta: "क्रिसमस कार्ड बनाएं",
+                ribbonDemo: "लाइव डेमो",
+                mockSeasonTag: "25 Dec",
+                xmasSpotPill: "❄️ सीज़नल स्पेशल · 25 दिसंबर",
+                xmasSpotTitle: `भेजें एक <span class="xmas-spot-grad">3D क्रिसमस कार्ड</span> जो दिल जीत ले`,
+                xmasSpotDesc: "पुराने फॉरवर्ड फोटो छोड़कर इस बार अपनों को दें एक इंटरैक्टिव क्रिसमस वेबसाइट — उड़ती सांता स्लेज, चमकता ट्री और बॉक्स से निकलता खूबसूरत संदेश।",
+                xmasChips: ["🛷 3D सांता स्लेज", "🎄 चमकता क्रिसमस ट्री", "🎁 गिफ्ट बॉक्स नोट", "⚡ 60 सेकंड में तैयार"],
+                xmasSpotPrimary: "क्रिसमस पेज बनाएं",
+                xmasSpotSecondary: "लाइव 3D डेमो",
                 heroTitleHtml: `अपनों के लिए बनाएं खूबसूरत <span class="gradient-surprise">सरप्राइज़ वेबसाइट्स</span>`,
                 heroDesc: `<strong>जन्मदिन, प्रपोज़ल और सालगिरह</strong> आदि के लिए पर्सनलाइज़्ड वेबसाइट बनाएं। खूबसूरत एनिमेशन, फोटो, संगीत, दिल छू लेने वाले संदेश और इंटरैक्टिव सरप्राइज़ जोड़ें — बिना किसी कोडिंग के।`,
                 btnPerson: "अभी बनाएं",
@@ -9193,7 +9674,7 @@
 
 
 
-                mockTitles: ["प्रपोज़ल", "जन्मदिन", "सालगिरह", "त्योहार"], mockDescs: ["किसी को -हाँ के लिए पूछे ✨", "रंग-बिरंगे गुब्बारे 🎈", "प्यार की टाइमलाइन👩🏻‍❤️‍👨🏻", "दिवाली · ईद · क्रिसमस🎉"],
+                mockTitles: ["प्रपोज़ल", "जन्मदिन", "सालगिरह", "क्रिसमस"], mockDescs: ["किसी को -हाँ के लिए पूछे ✨", "रंग-बिरंगे गुब्बारे 🎈", "प्यार की टाइमलाइन👩🏻‍❤️‍👨🏻", "3D ट्री, स्लेज और गिफ्ट 🎄"],
 
 
 
@@ -9292,6 +9773,22 @@
             if (document.getElementById('navPricing')) document.getElementById('navPricing').innerText = t.nav[3];
             document.getElementById('navShowcase').innerText = t.nav[4];
             if (document.getElementById('navContact')) document.getElementById('navContact').innerText = t.nav[5];
+            if (document.getElementById('ribbonPill') && t.ribbonPill) document.getElementById('ribbonPill').textContent = t.ribbonPill;
+            if (document.getElementById('ribbonCopy') && t.ribbonCopy) document.getElementById('ribbonCopy').textContent = t.ribbonCopy;
+            if (document.getElementById('ribbonCta') && t.ribbonCta) document.getElementById('ribbonCta').innerHTML = `${t.ribbonCta} <i class="fas fa-arrow-right"></i>`;
+            if (document.getElementById('ribbonDemo') && t.ribbonDemo) document.getElementById('ribbonDemo').textContent = t.ribbonDemo;
+            if (document.getElementById('mockSeasonTag') && t.mockSeasonTag) document.getElementById('mockSeasonTag').textContent = t.mockSeasonTag;
+            if (document.getElementById('xmasSpotPill') && t.xmasSpotPill) document.getElementById('xmasSpotPill').textContent = t.xmasSpotPill;
+            if (document.getElementById('xmasSpotTitle') && t.xmasSpotTitle) document.getElementById('xmasSpotTitle').innerHTML = t.xmasSpotTitle;
+            if (document.getElementById('xmasSpotDesc') && t.xmasSpotDesc) document.getElementById('xmasSpotDesc').textContent = t.xmasSpotDesc;
+            if (t.xmasChips) {
+                t.xmasChips.forEach((chipText, idx) => {
+                    const chipEl = document.getElementById(`xmasChip${idx + 1}`);
+                    if (chipEl) chipEl.textContent = chipText;
+                });
+            }
+            if (document.getElementById('xmasSpotPrimary') && t.xmasSpotPrimary) document.getElementById('xmasSpotPrimary').innerHTML = `${t.xmasSpotPrimary} <i class="fas fa-arrow-right"></i>`;
+            if (document.getElementById('xmasSpotSecondary') && t.xmasSpotSecondary) document.getElementById('xmasSpotSecondary').innerHTML = `<i class="fas fa-play-circle" style="color: #c81e32;"></i> ${t.xmasSpotSecondary}`;
 
 
 
@@ -9853,15 +10350,90 @@
 
 
         // Flow & mock cards
-        window.startFlow = function (type, event) {
+        window.startFlow = function (type, event, festivalName) {
             try {
                 if (type) localStorage.setItem('greeter_flow_type', type);
                 if (event) localStorage.setItem('presetEvent', event);
+                if (festivalName) {
+                    window.location.href = `create?event=${encodeURIComponent(event || 'festival')}&festivalName=${encodeURIComponent(festivalName)}`;
+                    return;
+                }
             } catch (err) {
                 console.error('Error saving flow preset:', err);
             }
             window.location.href = 'create';
         };
+
+        // Top Holiday Ribbon dismiss & Ambient Winter Snowfall (subtle, reduced-motion safe)
+        (function initChristmasHomeAtmosphere() {
+            const ribbon = document.getElementById('holidayRibbon');
+            const closeBtn = document.getElementById('holidayRibbonClose');
+            try {
+                if (ribbon && sessionStorage.getItem('greeter_xmas_ribbon') === 'closed') {
+                    ribbon.classList.add('is-hidden');
+                }
+                closeBtn?.addEventListener('click', () => {
+                    ribbon?.classList.add('is-hidden');
+                    try { sessionStorage.setItem('greeter_xmas_ribbon', 'closed'); } catch (e) {}
+                });
+            } catch (e) {}
+
+            const canvas = document.getElementById('winterSnowCanvas');
+            if (!canvas) return;
+            const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced) {
+                canvas.style.display = 'none';
+                return;
+            }
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            const isMobile = window.innerWidth <= 768;
+            const flakeCount = isMobile ? 16 : 28;
+            let width = 0;
+            let height = 0;
+            let flakes = [];
+
+            function resizeCanvas() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            function seedFlakes() {
+                flakes = Array.from({ length: flakeCount }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: 1.2 + Math.random() * 2.4,
+                    vy: 0.35 + Math.random() * 0.65,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    alpha: 0.22 + Math.random() * 0.3
+                }));
+            }
+
+            resizeCanvas();
+            seedFlakes();
+            window.addEventListener('resize', resizeCanvas);
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                const isDark = document.body.classList.contains('dark');
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.vy;
+                    f.x += f.vx + Math.sin(f.y * 0.012) * 0.22;
+                    if (f.y > height + 8) { f.y = -8; f.x = Math.random() * width; }
+                    if (f.x > width + 8) f.x = -8;
+                    if (f.x < -8) f.x = width + 8;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = isDark
+                        ? `rgba(241, 245, 249, ${f.alpha})`
+                        : `rgba(147, 197, 253, ${Math.min(0.42, f.alpha + 0.08)})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(drawSnow);
+            }
+            requestAnimationFrame(drawSnow);
+        })();
 
         const ctaBtn = document.getElementById('ctaBtn');
         if (ctaBtn) {
@@ -9897,7 +10469,8 @@
         document.querySelectorAll('.mock-card').forEach(card => {
             card.addEventListener('click', () => {
                 const event = card.getAttribute('data-event');
-                startFlow('personal', event);
+                const festival = card.getAttribute('data-festival');
+                startFlow('personal', event, festival);
             });
         });
 

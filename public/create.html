@@ -1915,10 +1915,12 @@
       .footer {
         padding: 36px 20px 24px;
       }
+
       .footer-inner {
         flex-direction: column;
         gap: 28px;
       }
+
       .footer-links {
         gap: 36px;
       }
@@ -1984,8 +1986,10 @@
               <div id="festivalRoleWrapper" style="margin-top: 14px;">
                 <label id="festivalRoleLabel"><i class="fas fa-user-tag"></i> Name is for</label>
                 <div class="festival-role-group" id="festivalRoleGroup" role="group" aria-label="Festival name role">
-                  <button type="button" class="festival-role-pill" id="roleRecipientBtn" data-role="recipient">✨ For Someone (Recipient)</button>
-                  <button type="button" class="festival-role-pill active" id="roleSenderBtn" data-role="sender">🎁 From Me / Family (Sender)</button>
+                  <button type="button" class="festival-role-pill" id="roleRecipientBtn" data-role="recipient">✨ For
+                    Someone (Recipient)</button>
+                  <button type="button" class="festival-role-pill active" id="roleSenderBtn" data-role="sender">🎁 From
+                    Me / Family (Sender)</button>
                 </div>
               </div>
             </div>
@@ -2006,12 +2010,15 @@
                   class="fas fa-exclamation-circle"></i>
                 Please select what you're proposing for</div>
               <div id="proposalQuestionWrapper" style="display: none; margin-top: 12px;">
-                <label id="proposalQuestionLabel" style="font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; justify-content: space-between;">
+                <label id="proposalQuestionLabel"
+                  style="font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; justify-content: space-between;">
                   <span><i class="fas fa-comment-dots"></i> Proposal Question</span>
                   <span style="font-size: 0.78rem; opacity: 0.75; font-weight: 400;">Customizable</span>
                 </label>
-                <input type="text" id="proposalQuestionInput" placeholder="e.g. Will you be my girlfriend?" autocomplete="off" style="margin-top: 6px;">
-                <div id="proposalQuestionHint" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px; display: flex; align-items: center; gap: 4px;">
+                <input type="text" id="proposalQuestionInput" placeholder="e.g. Will you be my girlfriend?"
+                  autocomplete="off" style="margin-top: 6px;">
+                <div id="proposalQuestionHint"
+                  style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px; display: flex; align-items: center; gap: 4px;">
                   <i class="fas fa-info-circle"></i> <span>You can customize this question</span>
                 </div>
               </div>
@@ -2674,7 +2681,7 @@
       function updateDatalists(lang) {
         const t = translations[lang];
         festivalDatalist.innerHTML = '';
-        (lang === 'en' ? ["Ganga Dussehra", "Diwali", "Holi", "Eid", "Christmas", "Navratri", "Raksha Bandhan", "Ganesh Chaturthi", "Onam", "Pongal", "Lohri", "New Year", "Durga Puja", "Janmashtami", "Makar Sankranti"] : ["गंंगा दशहरा", "दिवाली", "होली", "ईद", "क्रिसमस", "नवरात्रि", "रक्षा बंधन", "गणेश चतुर्थी", "ओणम", "पोंगल", "लोहड़ी", "नया साल", "दुर्गा पूजा", "जन्माष्टमी", "मकर संक्रांति"]).forEach(f => { let o = document.createElement('option'); o.value = f; festivalDatalist.appendChild(o); });
+        (lang === 'en' ? ["Christmas", "New Year", "Diwali", "Holi", "Eid", "Ganga Dussehra", "Navratri", "Raksha Bandhan", "Ganesh Chaturthi", "Onam", "Pongal", "Lohri", "Durga Puja", "Janmashtami", "Makar Sankranti"] : ["क्रिसमस", "नया साल", "दिवाली", "होली", "ईद", "गंगा दशहरा", "नवरात्रि", "रक्षा बंधन", "गणेश चतुर्थी", "ओणम", "पोंगल", "लोहड़ी", "दुर्गा पूजा", "जन्माष्टमी", "मकर संक्रांति"]).forEach(f => { let o = document.createElement('option'); o.value = f; festivalDatalist.appendChild(o); });
         relationDatalist.innerHTML = '';
         (lang === 'en' ? ["Bestfriend", "Friend", "Girlfriend", "Boyfriend", "Husband", "Wife", "Brother", "Sister", "Mother", "Father", "Son", "Daughter", "Cousin", "Colleague", "Neighbor", "Teacher", "Mentor", "Fiancé", "Fiancée", "Partner", "Soulmate", "Crush", "BFF"] : ["सबसे अच्छा दोस्त", "दोस्त", "प्रेमिका", "प्रेमी", "पति", "पत्नी", "भाई", "बहन", "माँ", "पिता", "बेटा", "बेटी", "चचेरा भाई/बहन", "सहकर्मी", "पड़ोसी", "शिक्षक", "गुरु", "मंगेतर", "मंगेतरा", "साथी", "जीवनसाथी", "क्रश", "BFF"]).forEach(r => { let o = document.createElement('option'); o.value = r; relationDatalist.appendChild(o); });
       }
@@ -4014,7 +4021,7 @@
             eventType: draftObj.event || 'birthday',
             payload: draftObj
           })
-        }).catch(() => {});
+        }).catch(() => { });
       }
 
       function autoSaveCreateDraft() {
@@ -4033,7 +4040,7 @@
           } else {
             localStorage.removeItem('create_form_draft');
           }
-        } catch(e) {}
+        } catch (e) { }
       }
 
       window.addEventListener('greeterBeforeAuthRedirect', () => {
@@ -4042,7 +4049,7 @@
           if (currentData.name || currentData.story || currentData.wishes) {
             localStorage.setItem('create_form_draft', JSON.stringify(currentData));
           }
-        } catch (_) {}
+        } catch (_) { }
       });
 
       const formFieldsToTrack = [
@@ -4134,7 +4141,7 @@
               if (parsed && parsed._fromCreate === true) {
                 stored = ud;
               }
-            } catch(e) {}
+            } catch (e) { }
           }
         }
 
