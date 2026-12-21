@@ -379,19 +379,33 @@
       font-weight: 600;
     }
 
-    .category-card-christmas {
+    .category-card-christmas,
+    .category-card-newyear {
       grid-column: 1 / -1;
-      border: 1.5px solid rgba(200, 30, 50, 0.22);
-      background: linear-gradient(135deg, rgba(255, 250, 245, 0.94) 0%, rgba(255, 241, 242, 0.88) 52%, rgba(236, 253, 245, 0.9) 100%);
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       gap: 24px;
       align-items: center;
     }
 
+    .category-card-christmas {
+      border: 1.5px solid rgba(200, 30, 50, 0.22);
+      background: linear-gradient(135deg, rgba(255, 250, 245, 0.94) 0%, rgba(255, 241, 242, 0.88) 52%, rgba(236, 253, 245, 0.9) 100%);
+    }
+
+    .category-card-newyear {
+      border: 1.5px solid rgba(99, 102, 241, 0.24);
+      background: linear-gradient(135deg, rgba(250, 248, 255, 0.96) 0%, rgba(238, 242, 255, 0.92) 52%, rgba(254, 249, 232, 0.92) 100%);
+    }
+
     body.dark .category-card-christmas {
       background: linear-gradient(135deg, rgba(42, 16, 36, 0.86) 0%, rgba(30, 20, 55, 0.9) 52%, rgba(12, 48, 34, 0.82) 100%);
       border-color: rgba(251, 113, 133, 0.35);
+    }
+
+    body.dark .category-card-newyear {
+      background: linear-gradient(135deg, rgba(13, 18, 52, 0.92) 0%, rgba(30, 19, 56, 0.92) 55%, rgba(49, 34, 24, 0.84) 100%);
+      border-color: rgba(245, 197, 66, 0.36);
     }
 
     .xmas-thumb-stage {
@@ -408,15 +422,31 @@
       overflow: hidden;
     }
 
-    .xmas-thumb-stage img {
+    .ny-thumb-stage {
+      border-radius: 20px;
+      min-height: 210px;
+      padding: 16px;
+      background: radial-gradient(circle at 50% 24%, rgba(245, 197, 66, 0.22), transparent 58%), linear-gradient(180deg, #070b1f 0%, #14193c 62%, #1f1438 100%);
+      border: 1px solid rgba(253, 230, 138, 0.3);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .xmas-thumb-stage img,
+    .ny-thumb-stage img {
       height: auto;
       position: relative;
       z-index: 2;
-      filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.2));
+      filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.25));
     }
 
     @media (max-width: 820px) {
-      .category-card-christmas {
+      .category-card-christmas,
+      .category-card-newyear {
         grid-template-columns: 1fr;
       }
     }
@@ -525,10 +555,10 @@
     <!-- HERO -->
     <header class="hero">
       <div class="hero-badge">
-        <i class="fas fa-holly-berry"></i> Christmas 2026 Edition &amp; 60+ Interactive Templates
+        <i class="fas fa-sparkles"></i> Christmas 2026 &amp; New Year 2027 Editions · 60+ Interactive Templates
       </div>
       <h1>Explore Animated Wish Website Templates</h1>
-      <p>Select a template category below to preview designs for Christmas 2026, birthdays, romantic proposals, anniversaries, apologies
+      <p>Select a template category below to preview designs for Christmas 2026, New Year 2027, birthdays, romantic proposals, anniversaries, apologies
         &amp; sorry messages, thank you gratitude pages, and festive greetings.</p>
     </header>
 
@@ -558,6 +588,33 @@
           <img src="/assets/christmas/santa-sleigh-3d.webp" alt="3D Santa sleigh" width="96" height="58" loading="lazy" style="align-self: flex-start; width: 96px;">
           <img src="/assets/christmas/tree-3d.webp" alt="3D illuminated Christmas tree" width="145" height="149" loading="lazy" style="width: 145px;">
           <img src="/assets/christmas/gift-box-3d.webp" alt="3D crimson gift box" width="76" height="76" loading="lazy" style="width: 76px;">
+        </div>
+      </div>
+
+      <!-- FEATURED NEW YEAR 2027 -->
+      <div class="category-card category-card-newyear">
+        <div style="display: flex; flex-direction: column; height: 100%;">
+          <div class="category-header">
+            <div class="category-icon" style="background: rgba(99, 102, 241, 0.14); color: #4f46e5;"><i
+                class="fas fa-champagne-glasses"></i></div>
+            <div class="category-title">
+              <h2>New Year 2027 · Midnight Starlight Gala</h2>
+              <span class="category-badge" style="background: linear-gradient(135deg, #4f46e5, #d97706); color: #fff;">New
+                Year 2027</span>
+            </div>
+          </div>
+          <p>Live 2027 midnight countdown, an interactive 11:55 clock you strike to 12:00 across 5 golden fireworks sparks, a wax-sealed time capsule letter, gala gallery, and a 3D royal plum-velvet gift box.</p>
+          <div class="category-actions">
+            <a href="/templates/festival3.html?mode=preview" target="_blank" rel="noopener" class="btn-secondary">Live
+              Demo</a>
+            <a href="/create?event=festival&festivalName=New%20Year" class="btn-primary"><i class="fas fa-magic"></i> Use
+              New Year Template</a>
+          </div>
+        </div>
+        <div class="ny-thumb-stage" aria-hidden="true">
+          <img src="/assets/newyear/champagne-toast-3d.webp" alt="3D champagne toast 2027" width="86" height="106" loading="lazy" style="align-self: flex-start; width: 86px;">
+          <img src="/assets/newyear/midnight-clock-lit-3d.webp" alt="3D illuminated midnight pocket clock" width="82" height="150" loading="lazy" style="width: 82px;">
+          <img src="/assets/newyear/ny-box-3d.webp" alt="3D royal plum velvet gift box" width="96" height="94" loading="lazy" style="width: 96px;">
         </div>
       </div>
       <!-- BIRTHDAY -->

@@ -17,7 +17,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Outfit:wght@400;500;600;700;800&display=swap">
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Outfit:wght@400;500;600;700;800&display=swap">
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Outfit:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
@@ -1844,7 +1845,8 @@
   <!-- Device Recommendation Popup (Mobile & Small Screens) -->
   <div class="device-modal" id="deviceModal" aria-hidden="true" role="dialog" aria-labelledby="deviceModalTitle">
     <div class="device-modal-card">
-      <button class="device-modal-close" id="deviceModalCloseBtn" aria-label="Close popup"><i class="fas fa-times"></i></button>
+      <button class="device-modal-close" id="deviceModalCloseBtn" aria-label="Close popup"><i
+          class="fas fa-times"></i></button>
       <div class="device-modal-icon-wrap">
         <i class="fas fa-laptop"></i>
       </div>
@@ -1853,12 +1855,14 @@
       </div>
       <h3 class="device-modal-title" id="deviceModalTitle">Better on Laptop or PC 💻</h3>
       <p class="device-modal-desc" id="deviceModalDesc">
-        For the best experience, rich interactive tools, and full split-screen editing, we recommend opening this page on a desktop or laptop.
+        For the best experience, rich interactive tools, and full split-screen editing, we recommend opening this page
+        on a desktop or laptop.
       </p>
-      
+
       <div class="device-features-pill-row">
         <div class="device-pill"><i class="fas fa-columns"></i> <span id="pillSplit">Split View</span></div>
-        <div class="device-pill"><i class="fas fa-wand-magic-sparkles"></i> <span id="pillEdit">Live Customizer</span></div>
+        <div class="device-pill"><i class="fas fa-wand-magic-sparkles"></i> <span id="pillEdit">Live Customizer</span>
+        </div>
         <div class="device-pill"><i class="fas fa-expand"></i> <span id="pillVisuals">Full Preview</span></div>
       </div>
 
@@ -2108,6 +2112,12 @@
               const [xmasTpl] = regular.splice(xmasIdx, 1);
               regular.unshift(xmasTpl);
             }
+          } else if (/new\s*year|newyear|2027|नया\s*साल|नव\s*वर्ष/i.test(festCtx)) {
+            const nyIdx = regular.findIndex(p => /(?:^|\/)festival3\.html$/i.test(p));
+            if (nyIdx > 0) {
+              const [nyTpl] = regular.splice(nyIdx, 1);
+              regular.unshift(nyTpl);
+            }
           }
         }
         templatesList.push(...regular, ...featured);
@@ -2302,11 +2312,11 @@
 
         const isFromCreate = !!(userData && userData._fromCreate);
         const urlParams = new URLSearchParams(window.location.search);
-        const viewId = (!isFromCreate) ? (urlParams.get('view') || 
-                       urlParams.get('restore') || 
-                       userData.websiteId || 
-                       localStorage.getItem('activeCustomizerWebsiteId') || 
-                       '') : '';
+        const viewId = (!isFromCreate) ? (urlParams.get('view') ||
+          urlParams.get('restore') ||
+          userData.websiteId ||
+          localStorage.getItem('activeCustomizerWebsiteId') ||
+          '') : '';
         window.location.href = viewId ? `customize.html?restore=${encodeURIComponent(viewId)}` : "customize.html";
       }
 
@@ -2461,7 +2471,7 @@
         deviceModal.setAttribute('aria-hidden', 'true');
         try {
           sessionStorage.setItem('greeter_pc_recommendation_dismissed', 'true');
-        } catch (e) {}
+        } catch (e) { }
       }
 
       if (deviceModalCloseBtn) deviceModalCloseBtn.addEventListener('click', closeDeviceModal);
