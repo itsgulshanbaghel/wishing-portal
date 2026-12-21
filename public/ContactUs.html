@@ -1256,7 +1256,7 @@
       </div>
     </div>
 
-    <!-- ADDITIONAL INFO CARDS (Location and Response time) -->
+    <!-- ADDITIONAL INFO CARDS (Location, Response time, and Legal Owner) -->
     <div class="additional-methods">
       <div class="method-item">
         <div class="method-icon"><i class="fas fa-map-marker-alt"></i></div>
@@ -1271,6 +1271,13 @@
         <p id="responseDesc">Fastest possible</p>
         <div class="method-link" style="cursor: default; background: transparent; color: var(--text-secondary);"
           id="responseBadge">Quick support</div>
+      </div>
+      <div class="method-item">
+        <div class="method-icon"><i class="fas fa-user-shield"></i></div>
+        <h3 id="ownerTitle">Owned &amp; Operated By</h3>
+        <p id="ownerName">Gulshan Baghel</p>
+        <div class="method-link" style="cursor: default; background: transparent; color: var(--text-secondary);"
+          id="ownerBadge">Proprietor · TheGreeter</div>
       </div>
     </div>
 
@@ -1358,6 +1365,9 @@
         responseTitle: "Response time",
         responseDesc: "Fastest possible",
         responseBadge: "Quick support",
+        ownerTitle: "Owned & Operated By",
+        ownerName: "Gulshan Baghel",
+        ownerBadge: "Proprietor · TheGreeter",
         footerBrand: "Create unforgettable, interactive surprises for birthdays, proposals, anniversaries and festivals — no coding needed.",
         exploreTitle: "Explore",
         exploreLinks: ["Create", "Why Greeter", "Pricing", "About Us"],
@@ -1403,6 +1413,9 @@
         responseTitle: "प्रतिक्रिया समय",
         responseDesc: "सबसे तेज़ संभव",
         responseBadge: "त्वरित सहायता",
+        ownerTitle: "स्वामित्व एवं संचालन",
+        ownerName: "Gulshan Baghel",
+        ownerBadge: "संस्थापक एवं संचालक · TheGreeter",
         footerBrand: "जन्मदिन, प्रपोज़ल, सालगिरह और त्योहारों के लिए यादगार, इंटरैक्टिव सरप्राइज़ बनाएँ — बिना कोडिंग के।",
         exploreTitle: "देखिए",
         exploreLinks: ["सरप्राइज़ बनाएं", "Greeter ही क्यों", "मूल्य (Pricing)", "हमारे बारे में"],
@@ -1456,6 +1469,9 @@
       document.getElementById('responseTitle').innerText = t.responseTitle;
       document.getElementById('responseDesc').innerText = t.responseDesc;
       document.getElementById('responseBadge').innerText = t.responseBadge;
+      if (document.getElementById('ownerTitle')) document.getElementById('ownerTitle').innerText = t.ownerTitle;
+      if (document.getElementById('ownerName')) document.getElementById('ownerName').innerText = t.ownerName;
+      if (document.getElementById('ownerBadge')) document.getElementById('ownerBadge').innerText = t.ownerBadge;
       document.getElementById('footerBrandText').innerText = t.footerBrand;
       document.getElementById('exploreTitle').innerText = t.exploreTitle;
       document.getElementById('supportTitle').innerText = t.supportTitle;
