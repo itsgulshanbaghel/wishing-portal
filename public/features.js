@@ -5395,7 +5395,6 @@
                         #magic-scratch-section h2 { font-size: 1.8rem !important; }
                         .magic-timeline-card { min-width: 200px !important; padding: 15px !important; }
                         .magic-timeline-card img { height: 120px !important; }
-                        .magic-letter-card { padding: 25px !important; font-size: 1.4rem !important; }
                         .magic-hug-avatar { font-size: 60px !important; }
                         .magic-timeline-wrap {
                             display: flex !important;
@@ -5447,11 +5446,27 @@
                     const msgPara = container.querySelector("#magic-typing-welcome-msg");
 
                     let finished = false;
+                    let typingAudioStopped = false;
+                    const stopWelcomeTypingAudio = () => {
+                        typingAudioStopped = true;
+                        try {
+                            const a = d.getElementById('magic-welcome-audio');
+                            if (a) {
+                                a.pause();
+                                a.currentTime = 0;
+                                a.remove();
+                            }
+                        } catch (_) { }
+                    };
+
                     const finishWelcome = () => {
                         if (finished) return;
                         finished = true;
-                        const audio = d.getElementById('magic-welcome-audio');
-                        if (audio) { audio.pause(); audio.remove(); }
+                        stopWelcomeTypingAudio();
+                        if (overlay._typingIv) {
+                            clearInterval(overlay._typingIv);
+                            overlay._typingIv = null;
+                        }
                         overlay.style.opacity = "0";
                         setTimeout(() => {
                             overlay?.remove();
@@ -5465,34 +5480,52 @@
                     };
 
                     setTimeout(() => {
+                        if (finished) return;
                         container.style.transform = "scale(1.2)";
                         container.style.opacity = "1";
 
-                        // Attempt audio playback gracefully
-                        try {
-                            const audio = d.createElement('audio');
-                            audio.id = 'magic-welcome-audio';
-                            audio.src = '/assets/sounds/typing.mp3';
-                            audio.loop = true; audio.volume = 0.5; audio.preload = 'auto';
-                            d.body.appendChild(audio);
-                            audio.play().catch(() => { });
-                        } catch (e) { }
+                        const chars = Array.from(String(msgText || ''));
+
+                        // Play typing sound strictly while typing animation runs
+                        if (chars.length > 0 && !typingAudioStopped) {
+                            try {
+                                const audio = d.createElement('audio');
+                                audio.id = 'magic-welcome-audio';
+                                audio.src = '/assets/sounds/typing.mp3';
+                                audio.loop = true; audio.volume = 0.5; audio.preload = 'auto';
+                                d.body.appendChild(audio);
+                                const playPromise = audio.play();
+                                if (playPromise && typeof playPromise.then === 'function') {
+                                    playPromise.then(() => {
+                                        if (typingAudioStopped || finished) stopWelcomeTypingAudio();
+                                    }).catch(() => { });
+                                }
+                            } catch (e) { }
+                        }
 
                         // Start typing text independently of audio canplay event
                         let idx = 0;
                         const iv = setInterval(() => {
-                            if (msgPara && idx < msgText.length) {
-                                msgPara.innerHTML += msgText[idx];
+                            if (msgPara && idx < chars.length) {
+                                msgPara.textContent += chars[idx];
                                 idx++;
+                                if (idx >= chars.length) {
+                                    clearInterval(iv);
+                                    overlay._typingIv = null;
+                                    stopWelcomeTypingAudio();
+                                    setTimeout(finishWelcome, 4500);
+                                }
                             } else {
                                 clearInterval(iv);
+                                overlay._typingIv = null;
+                                stopWelcomeTypingAudio();
                                 setTimeout(finishWelcome, 4500); // Generous 4.5s post-typing screen time
                             }
                         }, 65);
                         overlay._typingIv = iv;
 
                         // Fail-safe: Guarantee welcome message unfreezes after ample reading duration
-                        const maxWelcomeDuration = Math.max(9500, (msgText.length * 65) + 5000);
+                        const maxWelcomeDuration = Math.max(9500, (chars.length * 65) + 5000);
                         setTimeout(finishWelcome, maxWelcomeDuration);
                     }, 100);
 
@@ -6095,6 +6128,12 @@
                 const startSequence = () => {
                     if (!card.isConnected) return;
                     card.style.opacity = "1";
+                    let typingCardStopped = false;
+                    const stopCardTypingAudio = () => {
+                        typingCardStopped = true;
+                        const a = d.getElementById('magic-text-formation-audio');
+                        if (a) { a.pause(); a.currentTime = 0; a.remove(); }
+                    };
                     const audio = d.createElement('audio');
                     audio.id = 'magic-text-formation-audio';
                     audio.src = '/assets/sounds/typing.mp3';
@@ -6103,19 +6142,33 @@
                     audio.preload = 'auto';
                     d.body.appendChild(audio);
                     audio.addEventListener('canplay', () => {
-                        audio.play().catch(e => console.log('Audio play failed', e));
+                        const p = audio.play();
+                        if (p && typeof p.then === 'function') {
+                            p.then(() => { if (typingCardStopped || !card.isConnected) stopCardTypingAudio(); }).catch(() => { });
+                        }
                         const iv = setInterval(() => {
                             if (!card.isConnected) {
                                 clearInterval(iv);
+                                stopCardTypingAudio();
                                 return;
                             }
                             if (idx <= msg.length) {
                                 card.innerHTML = msg.substring(0, idx) + (idx % 2 === 0 ? "█" : " ");
                                 idx++;
+                                if (idx > msg.length) {
+                                    clearInterval(iv);
+                                    card.textContent = msg;
+                                    stopCardTypingAudio();
+                                    setTimeout(() => {
+                                        if (card.parentNode) {
+                                            card.style.opacity = "0";
+                                            setTimeout(() => card.remove(), 1000);
+                                        }
+                                    }, 6000);
+                                }
                             } else {
                                 clearInterval(iv);
-                                const a = d.getElementById('magic-text-formation-audio');
-                                if (a) { a.pause(); a.remove(); }
+                                stopCardTypingAudio();
                                 setTimeout(() => {
                                     if (card.parentNode) {
                                         card.style.opacity = "0";
@@ -6125,7 +6178,7 @@
                             }
                         }, 70);
                         card._typingInterval = iv;
-                    });
+                    }, { once: true });
                 };
 
                 const welcomeEl = d.getElementById("magic-welcome-typing-root");
@@ -6429,11 +6482,200 @@
                     // No blocking overlay, show immediately
                     showEnvelope();
                 }
-                const modal = d.createElement("div"); modal.id = "magic-letter-modal"; modal.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(10px); z-index:2147484100; display:flex; align-items:center; justify-content:center; visibility:hidden; opacity:0; transition:0.4s; padding:20px;";
+                if (!d.getElementById('magic-letter-modal-styles')) {
+                    const ls = d.createElement('style');
+                    ls.id = 'magic-letter-modal-styles';
+                    ls.textContent = `
+                        #magic-letter-modal {
+                            position: fixed;
+                            inset: 0;
+                            background: rgba(12, 8, 6, 0.84);
+                            backdrop-filter: blur(10px);
+                            -webkit-backdrop-filter: blur(10px);
+                            z-index: 2147484100;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            visibility: hidden;
+                            opacity: 0;
+                            transition: opacity 0.35s ease, visibility 0.35s ease;
+                            padding: clamp(12px, 3vw, 24px);
+                            box-sizing: border-box;
+                        }
+                        #magic-letter-modal .magic-letter-card {
+                            background: #fdf5e6;
+                            background-image: radial-gradient(#eadcb8 1px, transparent 0);
+                            background-size: 20px 20px;
+                            border-radius: 18px;
+                            padding: 0;
+                            max-width: 560px;
+                            width: 100%;
+                            max-height: calc(100vh - 28px);
+                            max-height: calc(100dvh - 28px);
+                            display: flex;
+                            flex-direction: column;
+                            overflow: hidden;
+                            box-sizing: border-box;
+                            box-shadow: 0 30px 65px rgba(0, 0, 0, 0.65);
+                            border: 8px double #d2b48c;
+                            color: #4a2f27;
+                            position: relative;
+                            transform: translateY(24px);
+                            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+                        }
+                        .magic-letter-header {
+                            flex-shrink: 0;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: 12px;
+                            padding: 13px clamp(16px, 4vw, 28px) 10px;
+                            border-bottom: 1px dashed rgba(139, 69, 19, 0.22);
+                            background: rgba(253, 245, 230, 0.94);
+                        }
+                        .magic-letter-heading {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 8px;
+                            font-family: 'Great Vibes', 'Georgia', cursive, serif;
+                            font-size: clamp(1.45rem, 3.8vw, 1.95rem);
+                            font-weight: 400;
+                            color: #6d3b1a;
+                            line-height: 1.15;
+                            margin: 0;
+                        }
+                        .magic-letter-close-x {
+                            width: 34px;
+                            height: 34px;
+                            border-radius: 50%;
+                            border: 1px solid rgba(139, 69, 19, 0.24);
+                            background: rgba(139, 69, 19, 0.08);
+                            color: #5d4037;
+                            font-size: 18px;
+                            line-height: 1;
+                            cursor: pointer;
+                            display: inline-flex;
+                            align-items: center;
+                            justify-content: center;
+                            flex-shrink: 0;
+                            transition: background 0.2s, transform 0.2s;
+                        }
+                        .magic-letter-close-x:hover {
+                            background: rgba(139, 69, 19, 0.16);
+                            transform: scale(1.06);
+                        }
+                        .magic-letter-body {
+                            flex: 1 1 auto;
+                            min-height: 0;
+                            overflow-y: auto;
+                            overflow-x: hidden;
+                            -webkit-overflow-scrolling: touch;
+                            overscroll-behavior: contain;
+                            padding: clamp(16px, 3.5vw, 28px) clamp(18px, 4.5vw, 34px);
+                            box-sizing: border-box;
+                            color: #422820;
+                            scrollbar-width: thin;
+                            scrollbar-color: rgba(139, 69, 19, 0.35) rgba(139, 69, 19, 0.08);
+                        }
+                        .magic-letter-body::-webkit-scrollbar {
+                            width: 7px;
+                        }
+                        .magic-letter-body::-webkit-scrollbar-track {
+                            background: rgba(139, 69, 19, 0.08);
+                            border-radius: 999px;
+                        }
+                        .magic-letter-body::-webkit-scrollbar-thumb {
+                            background: rgba(139, 69, 19, 0.35);
+                            border-radius: 999px;
+                        }
+                        .magic-letter-body.is-short {
+                            text-align: center;
+                            font-family: 'Great Vibes', 'Georgia', cursive, serif;
+                            font-size: clamp(1.45rem, 4vw, 1.85rem);
+                            line-height: 1.55;
+                            display: flex;
+                            flex-direction: column;
+                        }
+                        .magic-letter-body.is-short p:first-child {
+                            margin-top: auto;
+                        }
+                        .magic-letter-body.is-short p:last-child {
+                            margin-bottom: auto;
+                        }
+                        .magic-letter-body.is-long {
+                            text-align: left;
+                            font-family: 'Lora', 'Georgia', 'Cambria', 'Times New Roman', serif;
+                            font-size: clamp(1.02rem, 2.3vw, 1.15rem);
+                            line-height: 1.75;
+                            letter-spacing: 0.005em;
+                        }
+                        .magic-letter-body p {
+                            margin: 0 0 14px 0;
+                            overflow-wrap: break-word;
+                            word-break: break-word;
+                            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+                        }
+                        .magic-letter-body p:last-child {
+                            margin-bottom: 0;
+                        }
+                        .magic-letter-scroll-hint {
+                            display: none;
+                            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+                            font-size: 0.74rem;
+                            font-weight: 600;
+                            color: #8b5a2b;
+                            background: rgba(139, 69, 19, 0.08);
+                            padding: 4px 12px;
+                            border-radius: 999px;
+                            letter-spacing: 0.01em;
+                            transition: opacity 0.25s ease;
+                        }
+                        .magic-letter-footer {
+                            flex-shrink: 0;
+                            padding: 11px clamp(16px, 4vw, 28px) 15px;
+                            border-top: 1px dashed rgba(139, 69, 19, 0.22);
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            gap: 8px;
+                            background: rgba(253, 245, 230, 0.94);
+                        }
+                        .magic-letter-close-btn {
+                            background: linear-gradient(to bottom, #8b4513, #5d2e0a);
+                            color: #ffffff;
+                            border: none;
+                            padding: 11px 32px;
+                            border-radius: 50px;
+                            cursor: pointer;
+                            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+                            font-size: 0.96rem;
+                            font-weight: 700;
+                            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.26);
+                            transition: transform 0.2s, box-shadow 0.2s;
+                        }
+                        .magic-letter-close-btn:hover {
+                            transform: translateY(-1px);
+                            box-shadow: 0 7px 18px rgba(0, 0, 0, 0.32);
+                        }
+                        @media (max-width: 480px) {
+                            #magic-letter-modal { padding: 10px; }
+                            #magic-letter-modal .magic-letter-card {
+                                border-width: 6px;
+                                max-height: calc(100vh - 20px);
+                                max-height: calc(100dvh - 20px);
+                            }
+                            .magic-letter-body { padding: 14px 16px; }
+                        }
+                    `;
+                    (d.head || d.body)?.appendChild(ls);
+                }
+
+                const modal = d.createElement("div");
+                modal.id = "magic-letter-modal";
                 const card = d.createElement("div");
                 card.className = "magic-letter-card";
-                card.style.cssText = "background: #fdf5e6; background-image: radial-gradient(#eadcb8 1px, transparent 0); background-size: 20px 20px; border-radius:15px; padding:45px; max-width:500px; width:100%; text-align:center; font-family:'Great Vibes',cursive; font-size:1.8rem; box-shadow:0 30px 60px rgba(0,0,0,0.6); border:8px double #d2b48c; color: #5d4037; position:relative; transform:translateY(30px); transition:transform 0.5s;";
                 const lang = window.currentLang || 'en';
+                const isHi = lang === 'hi';
                 const trans = window.translations?.[lang] || {};
                 const evData = window.getEventData ? window.getEventData() : { event: 'birthday' };
                 let msgText = customText;
@@ -6441,16 +6683,77 @@
                     const def = trans.defaultOldPaperLetter;
                     msgText = typeof def === 'function' ? def(userName, evData.event) : (def || "With love");
                 }
-                card.innerHTML = `<div style="position:absolute; top:10px; right:15px; font-size:3rem; opacity:0.1; pointer-events:none;">\uD83D\uDD8B\uFE0F</div><p style="line-height:1.6; margin-bottom:25px; text-shadow: 1px 1px 0 rgba(255,255,255,0.5);">${msgText.replace(/\n/g, '<br>')}</p><button style="background:linear-gradient(to bottom, #8b4513, #5d2e0a); color:white; border:none; padding:12px 35px; border-radius:50px; cursor:pointer; font-family:'Poppins', sans-serif; font-size:1rem; font-weight:bold; box-shadow:0 5px 15px rgba(0,0,0,0.3); transition:0.2s;">Close Letter</button>`;
+                const cleanMsg = String(msgText || '').replace(/\r\n/g, '\n').trim();
+                const isLongMsg = cleanMsg.length > 140 || (cleanMsg.match(/\n/g) || []).length >= 2;
+                const paragraphsHtml = cleanMsg
+                    .split(/\n{2,}/)
+                    .map(para => `<p>${escapeHtml(para).replace(/\n/g, '<br>')}</p>`)
+                    .join('');
+
+                card.innerHTML = `
+                    <div class="magic-letter-header">
+                        <h3 class="magic-letter-heading"><span>\uD83D\uDD8B\uFE0F</span><span>${isHi ? 'एक गुप्त पत्र' : 'A Secret Letter'}</span></h3>
+                        <button type="button" class="magic-letter-close-x" aria-label="Close letter">\u2715</button>
+                    </div>
+                    <div class="magic-letter-body ${isLongMsg ? 'is-long' : 'is-short'}">${paragraphsHtml}</div>
+                    <div class="magic-letter-footer">
+                        <div class="magic-letter-scroll-hint">${isHi ? '\u2193 पूरा पढ़ने के लिए स्क्रॉल करें' : '\u2193 Scroll to read more'}</div>
+                        <button type="button" class="magic-letter-close-btn">${isHi ? 'पत्र बंद करें' : 'Close Letter'}</button>
+                    </div>
+                `;
                 modal.appendChild(card); d.body.appendChild(modal);
-                env.onclick = () => { audio.currentTime = 0; audio.play().catch(e => console.log(e)); modal.style.visibility = "visible"; modal.style.opacity = "1"; card.style.transform = "translateY(0)"; };
-                const close = () => { modal.style.opacity = "0"; card.style.transform = "translateY(30px)"; setTimeout(() => { modal.style.visibility = "hidden"; if (!used) { used = true; env.remove(); audio.remove(); } }, 400); };
-                card.querySelector("button").onclick = close; modal.onclick = (e) => { if (e.target === modal) close(); };
-                return { listeners: [{ target: env, type: "click", handler: env.onclick }] };
+
+                const bodyEl = card.querySelector('.magic-letter-body');
+                const scrollHintEl = card.querySelector('.magic-letter-scroll-hint');
+                const updateScrollHint = () => {
+                    if (!bodyEl || !scrollHintEl) return;
+                    const hasOverflow = bodyEl.scrollHeight > bodyEl.clientHeight + 10;
+                    const atBottom = bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 16;
+                    scrollHintEl.style.display = hasOverflow ? 'inline-block' : 'none';
+                    scrollHintEl.style.opacity = (!hasOverflow || atBottom) ? '0' : '1';
+                };
+                if (bodyEl) bodyEl.addEventListener('scroll', updateScrollHint, { passive: true });
+
+                env.onclick = () => {
+                    audio.currentTime = 0;
+                    audio.play().catch(e => console.log(e));
+                    modal.style.visibility = "visible";
+                    modal.style.opacity = "1";
+                    card.style.transform = "translateY(0)";
+                    requestAnimationFrame(() => updateScrollHint());
+                    setTimeout(updateScrollHint, 120);
+                };
+                const close = () => {
+                    try { audio.pause(); } catch (_) {}
+                    d.removeEventListener('keydown', escHandler);
+                    modal.style.opacity = "0";
+                    card.style.transform = "translateY(24px)";
+                    setTimeout(() => {
+                        modal.style.visibility = "hidden";
+                        if (!used) {
+                            used = true;
+                            env.remove();
+                            audio.remove();
+                        }
+                    }, 360);
+                };
+                const escHandler = (ev) => {
+                    if (ev.key === 'Escape' && modal.style.visibility === 'visible') close();
+                };
+                modal._escHandler = escHandler;
+                d.addEventListener('keydown', escHandler);
+                card.querySelector(".magic-letter-close-btn").onclick = close;
+                card.querySelector(".magic-letter-close-x").onclick = close;
+                modal.onclick = (e) => { if (e.target === modal) close(); };
+                return { listeners: [{ target: env, type: "click", handler: env.onclick }], cleanup: () => d.removeEventListener('keydown', escHandler) };
             },
             disable(d) {
                 d?.getElementById("magic-old-letter-envelope")?.remove();
-                d?.getElementById("magic-letter-modal")?.remove();
+                const existingModal = d?.getElementById("magic-letter-modal");
+                if (existingModal?._escHandler) {
+                    d.removeEventListener('keydown', existingModal._escHandler);
+                }
+                existingModal?.remove();
                 const audio = d?.getElementById("letterClickAudio");
                 if (audio) audio.remove();
                 // Clear any pending timeouts for showing the envelope

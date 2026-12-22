@@ -38,19 +38,28 @@ function verifyEditPin(pin, storedHash) {
 function sanitizeConfigResponse(payload) {
   if (!payload || typeof payload !== 'object') return payload;
   const out = JSON.parse(JSON.stringify(payload));
-  const hasPin = !!(
-    out.editPinHash ||
-    out.metadata?.editPinHash ||
-    out.hasEditPin ||
-    out.metadata?.hasEditPin
+  const isPaidPayload = Boolean(
+    (out.isPremium || out.metadata?.isPremium) &&
+    out.paymentStatus !== 'pending_payment' &&
+    out.metadata?.paymentStatus !== 'pending_payment'
+  );
+  const hasPin = Boolean(
+    isPaidPayload && (
+      out.editPinHash ||
+      out.metadata?.editPinHash ||
+      out.hasEditPin ||
+      out.metadata?.hasEditPin
+    )
   );
   out.hasEditPin = hasPin;
   delete out.editPinHash;
+  delete out.pendingEditPinHash;
   delete out.ownerEmail;
   delete out.ownerUserId;
   if (out.metadata) {
     out.metadata.hasEditPin = hasPin;
     delete out.metadata.editPinHash;
+    delete out.metadata.pendingEditPinHash;
     delete out.metadata.ownerEmail;
     delete out.metadata.ownerUserId;
   }
@@ -83,6 +92,8 @@ const corsOptions = {
     const allowedOrigins = [
       'https://thegreeter.in',
       'https://www.thegreeter.in',
+      'http://thegreeter.in',
+      'http://www.thegreeter.in',
       'https://wishing-portal-phi.vercel.app',
       'https://wishing-portal.onrender.com',
       'https://wishing-portal-4aui.onrender.com',
@@ -412,16 +423,26 @@ app.post('/api/config', auth.optionalAuthMiddleware, async (req, res) => {
 
     const existingMeta = existingRecord?.metadata || existingRecord;
     const existingPinHash = existingMeta?.editPinHash || existingRecord?.editPinHash || null;
+    const existingPendingPinHash = existingMeta?.pendingEditPinHash || existingRecord?.pendingEditPinHash || null;
     const existingOwnerId = existingMeta?.ownerUserId || existingRecord?.ownerUserId || null;
     const existingOwnerEmail = existingMeta?.ownerEmail || existingRecord?.ownerEmail || null;
+    const existingIsPaid = Boolean(
+      effectiveIsPremium || (
+        existingRecord &&
+        existingMeta?.paymentStatus !== 'pending_payment' &&
+        existingRecord?.paymentStatus !== 'pending_payment' &&
+        (existingRecord.is_premium || existingRecord.isPremium || existingMeta?.isPremium)
+      )
+    );
     const incomingPin = req.headers['x-edit-pin'] || req.body.editPin || req.body.pin || null;
     const isVerifiedOwner = !!(req.authUser && existingOwnerId && existingOwnerId === req.authUser.id);
 
     let finalPinHash = null;
+    let pendingPinHash = null;
     let resolvedOwnerId = existingOwnerId || req.authUser?.id || null;
     let resolvedOwnerEmail = existingOwnerEmail || req.authUser?.email || null;
 
-    if (existingRecord && (existingPinHash || existingOwnerId)) {
+    if (existingRecord && existingIsPaid && (existingPinHash || existingOwnerId)) {
       const pinMatches = !!(existingPinHash && incomingPin && verifyEditPin(incomingPin, existingPinHash));
       if (!isVerifiedOwner && !pinMatches) {
         console.warn(`[Server] Unauthorized /api/config attempt for ${id}: Missing or incorrect Edit PIN / Owner Session.`);
@@ -436,25 +457,28 @@ app.post('/api/config', auth.optionalAuthMiddleware, async (req, res) => {
         resolvedOwnerId = req.authUser.id;
         resolvedOwnerEmail = req.authUser.email;
       }
-      const newPin = req.body.newEditPin || req.body.newPin || (!existingPinHash ? incomingPin : null);
+      const newPin = req.body.newEditPin || req.body.newPin || (!existingPinHash ? (incomingPin || existingPendingPinHash) : null);
       if (newPin && /^\d{4,6}$/.test(String(newPin).trim())) {
         finalPinHash = hashEditPin(newPin);
       } else {
-        finalPinHash = existingPinHash;
+        finalPinHash = existingPinHash || existingPendingPinHash || null;
       }
     } else {
-      // New website OR legacy website without PIN/Owner
-      if (incomingPin && /^\d{4,6}$/.test(String(incomingPin).trim())) {
-        finalPinHash = hashEditPin(incomingPin);
-      } else if (req.authUser) {
-        // Signed-in Google owners can publish without a mandatory PIN (PIN remains optional backup)
-        finalPinHash = null;
-      } else {
+      // New or unpaid pending_payment draft: keep PIN staged in pendingEditPinHash until payment completes
+      const validIncomingPin = (incomingPin && /^\d{4,6}$/.test(String(incomingPin).trim())) ? String(incomingPin).trim() : null;
+      const stagedHash = validIncomingPin ? hashEditPin(validIncomingPin) : (existingPendingPinHash || existingPinHash || null);
+      if (!stagedHash && !req.authUser && !existingOwnerId) {
         console.warn(`[Server] Rejected /api/config for ${id}: Missing or invalid mandatory Edit PIN.`);
         return res.status(400).json({
           error: 'Creator Edit PIN is required (must be 4–6 numeric digits) or sign in with Google.',
           code: 'PIN_REQUIRED'
         });
+      }
+      if (effectiveIsPremium) {
+        finalPinHash = stagedHash;
+      } else {
+        pendingPinHash = stagedHash;
+        finalPinHash = null;
       }
     }
 
@@ -504,7 +528,8 @@ app.post('/api/config', auth.optionalAuthMiddleware, async (req, res) => {
       ownerUserId: resolvedOwnerId,
       ownerEmail: resolvedOwnerEmail,
       editPinHash: finalPinHash,
-      hasEditPin: !!finalPinHash
+      pendingEditPinHash: effectiveIsPremium ? undefined : pendingPinHash,
+      hasEditPin: !!(effectiveIsPremium && finalPinHash)
     };
 
     const dataObj = { html, config, metadata };
@@ -532,7 +557,7 @@ app.post('/api/config', auth.optionalAuthMiddleware, async (req, res) => {
     res.json({
       id,
       slug: existingSlugForResponse || undefined,
-      hasEditPin: !!finalPinHash,
+      hasEditPin: !!(effectiveIsPremium && finalPinHash),
       isOwner: !!(req.authUser && resolvedOwnerId && resolvedOwnerId === req.authUser.id)
     });
   } catch (err) {
@@ -559,8 +584,17 @@ app.post('/api/verify-pin/:id', auth.optionalAuthMiddleware, async (req, res) =>
     }
 
     const meta = existing.metadata || existing;
-    const storedHash = meta.editPinHash || existing.editPinHash || null;
+    const isPaidSite = Boolean(
+      (existing.isPremium || existing.is_premium || meta.isPremium) &&
+      meta.paymentStatus !== 'pending_payment' &&
+      existing.paymentStatus !== 'pending_payment'
+    );
+    const storedHash = isPaidSite ? (meta.editPinHash || existing.editPinHash || null) : null;
     const ownerUserId = existing.ownerUserId || meta.ownerUserId || null;
+
+    if (!isPaidSite) {
+      return res.json({ valid: true, hasEditPin: false, pendingPayment: true, message: 'Draft unlocks without PIN until payment completes' });
+    }
 
     if (req.authUser && ownerUserId && ownerUserId === req.authUser.id) {
       return res.json({ valid: true, ownerBypass: true, hasEditPin: !!storedHash });
@@ -829,15 +863,6 @@ app.get('/api/resolve/:identifier', async (req, res) => {
     const protocol = req.protocol || 'https';
     const baseUrl = `${protocol}://${host}`;
 
-    const hasEditPin = !!(
-      metadata?.editPinHash ||
-      r2Config?.metadata?.editPinHash ||
-      r2Config?.editPinHash ||
-      d1Record?.metadata?.editPinHash ||
-      metadata?.hasEditPin ||
-      r2Config?.hasEditPin
-    );
-
     let paidPlan = null;
     let isPaymentConfirmed = false;
     try {
@@ -851,6 +876,16 @@ app.get('/api/resolve/:identifier', async (req, res) => {
     const isPending = (metadata?.paymentStatus === 'pending_payment' || r2Config?.paymentStatus === 'pending_payment' || r2Config?.metadata?.paymentStatus === 'pending_payment');
     const finalIsPremium = isPaymentConfirmed || (!!isPremium && !isPending);
     const finalPlan = isPaymentConfirmed ? paidPlan : (finalIsPremium ? (paidPlan || metadata?.plan || r2Config?.plan || 'pro') : null);
+    const hasEditPin = !!(
+      finalIsPremium && (
+        metadata?.editPinHash ||
+        r2Config?.metadata?.editPinHash ||
+        r2Config?.editPinHash ||
+        d1Record?.metadata?.editPinHash ||
+        metadata?.hasEditPin ||
+        r2Config?.hasEditPin
+      )
+    );
 
     res.set('Cache-Control', 'public, max-age=60, s-maxage=300');
     return res.json({
@@ -1458,6 +1493,21 @@ async function finalizePaymentSuccess(orderIdOrPayPalId, paymentMethod = 'paypal
     // 3. Upgrade website to PRO/Premium in Cloudflare D1 & Cloudflare R2 Storage
     if (websiteId) {
       const record = await d1.getRecord(websiteId);
+      let existingConfig = null;
+      try {
+        existingConfig = await storage.readWebsiteConfig(websiteId);
+      } catch (_) {}
+
+      const promotedPinHash = (
+        existingConfig?.editPinHash ||
+        existingConfig?.metadata?.editPinHash ||
+        existingConfig?.pendingEditPinHash ||
+        existingConfig?.metadata?.pendingEditPinHash ||
+        record?.metadata?.editPinHash ||
+        record?.metadata?.pendingEditPinHash ||
+        null
+      );
+
       if (record) {
         const updatedMeta = {
           ...(record.metadata || {}),
@@ -1467,21 +1517,32 @@ async function finalizePaymentSuccess(orderIdOrPayPalId, paymentMethod = 'paypal
           planDays,
           slug,
           paymentStatus: 'paid',
-          paidAt: new Date().toISOString()
+          paidAt: new Date().toISOString(),
+          ...(promotedPinHash ? { editPinHash: promotedPinHash, hasEditPin: true } : {})
         };
+        delete updatedMeta.pendingEditPinHash;
         await d1.saveRecord(websiteId, updatedMeta, true);
       }
 
-      // Cloudflare R2 Storage: promote existing full configuration to premium prefix
+      // Cloudflare R2 Storage: promote existing full configuration to premium prefix and activate pending PIN lock
       try {
-        const existingConfig = await storage.readWebsiteConfig(websiteId);
         if (existingConfig) {
           existingConfig.isPremium = true;
+          delete existingConfig.pendingEditPinHash;
+          if (promotedPinHash) {
+            existingConfig.editPinHash = promotedPinHash;
+            existingConfig.hasEditPin = true;
+          }
           if (existingConfig.metadata) {
             existingConfig.metadata.isPremium = true;
             existingConfig.metadata.paymentStatus = 'paid';
             existingConfig.metadata.plan = plan;
             if (slug) existingConfig.metadata.slug = slug;
+            delete existingConfig.metadata.pendingEditPinHash;
+            if (promotedPinHash) {
+              existingConfig.metadata.editPinHash = promotedPinHash;
+              existingConfig.metadata.hasEditPin = true;
+            }
           }
           if (existingConfig.config) {
             existingConfig.config.isPremium = true;
@@ -1757,8 +1818,13 @@ app.get('/api/account/website-access/:id', auth.optionalAuthMiddleware, async (r
 
     const meta = rec?.metadata || rec || {};
     const ownerUserId = rec?.ownerUserId || meta?.ownerUserId || null;
+    const isPaid = Boolean(
+      (rec?.isPremium || rec?.is_premium || meta?.isPremium) &&
+      meta?.paymentStatus !== 'pending_payment' &&
+      rec?.paymentStatus !== 'pending_payment'
+    );
     const isOwner = Boolean(req.authUser && ownerUserId && ownerUserId === req.authUser.id);
-    return res.json({ isOwner, hasOwner: Boolean(ownerUserId) });
+    return res.json({ isOwner, hasOwner: Boolean(isPaid && ownerUserId), isPaid });
   } catch (err) {
     return res.json({ isOwner: false, hasOwner: false });
   }
@@ -4084,6 +4150,10 @@ app.get('/api/search-youtube', async (req, res) => {
 
 // Error handler for JSON APIs
 app.use('/api', (err, req, res, next) => {
+  if (err && typeof err.message === 'string' && err.message.startsWith('CORS blocked:')) {
+    console.warn('[Server CORS Blocked]', err.message);
+    return res.status(403).json({ error: 'Origin not allowed', message: err.message });
+  }
   console.error('[Server API Error]', err);
   res.status(500).json({ error: 'Internal Server Error', message: err.message });
 });

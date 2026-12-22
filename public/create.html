@@ -2124,14 +2124,23 @@
   </div>
 
   <div class="custom-modal" id="customModal">
-    <div class="modal-card">
+    <div class="modal-card" style="max-width: 410px; padding: 34px 26px 26px; border-radius: 28px;">
       <div class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></div>
-      <div class="modal-icon"><i class="fas fa-info-circle"></i></div>
-      <div class="modal-message" id="modalMessage"></div>
+      <div class="modal-icon"
+        style="width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: rgba(123, 93, 246, 0.1); color: var(--accent-solid); font-size: 2rem; display: flex; align-items: center; justify-content: center;">
+        <i class="fas fa-info-circle"></i>
+      </div>
+      <div class="modal-message" id="modalMessage" style="font-size: 0.96rem; line-height: 1.6; color: var(--text-secondary);"></div>
       <div id="modalLinkContainer" style="display: none;">
         <div class="modal-link-box"><input type="text" id="modalLinkInput" readonly><button class="modal-copy-btn"
             id="modalCopyBtn"><i class="far fa-copy"></i></button></div>
-      </div><button class="modal-button" onclick="closeModal()">OK</button>
+      </div><button class="modal-button" onclick="closeModal()" style="padding: 13px 24px;">OK</button>
+      <div id="modalClearDataWrap" style="display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border);">
+        <a id="modalClearDataLink" href="/clear"
+          style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: rgba(239, 68, 68, 0.08); font-size: 0.82rem; font-weight: 600; color: #dc2626; text-decoration: none;">
+          <i class="fas fa-trash-alt"></i> <span>Still having trouble? Reset site data</span>
+        </a>
+      </div>
     </div>
   </div>
 
@@ -2142,10 +2151,14 @@
       const modalMessage = document.getElementById('modalMessage');
       const modalLinkContainer = document.getElementById('modalLinkContainer');
       const modalLinkInput = document.getElementById('modalLinkInput');
-      function showModal(message, link = null) {
+      const modalClearDataWrap = document.getElementById('modalClearDataWrap');
+      function showModal(message, link = null, showClearLink = false) {
         modalMessage.innerText = message;
         if (link) { modalLinkInput.value = link; modalLinkContainer.style.display = 'block'; }
         else { modalLinkContainer.style.display = 'none'; }
+        if (modalClearDataWrap) {
+          modalClearDataWrap.style.display = showClearLink ? 'block' : 'none';
+        }
         modal.classList.add('show');
       }
       window.closeModal = function () { modal.classList.remove('show'); };
@@ -3625,17 +3638,12 @@
             autoResize(targetTextarea);
             if (isWishes) dirtyFlags.wishes = false; else dirtyFlags.story = false;
           } catch (error) {
-            // Silent fallback to pre-written messages when all APIs fail
-            console.error('All APIs failed, falling back to pre-written:', error);
-            const preMessages = getPreWrittenMessages(event, mood, name, relation, age, festival);
-            if (preMessages.length > 0) {
-              const otherTextarea = isWishes ? storyTextarea : wishesTextarea;
-              const avoid = otherTextarea.value.trim();
-              const chosen = getRandomDifferentMessage(preMessages, avoid);
-              targetTextarea.value = chosen;
-              autoResize(targetTextarea);
-              if (isWishes) dirtyFlags.wishes = false; else dirtyFlags.story = false;
-            }
+            // Preserve the user's written text instead of overwriting it when refinement fails
+            console.error('AI refinement failed, keeping user text:', error);
+            const friendlyMsg = currentLang === 'hi'
+              ? 'अभी आपका संदेश अपडेट नहीं हो पाया, इसलिए आपका लिखा हुआ संदेश सुरक्षित रखा गया है।\n\nकृपया कुछ सेकंड बाद फिर से कोशिश करें।'
+              : 'We couldn\'t refresh your message just now, so what you wrote is still safe here.\n\nPlease try again in a moment.';
+            showModal(friendlyMsg, null, true);
           } finally {
             btn.innerHTML = originalLabel;
             btn.disabled = false;

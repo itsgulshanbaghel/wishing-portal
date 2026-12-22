@@ -3100,32 +3100,297 @@
       box-shadow: 0 6px 18px rgba(123, 93, 246, 0.3);
     }
 
-    .checkout-details-card {
-      margin: 16px auto 0;
-      max-width: 480px;
-      padding: 20px;
-      border-radius: 20px;
-      background: var(--bg-secondary);
-      border: 1.5px solid var(--card-border);
+    .checkout-modal-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 980000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      animation: fadeInOverlay 0.2s ease-out;
+    }
+
+    body.dark .checkout-modal-overlay {
+      background: rgba(10, 6, 20, 0.82);
+    }
+
+    body.checkout-modal-open {
+      overflow: hidden;
+    }
+
+    .checkout-details-card,
+    .checkout-modal-card {
+      margin: auto;
+      max-width: 470px;
+      width: 100%;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 24px 24px 22px;
+      border-radius: 26px;
+      background: var(--bg-secondary, #ffffff);
+      border: 1.5px solid rgba(123, 93, 246, 0.22);
       text-align: center;
-      box-shadow: var(--shadow-sm);
+      position: relative;
+      box-sizing: border-box;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28), 0 0 30px rgba(123, 93, 246, 0.12);
+      animation: scaleInCard 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.dark .checkout-modal-card {
+      background: var(--bg-secondary, #1e1635);
+      border-color: rgba(123, 93, 246, 0.36);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.6), 0 0 35px rgba(123, 93, 246, 0.22);
+    }
+
+    .checkout-modal-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .checkout-plan-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(123, 93, 246, 0.1);
+      border: 1px solid rgba(123, 93, 246, 0.22);
+      color: var(--accent-solid, #7b5df6);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      max-width: calc(100% - 46px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .checkout-plan-pill:hover {
+      background: rgba(123, 93, 246, 0.16);
+      border-color: rgba(123, 93, 246, 0.38);
+      transform: translateY(-1px);
+    }
+
+    body.dark .checkout-plan-pill {
+      background: rgba(123, 93, 246, 0.2);
+      border-color: rgba(167, 139, 250, 0.32);
+      color: #c4b5fd;
+    }
+
+    body.dark .checkout-plan-pill:hover {
+      background: rgba(123, 93, 246, 0.28);
+      border-color: rgba(167, 139, 250, 0.48);
+    }
+
+    .checkout-plan-change {
+      opacity: 0.78;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      margin-left: 2px;
+    }
+
+    .checkout-modal-close {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid var(--card-border, rgba(0, 0, 0, 0.08));
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-secondary, #4a3b66);
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .checkout-modal-close:hover {
+      background: rgba(123, 93, 246, 0.12);
+      color: var(--accent-solid, #7b5df6);
+    }
+
+    body.dark .checkout-modal-close {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: var(--text-secondary, #cbbff0);
     }
 
     .checkout-title {
-      font-size: 1.2rem;
+      font-size: 1.32rem;
       font-weight: 800;
-      margin-bottom: 6px;
+      margin: 0 0 4px;
       color: var(--text-primary);
+      letter-spacing: -0.015em;
     }
 
     .checkout-note {
       font-size: 0.85rem;
       color: var(--text-secondary);
-      margin-bottom: 18px;
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+
+    .checkout-order-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      margin: 0 0 15px;
+      border-radius: 15px;
+      background: rgba(123, 93, 246, 0.055);
+      border: 1px solid rgba(123, 93, 246, 0.17);
+      text-align: left;
+    }
+
+    body.dark .checkout-order-summary {
+      background: rgba(123, 93, 246, 0.13);
+      border-color: rgba(167, 139, 250, 0.26);
+    }
+
+    .checkout-summary-left {
+      min-width: 0;
+    }
+
+    .checkout-summary-plan {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .checkout-summary-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .checkout-summary-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      gap: 2px;
+    }
+
+    .checkout-summary-orig-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .checkout-summary-orig {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    .checkout-summary-save {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #059669;
+      letter-spacing: 0.02em;
+    }
+
+    body.dark .checkout-summary-save {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+
+    .checkout-summary-final {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--accent-solid, #7b5df6);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    body.dark .checkout-summary-final {
+      color: #c4b5fd;
+    }
+
+    .checkout-signed-in-note {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 13px;
+      border-radius: 13px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.26);
+      color: #047857;
+      font-size: 0.79rem;
+      font-weight: 600;
+      line-height: 1.38;
+      text-align: left;
+    }
+
+    body.dark .checkout-signed-in-note {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.3);
+      color: #6ee7b7;
+    }
+
+    .checkout-field-error {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #ef4444;
+      text-align: left;
+    }
+
+    .checkout-input-invalid {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14) !important;
+    }
+
+    @keyframes checkoutShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      55% { transform: translateX(5px); }
+      80% { transform: translateX(-3px); }
+    }
+
+    .checkout-shake {
+      animation: checkoutShake 0.32s ease;
+    }
+
+    .checkout-fields-grid {
+      text-align: left;
+      margin: 0 auto 18px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
     }
 
     .optional-contact-label {
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 700;
       color: var(--text-primary);
       margin-bottom: 6px;
@@ -3135,12 +3400,30 @@
     }
 
     .opt-badge {
-      font-size: 0.65rem;
-      background: rgba(123, 93, 246, 0.15);
-      color: var(--accent-solid);
+      font-size: 0.66rem;
+      background: rgba(123, 93, 246, 0.12);
+      color: #7b5df6;
       padding: 2px 8px;
       border-radius: 10px;
       font-weight: 800;
+    }
+
+    .opt-badge.opt-badge-green {
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+    }
+
+    .checkout-pin-card {
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: rgba(123, 93, 246, 0.045);
+      border: 1.5px solid rgba(123, 93, 246, 0.22);
+      transition: border-color 0.25s, background-color 0.25s;
+    }
+
+    body.dark .checkout-pin-card {
+      background: rgba(123, 93, 246, 0.1);
+      border-color: rgba(167, 139, 250, 0.28);
     }
 
     .optional-contact-input {
@@ -3334,17 +3617,23 @@
         padding: 2px 4px !important;
       }
 
+      .checkout-modal-overlay {
+        padding: 12px !important;
+      }
+
       #inlineCheckout {
-        padding: 18px 12px !important;
-        border-radius: 18px !important;
+        padding: 20px 16px 18px !important;
+        border-radius: 22px !important;
         width: 100% !important;
-        margin: 18px auto 0 !important;
+        max-width: 430px !important;
+        max-height: calc(100dvh - 24px) !important;
+        margin: auto !important;
         box-sizing: border-box !important;
       }
 
       #inlineCheckout .checkout-title {
-        font-size: 1.1rem !important;
-        margin-bottom: 4px !important;
+        font-size: 1.18rem !important;
+        margin-bottom: 3px !important;
       }
 
       #inlineCheckout .checkout-note {
@@ -3353,19 +3642,17 @@
       }
 
       #inlineCheckout .checkout-fields-grid {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 12px !important;
+        gap: 11px !important;
         width: 100% !important;
         max-width: 100% !important;
-        margin: 0 auto 16px !important;
+        margin: 0 auto 15px !important;
         box-sizing: border-box !important;
       }
 
       .optional-contact-input {
         font-size: 16px !important;
         /* Prevents auto-zoom on iOS mobile safari */
-        padding: 12px 14px !important;
+        padding: 11px 14px !important;
         width: 100% !important;
         box-sizing: border-box !important;
       }
@@ -3399,11 +3686,42 @@
         border-radius: 28px;
       }
 
+      .checkout-modal-overlay,
+      body.dark .checkout-modal-overlay {
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        z-index: auto !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        animation: none !important;
+      }
+
       #inlineCheckout {
         max-width: 660px !important;
-        margin: 24px auto 0 !important;
-        padding: 28px 26px !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: 22px auto 0 !important;
+        padding: 26px 26px 22px !important;
         border-radius: 24px !important;
+        box-shadow: var(--shadow-sm) !important;
+        animation: fadeInOverlay 0.22s ease-out !important;
+      }
+
+      #inlineCheckout .checkout-fields-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px !important;
+        align-items: start;
+      }
+
+      #inlineCheckout #checkoutPinCard,
+      #inlineCheckout #checkoutSignedInNote {
+        grid-column: 1 / -1;
       }
 
       .btn-stage3-continue,
@@ -3603,12 +3921,12 @@
     }
 
     .media-upload-card {
-      background: var(--card-bg, #ffffff);
-      border: 1.5px solid var(--card-border, rgba(123, 93, 246, 0.25));
+      background: var(--bg-secondary, #ffffff);
+      border: 1px solid var(--card-border, rgba(123, 93, 246, 0.2));
       border-radius: 28px;
-      max-width: 440px;
+      max-width: 410px;
       width: 100%;
-      padding: 32px 28px;
+      padding: 34px 26px 28px;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
       animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -3642,28 +3960,176 @@
       }
     }
 
+    .upload-icon-pulse.is-done {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.22));
+      color: #10b981;
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.28);
+      animation: none;
+    }
+
     .upload-modal-title {
-      font-size: 1.35rem;
+      font-size: clamp(1.12rem, 4.2vw, 1.3rem);
       font-weight: 800;
       color: var(--text-primary);
       margin: 0 0 6px;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .upload-title-sparkle {
+      display: inline-block;
+      white-space: nowrap;
     }
 
     .upload-modal-status {
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       color: var(--text-secondary);
-      line-height: 1.4;
-      margin: 0 0 20px;
+      line-height: 1.45;
+      margin: 0 0 18px;
+    }
+
+    .upload-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 0 0 18px;
+      text-align: left;
+    }
+
+    .upload-step-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 13px;
+      border-radius: 15px;
+      background: rgba(123, 93, 246, 0.04);
+      border: 1px solid rgba(123, 93, 246, 0.12);
+      transition: all 0.24s ease;
+      opacity: 0.64;
+    }
+
+    body.dark .upload-step-row {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .upload-step-row.is-active {
+      opacity: 1;
+      background: rgba(123, 93, 246, 0.09);
+      border-color: rgba(123, 93, 246, 0.34);
+      box-shadow: 0 4px 14px rgba(123, 93, 246, 0.12);
+    }
+
+    body.dark .upload-step-row.is-active {
+      background: rgba(123, 93, 246, 0.18);
+      border-color: rgba(167, 139, 250, 0.42);
+    }
+
+    .upload-step-row.is-done {
+      opacity: 1;
+      background: rgba(16, 185, 129, 0.07);
+      border-color: rgba(16, 185, 129, 0.26);
+    }
+
+    body.dark .upload-step-row.is-done {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.34);
+    }
+
+    .upload-step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(123, 93, 246, 0.12);
+      color: var(--text-secondary, #4a3b66);
+      transition: all 0.24s ease;
+    }
+
+    .upload-step-row.is-active .upload-step-badge {
+      background: var(--accent-solid, #7b5df6);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(123, 93, 246, 0.32);
+    }
+
+    @keyframes stepBadgePulse {
+      0% { box-shadow: 0 0 0 0 rgba(123, 93, 246, 0.36); }
+      70% { box-shadow: 0 0 0 7px rgba(123, 93, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(123, 93, 246, 0); }
+    }
+
+    @keyframes progressSheen {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(220%); }
+    }
+
+    .upload-step-row.is-active .upload-step-badge {
+      background: linear-gradient(135deg, #7b5df6, #ec4899);
+      color: #ffffff;
+      animation: stepBadgePulse 1.7s ease-out infinite;
+    }
+
+    .upload-step-row.is-done {
+      border-color: rgba(16, 185, 129, 0.28);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    body.dark .upload-step-row.is-done {
+      border-color: rgba(52, 211, 153, 0.3);
+      background: rgba(16, 185, 129, 0.13);
+    }
+
+    .upload-step-row.is-done .upload-step-badge {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+      animation: none;
+    }
+
+    .upload-step-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .upload-step-title {
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .upload-step-meta {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .upload-step-row.is-done .upload-step-meta {
+      color: #059669;
+    }
+
+    body.dark .upload-step-row.is-done .upload-step-meta {
+      color: #6ee7b7;
     }
 
     .upload-progress-container {
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
     .upload-progress-bar {
-      height: 10px;
-      background: rgba(123, 93, 246, 0.12);
-      border-radius: 10px;
+      height: 11px;
+      background: rgba(123, 93, 246, 0.13);
+      border-radius: 999px;
       overflow: hidden;
       position: relative;
     }
@@ -3671,74 +4137,78 @@
     .upload-progress-fill {
       height: 100%;
       background: linear-gradient(90deg, #7b5df6 0%, #ff7a2f 100%);
-      border-radius: 10px;
-      transition: width 0.25s ease;
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+      transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .upload-progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      animation: progressSheen 1.6s ease-in-out infinite;
     }
 
     .upload-progress-info {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       margin-top: 8px;
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-secondary);
     }
 
-    .upload-error-box {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: #ef4444;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-top: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    #uploadProgressFile {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       text-align: left;
     }
 
-    .upload-modal-actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 18px;
+    #uploadProgressPct {
+      flex-shrink: 0;
+      color: var(--accent-solid, #7b5df6);
+      font-variant-numeric: tabular-nums;
     }
 
-    .upload-modal-btn {
-      flex: 1;
-      padding: 12px 18px;
-      border-radius: 16px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      border: none;
-      transition: all 0.2s ease;
+    .upload-keep-open-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
+      margin-top: 14px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      background: rgba(16, 185, 129, 0.07);
+      color: #059669;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.3;
     }
 
-    .upload-modal-btn.btn-primary {
-      background: linear-gradient(135deg, #7b5df6, #ff7a2f);
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(123, 93, 246, 0.3);
+    body.dark .upload-keep-open-pill {
+      background: rgba(16, 185, 129, 0.13);
+      border-color: rgba(52, 211, 153, 0.3);
+      color: #6ee7b7;
     }
 
-    .upload-modal-btn.btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 26px rgba(123, 93, 246, 0.4);
-    }
+    @media (max-width: 420px) {
+      .media-upload-card {
+        padding: 26px 18px 22px;
+        border-radius: 22px;
+      }
 
-    .upload-modal-btn.btn-secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-primary);
-      border: 1px solid var(--card-border);
-    }
-
-    .upload-modal-btn.btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.15);
+      .upload-step-row {
+        padding: 10px 11px;
+        gap: 10px;
+      }
     }
 
     /* Contact Us Modal (Theme-Adaptive) */
@@ -4354,99 +4824,9 @@
                 <i class="fas fa-crown"></i> <span id="proceedToPayBtnText">Continue with Pro – $6.99</span>
               </button>
             </div>
-          </div>
 
-          <!-- INLINE CHECKOUT DETAILS (Appended on Click) -->
-          <div class="checkout-details-card" id="inlineCheckout"
-            style="display: none; margin-top: 24px; padding: 26px 22px; border-radius: 24px; background: rgba(123, 93, 246, 0.04); border: 1.5px solid var(--card-border); text-align: center; animation: fadeInSlideDown 0.35s ease; position: relative;">
-            <div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">
-              <button type="button" id="inlineCheckoutBackBtn" onclick="closeInlineCheckout()"
-                style="background: none; border: none; color: var(--accent-solid); font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; font-family: inherit;">
-                <i class="fas fa-arrow-left"></i> <span>Change Plan</span>
-              </button>
-            </div>
-            <h3 class="checkout-title"
-              style="font-size: 1.22rem; font-weight: 800; margin-bottom: 4px; color: var(--text-primary);">Where should
-              we send your receipt?</h3>
-            <p class="checkout-note" style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 20px;">
-              We'll send your payment confirmation &amp; receipt directly to you.</p>
-
-            <div class="checkout-fields-grid" style="text-align: left; margin: 0 auto 22px; max-width: 520px;">
-              <div>
-                <div class="optional-contact-label"
-                  style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-                  <i class="fas fa-envelope" style="color: #7b5df6;"></i> Email Address <span class="opt-badge"
-                    style="font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; background: rgba(123, 93, 246, 0.12); color: #7b5df6; font-weight: 800;">Recommended</span>
-                </div>
-                <input type="email" id="checkoutEmail" class="optional-contact-input" placeholder="e.g. you@gmail.com"
-                  autocomplete="email"
-                  style="width: 100%; box-sizing: border-box; padding: 13px 16px; border-radius: 14px; border: 1.5px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-size: 0.95rem;">
-              </div>
-
-              <div style="margin-top: 14px;">
-                <div class="optional-contact-label"
-                  style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-                  <i class="fas fa-phone-alt" style="color: #10b981;"></i> Phone Number <span class="opt-badge"
-                    style="font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 800;">Optional</span>
-                </div>
-                <input type="tel" id="checkoutPhone" class="optional-contact-input" placeholder="e.g. 9876543210"
-                  autocomplete="tel"
-                  style="width: 100%; box-sizing: border-box; padding: 13px 16px; border-radius: 14px; border: 1.5px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-size: 0.95rem;">
-              </div>
-
-              <!-- Creator Edit PIN Protection -->
-              <div id="checkoutPinCard"
-                style="margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: rgba(245, 158, 11, 0.06); border: 1.5px dashed rgba(245, 158, 11, 0.4); transition: border-color 0.25s, background-color 0.25s;">
-                <div class="optional-contact-label"
-                  style="font-size: 0.84rem; font-weight: 800; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
-                  <span style="display: flex; align-items: center; gap: 6px;">
-                    <i class="fas fa-lock" style="color: #f59e0b;"></i> <span id="checkoutPinTitle">Set 4–6 Digit Edit
-                      PIN</span> <span id="checkoutPinAsterisk" style="color: #ef4444; font-weight: 900;">*</span>
-                  </span>
-                  <span class="req-badge" id="checkoutPinBadge"
-                    style="font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; background: rgba(239, 68, 68, 0.15); color: #ef4444; font-weight: 800;"><i
-                      class="fas fa-asterisk" style="font-size: 0.55rem;"></i> Required</span>
-                </div>
-                <div style="position: relative;">
-                  <input type="password" id="checkoutEditPin" required minlength="4" maxlength="6" pattern="[0-9]{4,6}"
-                    inputmode="numeric" placeholder="Enter 4–6 digit numeric PIN (Required)" autocomplete="new-password"
-                    style="width: 100%; box-sizing: border-box; padding: 12px 42px 12px 14px; border-radius: 12px; border: 1.5px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-size: 0.95rem; letter-spacing: 2px;">
-                  <button type="button" id="toggleCheckoutPinBtn" onclick="togglePinVisibility('checkoutEditPin', this)"
-                    style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 10; background: none; border: none; cursor: pointer; color: var(--text-secondary); padding: 8px; font-size: 0.95rem; display: flex; align-items: center; justify-content: center;"
-                    title="Show/Hide PIN" aria-label="Toggle PIN visibility">
-                    <i class="fas fa-eye" style="pointer-events: none;"></i>
-                  </button>
-                </div>
-                <div id="checkoutPinError"
-                  style="display: none; color: #ef4444; font-size: 0.78rem; font-weight: 700; margin-top: 6px; align-items: center; gap: 6px;">
-                  <i class="fas fa-exclamation-circle"></i> <span id="checkoutPinErrorText">Please set a 4–6 digit Edit
-                    PIN before proceeding.</span>
-                </div>
-                <p
-                  style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.35; text-align: left;">
-                  🔒 Setting this PIN is mandatory. Only someone who knows this PIN can edit this website in the future.
-                </p>
-              </div>
-            </div>
-
-            <div style="display: flex; justify-content: center; width: 100%;">
-              <button class="btn-stage3-pay" id="finalPayBtn" onclick="handleFinalPay()"
-                style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 520px; padding: 16px 28px; border-radius: 50px; font-size: 1.15rem; font-weight: 800; font-family: inherit; border: none; cursor: pointer; color: #ffffff; background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 28px rgba(16, 185, 129, 0.4); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                <i class="fas fa-shield-alt" style="font-size: 1.2rem;"></i> <span id="finalPayBtnText">Pay ₹149
-                  Securely</span>
-              </button>
-            </div>
-
-            <!-- Payment Support Line (Indian & International) -->
-            <div id="intlContactSupportContainer" style="display: block; margin-top: 14px; text-align: center;">
-              <p style="font-size: 0.88rem; color: var(--text-secondary, #94a3b8); margin: 0; font-weight: 500;">
-                Facing issues with payment? <button type="button" id="intlContactUsBtn"
-                  onclick="window.openIntlPaymentModal()"
-                  style="background: none; border: none; padding: 2px 4px; color: #7b5df6; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: inherit; font-family: inherit; transition: opacity 0.2s;"
-                  onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Contact us</button>
-              </p>
-            </div>
-
+            <!-- Inline checkout host slot on Desktop (>=769px) -->
+            <div id="checkoutDesktopMount"></div>
           </div>
 
           <div style="text-align: center; margin-top: 18px;">
@@ -4597,6 +4977,103 @@
     </div>
   </div>
 
+  <!-- Stage 3 Checkout (Inline mounted into #checkoutDesktopMount on Desktop >=769px, Centered Root Modal on Mobile <=768px) -->
+  <div class="checkout-modal-overlay" id="checkoutModalOverlay" style="display: none;"
+    onclick="if (event.target === this && window.innerWidth <= 768) window.closeInlineCheckout();">
+    <div class="checkout-modal-card checkout-details-card" id="inlineCheckout" role="dialog" aria-modal="true"
+      aria-labelledby="checkoutModalHeading">
+      <div class="checkout-modal-topbar">
+        <div class="checkout-plan-pill" id="checkoutModalPlanPill">
+          <i class="fas fa-crown"></i> <span>Pro · 30 Days · ₹149</span>
+        </div>
+        <button type="button" class="checkout-modal-close" id="inlineCheckoutBackBtn"
+          onclick="closeInlineCheckout()" aria-label="Close checkout" title="Change plan">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <h3 class="checkout-title" id="checkoutModalHeading">Complete Your Order</h3>
+      <p class="checkout-note">We'll send your receipt &amp; website link here.</p>
+
+      <div class="checkout-fields-grid">
+        <div>
+          <div class="optional-contact-label">
+            <i class="fas fa-envelope" style="color: #7b5df6;"></i>
+            <span>Email Address</span>
+            <span class="opt-badge">Recommended</span>
+          </div>
+          <input type="email" id="checkoutEmail" class="optional-contact-input" placeholder="e.g. you@gmail.com"
+            autocomplete="email"
+            style="width: 100%; box-sizing: border-box; border-radius: 14px; border: 1.5px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-size: 0.95rem;">
+        </div>
+
+        <div>
+          <div class="optional-contact-label">
+            <i class="fas fa-phone-alt" style="color: #10b981;"></i>
+            <span>Phone Number</span>
+            <span class="opt-badge opt-badge-green">Optional</span>
+          </div>
+          <input type="tel" id="checkoutPhone" class="optional-contact-input" placeholder="e.g. 9876543210"
+            autocomplete="tel"
+            style="width: 100%; box-sizing: border-box; border-radius: 14px; border: 1.5px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-size: 0.95rem;">
+        </div>
+
+        <!-- Creator Edit PIN Protection -->
+        <div id="checkoutPinCard" class="checkout-pin-card">
+          <div class="optional-contact-label" style="justify-content: space-between; margin-bottom: 7px;">
+            <span style="display: flex; align-items: center; gap: 6px;">
+              <i class="fas fa-lock" style="color: #7b5df6;"></i>
+              <span id="checkoutPinTitle">4–6 Digit Edit PIN</span>
+              <span id="checkoutPinAsterisk" style="color: #ef4444; font-weight: 900;">*</span>
+            </span>
+            <span class="req-badge" id="checkoutPinBadge"
+              style="font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; background: rgba(123, 93, 246, 0.14); color: #7b5df6; font-weight: 800;"><i
+                class="fas fa-asterisk" style="font-size: 0.55rem;"></i> Required</span>
+          </div>
+          <div style="position: relative;">
+            <input type="password" id="checkoutEditPin" required minlength="4" maxlength="6"
+              pattern="[0-9]{4,6}" inputmode="numeric" placeholder="Create a 4–6 digit PIN"
+              autocomplete="new-password"
+              style="width: 100%; box-sizing: border-box; padding: 12px 42px 12px 14px; border-radius: 12px; border: 1.5px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-size: 0.95rem; letter-spacing: 2px;">
+            <button type="button" id="toggleCheckoutPinBtn"
+              onclick="togglePinVisibility('checkoutEditPin', this)"
+              style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 10; background: none; border: none; cursor: pointer; color: var(--text-secondary); padding: 8px; font-size: 0.95rem; display: flex; align-items: center; justify-content: center;"
+              title="Show/Hide PIN" aria-label="Toggle PIN visibility">
+              <i class="fas fa-eye" style="pointer-events: none;"></i>
+            </button>
+          </div>
+          <div id="checkoutPinError"
+            style="display: none; color: #ef4444; font-size: 0.78rem; font-weight: 700; margin-top: 6px; align-items: center; gap: 6px;">
+            <i class="fas fa-exclamation-circle"></i> <span id="checkoutPinErrorText">Please enter a 4–6
+              digit Edit PIN before proceeding.</span>
+          </div>
+          <p
+            style="font-size: 0.75rem; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.38; text-align: left;">
+            🔒 Only someone with this PIN can edit this website later.
+          </p>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: center; width: 100%;">
+        <button class="btn-stage3-pay" id="finalPayBtn" onclick="handleFinalPay()"
+          style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 15px 24px; border-radius: 50px; font-size: 1.08rem; font-weight: 800; font-family: inherit; border: none; cursor: pointer; color: #ffffff; background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+          <i class="fas fa-shield-alt" style="font-size: 1.15rem;"></i> <span id="finalPayBtnText">Pay ₹149
+            Securely</span>
+        </button>
+      </div>
+
+      <!-- Payment Support Line (Indian & International) -->
+      <div id="intlContactSupportContainer" style="display: block; margin-top: 12px; text-align: center;">
+        <p style="font-size: 0.84rem; color: var(--text-secondary, #94a3b8); margin: 0; font-weight: 500;">
+          Need help with payment? <button type="button" id="intlContactUsBtn"
+            onclick="window.openIntlPaymentModal()"
+            style="background: none; border: none; padding: 2px 4px; color: #7b5df6; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: inherit; font-family: inherit; transition: opacity 0.2s;"
+            onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Contact us</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- Creator Edit PIN Protection Unlock Modal -->
   <div class="pin-unlock-overlay" id="pinUnlockOverlay"
     style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); align-items: center; justify-content: center; padding: 20px;">
@@ -4738,28 +5215,35 @@
 
   <!-- Save Error Modal -->
   <div class="custom-modal" id="saveErrorModal">
-    <div class="modal-card" style="max-width: 460px; padding: 32px 26px 26px;">
+    <div class="modal-card" style="max-width: 410px; padding: 34px 26px 26px; border-radius: 28px;">
       <div class="modal-close" id="saveErrorModalClose"><i class="fas fa-times"></i></div>
-      <div class="modal-icon" style="color: #ef4444; font-size: 3.2rem; margin-bottom: 16px;">
+      <div class="modal-icon"
+        style="width: 68px; height: 68px; margin: 0 auto 18px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); color: #ef4444; font-size: 2.2rem; display: flex; align-items: center; justify-content: center;">
         <i class="fas fa-exclamation-circle"></i>
       </div>
       <h3 id="saveErrorModalTitle"
-        style="font-size: 1.45rem; font-weight: 800; margin-bottom: 12px; font-family: 'Outfit', sans-serif; color: var(--text-primary);">
-        Save Failed
+        style="font-size: 1.42rem; font-weight: 800; margin-bottom: 10px; font-family: 'Outfit', sans-serif; color: var(--text-primary); letter-spacing: -0.02em;">
+        Couldn't Save Just Yet
       </h3>
       <div class="modal-message" id="saveErrorModalMsg"
-        style="font-size: 0.96rem; line-height: 1.55; margin-bottom: 22px; color: var(--text-secondary);">
-        We couldn't save your changes right now. Please retry or contact support if the issue persists.
+        style="font-size: 0.94rem; line-height: 1.6; margin-bottom: 24px; color: var(--text-secondary);">
+        Something got in the way while saving your page. Your changes are still here — please try again in a moment.
       </div>
       <div class="modal-buttons" style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
         <button class="modal-button" id="saveErrorRetryBtn" type="button"
-          style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
-          <i class="fas fa-redo-alt"></i> <span>Retry</span>
+          style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 24px; font-size: 0.98rem;">
+          <i class="fas fa-redo-alt"></i> <span>Try Again</span>
         </button>
         <a class="modal-button secondary" id="saveErrorContactBtn" href="/ContactUs.html" target="_blank"
           rel="noopener noreferrer"
-          style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
-          <i class="fas fa-headset"></i> <span>Contact Us</span>
+          style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; font-size: 0.95rem;">
+          <i class="fas fa-headset"></i> <span>Contact Support</span>
+        </a>
+      </div>
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border);">
+        <a id="saveErrorClearBtn" href="/clear"
+          style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: rgba(239, 68, 68, 0.08); font-size: 0.82rem; font-weight: 600; color: #dc2626; text-decoration: none; transition: 0.2s;">
+          <i class="fas fa-trash-alt"></i> <span>Still stuck? Reset saved data</span>
         </a>
       </div>
     </div>
@@ -4805,8 +5289,20 @@
       const saveErrorRetryBtn = document.getElementById('saveErrorRetryBtn');
       const saveErrorCloseBtn = document.getElementById('saveErrorModalClose');
 
-      window.showSaveErrorModal = function () {
+      window.showSaveErrorModal = function (optsOrDetail) {
         if (!saveErrorModal) return;
+        const titleEl = document.getElementById('saveErrorModalTitle');
+        const msgEl = document.getElementById('saveErrorModalMsg');
+        const opts = (optsOrDetail && typeof optsOrDetail === 'object') ? optsOrDetail : { detail: optsOrDetail };
+        if (opts.detail) {
+          console.warn('[SaveErrorModal] Cause:', opts.detail);
+        }
+        if (titleEl) {
+          titleEl.textContent = opts.title || "Couldn't Save Just Yet";
+        }
+        if (msgEl) {
+          msgEl.textContent = opts.message || "Something got in the way while saving your page. Your changes are still here — please try again in a moment.";
+        }
         saveErrorModal.classList.add('show');
       };
 
@@ -5188,7 +5684,7 @@
             if (ev === 'wedding') return "\u2728 Wishing You a Lifetime of Happiness \u2728";
             if (ev === 'sorry') return "🌧️ A Sincere Message From My Heart 🤍";
             if (ev === 'thankyou') return "🌸 With Endless Gratitude And Warmth ✨";
-            return "\u2728 A Special Surprise Is Waiting For You \u2728";
+            return "\u2728 Surprise For You \u2728";
           },
           defaultFireworksText: (n, ev) => {
             if (ev === 'anniversary') return `Happy Anniversary ${n}! \uD83D\uDC96\u2728`;
@@ -5949,7 +6445,205 @@
         return pool[idx] || '/assets/media/1000009474.png';
       }
 
-      async function uploadAllPendingMedia(isPremium = false) {
+      function stopProgressTrickle() {
+        if (window._progressTrickleTimer) {
+          clearInterval(window._progressTrickleTimer);
+          window._progressTrickleTimer = null;
+        }
+      }
+
+      function ensureProgressSafePills() {
+        const isHi = typeof currentLang !== 'undefined' && currentLang === 'hi';
+        const uploadCard = document.querySelector('#mediaUploadModal .media-upload-card');
+        if (uploadCard) {
+          let pill = document.getElementById('uploadKeepOpenPill');
+          if (!pill) {
+            pill = document.createElement('div');
+            pill.id = 'uploadKeepOpenPill';
+            pill.className = 'upload-keep-open-pill';
+            pill.innerHTML = `<i class="fas fa-lock"></i> <span id="uploadKeepOpenText"></span>`;
+            uploadCard.appendChild(pill);
+          }
+          const txtEl = document.getElementById('uploadKeepOpenText');
+          if (txtEl) {
+            txtEl.textContent = isHi
+              ? 'कृपया यह पेज खुला रखें — बस एक पल'
+              : 'Keep this page open — takes just a moment';
+          }
+        }
+        const verifyCard = document.querySelector('#paymentVerificationOverlay .media-upload-card');
+        if (verifyCard) {
+          let vPill = document.getElementById('paymentVerifySafePill');
+          if (!vPill) {
+            vPill = document.createElement('div');
+            vPill.id = 'paymentVerifySafePill';
+            vPill.className = 'upload-keep-open-pill';
+            vPill.innerHTML = `<i class="fas fa-shield-alt"></i> <span id="paymentVerifySafeText"></span>`;
+            verifyCard.appendChild(vPill);
+          }
+          const vTxt = document.getElementById('paymentVerifySafeText');
+          if (vTxt) {
+            vTxt.textContent = isHi
+              ? 'कृपया पेज बंद या रीफ़्रेश न करें'
+              : "Please don't close or refresh this page";
+          }
+        }
+      }
+
+      function startProgressTrickle(maxTarget) {
+        stopProgressTrickle();
+        const fillEl = document.getElementById('uploadProgressFill');
+        const pctEl = document.getElementById('uploadProgressPct');
+        if (!fillEl || !pctEl) return;
+        window._progressTrickleTimer = setInterval(() => {
+          const modal = document.getElementById('mediaUploadModal');
+          if (!modal || modal.style.display === 'none') {
+            stopProgressTrickle();
+            return;
+          }
+          const cur = parseFloat(fillEl.style.width) || parseInt(pctEl.textContent, 10) || 0;
+          if (cur >= maxTarget) {
+            stopProgressTrickle();
+            return;
+          }
+          const next = Math.min(maxTarget, Math.round(cur + 1));
+          fillEl.style.width = `${next}%`;
+          pctEl.textContent = `${next}%`;
+        }, 850);
+      }
+
+      function renderProgressChecklist(opts = {}) {
+        if (opts.mode) {
+          window._progressChecklistMode = opts.mode;
+        }
+        const isHi = typeof currentLang !== 'undefined' && currentLang === 'hi';
+        const mode = window._progressChecklistMode || 'checkout';
+        ensureProgressSafePills();
+
+        const title1 = document.getElementById('uploadStepTitle1');
+        const title2 = document.getElementById('uploadStepTitle2');
+        const title3 = document.getElementById('uploadStepTitle3');
+        if (title1) title1.textContent = isHi ? 'फ़ोटो और म्यूज़िक' : 'Photos & Music';
+        if (title2) {
+          title2.textContent = mode === 'free-update'
+            ? (isHi ? 'वेबसाइट अपडेट सेव' : 'Website Updates')
+            : (isHi ? 'डिज़ाइन और लिंक सेव' : 'Design & Website Link');
+        }
+        if (title3) {
+          title3.textContent = mode === 'free-update'
+            ? (isHi ? 'लाइव लिंक तैयार' : 'Live Link Ready')
+            : (isHi ? 'सुरक्षित पेमेंट' : 'Secure Checkout');
+        }
+
+        const steps = opts.steps;
+        const stepMeta = opts.stepMeta || {};
+        for (let i = 1; i <= 3; i++) {
+          const row = document.getElementById('uploadStepRow' + i);
+          const badge = document.getElementById('uploadStepBadge' + i);
+          const metaEl = document.getElementById('uploadStepMeta' + i);
+          if (steps && steps[i] && row && badge) {
+            const st = steps[i];
+            row.classList.remove('is-active', 'is-done');
+            if (st === 'active') {
+              row.classList.add('is-active');
+              badge.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
+            } else if (st === 'done') {
+              row.classList.add('is-done');
+              badge.innerHTML = '<i class="fas fa-check"></i>';
+            } else {
+              badge.textContent = String(i);
+            }
+          }
+          if (metaEl && typeof stepMeta[i] === 'string') {
+            metaEl.textContent = stepMeta[i];
+          }
+        }
+
+        if (opts.doneIcon || (typeof opts.percent === 'number' && opts.percent >= 100)) {
+          stopProgressTrickle();
+        } else if (steps && steps[2] === 'active') {
+          startProgressTrickle(89);
+        } else if (steps && steps[3] === 'active') {
+          startProgressTrickle(97);
+        } else if (steps && steps[1] === 'active') {
+          stopProgressTrickle();
+        }
+
+        const iconEl = document.getElementById('uploadModalIcon');
+        if (iconEl && typeof opts.doneIcon === 'boolean') {
+          iconEl.classList.toggle('is-done', opts.doneIcon);
+          iconEl.innerHTML = opts.doneIcon ? '<i class="fas fa-check"></i>' : '<i class="fas fa-magic"></i>';
+        }
+      }
+
+      function showProgressPopup(opts = {}) {
+        const modal = document.getElementById('mediaUploadModal');
+        const modalTitle = document.getElementById('uploadModalTitle');
+        const modalStatus = document.getElementById('uploadModalStatus');
+        const fillEl = document.getElementById('uploadProgressFill');
+        const fileEl = document.getElementById('uploadProgressFile');
+        const pctEl = document.getElementById('uploadProgressPct');
+
+        if (modal) modal.style.display = 'flex';
+        if (modalTitle) {
+          modalTitle.innerText = opts.title || 'Preparing Your Website ✨';
+        }
+        if (modalStatus) {
+          modalStatus.innerText = opts.status || 'Just a moment — getting everything ready...';
+        }
+        if (fileEl) {
+          fileEl.innerText = opts.detail || 'Getting things ready...';
+        }
+        renderProgressChecklist({
+          mode: opts.mode || window._progressChecklistMode || 'checkout',
+          steps: opts.steps || { 1: 'active', 2: 'pending', 3: 'pending' },
+          stepMeta: opts.stepMeta || {
+            1: 'Checking photos & music...',
+            2: 'Waiting...',
+            3: 'Next'
+          },
+          doneIcon: Boolean(opts.doneIcon)
+        });
+        if (typeof opts.percent === 'number') {
+          const clamped = Math.max(0, Math.min(100, Math.round(opts.percent)));
+          if (fillEl) fillEl.style.width = `${clamped}%`;
+          if (pctEl) pctEl.innerText = `${clamped}%`;
+        }
+      }
+
+      function updateProgressPopup(opts = {}) {
+        const modalTitle = document.getElementById('uploadModalTitle');
+        const modalStatus = document.getElementById('uploadModalStatus');
+        const fillEl = document.getElementById('uploadProgressFill');
+        const fileEl = document.getElementById('uploadProgressFile');
+        const pctEl = document.getElementById('uploadProgressPct');
+        if (opts.title && modalTitle) modalTitle.innerText = opts.title;
+        if (opts.status && modalStatus) modalStatus.innerText = opts.status;
+        if (opts.detail && fileEl) fileEl.innerText = opts.detail;
+        if (opts.steps || opts.stepMeta || opts.mode || typeof opts.doneIcon === 'boolean') {
+          renderProgressChecklist(opts);
+        }
+        if (typeof opts.percent === 'number') {
+          const clamped = Math.max(0, Math.min(100, Math.round(opts.percent)));
+          if (fillEl) fillEl.style.width = `${clamped}%`;
+          if (pctEl) pctEl.innerText = `${clamped}%`;
+        }
+      }
+
+      function hideProgressPopup() {
+        const modal = document.getElementById('mediaUploadModal');
+        if (modal) modal.style.display = 'none';
+      }
+
+      window.addEventListener('pageshow', function (ev) {
+        if (ev && ev.persisted) {
+          hideProgressPopup();
+        }
+      });
+
+      async function uploadAllPendingMedia(isPremium = false, opts = {}) {
+        const keepOpenOnSuccess = Boolean(opts && opts.keepOpenOnSuccess);
+        const progressMode = (opts && opts.progressMode) || (isPremium ? 'free-update' : 'checkout');
         window._pendingLocalFiles = window._pendingLocalFiles || new Map();
         const idbItems = await MediaStorageManager.getAllPendingMedia();
         for (const item of idbItems) {
@@ -5960,24 +6654,30 @@
 
         const entries = Array.from(window._pendingLocalFiles.entries());
         if (entries.length === 0) {
-          return { success: true };
+          if (keepOpenOnSuccess) {
+            updateProgressPopup({
+              status: 'Media ready — saving your page next...',
+              detail: 'All photos & music ready',
+              percent: 52,
+              mode: progressMode,
+              steps: { 1: 'done', 2: 'active', 3: 'pending' },
+              stepMeta: { 1: 'Ready', 2: progressMode === 'free-update' ? 'Saving updates...' : 'Saving your page...' }
+            });
+            await new Promise(r => setTimeout(r, 150));
+          }
+          return { success: true, hadFiles: false };
         }
 
-        const modal = document.getElementById('mediaUploadModal');
-        const modalTitle = document.getElementById('uploadModalTitle');
-        const modalStatus = document.getElementById('uploadModalStatus');
-        const fillEl = document.getElementById('uploadProgressFill');
-        const fileEl = document.getElementById('uploadProgressFile');
-        const pctEl = document.getElementById('uploadProgressPct');
-        const errorBox = document.getElementById('uploadErrorBox');
-        const actionsEl = document.getElementById('uploadModalActions');
-
-        if (modal) modal.style.display = 'flex';
-        if (modalTitle) modalTitle.innerText = currentLang === 'hi' ? 'वेबसाइट तैयार हो रही है ✨' : 'Preparing Your Website ✨';
-        if (errorBox) errorBox.style.display = 'none';
-        if (actionsEl) actionsEl.style.display = 'none';
-        if (fillEl) fillEl.style.width = '0%';
-        if (pctEl) pctEl.innerText = '0%';
+        showProgressPopup({
+          mode: progressMode,
+          title: 'Saving Photos & Music ✨',
+          status: 'Adding your memories cleanly...',
+          detail: `Uploading 1 of ${entries.length}`,
+          percent: keepOpenOnSuccess ? 16 : 5,
+          steps: { 1: 'active', 2: 'pending', 3: 'pending' },
+          stepMeta: { 1: `Uploading 1 of ${entries.length}`, 2: 'Waiting...', 3: 'Next' },
+          doneIcon: false
+        });
 
         const apiBaseUrl = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL)
           ? window.APP_CONFIG.API_BASE_URL
@@ -5986,13 +6686,19 @@
         const totalCount = entries.length;
         let completedCount = 0;
         const fileProgressMap = new Map();
+        const minPercent = keepOpenOnSuccess ? 16 : 0;
+        const maxProgressCap = keepOpenOnSuccess ? 80 : 100;
 
         const updateCombinedProgress = () => {
           let sum = 0;
           for (const p of fileProgressMap.values()) sum += p;
-          const totalPercent = Math.min(100, Math.round(sum / totalCount));
-          if (fillEl) fillEl.style.width = `${totalPercent}%`;
-          if (pctEl) pctEl.innerText = `${totalPercent}%`;
+          const rawRatio = Math.min(1, sum / (totalCount * 100));
+          const displayPercent = Math.round(minPercent + rawRatio * (maxProgressCap - minPercent));
+          const currentActive = Math.min(totalCount, completedCount + 1);
+          updateProgressPopup({
+            percent: displayPercent,
+            stepMeta: { 1: `Uploading ${currentActive} of ${totalCount}` }
+          });
         };
 
         const uploadSingleFile = (blobUrl, file, index) => {
@@ -6001,7 +6707,10 @@
               return reject(new Error('Invalid file object'));
             }
             const fileName = file.name || `media_${index + 1}`;
-            if (fileEl) fileEl.innerText = fileName.length > 25 ? fileName.slice(0, 22) + '...' : fileName;
+            updateProgressPopup({
+              detail: `Uploading ${index + 1} of ${totalCount}`,
+              stepMeta: { 1: `Uploading ${index + 1} of ${totalCount}` }
+            });
 
             const formData = new FormData();
             formData.append('file', file, fileName);
@@ -6049,9 +6758,6 @@
         return new Promise((resolveFinal) => {
           window._uploadedMediaMap = window._uploadedMediaMap || new Map();
           const runQueue = async () => {
-            if (errorBox) errorBox.style.display = 'none';
-            if (actionsEl) actionsEl.style.display = 'none';
-
             const CONCURRENCY = 3;
             const MAX_RETRIES = 3;
             const entriesToUpload = Array.from(window._pendingLocalFiles.entries());
@@ -6063,11 +6769,11 @@
                 const [blobUrl, file] = entriesToUpload[currentIndex];
                 if (!window._pendingLocalFiles.has(blobUrl)) continue;
 
-                if (modalStatus) {
-                  modalStatus.innerText = currentLang === 'hi'
-                    ? `वेबसाइट तैयार हो रही है (${completedCount + 1}/${totalCount})...`
-                    : `Preparing your website (${completedCount + 1}/${totalCount})...`;
-                }
+                updateProgressPopup({
+                  status: isHi
+                    ? `फोटो और संगीत सेव हो रहे हैं (${completedCount + 1}/${totalCount})...`
+                    : `Saving photos & music (${completedCount + 1} of ${totalCount})...`
+                });
 
                 let uploadSuccess = false;
                 let finalCloudUrl = null;
@@ -6178,18 +6884,41 @@
 
             await Promise.all(workers);
 
-            if (modalStatus) {
-              modalStatus.innerText = currentLang === 'hi'
-                ? 'तैयार! भुगतान गेटवे खुल रहा है... ✨'
-                : 'All set! Opening payment gateway... ✨';
+            const isHiSave = typeof currentLang !== 'undefined' && currentLang === 'hi';
+            if (keepOpenOnSuccess) {
+              updateProgressPopup({
+                title: progressMode === 'free-update'
+                  ? (isHiSave ? 'अपडेट सेव हो रहे हैं ✨' : 'Updating Your Website ✨')
+                  : (isHiSave ? 'वेबसाइट तैयार हो रही है ✨' : 'Creating Your Website ✨'),
+                status: isHiSave
+                  ? 'फ़ोटो और म्यूज़िक सुरक्षित! अब आपकी वेबसाइट सेव हो रही है...'
+                  : 'Media saved! Locking in your design & custom link...',
+                detail: isHiSave ? 'डिज़ाइन सेव हो रहा है...' : 'Saving your design...',
+                percent: 82,
+                mode: progressMode,
+                steps: { 1: 'done', 2: 'active', 3: 'pending' },
+                stepMeta: {
+                  1: isHiSave ? 'सब तैयार है' : 'All ready',
+                  2: progressMode === 'free-update'
+                    ? (isHiSave ? 'अपडेट सेव हो रहे हैं...' : 'Saving updates...')
+                    : (isHiSave ? 'आपका डिज़ाइन सेव हो रहा है...' : 'Securing your design...')
+                }
+              });
+              resolveFinal({ success: true, hadFiles: true });
+            } else {
+              updateProgressPopup({
+                title: isHiSave ? 'सब तैयार है! ✨' : 'All Set! ✨',
+                status: isHiSave ? 'फ़ोटो और म्यूज़िक सुरक्षित सेव हो गए।' : 'Photos & music saved cleanly.',
+                detail: isHiSave ? 'पूरा हुआ' : 'Completed',
+                percent: 100,
+                steps: { 1: 'done', 2: 'done', 3: 'done' },
+                doneIcon: true
+              });
+              setTimeout(() => {
+                hideProgressPopup();
+                resolveFinal({ success: true, hadFiles: true });
+              }, 300);
             }
-            if (fillEl) fillEl.style.width = '100%';
-            if (pctEl) pctEl.innerText = '100%';
-
-            setTimeout(() => {
-              if (modal) modal.style.display = 'none';
-              resolveFinal({ success: true });
-            }, 300);
           };
 
           runQueue();
@@ -6513,8 +7242,8 @@
             }
           }
 
-          // Check Google Owner bypass first, then Edit PIN protection
-          const hasEditPin = !!(serverData.hasEditPin || (serverData.metadata && serverData.metadata.hasEditPin));
+          // Check Google Owner bypass first, then Edit PIN protection (only locked once payment completes)
+          const hasEditPin = !!(isGenuinelyPaid && (serverData.hasEditPin || (serverData.metadata && serverData.metadata.hasEditPin)));
           window.isPinProtected = hasEditPin;
           const cachedPin = localStorage.getItem('creator_pin_' + websiteId);
           if (cachedPin) {
@@ -6523,48 +7252,52 @@
             window._verifiedEditPin = cachedPin;
           }
 
-          let accessInfo = { isOwner: false, hasOwner: false };
-          try {
-            if (window.GreeterAuth) await window.GreeterAuth.ready();
-            const accessRes = await fetch(`${apiBaseUrl}/api/account/website-access/${encodeURIComponent(websiteId)}`, {
-              credentials: 'include',
-              cache: 'no-store'
-            });
-            if (accessRes.ok) accessInfo = await accessRes.json();
-          } catch (_) { }
-
-          if (accessInfo.isOwner) {
-            window._isVerifiedAccountOwner = true;
-            console.log('[CustomizeEditor] Verified Google Owner session — skipping Edit PIN prompt');
-          } else if (hasEditPin) {
-            const localPin = localStorage.getItem('creator_pin_' + websiteId);
-            if (localPin) {
-              fetch(`/api/verify-pin/${websiteId}`, {
-                method: 'POST',
+          if (!isGenuinelyPaid) {
+            console.log('[CustomizeEditor] Draft is pending payment — skipping Edit PIN lock until payment completes');
+          } else {
+            let accessInfo = { isOwner: false, hasOwner: false };
+            try {
+              if (window.GreeterAuth) await window.GreeterAuth.ready();
+              const accessRes = await fetch(`${apiBaseUrl}/api/account/website-access/${encodeURIComponent(websiteId)}`, {
                 credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ pin: localPin })
-              }).then(r => r.json()).then(vRes => {
-                if (vRes && vRes.valid) {
-                  window._verifiedEditPin = localPin;
-                  console.log('[CustomizeEditor] Creator verified seamlessly via device PIN cache');
-                  const checkoutPin = document.getElementById('checkoutEditPin');
-                  if (checkoutPin) checkoutPin.value = localPin;
-                } else {
-                  localStorage.removeItem('creator_pin_' + websiteId);
-                  window.showPinUnlockModal(websiteId);
-                }
-              }).catch(() => {
-                window._verifiedEditPin = localPin;
+                cache: 'no-store'
               });
-            } else {
-              window.showPinUnlockModal(websiteId);
+              if (accessRes.ok) accessInfo = await accessRes.json();
+            } catch (_) { }
+
+            if (accessInfo.isOwner) {
+              window._isVerifiedAccountOwner = true;
+              console.log('[CustomizeEditor] Verified Google Owner session — skipping Edit PIN prompt');
+            } else if (hasEditPin) {
+              const localPin = localStorage.getItem('creator_pin_' + websiteId);
+              if (localPin) {
+                fetch(`/api/verify-pin/${websiteId}`, {
+                  method: 'POST',
+                  credentials: 'include',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ pin: localPin })
+                }).then(r => r.json()).then(vRes => {
+                  if (vRes && vRes.valid) {
+                    window._verifiedEditPin = localPin;
+                    console.log('[CustomizeEditor] Creator verified seamlessly via device PIN cache');
+                    const checkoutPin = document.getElementById('checkoutEditPin');
+                    if (checkoutPin) checkoutPin.value = localPin;
+                  } else {
+                    localStorage.removeItem('creator_pin_' + websiteId);
+                    window.showPinUnlockModal(websiteId);
+                  }
+                }).catch(() => {
+                  window._verifiedEditPin = localPin;
+                });
+              } else {
+                window.showPinUnlockModal(websiteId);
+              }
+            } else if (accessInfo.hasOwner) {
+              window.GreeterAuth?.openSignInModal({
+                title: 'Owner Sign-In Required',
+                reason: 'This website is linked to a Google account. Sign in with the owner Google account to edit it.'
+              });
             }
-          } else if (accessInfo.hasOwner) {
-            window.GreeterAuth?.openSignInModal({
-              title: 'Owner Sign-In Required',
-              reason: 'This website is linked to a Google account. Sign in with the owner Google account to edit it.'
-            });
           }
 
           console.log('[CustomizeEditor] Loaded config from server for', websiteId,
@@ -13150,6 +13883,79 @@
 .name-popup-card { background: #fff; color: #1a1025; bord
                   };
                   presetsGrid.appendChild(btn);
+        background: var(--bg-secondary, #fff);
+        color: var(--text-primary, #222);
+        font-size: 14px;
+        box-sizing: border-box;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .lock-input-text:focus {
+        border-color: #7b5df6;
+        box-shadow: 0 0 0 3px rgba(123, 93, 246, 0.15);
+      }
+      .lock-code-input {
+        letter-spacing: 4px;
+        font-size: 16px;
+        font-weight: 700;
+        text-align: center;
+        font-family: 'Courier New', Courier, monospace;
+      }
+      .lock-toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: rgba(0,0,0,0.03);
+      }
+      .lock-toggle-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .lock-toggle-title {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .lock-toggle-desc {
+        font-size: 11px;
+        opacity: 0.7;
+      }
+      .lock-switch {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+        cursor: pointer;
+      }
+      .lock-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .lock-slider {
+        position: absolute;
+        inset: 0;
+        background-color: #ccc;
+        transition: .3s;
+        border-radius: 24px;
+      }
+      .lock-slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .3s;
+        border-radius: 50%;
+      }
+      input:checked + .lock-slider {
+        background-color: #7b5df6;
+      }
+      input:checked + .lock-slider:before {
 ... [truncated for diff preview]
 .name-popup-card { background: #fff; color: #1a1025; border-radius: 20px; padding: 24px 20px; max-width: 360px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.3); text-align: center; font-family: 'Inter',sans-serif; }
 .name-popup-card h3 { font-size: 1.25rem; margin: 0 0 6px; color: #e85d04; }
@@ -13903,10 +14709,9 @@
         } else if (stageNum === 2) {
           updateHubSummary();
         } else if (stageNum === 3) {
-          const inlineCheckout = document.getElementById('inlineCheckout');
-          const proceedBtn = document.getElementById('proceedToPayBtn');
-          if (inlineCheckout) inlineCheckout.style.display = 'none';
-          if (proceedBtn) proceedBtn.style.display = 'inline-flex';
+          if (typeof window.closeInlineCheckout === 'function') {
+            window.closeInlineCheckout(true);
+          }
           if (typeof detectUserLocation === 'function') detectUserLocation();
         }
 
@@ -14202,10 +15007,8 @@
             if (typeof updatePricingUI === 'function') updatePricingUI();
             closeFeatureNoticeModal();
 
-            const inlineCheckout = document.getElementById('inlineCheckout');
-            if (inlineCheckout) {
-              inlineCheckout.style.display = 'block';
-              inlineCheckout.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (typeof window.revealInlineCheckout === 'function') {
+              window.revealInlineCheckout();
             }
           };
         }
@@ -14396,7 +15199,9 @@
 
       window._pendingLocalFiles = window._pendingLocalFiles || new Map();
 
-      async function saveWebsiteConfigToServer(isPremium = false, explicitId = null) {
+      async function saveWebsiteConfigToServer(isPremium = false, explicitId = null, opts = {}) {
+        const keepProgressOpen = Boolean(opts && opts.keepProgressOpen);
+        const progressMode = (opts && opts.progressMode) || (isPremium ? 'free-update' : 'checkout');
         try {
           // Auto-disable pencil editing tool before saving generated website
           if (typeof window.disableEditMode === 'function') {
@@ -14420,12 +15225,37 @@
             cleanupEditModeArtifacts(doc);
           }
 
+          if (keepProgressOpen) {
+            showProgressPopup({
+              mode: progressMode,
+              title: progressMode === 'free-update' ? 'Updating Your Website ✨' : 'Preparing Checkout ✨',
+              status: 'Getting your page ready...',
+              detail: 'Checking photos & music...',
+              percent: 14,
+              steps: { 1: 'active', 2: 'pending', 3: 'pending' },
+              stepMeta: { 1: 'Checking media...', 2: 'Waiting...', 3: 'Next' },
+              doneIcon: false
+            });
+          }
+
           // 1. Upload any pending local blob media FIRST to convert blob URLs into permanent cloud URLs
           if (typeof uploadAllPendingMedia === 'function') {
-            const uploadResult = await uploadAllPendingMedia(isPremium);
+            const uploadResult = await uploadAllPendingMedia(isPremium, { keepOpenOnSuccess: keepProgressOpen, progressMode });
             if (!uploadResult || !uploadResult.success) {
-              throw new Error('Media upload to cloud storage was cancelled or failed.');
+              throw new Error('Media upload was cancelled or failed.');
             }
+          }
+
+          if (keepProgressOpen) {
+            updateProgressPopup({
+              title: progressMode === 'free-update' ? 'Saving Your Updates ✨' : 'Saving Your Page ✨',
+              status: progressMode === 'free-update' ? 'Saving your latest edits...' : 'Securing your design & customizations...',
+              detail: 'Saving website details...',
+              percent: 86,
+              mode: progressMode,
+              steps: { 1: 'done', 2: 'active', 3: 'pending' },
+              stepMeta: { 2: progressMode === 'free-update' ? 'Uploading updates...' : 'Saving your page...' }
+            });
           }
 
           let finalConfig = {
@@ -14905,8 +15735,8 @@
           const isSignedInAccount = Boolean(window.GreeterAuth?.isSignedIn());
 
           if ((!editPin || !/^\d{4,6}$/.test(String(editPin).trim())) && !isSignedInAccount) {
-            const inlineCheckout = document.getElementById('inlineCheckout');
-            if (inlineCheckout && inlineCheckout.style.display === 'none') {
+            const checkoutOverlay = document.getElementById('checkoutModalOverlay');
+            if (!checkoutOverlay || checkoutOverlay.style.display === 'none' || checkoutOverlay.style.display === '') {
               if (typeof window.revealInlineCheckout === 'function') window.revealInlineCheckout();
             }
             const pinCard = document.getElementById('checkoutPinCard');
@@ -14929,6 +15759,11 @@
             ? window.APP_CONFIG.API_BASE_URL
             : window.location.origin;
 
+          if (keepProgressOpen) {
+            updateProgressPopup({
+              percent: 92
+            });
+          }
           const validPin = (editPin && /^\d{4,6}$/.test(String(editPin).trim())) ? String(editPin).trim() : null;
           const response = await fetch(`${apiBaseUrl}/api/config`, {
             method: 'POST',
@@ -15023,6 +15858,9 @@
           }
         } catch (err) {
           console.error('[saveWebsiteConfigToServer] Failed:', err);
+          if (keepProgressOpen) {
+            hideProgressPopup();
+          }
           return { success: false, error: err.message };
         }
       }
@@ -15051,10 +15889,10 @@
         const hasPartialInvalidPin = Boolean(userEnteredPin && !/^\d{4,6}$/.test(userEnteredPin));
 
         if (hasPartialInvalidPin || ((!effectivePin || !/^\d{4,6}$/.test(String(effectivePin).trim())) && !isSignedInAccount)) {
-          // Make sure checkout details card is revealed so user sees the PIN input
+          // Open inline checkout (desktop) or checkout modal (mobile) so user sees the PIN input
           if (typeof window.showStage === 'function') window.showStage(3);
-          const inlineCheckout = document.getElementById('inlineCheckout');
-          if (inlineCheckout && inlineCheckout.style.display === 'none') {
+          const checkoutOverlay = document.getElementById('checkoutModalOverlay');
+          if (!checkoutOverlay || checkoutOverlay.style.display === 'none' || checkoutOverlay.style.display === '') {
             if (typeof window.revealInlineCheckout === 'function') window.revealInlineCheckout();
           }
 
@@ -15096,6 +15934,11 @@
         const email = emailInput ? emailInput.value.trim() : '';
         const phone = phoneInput ? phoneInput.value.trim() : '';
 
+        // Close checkout modal immediately once details are validated so progress modal owns the transition cleanly
+        if (typeof window.closeCheckoutForSubmit === 'function') {
+          window.closeCheckoutForSubmit();
+        }
+
         try {
           const targetPlan = (window.activePlan && window.activePlan.plan) ? window.activePlan.plan : (activePlan ? activePlan.plan : 'pro');
           const paidStatus = typeof window.getWebsitePaidStatus === 'function' ? window.getWebsitePaidStatus() : { isPaid: false, plan: null };
@@ -15116,14 +15959,18 @@
           }
 
           // 1. SAVE TO SERVER: isPremium is true only for free update on already paid plan
-          const saveRes = await saveWebsiteConfigToServer(isFreeUpdate, websiteId);
+          const saveRes = await saveWebsiteConfigToServer(isFreeUpdate, websiteId, {
+            keepProgressOpen: true,
+            progressMode: isFreeUpdate ? 'free-update' : 'checkout'
+          });
           if (!saveRes || !saveRes.success || !saveRes.id) {
+            hideProgressPopup();
             if (btn) {
               btn.innerHTML = originalText || 'Pay Securely';
               btn.disabled = false;
             }
             if (typeof window.showSaveErrorModal === 'function') {
-              window.showSaveErrorModal();
+              window.showSaveErrorModal(saveRes && saveRes.error ? saveRes.error : '');
             } else {
               alert('We couldn\'t save your changes right now. Please retry or contact support if the issue persists.');
             }
@@ -15140,6 +15987,16 @@
 
           // Free update flow for already paid website keeping same plan:
           if (isFreeUpdate) {
+            updateProgressPopup({
+              mode: 'free-update',
+              title: 'Updates Saved! ✨',
+              status: 'Everything is live! Opening your link...',
+              detail: 'Ready!',
+              percent: 100,
+              steps: { 1: 'done', 2: 'done', 3: 'done' },
+              stepMeta: { 2: 'Updates saved', 3: 'Link ready!' },
+              doneIcon: true
+            });
             sessionStorage.setItem(`premium_${websiteId}`, 'true');
             localStorage.setItem(`premium_${websiteId}`, 'true');
             sessionStorage.setItem(`purchased_plan_${websiteId}`, targetPlan);
@@ -15151,12 +16008,22 @@
             window.isPremium = true;
             window.isPremiumUser = true;
             window.purchasedPlan = targetPlan;
+            await new Promise(r => setTimeout(r, 420));
             window.location.href = `/generated/share.html?view=${websiteId}&payment=success&updated=true`;
             return;
           }
 
           // Upgrade or New Payment flow:
           syncCustomizeDraftToCloud(websiteId);
+          updateProgressPopup({
+            mode: 'checkout',
+            title: 'Opening Checkout ✨',
+            status: 'Connecting cleanly to secure payment...',
+            detail: 'Starting checkout...',
+            percent: 94,
+            steps: { 1: 'done', 2: 'done', 3: 'active' },
+            stepMeta: { 2: 'Page saved', 3: 'Opening payment...' }
+          });
           if (btn) {
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Opening Payment Gateway...';
           }
@@ -15175,6 +16042,16 @@
                 phone
               })
             }).catch(() => { });
+            updateProgressPopup({
+              mode: 'checkout',
+              title: 'All Set! ✨',
+              status: 'Opening your published website...',
+              detail: 'Ready!',
+              percent: 100,
+              steps: { 1: 'done', 2: 'done', 3: 'done' },
+              stepMeta: { 3: 'Ready!' },
+              doneIcon: true
+            });
             sessionStorage.setItem('isPremium', 'true');
             sessionStorage.setItem(`premium_${websiteId}`, 'true');
             sessionStorage.setItem(`purchased_plan_${websiteId}`, targetPlan);
@@ -15188,10 +16065,12 @@
             window.isPremium = true;
             window.isPremiumUser = true;
             window.purchasedPlan = targetPlan;
+            await new Promise(r => setTimeout(r, 380));
             window.location.href = `/generated/share.html?view=${websiteId}&payment=success`;
             return;
           }
 
+          const cancelRedirectUrl = `${window.location.origin}/generated/customize.html?restore=${encodeURIComponent(websiteId)}&stage=3&payment=cancelled`;
           const reqBody = {
             websiteId,
             plan: targetPlan,
@@ -15200,7 +16079,7 @@
             gateway: window.selectedGateway || undefined,
             currency: window.selectedCurrency || undefined,
             returnUrl: `${window.location.origin}/generated/customize.html?action=payment-success&orderId={order_id}&view=${websiteId}`,
-            cancelUrl: `${window.location.origin}/generated/customize`
+            cancelUrl: cancelRedirectUrl
           };
 
           const response = await fetch(`${apiBaseUrl}/api/payment/create-order`, {
@@ -15234,9 +16113,27 @@
               redirectUrl: `${window.location.origin}/generated/customize.html?action=payment-success&orderId=${data.orderId}&view=${websiteId}`
             };
 
+            updateProgressPopup({
+              mode: 'checkout',
+              title: 'Opening Checkout ✨',
+              status: 'Taking you to Cashfree now...',
+              detail: 'Launching checkout...',
+              percent: 100,
+              steps: { 1: 'done', 2: 'done', 3: 'done' },
+              stepMeta: { 3: 'Launching Cashfree...' },
+              doneIcon: true
+            });
+
             cashfree.checkout(checkoutOptions).catch((err) => {
               console.error('[Cashfree] Checkout Error:', err);
-              alert('Payment checkout could not be opened. Please try again.');
+              hideProgressPopup();
+              if (typeof window.showSaveErrorModal === 'function') {
+                window.showSaveErrorModal({
+                  title: "Couldn't Open Checkout",
+                  message: "Your page is saved safely, but checkout couldn't open right now. Please tap Try Again to continue.",
+                  detail: err && err.message ? err.message : 'Cashfree checkout error'
+                });
+              }
             });
             return;
           }
@@ -15244,6 +16141,16 @@
           // 2. PayPal or external redirect
           const targetUrl = data.paymentUrl || data.paymentLink;
           if (targetUrl) {
+            updateProgressPopup({
+              mode: 'checkout',
+              title: 'Opening Checkout ✨',
+              status: 'Taking you to PayPal now...',
+              detail: 'Redirecting...',
+              percent: 100,
+              steps: { 1: 'done', 2: 'done', 3: 'done' },
+              stepMeta: { 3: 'Opening PayPal...' },
+              doneIcon: true
+            });
             window.location.href = targetUrl;
             return;
           }
@@ -15251,7 +16158,16 @@
           throw new Error('No payment session or URL returned from gateway');
         } catch (error) {
           console.error('[Payment] Error:', error);
-          alert('Payment Error: ' + (error.message || 'Unable to start checkout. Please try again.'));
+          hideProgressPopup();
+          if (typeof window.showSaveErrorModal === 'function') {
+            window.showSaveErrorModal({
+              title: "Couldn't Open Checkout",
+              message: "Your page is saved safely, but checkout couldn't open right now. Please tap Try Again to continue.",
+              detail: error && error.message ? error.message : ''
+            });
+          } else {
+            alert('Your page is saved, but checkout could not start right now. Please try again.');
+          }
         } finally {
           if (btn) {
             btn.innerHTML = originalText || 'Pay Securely';
@@ -15266,6 +16182,7 @@
           const res = await fetch('/api/payment/status/' + orderId);
           const data = await res.json();
 
+          const isHiRet = typeof currentLang !== 'undefined' && currentLang === 'hi';
           if (data.status === 'PAID' || data.status === 'success' || data.status === 'completed') {
             const confirmedPlan = (data.plan || 'pro').toLowerCase();
             sessionStorage.setItem('isPremium', 'true');
@@ -15288,18 +16205,26 @@
             window.purchasedPlan = confirmedPlan;
             // Website was already saved before payment; server marks it premium in finalizePaymentSuccess
 
-            const overlay = document.getElementById('paymentVerificationOverlay');
-            if (overlay) {
-              overlay.innerHTML = `
-                <div style="width:60px; height:60px; background:#10b981; border-radius:50%; display:flex; align-items:center; justify-content:center; animation:scaleIn 0.5s ease; margin: 0 auto 16px;">
-                  <i class="fas fa-check" style="color:white; font-size:28px;"></i>
-                </div>
-                <h3 style="font-size:20px; font-weight:800; color:#10b981; margin-bottom: 6px;">Payment Confirmed!</h3>
-                <p style="font-size:14px; color:#ccc;">Your website is upgraded & published! Redirecting to share page...</p>
-              `;
+            const verifyIcon = document.getElementById('paymentVerifyIcon');
+            const verifyTitle = document.getElementById('paymentVerifyTitle');
+            const verifySub = document.getElementById('paymentVerifySub');
+            const verifyPill = document.getElementById('paymentVerifyPill');
+            if (verifyIcon) {
+              verifyIcon.classList.add('is-done');
+              verifyIcon.innerHTML = '<i class="fas fa-check"></i>';
+            }
+            if (verifyTitle) verifyTitle.textContent = isHiRet ? 'पेमेंट कन्फ़र्म हो गया! ✨' : 'Payment Confirmed! ✨';
+            if (verifySub) {
+              verifySub.textContent = isHiRet
+                ? 'आपकी वेबसाइट लाइव और तैयार है! अब आपके शेयर लिंक पर जा रहे हैं...'
+                : 'Your website is live & ready! Taking you to your share link...';
+            }
+            if (verifyPill) {
+              verifyPill.innerHTML = `<i class="fas fa-check-circle" style="color: #10b981;"></i> <span>${isHiRet ? 'सब तैयार — रीडायरेक्ट हो रहा है...' : 'All set — redirecting...'}</span>`;
             }
 
             setTimeout(() => {
+              const overlay = document.getElementById('paymentVerificationOverlay');
               if (overlay) overlay.style.display = 'none';
               const targetId = targetWebsiteId || new URLSearchParams(window.location.search).get('view') || '';
               window.location.href = `/generated/share.html?view=${encodeURIComponent(targetId)}&payment=success&orderId=${encodeURIComponent(orderId)}`;
@@ -15308,10 +16233,9 @@
             const isExplicitDrop = ['CANCELLED', 'FAILED', 'USER_DROPPED', 'TERMINATED', 'EXPIRED'].includes(String(data.status).toUpperCase());
             pollCount++;
             if (!isExplicitDrop && pollCount < 10) {
-              const overlay = document.getElementById('paymentVerificationOverlay');
-              if (overlay) {
-                const subText = overlay.querySelector('p');
-                if (subText) subText.textContent = `Confirming transaction with gateway (attempt ${pollCount} of 10)...`;
+              const verifyPill = document.getElementById('paymentVerifyPill');
+              if (verifyPill) {
+                verifyPill.innerHTML = `<i class="fas fa-circle-notch fa-spin" style="color: #7b5df6;"></i> <span>Checking status (${pollCount} of 10)...</span>`;
               }
               setTimeout(() => pollPaymentStatus(orderId, targetWebsiteId), 2000);
             } else {
@@ -15327,19 +16251,22 @@
               localStorage.removeItem('isPremium');
               sessionStorage.removeItem('isPremium');
 
-              // Redirect immediately to /generated/customize so user cannot access the unpaid created website
+              // Return cleanly to Stage 3 with draft restored instead of raw notice
               sessionStorage.setItem('paymentNotice', 'cancelled');
-              window.location.replace(`${window.location.origin}/generated/customize`);
+              const cancelDest = new URL(`${window.location.origin}/generated/customize.html`);
+              if (targetId) cancelDest.searchParams.set('restore', targetId);
+              cancelDest.searchParams.set('stage', '3');
+              cancelDest.searchParams.set('payment', 'cancelled');
+              window.location.replace(cancelDest.toString());
             }
           }
         } catch (e) {
           console.error('Payment status check error:', e);
           pollCount++;
           if (pollCount < 10) {
-            const overlay = document.getElementById('paymentVerificationOverlay');
-            if (overlay) {
-              const subText = overlay.querySelector('p');
-              if (subText) subText.textContent = `Connecting to payment gateway (attempt ${pollCount} of 10)...`;
+            const verifyPill = document.getElementById('paymentVerifyPill');
+            if (verifyPill) {
+              verifyPill.innerHTML = `<i class="fas fa-circle-notch fa-spin" style="color: #7b5df6;"></i> <span>Reconnecting (${pollCount} of 10)...</span>`;
             }
             setTimeout(() => pollPaymentStatus(orderId, targetWebsiteId), 2000);
           } else {
@@ -15354,10 +16281,69 @@
             sessionStorage.removeItem('isPremium');
 
             sessionStorage.setItem('paymentNotice', 'timeout');
-            window.location.replace(`${window.location.origin}/generated/customize`);
+            const timeoutDest = new URL(`${window.location.origin}/generated/customize.html`);
+            if (targetId) timeoutDest.searchParams.set('restore', targetId);
+            timeoutDest.searchParams.set('stage', '3');
+            timeoutDest.searchParams.set('payment', 'timeout');
+            window.location.replace(timeoutDest.toString());
           }
         }
       }
+
+      window.showPaymentReturnModal = function (noticeType) {
+        const modal = document.getElementById('paymentReturnModal');
+        const iconEl = document.getElementById('paymentReturnIcon');
+        const titleEl = document.getElementById('paymentReturnTitle');
+        const msgEl = document.getElementById('paymentReturnMsg');
+        const retryBtn = document.getElementById('paymentReturnRetryBtn');
+        const plansBtn = document.getElementById('paymentReturnPlansBtn');
+        if (!modal) return;
+        const isHi = typeof currentLang !== 'undefined' && currentLang === 'hi';
+        const isTimeout = noticeType === 'timeout';
+        if (iconEl) {
+          iconEl.style.background = isTimeout ? 'rgba(245, 158, 11, 0.12)' : 'rgba(123, 93, 246, 0.12)';
+          iconEl.style.color = isTimeout ? '#d97706' : '#7b5df6';
+          iconEl.innerHTML = isTimeout ? '<i class="fas fa-hourglass-half"></i>' : '<i class="fas fa-credit-card"></i>';
+        }
+        if (titleEl) {
+          titleEl.textContent = isTimeout
+            ? (isHi ? 'पेमेंट की पुष्टि में थोड़ा समय लग रहा है' : 'Payment Check Taking Longer')
+            : (isHi ? 'पेमेंट पूरा नहीं हुआ' : 'Payment Not Completed');
+        }
+        if (msgEl) {
+          msgEl.textContent = isTimeout
+            ? (isHi
+              ? 'पेमेंट गेटवे से अभी पुष्टि नहीं मिली है। अगर पैसे कट गए हैं, तो आपकी वेबसाइट थोड़ी देर में अपने-आप अनलॉक हो जाएगी — आपका ड्राफ़्ट यहीं सुरक्षित है।'
+              : "We haven't received confirmation from the payment gateway yet. If money was deducted, your website will unlock automatically shortly — your draft is saved right here.")
+            : (isHi
+              ? 'चिंता न करें — कोई पैसा नहीं कटा है और आपका ड्राफ़्ट यहीं सुरक्षित है। जब चाहें तब दोबारा कोशिश कर सकते हैं।'
+              : 'No worries — nothing was charged and your website draft is safely saved here. You can try paying again whenever you are ready.');
+        }
+        if (retryBtn) {
+          retryBtn.innerHTML = `<i class="fas fa-redo-alt"></i> <span>${isHi ? 'फिर से पेमेंट करें' : 'Try Payment Again'}</span>`;
+        }
+        if (plansBtn) {
+          plansBtn.innerHTML = `<i class="fas fa-layer-group"></i> <span>${isHi ? 'प्लान्स देखें' : 'Back to Plans'}</span>`;
+        }
+        modal.classList.add('show');
+      };
+
+      window.closePaymentReturnModal = function () {
+        const modal = document.getElementById('paymentReturnModal');
+        if (modal) modal.classList.remove('show');
+      };
+
+      window.retryPaymentFromNotice = function () {
+        window.closePaymentReturnModal();
+        if (typeof window.showStage === 'function') {
+          window.showStage(3);
+        }
+        setTimeout(() => {
+          if (typeof window.revealInlineCheckout === 'function') {
+            window.revealInlineCheckout();
+          }
+        }, 120);
+      };
 
       function checkReturnPaymentStatus() {
         const urlParams = new URLSearchParams(window.location.search);
@@ -15366,31 +16352,48 @@
         const viewId = urlParams.get('view') || urlParams.get('restore');
 
         if ((action === 'payment-success' || urlParams.get('token')) && orderId) {
-          let overlay = document.getElementById('paymentVerificationOverlay');
-          if (!overlay) {
-            overlay = document.createElement('div');
-            overlay.id = 'paymentVerificationOverlay';
-            overlay.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(10px); z-index:1100000; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px; color:#fff;';
-            overlay.innerHTML = `
-              <div style="font-size:40px; color:#7b5df6; margin-bottom:16px;"><i class="fas fa-spinner fa-spin"></i></div>
-              <h3 style="font-size:20px; font-weight:800; margin-bottom:6px;">Verifying Payment...</h3>
-              <p style="font-size:14px; color:#ccc;">Confirming transaction with secure gateway...</p>
-            `;
-            document.body.appendChild(overlay);
+          const overlay = document.getElementById('paymentVerificationOverlay');
+          const verifyIcon = document.getElementById('paymentVerifyIcon');
+          const verifyTitle = document.getElementById('paymentVerifyTitle');
+          const verifySub = document.getElementById('paymentVerifySub');
+          const verifyPill = document.getElementById('paymentVerifyPill');
+          const isHiV = typeof currentLang !== 'undefined' && currentLang === 'hi';
+          if (verifyIcon) {
+            verifyIcon.classList.remove('is-done');
+            verifyIcon.innerHTML = '<i class="fas fa-shield-alt"></i>';
           }
-          overlay.style.display = 'flex';
+          if (verifyTitle) verifyTitle.textContent = isHiV ? 'पेमेंट की पुष्टि हो रही है' : 'Confirming Your Payment';
+          if (verifySub) verifySub.textContent = isHiV ? 'पेमेंट गेटवे से जांच हो रही है — बस एक पल...' : 'Checking with our payment gateway — hang tight...';
+          if (verifyPill) {
+            verifyPill.innerHTML = `<i class="fas fa-circle-notch fa-spin" style="color: #7b5df6;"></i> <span>${isHiV ? 'पेमेंट स्टेटस जांचा जा रहा है...' : 'Checking payment status...'}</span>`;
+          }
+          if (typeof ensureProgressSafePills === 'function') ensureProgressSafePills();
+          if (overlay) {
+            overlay.style.display = 'flex';
+          }
           pollPaymentStatus(orderId, viewId);
-        } else if (urlParams.get('payment') === 'cancelled' || sessionStorage.getItem('paymentNotice')) {
-          const noticeType = sessionStorage.getItem('paymentNotice') || 'cancelled';
+        } else if (urlParams.get('payment') === 'cancelled' || urlParams.get('payment') === 'timeout' || sessionStorage.getItem('paymentNotice')) {
+          const paramNotice = urlParams.get('payment');
+          const noticeType = (paramNotice === 'timeout' || paramNotice === 'cancelled')
+            ? paramNotice
+            : (sessionStorage.getItem('paymentNotice') || 'cancelled');
           sessionStorage.removeItem('paymentNotice');
-          if (window.location.search) {
-            window.history.replaceState({}, '', `${window.location.origin}/generated/customize`);
-          }
+          try {
+            const cleanedUrl = new URL(window.location.href);
+            cleanedUrl.searchParams.delete('payment');
+            cleanedUrl.searchParams.delete('action');
+            cleanedUrl.searchParams.delete('orderId');
+            cleanedUrl.searchParams.delete('token');
+            window.history.replaceState({}, '', cleanedUrl.toString());
+          } catch (err) { }
           setTimeout(() => {
-            alert(noticeType === 'timeout'
-              ? 'Payment Notice: Verification took longer than expected. If your payment was completed, it will be activated shortly. Your website draft is safely saved in the editor.'
-              : 'Payment Notice: Checkout was cancelled or not completed. Your website draft is safely saved in the editor. Complete payment whenever you are ready to publish and activate your link!');
-          }, 400);
+            if (typeof window.showStage === 'function') {
+              window.showStage(3);
+            }
+            if (typeof window.showPaymentReturnModal === 'function') {
+              window.showPaymentReturnModal(noticeType);
+            }
+          }, 360);
         }
       }
 
@@ -15416,34 +16419,102 @@
         const welcomeOffer = window.GreeterAuth?.getWelcomeOffer ? window.GreeterAuth.getWelcomeOffer() : null;
         const applyWelcomeDiscount = Boolean(!paidStatus.isPaid && window.GreeterAuth?.isSignedIn() && welcomeOffer?.eligible);
 
-        // Update checkout email prefill & optional PIN badge when signed in
+        // Helper: ensure checkout order summary, signed-in notice, & inline email validation UI stay synced
+        const isHiCo = typeof currentLang !== 'undefined' && currentLang === 'hi';
+        const checkoutCardEl = document.getElementById('inlineCheckout');
+        if (checkoutCardEl) {
+          const headingEl = document.getElementById('checkoutModalHeading');
+          const noteEl = checkoutCardEl.querySelector('.checkout-note');
+          if (headingEl) headingEl.textContent = isHiCo ? 'अपना ऑर्डर पूरा करें' : 'Complete Your Order';
+          if (noteEl) {
+            noteEl.textContent = isHiCo
+              ? 'रसीद और आपकी वेबसाइट का लिंक यहीं भेजा जाएगा।'
+              : "We'll send your receipt & website link here.";
+          }
+          if (noteEl && !document.getElementById('checkoutOrderSummary')) {
+            const sumEl = document.createElement('div');
+            sumEl.id = 'checkoutOrderSummary';
+            sumEl.className = 'checkout-order-summary';
+            sumEl.innerHTML = `
+              <div class="checkout-summary-left">
+                <div class="checkout-summary-plan" id="checkoutSummaryPlan"></div>
+                <div class="checkout-summary-sub" id="checkoutSummarySub"></div>
+              </div>
+              <div class="checkout-summary-right">
+                <div class="checkout-summary-orig-row" id="checkoutSummaryOrigRow" style="display: none;">
+                  <span class="checkout-summary-orig" id="checkoutSummaryOrig"></span>
+                  <span class="checkout-summary-save" id="checkoutSummarySave"></span>
+                </div>
+                <div class="checkout-summary-final" id="checkoutSummaryFinal"></div>
+              </div>
+            `;
+            noteEl.insertAdjacentElement('afterend', sumEl);
+          }
+        }
+
+        // Update checkout email prefill, phone placeholder, signed-in continuity banner & PIN badge
         const checkoutEmailEl = document.getElementById('checkoutEmail');
+        const checkoutPhoneEl = document.getElementById('checkoutPhone');
         if (checkoutEmailEl && authUser?.email && !checkoutEmailEl.value) {
           checkoutEmailEl.value = authUser.email;
         }
+        if (checkoutPhoneEl) {
+          if (selectedCurrency === 'INR') checkoutPhoneEl.placeholder = 'e.g. +91 98765 43210';
+          else if (selectedCurrency === 'GBP') checkoutPhoneEl.placeholder = 'e.g. +44 7700 900123';
+          else if (selectedCurrency === 'AUD') checkoutPhoneEl.placeholder = 'e.g. +61 412 345 678';
+          else if (selectedCurrency === 'AED') checkoutPhoneEl.placeholder = 'e.g. +971 50 123 4567';
+          else if (selectedCurrency === 'EUR') checkoutPhoneEl.placeholder = 'e.g. +33 6 12 34 56 78';
+          else checkoutPhoneEl.placeholder = 'e.g. +1 (555) 234-5678';
+        }
+        if (checkoutEmailEl) {
+          const emailField = checkoutEmailEl.closest('.checkout-field, .checkout-input-group, .checkout-field-row') || checkoutEmailEl.parentElement;
+          const emailLabelRow = checkoutEmailEl.previousElementSibling || emailField;
+          const emailBadge = (emailLabelRow && emailLabelRow.querySelector('.opt-badge')) || (emailField && emailField.querySelector('.opt-badge'));
+          if (emailBadge) {
+            if (window.GreeterAuth?.isSignedIn() && authUser?.email && checkoutEmailEl.value.trim().toLowerCase() === authUser.email.toLowerCase()) {
+              emailBadge.textContent = isHiCo ? '✓ गूगल अकाउंट' : '✓ Google Account';
+              emailBadge.style.background = 'rgba(16, 185, 129, 0.14)';
+              emailBadge.style.color = '#059669';
+            } else {
+              emailBadge.textContent = isHiCo ? 'ज़रूरी नहीं' : 'Recommended';
+              emailBadge.style.background = '';
+              emailBadge.style.color = '';
+            }
+          }
+          if (emailField && !document.getElementById('checkoutEmailError')) {
+            const emErr = document.createElement('div');
+            emErr.id = 'checkoutEmailError';
+            emErr.className = 'checkout-field-error';
+            emErr.innerHTML = `<i class="fas fa-exclamation-circle"></i> <span id="checkoutEmailErrorText"></span>`;
+            checkoutEmailEl.insertAdjacentElement('afterend', emErr);
+          }
+        }
+
         const pinCardEl = document.getElementById('checkoutPinCard');
         const pinInputEl = document.getElementById('checkoutEditPin');
-        const pinBadgeEl = document.getElementById('checkoutPinBadge');
-        const pinAstEl = document.getElementById('checkoutPinAsterisk');
         const signedInNow = Boolean(window.GreeterAuth?.isSignedIn());
         if (pinCardEl) {
           pinCardEl.style.display = signedInNow ? 'none' : 'block';
+          let signedNote = document.getElementById('checkoutSignedInNote');
+          if (!signedNote) {
+            signedNote = document.createElement('div');
+            signedNote.id = 'checkoutSignedInNote';
+            signedNote.className = 'checkout-signed-in-note';
+            pinCardEl.insertAdjacentElement('afterend', signedNote);
+          }
+          if (signedInNow) {
+            const acctLabel = (authUser && authUser.email) ? authUser.email : (isHiCo ? 'आपके गूगल अकाउंट' : 'your Google account');
+            signedNote.innerHTML = `<i class="fas fa-check-circle" style="color: #10b981; font-size: 0.95rem; flex-shrink: 0;"></i> <span>${isHiCo ? `${acctLabel} से जुड़ा है — बाद में एडिट के लिए PIN की ज़रूरत नहीं।` : `Linked to <strong>${acctLabel}</strong> — edit anytime without needing a PIN.`}</span>`;
+            signedNote.style.display = 'flex';
+          } else {
+            signedNote.style.display = 'none';
+          }
         }
         if (pinInputEl) {
           pinInputEl.required = !signedInNow;
         }
-        if (pinBadgeEl && pinAstEl) {
-          if (signedInNow) {
-            pinBadgeEl.textContent = 'Optional Backup';
-            pinBadgeEl.style.background = 'rgba(16, 185, 129, 0.14)';
-            pinBadgeEl.style.color = '#059669';
-            pinAstEl.style.display = 'none';
-          } else {
-            pinBadgeEl.innerHTML = '<i class="fas fa-asterisk" style="font-size: 0.55rem;"></i> Required';
-            pinBadgeEl.style.background = 'rgba(239, 68, 68, 0.15)';
-            pinBadgeEl.style.color = '#ef4444';
-            pinAstEl.style.display = 'inline';
-          }
+        if (typeof window.syncCheckoutPinUI === 'function') {
+          window.syncCheckoutPinUI();
         }
 
         const welcomeBanner = document.getElementById('customizeWelcomeBanner');
@@ -15595,6 +16666,49 @@
           const s3Title = document.querySelector('#stage3Pricing .step2-title');
           const s3Sub = document.querySelector('#stage3Pricing .step2-sub');
           const s3Badge = document.querySelector('#stage3Pricing .step2-header span');
+          const modalPlanPill = document.getElementById('checkoutModalPlanPill');
+
+          if (modalPlanPill) {
+            const isUpgradePlan = Boolean(paidStatus.isPaid && activePaidPlanKey && (PLAN_RANKS[planKey] || 0) > (PLAN_RANKS[activePaidPlanKey] || 0));
+            const prefix = isUpgradePlan ? (isHiCo ? 'अपग्रेड · ' : 'Upgrade · ') : '';
+            const changeLabel = isHiCo ? 'बदलें' : 'Change';
+            modalPlanPill.innerHTML = `<i class="fas fa-crown"></i> <span>${prefix}${planTitle} · ${activePlan.label} · ${symbol}${p}</span> <span class="checkout-plan-change">${changeLabel}</span>`;
+            modalPlanPill.onclick = () => {
+              if (typeof window.closeInlineCheckout === 'function') window.closeInlineCheckout();
+            };
+          }
+
+          // Update Order Summary Strip inside checkout modal
+          const sumPlanEl = document.getElementById('checkoutSummaryPlan');
+          const sumSubEl = document.getElementById('checkoutSummarySub');
+          const sumOrigRowEl = document.getElementById('checkoutSummaryOrigRow');
+          const sumOrigEl = document.getElementById('checkoutSummaryOrig');
+          const sumSaveEl = document.getElementById('checkoutSummarySave');
+          const sumFinalEl = document.getElementById('checkoutSummaryFinal');
+          if (sumPlanEl && sumFinalEl) {
+            const isDiscountApplied = Boolean(applyWelcomeDiscount && ['pro', 'pro_plus', 'forever'].includes(planKey));
+            const isUpgradePlan = Boolean(paidStatus.isPaid && activePaidPlanKey && (PLAN_RANKS[planKey] || 0) > (PLAN_RANKS[activePaidPlanKey] || 0));
+            sumPlanEl.textContent = isHiCo
+              ? `${planTitle} प्लान · ${activePlan.label}`
+              : `${planTitle} Plan · ${activePlan.label}`;
+            if (sumSubEl) {
+              sumSubEl.textContent = isDiscountApplied
+                ? (isHiCo ? '🎁 25% वेलकम छूट लागू' : '🎁 25% First Wish discount')
+                : (isUpgradePlan
+                  ? (isHiCo ? 'एक्टिव प्लान अपग्रेड · विज्ञापन-रहित' : 'Plan upgrade · Ad-free')
+                  : (isHiCo ? 'तुरंत लाइव · बिना विज्ञापन' : 'Instant activation · 100% Ad-free'));
+            }
+            if (sumOrigRowEl && sumOrigEl && sumSaveEl) {
+              if (isDiscountApplied && orig) {
+                sumOrigEl.textContent = orig;
+                sumSaveEl.textContent = isHiCo ? '25% छूट' : '25% OFF';
+                sumOrigRowEl.style.display = 'inline-flex';
+              } else {
+                sumOrigRowEl.style.display = 'none';
+              }
+            }
+            sumFinalEl.textContent = `${symbol}${p}`;
+          }
 
           if (paidStatus.isPaid && activePaidPlanKey && planKey === activePaidPlanKey) {
             // Free update of current active plan
@@ -15746,6 +16860,36 @@
         if (modal) modal.style.display = 'none';
       };
 
+      function isCheckoutVisible() {
+        const checkoutOverlay = document.getElementById('checkoutModalOverlay');
+        return Boolean(checkoutOverlay && checkoutOverlay.style.display !== 'none' && checkoutOverlay.style.display !== '');
+      }
+
+      function isDesktopCheckoutViewport() {
+        return window.innerWidth >= 769;
+      }
+
+      function syncCheckoutPlacement() {
+        const checkoutOverlay = document.getElementById('checkoutModalOverlay');
+        const desktopMount = document.getElementById('checkoutDesktopMount');
+        const pinUnlockOverlay = document.getElementById('pinUnlockOverlay');
+        if (!checkoutOverlay) return;
+        const isDesktop = isDesktopCheckoutViewport();
+        if (isDesktop && desktopMount) {
+          if (checkoutOverlay.parentElement !== desktopMount) {
+            desktopMount.appendChild(checkoutOverlay);
+          }
+        } else if (!isDesktop) {
+          if (checkoutOverlay.parentElement !== document.body) {
+            if (pinUnlockOverlay && pinUnlockOverlay.parentElement === document.body) {
+              document.body.insertBefore(checkoutOverlay, pinUnlockOverlay);
+            } else {
+              document.body.appendChild(checkoutOverlay);
+            }
+          }
+        }
+      }
+
       window.revealInlineCheckout = function (e) {
         if (e && typeof e.preventDefault === 'function') e.preventDefault();
         if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
@@ -15756,8 +16900,19 @@
           if (!isCompliant) return;
         }
 
+        syncCheckoutPlacement();
+        const checkoutOverlay = document.getElementById('checkoutModalOverlay');
         const inlineCheckout = document.getElementById('inlineCheckout');
         const proceedBtn = document.getElementById('proceedToPayBtn');
+        const isDesktop = isDesktopCheckoutViewport();
+
+        if (checkoutOverlay) {
+          checkoutOverlay.style.display = isDesktop ? 'block' : 'flex';
+          document.body.classList.toggle('checkout-modal-open', !isDesktop);
+        }
+        if (proceedBtn) {
+          proceedBtn.style.display = isDesktop ? 'none' : 'inline-flex';
+        }
         if (inlineCheckout) {
           inlineCheckout.style.display = 'block';
 
@@ -15781,36 +16936,81 @@
           }
 
           setTimeout(() => {
-            inlineCheckout.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            const targetFocus = (emailInput && !emailInput.value) ? emailInput : ((pinInput && !pinInput.value) ? pinInput : null);
+            if (typeof updatePricingUI === 'function') updatePricingUI();
+            if (typeof window.syncCheckoutPinUI === 'function') window.syncCheckoutPinUI();
+            if (isDesktop) {
+              try { inlineCheckout.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { }
+            }
+            const targetFocus = (emailInput && !emailInput.value) ? emailInput : ((pinInput && !pinInput.value && !window.GreeterAuth?.isSignedIn()) ? pinInput : null);
             if (targetFocus) {
               setTimeout(() => {
                 try { targetFocus.focus({ preventScroll: true }); } catch (err) { targetFocus.focus(); }
-              }, 260);
+              }, isDesktop ? 220 : 0);
             }
-          }, 40);
+          }, isDesktop ? 50 : 120);
           if (typeof window._syncNavHistory === 'function') {
             window._syncNavHistory('checkout');
           }
         }
-        if (proceedBtn) {
-          proceedBtn.style.display = 'none';
-        }
       };
 
       window.closeInlineCheckout = function (fromPopstate) {
-        const inlineCheckout = document.getElementById('inlineCheckout');
+        const checkoutOverlay = document.getElementById('checkoutModalOverlay');
         const proceedBtn = document.getElementById('proceedToPayBtn');
-        if (inlineCheckout) inlineCheckout.style.display = 'none';
+        const wasDesktop = isDesktopCheckoutViewport();
+        if (checkoutOverlay) checkoutOverlay.style.display = 'none';
         if (proceedBtn) proceedBtn.style.display = 'inline-flex';
-        const switcher = document.getElementById('planSwitcher') || document.getElementById('stage3Pricing');
-        if (switcher) {
-          switcher.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.body.classList.remove('checkout-modal-open');
+        if (wasDesktop && !fromPopstate) {
+          const switcher = document.getElementById('planSwitcher') || document.getElementById('stage3Pricing');
+          if (switcher) {
+            try { switcher.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { }
+          }
         }
         if (!fromPopstate && window._currentNavState === 'checkout' && window.history && window.history.state && window.history.state.navState === 'checkout') {
           window.history.back();
+        } else if (window._currentNavState === 'checkout') {
+          window._currentNavState = 'stage3';
         }
       };
+
+      window.closeCheckoutForSubmit = function () {
+        const checkoutOverlay = document.getElementById('checkoutModalOverlay');
+        const isDesktop = isDesktopCheckoutViewport();
+        if (!isDesktop && checkoutOverlay) {
+          checkoutOverlay.style.display = 'none';
+        }
+        document.body.classList.remove('checkout-modal-open');
+        if (window._currentNavState === 'checkout') {
+          window._currentNavState = 'stage3';
+          try {
+            if (window.history && window.history.replaceState && window.history.state && window.history.state.navState === 'checkout') {
+              window.history.replaceState({ navState: 'stage3' }, '');
+            }
+          } catch (err) { }
+        }
+      };
+
+      window.addEventListener('resize', function () {
+        syncCheckoutPlacement();
+        if (!isCheckoutVisible()) return;
+        const checkoutOverlay = document.getElementById('checkoutModalOverlay');
+        const proceedBtn = document.getElementById('proceedToPayBtn');
+        const isDesktop = isDesktopCheckoutViewport();
+        if (checkoutOverlay) checkoutOverlay.style.display = isDesktop ? 'block' : 'flex';
+        if (proceedBtn) proceedBtn.style.display = isDesktop ? 'none' : 'inline-flex';
+        document.body.classList.toggle('checkout-modal-open', !isDesktop);
+      });
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') {
+          const intlModal = document.getElementById('intlPaymentModal');
+          if (intlModal && intlModal.style.display === 'flex') return;
+          if (isCheckoutVisible()) {
+            window.closeInlineCheckout();
+          }
+        }
+      });
 
       window._currentNavState = 'stage1';
       window._isRestoringHistory = false;
@@ -15926,48 +17126,177 @@
           proceedBtn.onclick = (e) => window.revealInlineCheckout(e);
         }
 
+        function validateCheckoutEmail(showErrorOnInvalid) {
+          const emailInput = document.getElementById('checkoutEmail');
+          const err = document.getElementById('checkoutEmailError');
+          const errTxt = document.getElementById('checkoutEmailErrorText');
+          if (!emailInput) return true;
+          const val = emailInput.value.trim();
+          const isValid = !val || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+          if (isValid) {
+            emailInput.classList.remove('checkout-input-invalid');
+            if (err) err.style.display = 'none';
+            return true;
+          }
+          if (showErrorOnInvalid) {
+            emailInput.classList.add('checkout-input-invalid');
+            if (errTxt) {
+              const isHi = typeof currentLang !== 'undefined' && currentLang === 'hi';
+              errTxt.textContent = isHi
+                ? 'कृपया सही ईमेल लिखें या इसे खाली छोड़ दें।'
+                : 'Please enter a valid email address, or leave it blank.';
+            }
+            if (err) err.style.display = 'flex';
+          }
+          return false;
+        }
+
+        function triggerCheckoutFieldShake(el) {
+          if (!el) return;
+          el.classList.remove('checkout-shake');
+          void el.offsetWidth;
+          el.classList.add('checkout-shake');
+        }
+
+        window.syncCheckoutPinUI = function (forceShowError) {
+          const pinInput = document.getElementById('checkoutEditPin');
+          const card = document.getElementById('checkoutPinCard');
+          const badge = document.getElementById('checkoutPinBadge');
+          const ast = document.getElementById('checkoutPinAsterisk');
+          const err = document.getElementById('checkoutPinError');
+          const errText = document.getElementById('checkoutPinErrorText');
+          if (!pinInput) return true;
+
+          const signedIn = Boolean(window.GreeterAuth?.isSignedIn());
+          const clean = pinInput.value.replace(/\D/g, '').slice(0, 6);
+          if (pinInput.value !== clean) pinInput.value = clean;
+
+          const isHi = typeof currentLang !== 'undefined' && currentLang === 'hi';
+          if (signedIn) {
+            if (err) err.style.display = 'none';
+            pinInput.classList.remove('checkout-input-invalid');
+            if (ast) ast.style.display = 'none';
+            if (badge) {
+              badge.textContent = isHi ? 'वैकल्पिक बैकअप' : 'Optional Backup';
+              badge.style.background = 'rgba(16, 185, 129, 0.14)';
+              badge.style.color = '#059669';
+            }
+            return true;
+          }
+
+          if (ast) ast.style.display = 'inline';
+          const len = clean.length;
+          if (len >= 4 && len <= 6) {
+            if (err) err.style.display = 'none';
+            pinInput.classList.remove('checkout-input-invalid');
+            pinInput.style.borderColor = '#10b981';
+            pinInput.style.boxShadow = '0 0 0 2px rgba(16, 185, 129, 0.15)';
+            if (card) {
+              card.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+              card.style.background = 'rgba(16, 185, 129, 0.05)';
+            }
+            if (badge) {
+              badge.innerHTML = `<i class="fas fa-check" style="font-size: 0.6rem;"></i> ${isHi ? 'तैयार' : 'Ready'}`;
+              badge.style.background = 'rgba(16, 185, 129, 0.15)';
+              badge.style.color = '#059669';
+            }
+            return true;
+          }
+
+          pinInput.style.boxShadow = 'none';
+          const hasPartialOrForced = (len > 0 && len < 4) || Boolean(forceShowError);
+          if (hasPartialOrForced) {
+            if (err) {
+              if (errText) {
+                errText.textContent = isHi
+                  ? 'कम से कम 4 अंकों का PIN दर्ज करें।'
+                  : 'Please enter a 4–6 digit PIN to protect edits.';
+              }
+              err.style.display = 'flex';
+            }
+            pinInput.style.borderColor = '#ef4444';
+            pinInput.classList.add('checkout-input-invalid');
+            if (card) {
+              card.style.borderColor = 'rgba(239, 68, 68, 0.35)';
+              card.style.background = 'rgba(239, 68, 68, 0.04)';
+            }
+            if (badge) {
+              badge.textContent = len > 0 ? `${len}/4+` : (isHi ? '* ज़रूरी' : '* Required');
+              badge.style.background = 'rgba(239, 68, 68, 0.12)';
+              badge.style.color = '#ef4444';
+            }
+            return false;
+          }
+
+          if (err) err.style.display = 'none';
+          pinInput.classList.remove('checkout-input-invalid');
+          pinInput.style.borderColor = 'var(--card-border)';
+          if (card) {
+            card.style.borderColor = 'rgba(123, 93, 246, 0.22)';
+            card.style.background = 'rgba(123, 93, 246, 0.045)';
+          }
+          if (badge) {
+            badge.innerHTML = `<i class="fas fa-asterisk" style="font-size: 0.55rem;"></i> ${isHi ? 'ज़रूरी' : 'Required'}`;
+            badge.style.background = 'rgba(123, 93, 246, 0.14)';
+            badge.style.color = '#7b5df6';
+          }
+          return false;
+        };
+
         // Bind Pay Securely Final Payment button
         const finalBtn = document.getElementById('finalPayBtn');
         if (finalBtn) {
           finalBtn.onclick = (e) => {
             if (e) e.preventDefault();
+            const checkoutOverlay = document.getElementById('checkoutModalOverlay');
+            if (typeof isCheckoutVisible === 'function' ? isCheckoutVisible() : (checkoutOverlay && checkoutOverlay.style.display !== 'none')) {
+              const emailOk = validateCheckoutEmail(true);
+              const pinCard = document.getElementById('checkoutPinCard');
+              const isPinVisible = pinCard && pinCard.style.display !== 'none';
+              const pinOk = !isPinVisible || window.syncCheckoutPinUI(true);
+              if (!emailOk || !pinOk) {
+                const emailInput = document.getElementById('checkoutEmail');
+                const pinInput = document.getElementById('checkoutEditPin');
+                if (!emailOk) triggerCheckoutFieldShake(emailInput);
+                if (!pinOk) triggerCheckoutFieldShake(pinCard || pinInput);
+                const firstBad = !emailOk ? emailInput : pinInput;
+                if (firstBad) firstBad.focus();
+                return;
+              }
+              const emVal = (document.getElementById('checkoutEmail')?.value || '').trim();
+              const phVal = (document.getElementById('checkoutPhone')?.value || '').trim();
+              try {
+                if (emVal) localStorage.setItem('checkout_email', emVal);
+                if (phVal) localStorage.setItem('checkout_phone', phVal);
+              } catch (err) { }
+            }
             window.handleFinalPay();
           };
+        }
+
+        // Live validation on Email
+        const checkoutEmailField = document.getElementById('checkoutEmail');
+        if (checkoutEmailField) {
+          checkoutEmailField.addEventListener('blur', () => validateCheckoutEmail(true));
+          checkoutEmailField.addEventListener('input', () => {
+            if (!checkoutEmailField.value.trim() || validateCheckoutEmail(false)) {
+              validateCheckoutEmail(false);
+            }
+          });
         }
 
         // Live input validation & formatting for Creator Edit PIN
         const checkoutPin = document.getElementById('checkoutEditPin');
         if (checkoutPin) {
           checkoutPin.addEventListener('input', function () {
-            this.value = this.value.replace(/\D/g, '').slice(0, 6);
-            const err = document.getElementById('checkoutPinError');
-            const card = document.getElementById('checkoutPinCard');
-            if (this.value.length >= 4 && this.value.length <= 6) {
-              if (err) err.style.display = 'none';
-              this.style.borderColor = '#10b981';
-              this.style.boxShadow = '0 0 0 2px rgba(16, 185, 129, 0.15)';
-              if (card) {
-                card.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-                card.style.background = 'rgba(16, 185, 129, 0.05)';
-              }
-            } else {
-              this.style.boxShadow = 'none';
-              if (this.value.length > 0 && this.value.length < 4) {
-                if (err) {
-                  const errText = document.getElementById('checkoutPinErrorText');
-                  if (errText) errText.textContent = 'PIN must be at least 4 digits.';
-                  err.style.display = 'flex';
-                }
-                this.style.borderColor = '#ef4444';
-              } else {
-                this.style.borderColor = 'var(--card-border)';
-                if (card) {
-                  card.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-                  card.style.background = 'rgba(245, 158, 11, 0.06)';
-                }
-              }
+            window.syncCheckoutPinUI(false);
+          });
+          checkoutPin.addEventListener('blur', function () {
+            if (this.value.length > 0 && this.value.length < 4) {
+              window.syncCheckoutPinUI(true);
             }
           });
+          window.syncCheckoutPinUI(false);
         }
 
         // Direct click event binding for PIN toggle buttons
@@ -16957,34 +18286,96 @@
     </div>
   </div>
 
-  <!-- STAGE 3 MEDIA UPLOAD PROGRESS MODAL -->
+  <!-- STAGE 3 SAVE & PREPARE PROGRESS MODAL -->
   <div id="mediaUploadModal" class="media-upload-modal-overlay" style="display: none;">
     <div class="media-upload-card">
       <div class="upload-icon-pulse" id="uploadModalIcon">
-        <i class="fas fa-cloud-upload-alt"></i>
+        <i class="fas fa-magic"></i>
       </div>
-      <h3 class="upload-modal-title" id="uploadModalTitle">Uploading Media to Cloud ✨</h3>
-      <p class="upload-modal-status" id="uploadModalStatus">Preparing files for your magical website...</p>
+      <h3 class="upload-modal-title" id="uploadModalTitle">Creating Your Website ✨</h3>
+      <p class="upload-modal-status" id="uploadModalStatus">Just a moment — getting everything ready...</p>
+
+      <div class="upload-steps-list" id="uploadStepsList" role="list">
+        <div class="upload-step-row is-active" id="uploadStepRow1" role="listitem">
+          <div class="upload-step-badge" id="uploadStepBadge1"><i class="fas fa-circle-notch fa-spin"></i></div>
+          <div class="upload-step-copy">
+            <div class="upload-step-title" id="uploadStepTitle1">Photos &amp; Music</div>
+            <div class="upload-step-meta" id="uploadStepMeta1">Checking your media...</div>
+          </div>
+        </div>
+        <div class="upload-step-row" id="uploadStepRow2" role="listitem">
+          <div class="upload-step-badge" id="uploadStepBadge2">2</div>
+          <div class="upload-step-copy">
+            <div class="upload-step-title" id="uploadStepTitle2">Design &amp; Website Link</div>
+            <div class="upload-step-meta" id="uploadStepMeta2">Waiting...</div>
+          </div>
+        </div>
+        <div class="upload-step-row" id="uploadStepRow3" role="listitem">
+          <div class="upload-step-badge" id="uploadStepBadge3">3</div>
+          <div class="upload-step-copy">
+            <div class="upload-step-title" id="uploadStepTitle3">Secure Checkout</div>
+            <div class="upload-step-meta" id="uploadStepMeta3">Next</div>
+          </div>
+        </div>
+      </div>
 
       <div class="upload-progress-container" id="uploadProgressContainer">
         <div class="upload-progress-bar">
           <div class="upload-progress-fill" id="uploadProgressFill" style="width: 0%;"></div>
         </div>
         <div class="upload-progress-info">
-          <span id="uploadProgressFile">Connecting...</span>
+          <span id="uploadProgressFile">Getting things ready...</span>
           <span id="uploadProgressPct">0%</span>
         </div>
       </div>
-
-      <div class="upload-error-box" id="uploadErrorBox" style="display: none;">
-        <i class="fas fa-exclamation-circle" style="font-size: 1.2rem;"></i>
-        <span id="uploadErrorMsg">Upload failed. Please check your connection.</span>
+      <div class="upload-keep-open-pill" id="uploadKeepOpenPill">
+        <i class="fas fa-lock"></i> <span id="uploadKeepOpenText">Keep this page open — takes just a moment</span>
       </div>
+    </div>
+  </div>
 
-      <div class="upload-modal-actions" id="uploadModalActions" style="display: none;">
-        <button type="button" class="upload-modal-btn btn-secondary" id="uploadCancelBtn">Cancel</button>
-        <button type="button" class="upload-modal-btn btn-primary" id="uploadRetryBtn">
-          <i class="fas fa-redo"></i> Retry Upload
+  <!-- STAGE 3 RETURN VERIFICATION OVERLAY -->
+  <div id="paymentVerificationOverlay" class="media-upload-modal-overlay" style="display: none; z-index: 1100000;">
+    <div class="media-upload-card">
+      <div class="upload-icon-pulse" id="paymentVerifyIcon">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+      <h3 class="upload-modal-title" id="paymentVerifyTitle">Confirming Your Payment</h3>
+      <p class="upload-modal-status" id="paymentVerifySub">Checking with our payment gateway — hang tight...</p>
+      <div id="paymentVerifyPill"
+        style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: rgba(123, 93, 246, 0.08); border: 1px solid rgba(123, 93, 246, 0.2); font-size: 0.82rem; font-weight: 700; color: var(--text-secondary);">
+        <i class="fas fa-circle-notch fa-spin" style="color: #7b5df6;"></i> <span>Checking payment status...</span>
+      </div>
+      <div class="upload-keep-open-pill" id="paymentVerifySafePill">
+        <i class="fas fa-shield-alt"></i> <span id="paymentVerifySafeText">Please don't close or refresh this page</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 3 PAYMENT CANCELLED / TIMEOUT NOTICE MODAL -->
+  <div class="custom-modal" id="paymentReturnModal" onclick="if (event.target === this) window.closePaymentReturnModal();">
+    <div class="modal-card" style="max-width: 410px; padding: 34px 26px 26px; border-radius: 28px;">
+      <div class="modal-close" id="paymentReturnCloseBtn" onclick="window.closePaymentReturnModal()"><i class="fas fa-times"></i></div>
+      <div class="modal-icon" id="paymentReturnIcon"
+        style="width: 68px; height: 68px; margin: 0 auto 18px; border-radius: 50%; background: rgba(123, 93, 246, 0.12); color: #7b5df6; font-size: 2rem; display: flex; align-items: center; justify-content: center;">
+        <i class="fas fa-credit-card"></i>
+      </div>
+      <h3 id="paymentReturnTitle"
+        style="font-size: 1.38rem; font-weight: 800; margin-bottom: 10px; font-family: 'Outfit', sans-serif; color: var(--text-primary); letter-spacing: -0.02em;">
+        Payment Not Completed
+      </h3>
+      <div class="modal-message" id="paymentReturnMsg"
+        style="font-size: 0.94rem; line-height: 1.6; margin-bottom: 24px; color: var(--text-secondary);">
+        No worries — nothing was charged and your website draft is safely saved here. You can try paying again whenever you are ready.
+      </div>
+      <div class="modal-buttons" style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
+        <button class="modal-button" id="paymentReturnRetryBtn" type="button" onclick="window.retryPaymentFromNotice()"
+          style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 24px; font-size: 0.98rem;">
+          <i class="fas fa-redo-alt"></i> <span>Try Payment Again</span>
+        </button>
+        <button class="modal-button secondary" id="paymentReturnPlansBtn" type="button" onclick="window.closePaymentReturnModal()"
+          style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; font-size: 0.95rem;">
+          <i class="fas fa-layer-group"></i> <span>Back to Plans</span>
         </button>
       </div>
     </div>

@@ -96,6 +96,16 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // Enforce HTTPS at the edge so in-app browsers (e.g. Instagram) never stay on http://
+    // (Preserves www vs apex host without redirecting www)
+    const isLocalHost = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+    if (url.protocol === 'http:' && !isLocalHost && request.method !== 'OPTIONS') {
+      const httpsUrl = new URL(request.url);
+      httpsUrl.protocol = 'https:';
+      const redirectStatus = (request.method === 'GET' || request.method === 'HEAD') ? 301 : 308;
+      return Response.redirect(httpsUrl.toString(), redirectStatus);
+    }
+
     // Instant Cloudflare Edge Geo-Pricing (<5ms direct from edge)
     if (path === '/api/geo-pricing' || path === '/api/payment/detect-price') {
       const country = (request.cf?.country || request.headers.get('cf-ipcountry') || 'IN').toUpperCase();
@@ -199,8 +209,10 @@ export default {
             console.log(`[Worker] Attempting proxy to: ${backendUrl}`);
 
             const controller = new AbortController();
-            // 8.5s timeout per backend attempt to quickly failover if sleeping/cold-starting
-            const timeoutId = setTimeout(() => controller.abort(), 8500);
+            // Allow 22s for media uploads on slower mobile connections; 8.5s for fast API failover
+            const isUploadRoute = path.startsWith('/api/upload-');
+            const backendTimeoutMs = isUploadRoute ? 22000 : 8500;
+            const timeoutId = setTimeout(() => controller.abort(), backendTimeoutMs);
 
             const res = await fetch(backendUrl, {
               method: request.method,

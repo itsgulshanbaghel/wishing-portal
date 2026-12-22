@@ -15,6 +15,12 @@ const CONFIG = {
 };
 
 if (typeof window !== 'undefined' && window.location) {
+  // Upgrade cached http:// visits on production domain to https:// immediately
+  if (window.location.protocol === 'http:' && /^(?:www\.)?thegreeter\.in$/i.test(window.location.hostname)) {
+    try {
+      window.location.replace('https://' + window.location.host + window.location.pathname + window.location.search + window.location.hash);
+    } catch (_) { }
+  }
   CONFIG.API_BASE_URL = window.location.origin;
 }
 
