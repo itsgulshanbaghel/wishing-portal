@@ -7947,24 +7947,25 @@
           sectionElement.style.boxSizing = 'border-box';
         }
         const container = sectionsCont || doc.body;
+        if (!container) return;
+        const pickAnchor = (...els) => els.find(el => el && el.parentNode === container) || null;
         const finalMessage = doc.getElementById('magic-final-surprise-section');
-        const cta = doc.getElementById('magic-cta-section');
+        const cta = doc.getElementById('magic-cta-section') || doc.querySelector('.greeter-cta-section, .festival-cta-section');
+        const bottomDecor = doc.getElementById('magic-concert-bottom-footer');
 
+        let anchor = null;
         if (sectionElement.id === 'magic-final-surprise-section') {
-          // Final Message should be after other features but BEFORE CTA
-          if (cta && cta.parentNode === container) {
-            container.insertBefore(sectionElement, cta);
-          } else {
-            container.appendChild(sectionElement);
-          }
+          anchor = pickAnchor(cta, bottomDecor);
+        } else if (sectionElement.id === 'magic-virtual-hug-section') {
+          const namedPoster = doc.getElementById('magic-named-birthday-card-section');
+          anchor = pickAnchor(namedPoster, finalMessage, cta, bottomDecor);
         } else {
-          // Regular features should be BEFORE Final Message and BEFORE CTA
-          const anchor = finalMessage || cta;
-          if (anchor && anchor.parentNode === container) {
-            container.insertBefore(sectionElement, anchor);
-          } else {
-            container.appendChild(sectionElement);
-          }
+          anchor = pickAnchor(finalMessage, cta, bottomDecor);
+        }
+        if (anchor) {
+          container.insertBefore(sectionElement, anchor);
+        } else {
+          container.appendChild(sectionElement);
         }
       }
       const FEATURE_DOM_ID_MAP = {
@@ -14171,10 +14172,20 @@
       }
       const container = sectionsCont || doc.body;
       if (!container) return;
+      const pickAnchor = (...els) => els.find(el => el && el.parentNode === container) || null;
       const finalMessage = doc.getElementById('magic-final-surprise-section');
-      const cta = doc.getElementById('magic-cta-section');
-      const anchor = finalMessage || cta;
-      if (anchor && anchor.parentNode === container) { container.insertBefore(sectionElement, anchor); } else { container.appendChild(sectionElement); }
+      const cta = doc.getElementById('magic-cta-section') || doc.querySelector('.greeter-cta-section, .festival-cta-section');
+      const bottomDecor = doc.getElementById('magic-concert-bottom-footer');
+      let anchor = null;
+      if (sectionElement.id === 'magic-final-surprise-section') {
+        anchor = pickAnchor(cta, bottomDecor);
+      } else if (sectionElement.id === 'magic-virtual-hug-section') {
+        const namedPoster = doc.getElementById('magic-named-birthday-card-section');
+        anchor = pickAnchor(namedPoster, finalMessage, cta, bottomDecor);
+      } else {
+        anchor = pickAnchor(finalMessage, cta, bottomDecor);
+      }
+      if (anchor) { container.insertBefore(sectionElement, anchor); } else { container.appendChild(sectionElement); }
     };
     window.applyFeature = function(id, active, name, text, images, emoji, audio, spotifyEmbedUrl, youtubeEmbedUrl, instagramEmbedUrl) {
       if (!window.FEATURE_MAP || !window.FEATURE_MAP[id]) return;
@@ -18063,11 +18074,16 @@
             }
           }
         }
+        var botFooter = document.getElementById('magic-concert-bottom-footer');
         var ctaRoot = document.getElementById('magic-cta-section');
         if (!ctaRoot) {
           ctaRoot = document.createElement('div');
           ctaRoot.id = 'magic-cta-section';
-          document.body.appendChild(ctaRoot);
+          if (botFooter && botFooter.parentNode === document.body) {
+            document.body.insertBefore(ctaRoot, botFooter);
+          } else {
+            document.body.appendChild(ctaRoot);
+          }
         } else {
           var hasContentAfter = false;
           var sib = ctaRoot.nextElementSibling;
@@ -18079,6 +18095,7 @@
                 sib.id !== 'magic-countdown-overlay' &&
                 sib.id !== 'magic-welcome-typing-root' &&
                 sib.id !== 'magic-vh-overlay' &&
+                sib.id !== 'magic-concert-bottom-footer' &&
                 sib.id !== 'namePopupOverlay' &&
                 sib.id !== 'persoLoader' &&
                 sib.id !== 'create-nudge-popup' &&
@@ -18089,7 +18106,11 @@
             sib = sib.nextElementSibling;
           }
           if (ctaRoot.parentNode !== document.body || hasContentAfter) {
-            document.body.appendChild(ctaRoot);
+            if (botFooter && botFooter.parentNode === document.body) {
+              document.body.insertBefore(ctaRoot, botFooter);
+            } else {
+              document.body.appendChild(ctaRoot);
+            }
           }
         }
         ctaRoot.style.removeProperty('display');

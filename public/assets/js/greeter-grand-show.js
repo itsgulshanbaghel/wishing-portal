@@ -342,17 +342,83 @@
     } catch (e) { /* audio optional */ }
   }
 
+  function fireFallbackCanvasConfetti(colors) {
+    try {
+      const cvs = document.createElement('canvas');
+      cvs.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483050;';
+      document.body.appendChild(cvs);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = window.innerWidth, H = window.innerHeight;
+      cvs.width = Math.max(1, Math.floor(W * dpr));
+      cvs.height = Math.max(1, Math.floor(H * dpr));
+      const ctx = cvs.getContext('2d');
+      if (!ctx) { cvs.remove(); return; }
+      ctx.scale(dpr, dpr);
+      const particles = [];
+      const spawn = (ox, oy, count, minA, maxA) => {
+        for (let i = 0; i < count; i++) {
+          const ang = minA + Math.random() * (maxA - minA);
+          const spd = 6 + Math.random() * 9;
+          particles.push({
+            x: ox * W, y: oy * H,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            w: 6 + Math.random() * 6, h: 4 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.24,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1, decay: 0.008 + Math.random() * 0.006
+          });
+        }
+      };
+      spawn(0.5, 0.62, 85, -Math.PI * 0.92, -Math.PI * 0.08);
+      setTimeout(() => {
+        spawn(0.1, 0.72, 50, -Math.PI * 0.45, -Math.PI * 0.05);
+        spawn(0.9, 0.72, 50, -Math.PI * 0.95, -Math.PI * 0.55);
+      }, 220);
+      const tick = () => {
+        ctx.clearRect(0, 0, W, H);
+        let alive = 0;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (p.life <= 0) continue;
+          p.vx *= 0.985;
+          p.vy = p.vy * 0.985 + 0.32;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          p.life -= p.decay;
+          if (p.life > 0 && p.y < H + 40) {
+            alive++;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+        }
+        if (alive > 0) requestAnimationFrame(tick);
+        else cvs.remove();
+      };
+      requestAnimationFrame(tick);
+    } catch (e) {}
+  }
+
   function fireCelebrationBursts() {
     safeAudioChime();
+    const colors = ['#f6d365', '#e11d48', '#ffffff', '#fbbf24', '#c084fc'];
     if (typeof window.confetti === 'function') {
-      const colors = ['#f6d365', '#e11d48', '#ffffff', '#fbbf24', '#c084fc'];
       try {
-        window.confetti({ particleCount: 85, spread: 80, origin: { y: 0.62 }, colors });
+        window.confetti({ particleCount: 85, spread: 80, origin: { y: 0.62 }, zIndex: 2147483050, colors });
         setTimeout(() => {
-          window.confetti({ particleCount: 55, angle: 60, spread: 60, origin: { x: 0.1, y: 0.7 }, colors });
-          window.confetti({ particleCount: 55, angle: 120, spread: 60, origin: { x: 0.9, y: 0.7 }, colors });
+          window.confetti({ particleCount: 55, angle: 60, spread: 60, origin: { x: 0.1, y: 0.7 }, zIndex: 2147483050, colors });
+          window.confetti({ particleCount: 55, angle: 120, spread: 60, origin: { x: 0.9, y: 0.7 }, zIndex: 2147483050, colors });
         }, 240);
-      } catch (e) {}
+      } catch (e) {
+        fireFallbackCanvasConfetti(colors);
+      }
+    } else {
+      fireFallbackCanvasConfetti(colors);
     }
     try {
       window.dispatchEvent(new CustomEvent('greeterStageFireworks'));
@@ -770,6 +836,7 @@
       setTxt('wishText', wishes);
       setTxt('celBtn', t.celBtn);
       setTxt('gs-encore-sub', t.encoreTitle);
+      setTxt('encoreTopBtn', state.lang === 'hi' ? (cfg.occasion === 'sorry' ? '🤍 प्यार भेजें' : '🎉 जश्न मनाएं') : (cfg.occasion === 'sorry' ? '🤍 Send Love' : '🎉 Celebrate'));
     }
 
     renderOccasionWidget(state, cfg);
@@ -852,11 +919,31 @@
     rafId = requestAnimationFrame(render);
   }
 
+  function spawnCelebrateShower(cfg) {
+    if (!document.getElementById('gs-celebrate-shower-kf')) {
+      const st = document.createElement('style');
+      st.id = 'gs-celebrate-shower-kf';
+      st.textContent = '@keyframes gsCelebrateRise { 0% { transform: translateY(0) scale(0.75) rotate(0deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-78vh) scale(1.25) rotate(28deg); opacity: 0; } }';
+      (document.head || document.body).appendChild(st);
+    }
+    const icons = cfg?.occasion === 'sorry' ? ['🤍', '🕊️', '✨', '💛'] : ['🎉', '✨', '💖', '🌸', '🥳'];
+    for (let i = 0; i < 16; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.cssText = `position:fixed; left:${8 + Math.random() * 84}%; bottom:-20px; font-size:${1.3 + Math.random() * 1.1}rem; pointer-events:none; z-index:2147483000; animation:gsCelebrateRise ${2.1 + Math.random() * 1.2}s ease-out forwards;`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }, i * 70);
+    }
+  }
+
   function bindGlobalActions() {
     const fwBtn = document.getElementById('heroFireworksBtn');
     const celBtn = document.getElementById('celBtn');
     const encoreFw = document.getElementById('encoreFireworksBtn');
     const encoreTop = document.getElementById('encoreTopBtn');
+    const cfg = window.GREETER_GRAND_SHOW_CFG || {};
 
     [fwBtn, celBtn, encoreFw].forEach((b) => {
       if (b) b.addEventListener('click', fireCelebrationBursts);
@@ -864,8 +951,8 @@
 
     if (encoreTop) {
       encoreTop.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
         fireCelebrationBursts();
+        spawnCelebrateShower(cfg);
       });
     }
   }

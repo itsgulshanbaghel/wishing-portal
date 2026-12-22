@@ -2103,7 +2103,13 @@
           if (GRAND_SHOW_REGEX.test(result)) featured.push(result);
           else regular.push(result);
         });
-        if (event === 'festival') {
+        if (event === 'birthday') {
+          const b7Idx = regular.findIndex(p => /(?:^|\/)birthday7\.html$/i.test(p));
+          if (b7Idx > -1) {
+            const [b7Tpl] = regular.splice(b7Idx, 1);
+            regular.splice(Math.min(2, regular.length), 0, b7Tpl);
+          }
+        } else if (event === 'festival') {
           const sp = new URLSearchParams(window.location.search);
           const festCtx = String(sp.get('festivalName') || sp.get('festival') || userData?.festival || userData?.festivalName || '');
           if (/christmas|xmas|क्रिसमस/i.test(festCtx)) {

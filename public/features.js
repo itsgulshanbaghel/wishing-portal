@@ -18,30 +18,24 @@
 
         const container = sectionsCont || doc.body;
         if (!container) return;
+        const pickAnchor = (...els) => els.find(el => el && el.parentNode === container) || null;
         const finalMessage = doc.getElementById('magic-final-surprise-section');
         const cta = doc.getElementById('magic-cta-section') || doc.querySelector('.greeter-cta-section, .festival-cta-section');
+        const bottomDecor = doc.getElementById('magic-concert-bottom-footer');
 
+        let anchor = null;
         if (sectionElement.id === 'magic-final-surprise-section') {
-            if (cta && cta.parentNode === container) {
-                container.insertBefore(sectionElement, cta);
-            } else {
-                container.appendChild(sectionElement);
-            }
+            anchor = pickAnchor(cta, bottomDecor);
         } else if (sectionElement.id === 'magic-virtual-hug-section') {
             const namedPoster = doc.getElementById('magic-named-birthday-card-section');
-            const anchor = (namedPoster && namedPoster.parentNode === container) ? namedPoster : (finalMessage || cta);
-            if (anchor && anchor.parentNode === container) {
-                container.insertBefore(sectionElement, anchor);
-            } else {
-                container.appendChild(sectionElement);
-            }
+            anchor = pickAnchor(namedPoster, finalMessage, cta, bottomDecor);
         } else {
-            const anchor = finalMessage || cta;
-            if (anchor && anchor.parentNode === container) {
-                container.insertBefore(sectionElement, anchor);
-            } else {
-                container.appendChild(sectionElement);
-            }
+            anchor = pickAnchor(finalMessage, cta, bottomDecor);
+        }
+        if (anchor) {
+            container.insertBefore(sectionElement, anchor);
+        } else {
+            container.appendChild(sectionElement);
         }
     }
 
@@ -4161,6 +4155,7 @@
             #magic-concert-bottom-footer {
                 position: relative !important;
                 display: block !important;
+                flex-shrink: 0 !important;
                 width: calc(100% + var(--curtain-pad-side, 0px) * 2) !important;
                 max-width: none !important;
                 margin-left: calc(var(--curtain-pad-side, 0px) * -1) !important;
@@ -4177,9 +4172,89 @@
         d.body.classList.add('magic-curtain-decor-active');
     }
 
+    function isFlowSiblingAfterBottomFooter(el) {
+        if (!el || el.nodeType !== 1) return false;
+        const tag = el.tagName;
+        if (!tag || /^(SCRIPT|STYLE|LINK|META|NOSCRIPT|TEMPLATE|TITLE|AUDIO)$/i.test(tag)) return false;
+        const id = el.id || '';
+        if (
+            id === 'magic-concert-bottom-footer' ||
+            id === 'magic-concert-stage-frame' ||
+            id === 'magic-curtain-reveal-root' ||
+            id === 'lock-overlay' ||
+            id === 'magic-countdown-overlay' ||
+            id === 'magic-welcome-typing-root' ||
+            id === 'magic-vh-overlay' ||
+            id === 'magic-secret-letter-overlay' ||
+            id === 'magic-music-widget' ||
+            id === 'magic-music-tooltip' ||
+            id === 'namePopupOverlay' ||
+            id === 'persoLoader' ||
+            id === 'create-nudge-popup'
+        ) return false;
+        try {
+            const view = el.ownerDocument && el.ownerDocument.defaultView;
+            if (view && typeof view.getComputedStyle === 'function') {
+                const cs = view.getComputedStyle(el);
+                if (cs.display === 'none' || cs.position === 'fixed' || cs.position === 'absolute') {
+                    return false;
+                }
+            }
+        } catch (e) { }
+        return true;
+    }
+
+    function detachBottomFooterObserver(d) {
+        if (d && d._magicBottomFooterObserver) {
+            try { d._magicBottomFooterObserver.disconnect(); } catch (e) { }
+            d._magicBottomFooterObserver = null;
+        }
+    }
+
+    function ensureBottomFooterAtEnd(d) {
+        if (!d || !d.body) return;
+        const botFooter = d.getElementById('magic-concert-bottom-footer');
+        if (!botFooter) {
+            detachBottomFooterObserver(d);
+            return;
+        }
+        if (botFooter._reordering) return;
+        if (botFooter.parentNode !== d.body) {
+            botFooter._reordering = true;
+            try { d.body.appendChild(botFooter); } finally { botFooter._reordering = false; }
+            return;
+        }
+        let sib = botFooter.nextElementSibling;
+        let needsMove = false;
+        while (sib) {
+            if (isFlowSiblingAfterBottomFooter(sib)) {
+                needsMove = true;
+                break;
+            }
+            sib = sib.nextElementSibling;
+        }
+        if (needsMove) {
+            botFooter._reordering = true;
+            try { d.body.appendChild(botFooter); } finally { botFooter._reordering = false; }
+        }
+    }
+
+    function attachBottomFooterObserver(d, w) {
+        if (!d || !d.body) return;
+        detachBottomFooterObserver(d);
+        const ObserverCtor = (w && w.MutationObserver) || (typeof MutationObserver !== 'undefined' ? MutationObserver : null);
+        if (!ObserverCtor) return;
+        const obs = new ObserverCtor(() => {
+            ensureBottomFooterAtEnd(d);
+        });
+        obs.observe(d.body, { childList: true });
+        d._magicBottomFooterObserver = obs;
+    }
+
     function syncBottomPageFooter(d, w, kit) {
         const existingFooter = d.getElementById('magic-concert-bottom-footer');
         if (kit.decorBottomFixed || kit.experienceMode !== 'side-decor') {
+            detachBottomFooterObserver(d);
             if (existingFooter) {
                 if (typeof existingFooter._cleanup === 'function') existingFooter._cleanup();
                 existingFooter.remove();
@@ -4263,6 +4338,10 @@
         d.body.dataset.curtainFrameActive = '1';
         applyDecorSafePadding(d, kit);
         syncBottomPageFooter(d, w, kit);
+        if (!kit.decorBottomFixed) {
+            ensureBottomFooterAtEnd(d);
+            attachBottomFooterObserver(d, w);
+        }
 
         let frameRoot = d.getElementById('magic-concert-stage-frame');
         if (!frameRoot) {
@@ -5268,6 +5347,7 @@
                     else if (d.body && el._prevOverflow !== undefined) d.body.style.overflow = el._prevOverflow || "";
                     el.remove();
                 }
+                detachBottomFooterObserver(d);
                 teardownCurtainSideDecor(d);
             }
         },
@@ -11371,18 +11451,10 @@
                     preload="auto" style="display:none;"></audio>
                 `;
 
-                if (w.insertSectionBeforeFinal) {
+                if (w && typeof w.insertSectionBeforeFinal === 'function') {
                     w.insertSectionBeforeFinal(d, section);
                 } else {
-                    const container = d.getElementById('sections-container') || d.body;
-                    const finalMessage = d.getElementById('magic-final-surprise-section');
-                    const cta = d.getElementById('magic-cta-section');
-                    const anchor = finalMessage || cta;
-                    if (anchor && anchor.parentNode === container) {
-                        container.insertBefore(section, anchor);
-                    } else {
-                        container.appendChild(section);
-                    }
+                    insertSectionBeforeFinal(d, section);
                 }
 
                 // Ambient floating petals
@@ -11665,14 +11737,10 @@
             `;
 
                 // Insert into DOM
-                if (w.insertSectionBeforeFinal) {
+                if (w && typeof w.insertSectionBeforeFinal === 'function') {
                     w.insertSectionBeforeFinal(d, section);
                 } else {
-                    const container = d.getElementById('sections-container') || d.body;
-                    const finalMessage = d.getElementById('magic-final-surprise-section');
-                    const cta = d.getElementById('magic-cta-section');
-                    const anchor = finalMessage || cta;
-                    if (anchor && anchor.parentNode === container) { container.insertBefore(section, anchor); } else { container.appendChild(section); }
+                    insertSectionBeforeFinal(d, section);
                 }
 
                 const scrollFn = w.scrollToElement || (w.parent && w.parent.scrollToElement);
@@ -12018,18 +12086,10 @@
                 <div class="fb-hint">Tap the bouquet to reveal a special message</div>
             `;
 
-            if (w.insertSectionBeforeFinal) {
+            if (w && typeof w.insertSectionBeforeFinal === 'function') {
                 w.insertSectionBeforeFinal(d, section);
             } else {
-                const container = d.getElementById('sections-container') || d.body;
-                const finalMessage = d.getElementById('magic-final-surprise-section');
-                const cta = d.getElementById('magic-cta-section');
-                const anchor = finalMessage || cta;
-                if (anchor && anchor.parentNode === container) {
-                    container.insertBefore(section, anchor);
-                } else {
-                    container.appendChild(section);
-                }
+                insertSectionBeforeFinal(d, section);
             }
 
             // Flip interaction
@@ -12636,18 +12696,10 @@
             section.innerHTML = html;
 
             // Insertion
-            if (w.insertSectionBeforeFinal) {
+            if (w && typeof w.insertSectionBeforeFinal === 'function') {
                 w.insertSectionBeforeFinal(d, section);
             } else {
-                const container = d.getElementById('sections-container') || d.body;
-                const finalMessage = d.getElementById('magic-final-surprise-section');
-                const cta = d.getElementById('magic-cta-section');
-                const anchor = finalMessage || cta;
-                if (anchor && anchor.parentNode === container) {
-                    container.insertBefore(section, anchor);
-                } else {
-                    container.appendChild(section);
-                }
+                insertSectionBeforeFinal(d, section);
             }
 
             // State & Sound handling (mounted in DOM so BGM coordinator tracks playback cleanly)
