@@ -4199,6 +4199,76 @@
       color: #6ee7b7;
     }
 
+    .upload-stall-actions {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .upload-stall-actions.is-visible {
+      display: flex;
+    }
+
+    .upload-stall-note {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary, #475569);
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    body.dark .upload-stall-note {
+      color: #fde68a;
+    }
+
+    .upload-stall-btn-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .upload-stall-btn {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .upload-stall-btn:active {
+      transform: scale(0.97);
+    }
+
+    .upload-stall-btn.is-retry {
+      background: linear-gradient(135deg, #7b5df6 0%, #ff7a2f 100%);
+      color: #fff;
+    }
+
+    .upload-stall-btn.is-cancel {
+      background: rgba(100, 116, 139, 0.14);
+      color: var(--text-primary, #1e293b);
+      border: 1px solid rgba(100, 116, 139, 0.25);
+    }
+
+    body.dark .upload-stall-btn.is-cancel {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
     @media (max-width: 420px) {
       .media-upload-card {
         padding: 26px 18px 22px;
@@ -6576,6 +6646,90 @@
         }
       }
 
+      async function fetchWithTimeout(url, options = {}, timeoutMs = 25000) {
+        if (typeof AbortController === 'undefined' || !timeoutMs || timeoutMs <= 0) {
+          return fetch(url, options);
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s`);
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      window._uploadStallTimer = null;
+      window._activeUploadXhrs = window._activeUploadXhrs || new Set();
+      window._uploadFlowCancelled = false;
+
+      function clearUploadStallWatchdog() {
+        if (window._uploadStallTimer) {
+          clearTimeout(window._uploadStallTimer);
+          window._uploadStallTimer = null;
+        }
+      }
+
+      function hideUploadStallActions() {
+        const box = document.getElementById('uploadStallActions');
+        if (box) box.classList.remove('is-visible');
+      }
+
+      function armUploadStallWatchdog(timeoutMs = 30000) {
+        clearUploadStallWatchdog();
+        window._uploadStallTimer = setTimeout(() => {
+          const modal = document.getElementById('mediaUploadModal');
+          if (!modal || modal.style.display === 'none') return;
+          const isHiStall = typeof currentLang !== 'undefined' && currentLang === 'hi';
+          const box = document.getElementById('uploadStallActions');
+          const note = document.getElementById('uploadStallNote');
+          if (note) {
+            note.textContent = isHiStall
+              ? 'सामान्य से ज़्यादा समय लग रहा है — आप इंतज़ार कर सकते हैं, फिर कोशिश करें, या रद्द करें।'
+              : 'Taking longer than usual — you can keep waiting, retry, or cancel.';
+          }
+          if (box) box.classList.add('is-visible');
+        }, timeoutMs);
+      }
+
+      function abortAllActiveUploadXhrs() {
+        if (!window._activeUploadXhrs) return;
+        for (const xhr of Array.from(window._activeUploadXhrs)) {
+          try { xhr.abort(); } catch (e) { }
+        }
+        window._activeUploadXhrs.clear();
+      }
+
+      window.cancelActiveUploadFlow = function () {
+        window._uploadFlowCancelled = true;
+        clearUploadStallWatchdog();
+        abortAllActiveUploadXhrs();
+        hideUploadStallActions();
+        hideProgressPopup();
+        const btn = document.getElementById('finalPayBtn');
+        if (btn) {
+          btn.disabled = false;
+          if (/Saving|Updating|Opening/i.test(btn.textContent || '')) {
+            btn.innerHTML = 'Pay Securely';
+          }
+        }
+      };
+
+      window.retryActiveUploadFlow = function () {
+        window._uploadFlowCancelled = false;
+        hideUploadStallActions();
+        abortAllActiveUploadXhrs();
+        hideProgressPopup();
+        if (typeof window.handleFinalPay === 'function') {
+          window.handleFinalPay();
+        }
+      };
+
       function showProgressPopup(opts = {}) {
         const modal = document.getElementById('mediaUploadModal');
         const modalTitle = document.getElementById('uploadModalTitle');
@@ -6584,6 +6738,8 @@
         const fileEl = document.getElementById('uploadProgressFile');
         const pctEl = document.getElementById('uploadProgressPct');
 
+        window._uploadFlowCancelled = false;
+        hideUploadStallActions();
         if (modal) modal.style.display = 'flex';
         if (modalTitle) {
           modalTitle.innerText = opts.title || 'Preparing Your Website ✨';
@@ -6609,6 +6765,11 @@
           if (fillEl) fillEl.style.width = `${clamped}%`;
           if (pctEl) pctEl.innerText = `${clamped}%`;
         }
+        if (!opts.doneIcon && (typeof opts.percent !== 'number' || opts.percent < 100)) {
+          armUploadStallWatchdog(30000);
+        } else {
+          clearUploadStallWatchdog();
+        }
       }
 
       function updateProgressPopup(opts = {}) {
@@ -6617,6 +6778,7 @@
         const fillEl = document.getElementById('uploadProgressFill');
         const fileEl = document.getElementById('uploadProgressFile');
         const pctEl = document.getElementById('uploadProgressPct');
+        const prevPct = pctEl ? parseInt(pctEl.innerText, 10) || 0 : 0;
         if (opts.title && modalTitle) modalTitle.innerText = opts.title;
         if (opts.status && modalStatus) modalStatus.innerText = opts.status;
         if (opts.detail && fileEl) fileEl.innerText = opts.detail;
@@ -6627,10 +6789,23 @@
           const clamped = Math.max(0, Math.min(100, Math.round(opts.percent)));
           if (fillEl) fillEl.style.width = `${clamped}%`;
           if (pctEl) pctEl.innerText = `${clamped}%`;
+          if (clamped >= 100 || opts.doneIcon) {
+            clearUploadStallWatchdog();
+            hideUploadStallActions();
+          } else if (clamped > prevPct) {
+            hideUploadStallActions();
+            armUploadStallWatchdog(30000);
+          }
+        } else if (opts.doneIcon) {
+          clearUploadStallWatchdog();
+          hideUploadStallActions();
         }
       }
 
       function hideProgressPopup() {
+        clearUploadStallWatchdog();
+        stopProgressTrickle();
+        hideUploadStallActions();
         const modal = document.getElementById('mediaUploadModal');
         if (modal) modal.style.display = 'none';
       }
@@ -6642,19 +6817,30 @@
       });
 
       async function uploadAllPendingMedia(isPremium = false, opts = {}) {
+        const isHi = typeof currentLang !== 'undefined' && currentLang === 'hi';
         const keepOpenOnSuccess = Boolean(opts && opts.keepOpenOnSuccess);
         const progressMode = (opts && opts.progressMode) || (isPremium ? 'free-update' : 'checkout');
+        const maxTotalWaitMs = (opts && typeof opts.maxTotalWaitMs === 'number' && opts.maxTotalWaitMs > 0)
+          ? opts.maxTotalWaitMs
+          : 0;
+        const allowDeferredOnTimeout = Boolean(maxTotalWaitMs > 0 && opts && opts.allowDeferredOnTimeout !== false);
+        const silent = Boolean(opts && opts.silent);
+
         window._pendingLocalFiles = window._pendingLocalFiles || new Map();
-        const idbItems = await MediaStorageManager.getAllPendingMedia();
-        for (const item of idbItems) {
-          if (item && item.blobUrl && item.file && !window._pendingLocalFiles.has(item.blobUrl)) {
-            window._pendingLocalFiles.set(item.blobUrl, item.file);
+        try {
+          const idbItems = await MediaStorageManager.getAllPendingMedia();
+          for (const item of idbItems) {
+            if (item && item.blobUrl && item.file && !window._pendingLocalFiles.has(item.blobUrl)) {
+              window._pendingLocalFiles.set(item.blobUrl, item.file);
+            }
           }
+        } catch (idbErr) {
+          console.warn('[UploadQueue] Could not read IndexedDB pending media:', idbErr);
         }
 
         const entries = Array.from(window._pendingLocalFiles.entries());
         if (entries.length === 0) {
-          if (keepOpenOnSuccess) {
+          if (keepOpenOnSuccess && !silent) {
             updateProgressPopup({
               status: 'Media ready — saving your page next...',
               detail: 'All photos & music ready',
@@ -6665,19 +6851,21 @@
             });
             await new Promise(r => setTimeout(r, 150));
           }
-          return { success: true, hadFiles: false };
+          return { success: true, hadFiles: false, deferredCount: 0 };
         }
 
-        showProgressPopup({
-          mode: progressMode,
-          title: 'Saving Photos & Music ✨',
-          status: 'Adding your memories cleanly...',
-          detail: `Uploading 1 of ${entries.length}`,
-          percent: keepOpenOnSuccess ? 16 : 5,
-          steps: { 1: 'active', 2: 'pending', 3: 'pending' },
-          stepMeta: { 1: `Uploading 1 of ${entries.length}`, 2: 'Waiting...', 3: 'Next' },
-          doneIcon: false
-        });
+        if (!silent) {
+          showProgressPopup({
+            mode: progressMode,
+            title: isHi ? 'फ़ोटो और म्यूज़िक सेव हो रहे हैं ✨' : 'Saving Photos & Music ✨',
+            status: isHi ? 'आपकी यादें जोड़ी जा रही हैं...' : 'Adding your memories cleanly...',
+            detail: `Uploading 1 of ${entries.length}`,
+            percent: keepOpenOnSuccess ? 16 : 5,
+            steps: { 1: 'active', 2: 'pending', 3: 'pending' },
+            stepMeta: { 1: `Uploading 1 of ${entries.length}`, 2: 'Waiting...', 3: 'Next' },
+            doneIcon: false
+          });
+        }
 
         const apiBaseUrl = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL)
           ? window.APP_CONFIG.API_BASE_URL
@@ -6690,6 +6878,7 @@
         const maxProgressCap = keepOpenOnSuccess ? 80 : 100;
 
         const updateCombinedProgress = () => {
+          if (silent) return;
           let sum = 0;
           for (const p of fileProgressMap.values()) sum += p;
           const rawRatio = Math.min(1, sum / (totalCount * 100));
@@ -6703,22 +6892,32 @@
 
         const uploadSingleFile = (blobUrl, file, index) => {
           return new Promise((resolve, reject) => {
+            if (window._uploadFlowCancelled) {
+              return reject(new Error('Upload cancelled'));
+            }
             if (!file || typeof file.slice !== 'function') {
               return reject(new Error('Invalid file object'));
             }
             const fileName = file.name || `media_${index + 1}`;
-            updateProgressPopup({
-              detail: `Uploading ${index + 1} of ${totalCount}`,
-              stepMeta: { 1: `Uploading ${index + 1} of ${totalCount}` }
-            });
+            if (!silent) {
+              updateProgressPopup({
+                detail: `Uploading ${index + 1} of ${totalCount}`,
+                stepMeta: { 1: `Uploading ${index + 1} of ${totalCount}` }
+              });
+            }
 
             const formData = new FormData();
             formData.append('file', file, fileName);
             formData.append('isPremium', isPremium ? 'true' : 'false');
 
             const xhr = new XMLHttpRequest();
+            window._activeUploadXhrs.add(xhr);
+            const cleanupXhr = () => {
+              try { window._activeUploadXhrs.delete(xhr); } catch (e) { }
+            };
+
             xhr.open('POST', `${apiBaseUrl}/api/upload-media`, true);
-            xhr.timeout = 25000; // 25s timeout for fast, responsive retries
+            xhr.timeout = maxTotalWaitMs > 0 ? Math.min(25000, Math.max(8000, maxTotalWaitMs)) : 25000;
 
             xhr.upload.onprogress = (evt) => {
               if (evt.lengthComputable) {
@@ -6729,6 +6928,7 @@
             };
 
             xhr.onload = () => {
+              cleanupXhr();
               if (xhr.status >= 200 && xhr.status < 300) {
                 try {
                   const data = JSON.parse(xhr.responseText);
@@ -6744,180 +6944,261 @@
             };
 
             xhr.onerror = () => {
+              cleanupXhr();
               reject(new Error('Network error during upload'));
             };
 
             xhr.ontimeout = () => {
+              cleanupXhr();
               reject(new Error(`Upload timed out for "${fileName}"`));
             };
 
-            xhr.send(formData);
+            xhr.onabort = () => {
+              cleanupXhr();
+              reject(new Error('Upload aborted'));
+            };
+
+            try {
+              xhr.send(formData);
+            } catch (sendErr) {
+              cleanupXhr();
+              reject(sendErr);
+            }
           });
         };
 
         return new Promise((resolveFinal) => {
           window._uploadedMediaMap = window._uploadedMediaMap || new Map();
-          const runQueue = async () => {
-            const CONCURRENCY = 3;
-            const MAX_RETRIES = 3;
-            const entriesToUpload = Array.from(window._pendingLocalFiles.entries());
-            let nextIndex = 0;
+          let settled = false;
+          let deadlineHit = false;
+          let deadlineTimer = null;
 
-            const worker = async () => {
-              while (nextIndex < entriesToUpload.length) {
-                const currentIndex = nextIndex++;
-                const [blobUrl, file] = entriesToUpload[currentIndex];
-                if (!window._pendingLocalFiles.has(blobUrl)) continue;
-
-                updateProgressPopup({
-                  status: isHi
-                    ? `फोटो और संगीत सेव हो रहे हैं (${completedCount + 1}/${totalCount})...`
-                    : `Saving photos & music (${completedCount + 1} of ${totalCount})...`
-                });
-
-                let uploadSuccess = false;
-                let finalCloudUrl = null;
-
-                // Automatic retry loop: up to 3 attempts with progressive backoff
-                for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-                  try {
-                    const result = await uploadSingleFile(blobUrl, file, currentIndex);
-                    finalCloudUrl = result.cloudUrl;
-                    uploadSuccess = true;
-                    break;
-                  } catch (err) {
-                    console.warn(`[UploadQueue] "${file.name}" attempt ${attempt} failed:`, err);
-                    if (attempt < MAX_RETRIES) {
-                      await new Promise(r => setTimeout(r, attempt * 800));
-                    }
-                  }
-                }
-
-                const isAudio = (file.type && file.type.startsWith('audio/')) ||
-                  (file.name && /\.(mp3|wav|ogg|m4a|aac)$/i.test(file.name));
-
-                if (uploadSuccess && finalCloudUrl) {
-                  window._uploadedMediaMap.set(blobUrl, finalCloudUrl);
-
-                  // 1. Deep replace in customData (all keys: images, text, audio, mediaUrl, etc.)
-                  if (typeof customData !== 'undefined') {
-                    for (let [featId, featVal] of customData.entries()) {
-                      deepReplaceBlobUrl(featVal, blobUrl, finalCloudUrl);
-                    }
-                  }
-
-                  // 2. Deep replace in preview document (images, audios, videos, styles, attributes)
-                  if (typeof getIframeDocument === 'function') {
-                    const doc = getIframeDocument();
-                    if (doc) {
-                      doc.querySelectorAll(`img[src*="${blobUrl}"]`).forEach(img => { img.src = finalCloudUrl; });
-                      doc.querySelectorAll(`audio[src*="${blobUrl}"], source[src*="${blobUrl}"]`).forEach(aud => { aud.src = finalCloudUrl; });
-                      doc.querySelectorAll(`video[src*="${blobUrl}"], video[poster*="${blobUrl}"]`).forEach(vid => {
-                        if (vid.src && vid.src.includes(blobUrl)) vid.src = finalCloudUrl;
-                        if (vid.poster && vid.poster.includes(blobUrl)) vid.poster = finalCloudUrl;
-                      });
-                      doc.querySelectorAll(`[style*="${blobUrl}"]`).forEach(el => {
-                        const st = el.getAttribute('style') || '';
-                        el.setAttribute('style', st.split(blobUrl).join(finalCloudUrl));
-                      });
-                    }
-                  }
-                } else {
-                  // Silent fallback to avoid alarming user or blocking checkout
-                  if (isAudio) {
-                    console.warn('[UploadQueue] Audio upload failed after retries; skipping audio track cleanly.');
-                    if (typeof customData !== 'undefined') {
-                      for (let [featId, featVal] of customData.entries()) {
-                        deepReplaceBlobUrl(featVal, blobUrl, '');
-                      }
-                    }
-                    if (typeof getIframeDocument === 'function') {
-                      const doc = getIframeDocument();
-                      if (doc) {
-                        doc.querySelectorAll(`audio[src*="${blobUrl}"], source[src*="${blobUrl}"]`).forEach(aud => {
-                          try { aud.pause(); aud.remove(); } catch (e) { }
-                        });
-                      }
-                    }
-                  } else {
-                    const fallbackImg = getRandomFallbackMediaImage();
-                    console.warn(`[UploadQueue] Image upload failed after ${MAX_RETRIES} attempts. Falling back to:`, fallbackImg);
-                    window._uploadedMediaMap.set(blobUrl, fallbackImg);
-
-                    if (typeof customData !== 'undefined') {
-                      for (let [featId, featVal] of customData.entries()) {
-                        deepReplaceBlobUrl(featVal, blobUrl, fallbackImg);
-                      }
-                    }
-
-                    if (typeof getIframeDocument === 'function') {
-                      const doc = getIframeDocument();
-                      if (doc) {
-                        doc.querySelectorAll(`img[src*="${blobUrl}"]`).forEach(img => { img.src = fallbackImg; });
-                        doc.querySelectorAll(`[style*="${blobUrl}"]`).forEach(el => {
-                          const st = el.getAttribute('style') || '';
-                          el.setAttribute('style', st.split(blobUrl).join(fallbackImg));
-                        });
-                      }
-                    }
-                  }
-                }
-
-                // Remove from Map and IndexedDB
-                window._pendingLocalFiles.delete(blobUrl);
-                await MediaStorageManager.deletePendingMedia(blobUrl);
-                try { URL.revokeObjectURL(blobUrl); } catch (e) { }
-
-                fileProgressMap.set(blobUrl, 100);
-                completedCount++;
-                updateCombinedProgress();
-
-                if (typeof autoSaveState === 'function') autoSaveState();
-              }
-            };
-
-            const workers = [];
-            const workerCount = Math.min(CONCURRENCY, entriesToUpload.length);
-            for (let w = 0; w < workerCount; w++) {
-              workers.push(worker());
+          const finishOnce = (result) => {
+            if (settled) return;
+            settled = true;
+            if (deadlineTimer) {
+              clearTimeout(deadlineTimer);
+              deadlineTimer = null;
             }
+            resolveFinal(result);
+          };
 
-            await Promise.all(workers);
+          if (maxTotalWaitMs > 0 && allowDeferredOnTimeout) {
+            deadlineTimer = setTimeout(() => {
+              if (settled) return;
+              deadlineHit = true;
+              const remainingCount = window._pendingLocalFiles ? window._pendingLocalFiles.size : 0;
+              console.warn(`[UploadQueue] Checkout upload deadline (${maxTotalWaitMs}ms) reached with ${remainingCount} file(s) still pending — proceeding to checkout and deferring upload.`);
+              abortAllActiveUploadXhrs();
+              if (!silent && keepOpenOnSuccess) {
+                updateProgressPopup({
+                  title: isHi ? 'चेकआउट खुल रहा है ✨' : 'Proceeding to Checkout ✨',
+                  status: isHi
+                    ? 'आपकी फ़ोटो सुरक्षित रखी गई हैं — पेमेंट के बाद ऑटो-सेव होंगी।'
+                    : 'Your photos are safely queued — finishing upload after checkout...',
+                  detail: isHi ? 'डिज़ाइन सेव हो रहा है...' : 'Saving your design...',
+                  percent: 82,
+                  mode: progressMode,
+                  steps: { 1: 'done', 2: 'active', 3: 'pending' },
+                  stepMeta: {
+                    1: isHi ? 'बैकग्राउंड में सेव होगा' : 'Queued safely',
+                    2: isHi ? 'आपका डिज़ाइन सेव हो रहा है...' : 'Securing your design...'
+                  }
+                });
+              }
+              finishOnce({ success: true, hadFiles: true, deferredCount: remainingCount });
+            }, maxTotalWaitMs);
+          }
 
-            const isHiSave = typeof currentLang !== 'undefined' && currentLang === 'hi';
-            if (keepOpenOnSuccess) {
-              updateProgressPopup({
-                title: progressMode === 'free-update'
-                  ? (isHiSave ? 'अपडेट सेव हो रहे हैं ✨' : 'Updating Your Website ✨')
-                  : (isHiSave ? 'वेबसाइट तैयार हो रही है ✨' : 'Creating Your Website ✨'),
-                status: isHiSave
-                  ? 'फ़ोटो और म्यूज़िक सुरक्षित! अब आपकी वेबसाइट सेव हो रही है...'
-                  : 'Media saved! Locking in your design & custom link...',
-                detail: isHiSave ? 'डिज़ाइन सेव हो रहा है...' : 'Saving your design...',
-                percent: 82,
-                mode: progressMode,
-                steps: { 1: 'done', 2: 'active', 3: 'pending' },
-                stepMeta: {
-                  1: isHiSave ? 'सब तैयार है' : 'All ready',
-                  2: progressMode === 'free-update'
-                    ? (isHiSave ? 'अपडेट सेव हो रहे हैं...' : 'Saving updates...')
-                    : (isHiSave ? 'आपका डिज़ाइन सेव हो रहा है...' : 'Securing your design...')
+          const runQueue = async () => {
+            try {
+              const CONCURRENCY = 3;
+              const MAX_RETRIES = maxTotalWaitMs > 0 ? 2 : 3;
+              const entriesToUpload = Array.from(window._pendingLocalFiles.entries());
+              let nextIndex = 0;
+
+              const worker = async () => {
+                while (nextIndex < entriesToUpload.length && !deadlineHit && !window._uploadFlowCancelled && !settled) {
+                  const currentIndex = nextIndex++;
+                  const [blobUrl, file] = entriesToUpload[currentIndex];
+                  if (!window._pendingLocalFiles.has(blobUrl)) continue;
+
+                  try {
+                    if (!silent) {
+                      updateProgressPopup({
+                        status: isHi
+                          ? `फ़ोटो और संगीत सेव हो रहे हैं (${completedCount + 1}/${totalCount})...`
+                          : `Saving photos & music (${completedCount + 1} of ${totalCount})...`
+                      });
+                    }
+
+                    let uploadSuccess = false;
+                    let finalCloudUrl = null;
+
+                    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+                      if (deadlineHit || window._uploadFlowCancelled || settled) break;
+                      try {
+                        const result = await uploadSingleFile(blobUrl, file, currentIndex);
+                        finalCloudUrl = result.cloudUrl;
+                        uploadSuccess = true;
+                        break;
+                      } catch (err) {
+                        if (deadlineHit || window._uploadFlowCancelled || settled) break;
+                        console.warn(`[UploadQueue] "${file && file.name}" attempt ${attempt} failed:`, err);
+                        if (attempt < MAX_RETRIES) {
+                          await new Promise(r => setTimeout(r, attempt * 600));
+                        }
+                      }
+                    }
+
+                    // If deadline hit or user cancelled, KEEP the file safely in IndexedDB for deferred post-payment upload!
+                    if (deadlineHit || window._uploadFlowCancelled || settled) {
+                      return;
+                    }
+
+                    const isAudio = (file && file.type && file.type.startsWith('audio/')) ||
+                      (file && file.name && /\.(mp3|wav|ogg|m4a|aac)$/i.test(file.name));
+
+                    if (uploadSuccess && finalCloudUrl) {
+                      window._uploadedMediaMap.set(blobUrl, finalCloudUrl);
+
+                      if (typeof customData !== 'undefined') {
+                        for (let [featId, featVal] of customData.entries()) {
+                          deepReplaceBlobUrl(featVal, blobUrl, finalCloudUrl);
+                        }
+                      }
+
+                      if (typeof getIframeDocument === 'function') {
+                        const doc = getIframeDocument();
+                        if (doc) {
+                          doc.querySelectorAll(`img[src*="${blobUrl}"]`).forEach(img => { img.src = finalCloudUrl; });
+                          doc.querySelectorAll(`audio[src*="${blobUrl}"], source[src*="${blobUrl}"]`).forEach(aud => { aud.src = finalCloudUrl; });
+                          doc.querySelectorAll(`video[src*="${blobUrl}"], video[poster*="${blobUrl}"]`).forEach(vid => {
+                            if (vid.src && vid.src.includes(blobUrl)) vid.src = finalCloudUrl;
+                            if (vid.poster && vid.poster.includes(blobUrl)) vid.poster = finalCloudUrl;
+                          });
+                          doc.querySelectorAll(`[style*="${blobUrl}"]`).forEach(el => {
+                            const st = el.getAttribute('style') || '';
+                            el.setAttribute('style', st.split(blobUrl).join(finalCloudUrl));
+                          });
+                        }
+                      }
+                    } else {
+                      // Silent fallback to avoid alarming user or blocking checkout
+                      if (isAudio) {
+                        console.warn('[UploadQueue] Audio upload failed after retries; skipping audio track cleanly.');
+                        if (typeof customData !== 'undefined') {
+                          for (let [featId, featVal] of customData.entries()) {
+                            deepReplaceBlobUrl(featVal, blobUrl, '');
+                          }
+                        }
+                        if (typeof getIframeDocument === 'function') {
+                          const doc = getIframeDocument();
+                          if (doc) {
+                            doc.querySelectorAll(`audio[src*="${blobUrl}"], source[src*="${blobUrl}"]`).forEach(aud => {
+                              try { aud.pause(); aud.remove(); } catch (e) { }
+                            });
+                          }
+                        }
+                      } else {
+                        const fallbackImg = getRandomFallbackMediaImage();
+                        console.warn(`[UploadQueue] Image upload failed after ${MAX_RETRIES} attempts. Falling back to:`, fallbackImg);
+                        window._uploadedMediaMap.set(blobUrl, fallbackImg);
+
+                        if (typeof customData !== 'undefined') {
+                          for (let [featId, featVal] of customData.entries()) {
+                            deepReplaceBlobUrl(featVal, blobUrl, fallbackImg);
+                          }
+                        }
+
+                        if (typeof getIframeDocument === 'function') {
+                          const doc = getIframeDocument();
+                          if (doc) {
+                            doc.querySelectorAll(`img[src*="${blobUrl}"]`).forEach(img => { img.src = fallbackImg; });
+                            doc.querySelectorAll(`[style*="${blobUrl}"]`).forEach(el => {
+                              const st = el.getAttribute('style') || '';
+                              el.setAttribute('style', st.split(blobUrl).join(fallbackImg));
+                            });
+                          }
+                        }
+                      }
+                    }
+
+                    window._pendingLocalFiles.delete(blobUrl);
+                    try { await MediaStorageManager.deletePendingMedia(blobUrl); } catch (e) { }
+                    try { URL.revokeObjectURL(blobUrl); } catch (e) { }
+
+                    fileProgressMap.set(blobUrl, 100);
+                    completedCount++;
+                    updateCombinedProgress();
+
+                    if (typeof autoSaveState === 'function') autoSaveState();
+                  } catch (itemErr) {
+                    console.warn('[UploadQueue] Unexpected error handling item:', itemErr);
+                    completedCount++;
+                    fileProgressMap.set(blobUrl, 100);
+                    updateCombinedProgress();
+                  }
                 }
+              };
+
+              const workers = [];
+              const workerCount = Math.min(CONCURRENCY, entriesToUpload.length);
+              for (let w = 0; w < workerCount; w++) {
+                workers.push(worker());
+              }
+
+              await Promise.all(workers);
+              if (deadlineHit || settled) return;
+
+              if (window._uploadFlowCancelled) {
+                finishOnce({ success: false, cancelled: true, hadFiles: true, deferredCount: window._pendingLocalFiles.size });
+                return;
+              }
+
+              const isHiSave = typeof currentLang !== 'undefined' && currentLang === 'hi';
+              if (!silent) {
+                if (keepOpenOnSuccess) {
+                  updateProgressPopup({
+                    title: progressMode === 'free-update'
+                      ? (isHiSave ? 'अपडेट सेव हो रहे हैं ✨' : 'Updating Your Website ✨')
+                      : (isHiSave ? 'वेबसाइट तैयार हो रही है ✨' : 'Creating Your Website ✨'),
+                    status: isHiSave
+                      ? 'फ़ोटो और म्यूज़िक सुरक्षित! अब आपकी वेबसाइट सेव हो रही है...'
+                      : 'Media saved! Locking in your design & custom link...',
+                    detail: isHiSave ? 'डिज़ाइन सेव हो रहा है...' : 'Saving your design...',
+                    percent: 82,
+                    mode: progressMode,
+                    steps: { 1: 'done', 2: 'active', 3: 'pending' },
+                    stepMeta: {
+                      1: isHiSave ? 'सब तैयार है' : 'All ready',
+                      2: progressMode === 'free-update'
+                        ? (isHiSave ? 'अपडेट सेव हो रहे हैं...' : 'Saving updates...')
+                        : (isHiSave ? 'आपका डिज़ाइन सेव हो रहा है...' : 'Securing your design...')
+                    }
+                  });
+                } else {
+                  updateProgressPopup({
+                    title: isHiSave ? 'सब तैयार है! ✨' : 'All Set! ✨',
+                    status: isHiSave ? 'फ़ोटो और म्यूज़िक सुरक्षित सेव हो गए।' : 'Photos & music saved cleanly.',
+                    detail: isHiSave ? 'पूरा हुआ' : 'Completed',
+                    percent: 100,
+                    steps: { 1: 'done', 2: 'done', 3: 'done' },
+                    doneIcon: true
+                  });
+                  await new Promise(r => setTimeout(r, 300));
+                  hideProgressPopup();
+                }
+              }
+              finishOnce({ success: true, hadFiles: true, deferredCount: 0 });
+            } catch (queueErr) {
+              console.error('[UploadQueue] Fatal queue error — recovering cleanly:', queueErr);
+              finishOnce({
+                success: allowDeferredOnTimeout,
+                hadFiles: true,
+                deferredCount: window._pendingLocalFiles ? window._pendingLocalFiles.size : 0,
+                error: queueErr && queueErr.message ? queueErr.message : 'Upload queue error'
               });
-              resolveFinal({ success: true, hadFiles: true });
-            } else {
-              updateProgressPopup({
-                title: isHiSave ? 'सब तैयार है! ✨' : 'All Set! ✨',
-                status: isHiSave ? 'फ़ोटो और म्यूज़िक सुरक्षित सेव हो गए।' : 'Photos & music saved cleanly.',
-                detail: isHiSave ? 'पूरा हुआ' : 'Completed',
-                percent: 100,
-                steps: { 1: 'done', 2: 'done', 3: 'done' },
-                doneIcon: true
-              });
-              setTimeout(() => {
-                hideProgressPopup();
-                resolveFinal({ success: true, hadFiles: true });
-              }, 300);
             }
           };
 
@@ -15250,11 +15531,22 @@
           }
 
           // 1. Upload any pending local blob media FIRST to convert blob URLs into permanent cloud URLs
+          let deferredMediaCount = 0;
           if (typeof uploadAllPendingMedia === 'function') {
-            const uploadResult = await uploadAllPendingMedia(isPremium, { keepOpenOnSuccess: keepProgressOpen, progressMode });
+            const uploadResult = await uploadAllPendingMedia(isPremium, {
+              keepOpenOnSuccess: keepProgressOpen,
+              progressMode,
+              silent: Boolean(opts && opts.silent),
+              maxTotalWaitMs: (opts && typeof opts.maxTotalWaitMs === 'number') ? opts.maxTotalWaitMs : 0,
+              allowDeferredOnTimeout: Boolean(opts && opts.allowDeferredOnTimeout !== false)
+            });
+            if (uploadResult && uploadResult.cancelled) {
+              return { success: false, cancelled: true, error: 'Cancelled by user' };
+            }
             if (!uploadResult || !uploadResult.success) {
               throw new Error('Media upload was cancelled or failed.');
             }
+            deferredMediaCount = Number(uploadResult.deferredCount || 0);
           }
 
           if (keepProgressOpen) {
@@ -15776,7 +16068,10 @@
             });
           }
           const validPin = (editPin && /^\d{4,6}$/.test(String(editPin).trim())) ? String(editPin).trim() : null;
-          const response = await fetch(`${apiBaseUrl}/api/config`, {
+          const configTimeoutMs = (opts && typeof opts.saveTimeoutMs === 'number')
+            ? opts.saveTimeoutMs
+            : (isPremium ? 30000 : 15000);
+          const response = await fetchWithTimeout(`${apiBaseUrl}/api/config`, {
             method: 'POST',
             credentials: 'include',
             headers: {
@@ -15792,7 +16087,7 @@
               editPin: validPin || undefined,
               isUpgradeDraft: !isPremium
             })
-          });
+          }, configTimeoutMs);
 
           if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
@@ -15863,13 +16158,13 @@
               } catch (listErr) { }
             } catch (e) { }
 
-            return { success: true, id: data.id };
+            return { success: true, id: data.id, deferredMediaCount };
           } else {
             throw new Error('No website ID returned from server');
           }
         } catch (err) {
           console.error('[saveWebsiteConfigToServer] Failed:', err);
-          if (keepProgressOpen) {
+          if (keepProgressOpen && !(opts && opts.keepOpenOnError)) {
             hideProgressPopup();
           }
           return { success: false, error: err.message };
@@ -15970,31 +16265,94 @@
           }
 
           // 1. SAVE TO SERVER: isPremium is true only for free update on already paid plan
+          // For paid checkouts, enforce a 12s upload budget and NEVER block checkout on save errors.
           const saveRes = await saveWebsiteConfigToServer(isFreeUpdate, websiteId, {
             keepProgressOpen: true,
-            progressMode: isFreeUpdate ? 'free-update' : 'checkout'
+            keepOpenOnError: !isFreeUpdate,
+            progressMode: isFreeUpdate ? 'free-update' : 'checkout',
+            maxTotalWaitMs: isFreeUpdate ? 0 : 12000,
+            allowDeferredOnTimeout: !isFreeUpdate,
+            saveTimeoutMs: isFreeUpdate ? 30000 : 15000
           });
-          if (!saveRes || !saveRes.success || !saveRes.id) {
+          if (window._uploadFlowCancelled || (saveRes && saveRes.cancelled)) {
             hideProgressPopup();
             if (btn) {
               btn.innerHTML = originalText || 'Pay Securely';
               btn.disabled = false;
             }
-            if (typeof window.showSaveErrorModal === 'function') {
-              window.showSaveErrorModal(saveRes && saveRes.error ? saveRes.error : '');
-            } else {
-              alert('We couldn\'t save your changes right now. Please retry or contact support if the issue persists.');
+            return;
+          }
+          if (!saveRes || !saveRes.success || !saveRes.id) {
+            if (isFreeUpdate) {
+              hideProgressPopup();
+              if (btn) {
+                btn.innerHTML = originalText || 'Pay Securely';
+                btn.disabled = false;
+              }
+              if (typeof window.showSaveErrorModal === 'function') {
+                window.showSaveErrorModal(saveRes && saveRes.error ? saveRes.error : '');
+              } else {
+                alert('We couldn\'t save your changes right now. Please retry or contact support if the issue persists.');
+              }
+              return; // Only Free Updates block when save fails (no checkout to open)
             }
-            return; // ABORT PAYMENT COMPLETELY
+
+            // Paid Checkout Guarantee: create/reuse lightweight draft websiteId and defer full HTML + media sync until after payment
+            console.warn('[Payment] /api/config save failed during paid checkout — proceeding with deferred sync:', saveRes && saveRes.error);
+            if (!websiteId) {
+              websiteId = 'site_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            }
+            window._activeWebsiteId = websiteId;
+            try {
+              localStorage.setItem('activeCustomizerWebsiteId', websiteId);
+              localStorage.setItem('greeter_deferred_sync_' + websiteId, '1');
+              if (effectivePin && /^\d{4,6}$/.test(String(effectivePin).trim())) {
+                localStorage.setItem('creator_pin_' + websiteId, String(effectivePin).trim());
+                window._verifiedEditPin = String(effectivePin).trim();
+              }
+              if (typeof autoSaveState === 'function') autoSaveState();
+            } catch (e) { }
+
+            // Best-effort lightweight draft save (max 6s) so server record exists if reachable
+            try {
+              const apiBaseDraft = window.APP_CONFIG?.API_BASE_URL || window.location.origin;
+              const uEv = typeof getEventData === 'function' ? getEventData() : {};
+              await fetchWithTimeout(`${apiBaseDraft}/api/config`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  websiteId,
+                  html: '<!DOCTYPE html><html><head><title>Saving...</title></head><body></body></html>',
+                  config: {
+                    userName: typeof getUserName === 'function' ? getUserName() : 'Loved One',
+                    eventType: uEv.event || 'birthday',
+                    template: localStorage.getItem('selectedTemplate') || '',
+                    deferredSync: true
+                  },
+                  isPremium: false,
+                  paymentStatus: 'pending_payment',
+                  editPin: (effectivePin && /^\d{4,6}$/.test(String(effectivePin).trim())) ? String(effectivePin).trim() : undefined,
+                  isUpgradeDraft: true
+                })
+              }, 6000);
+            } catch (draftErr) {
+              console.warn('[Payment] Lightweight draft save skipped:', draftErr && draftErr.message);
+            }
+          } else {
+            websiteId = saveRes.id;
+            window._activeWebsiteId = websiteId;
+            localStorage.setItem('activeCustomizerWebsiteId', websiteId);
+            if (!isFreeUpdate && saveRes.deferredMediaCount > 0) {
+              try {
+                localStorage.setItem('greeter_deferred_sync_' + websiteId, '1');
+              } catch (e) { }
+            }
           }
 
           if (typeof window.closeSaveErrorModal === 'function') {
             window.closeSaveErrorModal();
           }
-
-          websiteId = saveRes.id;
-          window._activeWebsiteId = websiteId;
-          localStorage.setItem('activeCustomizerWebsiteId', websiteId);
 
           // Free update flow for already paid website keeping same plan:
           if (isFreeUpdate) {
@@ -16093,12 +16451,12 @@
             cancelUrl: cancelRedirectUrl
           };
 
-          const response = await fetch(`${apiBaseUrl}/api/payment/create-order`, {
+          const response = await fetchWithTimeout(`${apiBaseUrl}/api/payment/create-order`, {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(reqBody)
-          });
+          }, 25000);
 
           if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
@@ -16214,12 +16572,49 @@
             window.isPremium = true;
             window.isPremiumUser = true;
             window.purchasedPlan = confirmedPlan;
-            // Website was already saved before payment; server marks it premium in finalizePaymentSuccess
-
+            // Website was already saved before payment unless checkout used deferred sync
             const verifyIcon = document.getElementById('paymentVerifyIcon');
             const verifyTitle = document.getElementById('paymentVerifyTitle');
             const verifySub = document.getElementById('paymentVerifySub');
             const verifyPill = document.getElementById('paymentVerifyPill');
+            const targetId = targetWebsiteId || new URLSearchParams(window.location.search).get('view') || '';
+            const needsDeferredSync = Boolean(targetId && localStorage.getItem('greeter_deferred_sync_' + targetId) === '1');
+            let hasPendingIdb = false;
+            try {
+              const idbLeft = await MediaStorageManager.getAllPendingMedia();
+              hasPendingIdb = Array.isArray(idbLeft) && idbLeft.length > 0;
+            } catch (e) { }
+
+            if (needsDeferredSync || hasPendingIdb) {
+              if (verifyTitle) verifyTitle.textContent = isHiRet ? 'पेमेंट कन्फ़र्म! पेज सेव हो रहा है ✨' : 'Payment Confirmed! Saving Your Page ✨';
+              if (verifySub) {
+                verifySub.textContent = isHiRet
+                  ? 'बची हुई फ़ोटो और आपकी वेबसाइट सेव हो रही है — बस एक पल...'
+                  : 'Finishing up your photos & saving your page — just a moment...';
+              }
+              if (verifyPill) {
+                verifyPill.innerHTML = `<i class="fas fa-circle-notch fa-spin" style="color: #7b5df6;"></i> <span>${isHiRet ? 'फ़ोटो और डिज़ाइन सेव हो रहे हैं...' : 'Uploading media & saving page...'}</span>`;
+              }
+              try {
+                if (typeof saveWebsiteConfigToServer === 'function') {
+                  await Promise.race([
+                    saveWebsiteConfigToServer(true, targetId, {
+                      keepProgressOpen: false,
+                      silent: true,
+                      maxTotalWaitMs: 15000,
+                      allowDeferredOnTimeout: true,
+                      saveTimeoutMs: 15000
+                    }),
+                    new Promise(r => setTimeout(r, 22000))
+                  ]);
+                }
+              } catch (syncErr) {
+                console.warn('[PaymentReturn] Deferred post-payment sync warning:', syncErr);
+              } finally {
+                try { localStorage.removeItem('greeter_deferred_sync_' + targetId); } catch (e) { }
+              }
+            }
+
             if (verifyIcon) {
               verifyIcon.classList.add('is-done');
               verifyIcon.innerHTML = '<i class="fas fa-check"></i>';
@@ -16237,9 +16632,8 @@
             setTimeout(() => {
               const overlay = document.getElementById('paymentVerificationOverlay');
               if (overlay) overlay.style.display = 'none';
-              const targetId = targetWebsiteId || new URLSearchParams(window.location.search).get('view') || '';
               window.location.href = `/generated/share.html?view=${encodeURIComponent(targetId)}&payment=success&orderId=${encodeURIComponent(orderId)}`;
-            }, 1200);
+            }, 900);
           } else {
             const isExplicitDrop = ['CANCELLED', 'FAILED', 'USER_DROPPED', 'TERMINATED', 'EXPIRED'].includes(String(data.status).toUpperCase());
             pollCount++;
@@ -18351,6 +18745,17 @@
       </div>
       <div class="upload-keep-open-pill" id="uploadKeepOpenPill">
         <i class="fas fa-lock"></i> <span id="uploadKeepOpenText">Keep this page open — takes just a moment</span>
+      </div>
+      <div class="upload-stall-actions" id="uploadStallActions">
+        <div class="upload-stall-note" id="uploadStallNote">Taking longer than usual — you can keep waiting, retry, or cancel.</div>
+        <div class="upload-stall-btn-row">
+          <button type="button" class="upload-stall-btn is-retry" id="uploadStallRetryBtn" onclick="window.retryActiveUploadFlow()">
+            <i class="fas fa-redo-alt"></i> <span>Retry</span>
+          </button>
+          <button type="button" class="upload-stall-btn is-cancel" id="uploadStallCancelBtn" onclick="window.cancelActiveUploadFlow()">
+            <span>Cancel</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
