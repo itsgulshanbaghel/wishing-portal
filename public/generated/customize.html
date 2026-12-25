@@ -4193,6 +4193,72 @@
       line-height: 1.3;
     }
 
+    @keyframes xmasShimmer {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(220%); }
+    }
+
+    .christmas-offer-tag {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #b91c1c;
+      background: linear-gradient(135deg, rgba(254, 226, 226, 0.85) 0%, rgba(254, 243, 199, 0.75) 100%);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      box-shadow: 0 2px 6px rgba(185, 28, 28, 0.08);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .christmas-offer-tag-lg {
+      margin-top: 0;
+      padding: 5px 14px;
+      font-size: 0.8rem;
+      gap: 6px;
+      font-weight: 800;
+      color: #fffbeb;
+      background: linear-gradient(135deg, #be123c 0%, #991b1b 100%);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.22);
+    }
+
+    .christmas-offer-tag-lg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(254, 243, 199, 0.28), transparent);
+      transform: translateX(-120%);
+      animation: xmasShimmer 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .christmas-offer-sparkle {
+      color: #fde68a;
+      font-size: 0.8em;
+      flex-shrink: 0;
+    }
+
+    body.dark .christmas-offer-tag {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.24) 0%, rgba(217, 119, 6, 0.18) 100%);
+      border-color: rgba(251, 191, 36, 0.38);
+      color: #fecaca;
+    }
+
+    body.dark .christmas-offer-tag-lg {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.88) 0%, rgba(127, 29, 29, 0.92) 100%);
+      border-color: rgba(253, 224, 71, 0.62);
+      color: #fffbeb;
+    }
+
     body.dark .upload-keep-open-pill {
       background: rgba(16, 185, 129, 0.13);
       border-color: rgba(52, 211, 153, 0.3);
@@ -4793,8 +4859,12 @@
               <div id="customizeWelcomeBanner"
                 style="display:none; margin:0 auto 12px; max-width:520px; padding:10px 14px; border-radius:14px; font-size:0.84rem; font-weight:700; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;">
               </div>
-              <div style="margin-bottom: 6px;" id="priceBadgeContainer">
-                <span class="cmp-price-badge" id="priceLimitedBadge">⚡ Limited Offer</span>
+              <div style="margin-bottom: 8px;" id="priceBadgeContainer">
+                <span class="christmas-offer-tag christmas-offer-tag-lg" id="priceLimitedBadge">
+                  <span class="christmas-offer-sparkle">✦</span>
+                  <span>🎄 Christmas Offer · Limited Time</span>
+                  <span class="christmas-offer-sparkle">❄</span>
+                </span>
               </div>
               <div class="cmp-price-row">
                 <span class="cmp-price-orig" id="priceOrig">₹399</span>
@@ -8163,6 +8233,9 @@
           try {
             const doc = getIframeDocument();
             const win = document.getElementById("frame")?.contentWindow || null;
+            if (doc && typeof window.restoreCustomDomEdits === 'function') {
+              window.restoreCustomDomEdits(doc);
+            }
             if (doc && typeof FEATURE_MAP !== 'undefined' && typeof FEATURE_MAP._syncBgmCoordinator === 'function') {
               FEATURE_MAP._syncBgmCoordinator(doc, win);
             }
@@ -8179,8 +8252,59 @@
           }
         }, 30);
       }
+      function clearFeatureDomTextOverrides(featureId) {
+        try {
+          if (!featureId || featureId === 'assembleHeart') return;
+          const fKey = String(featureId).toLowerCase();
+          const sectionDomId = (typeof FEATURE_DOM_ID_MAP !== 'undefined' && FEATURE_DOM_ID_MAP[fKey]) ? FEATURE_DOM_ID_MAP[fKey] : null;
+          const extraIdsByFeature = {
+            scratchreveal: ['scratchMessage'],
+            addmusicsection: ['musicCustomMessage'],
+            memorytimeline: ['timelineHeading', 'timelineText', 'timelineQuote'],
+            oldpaperletter: ['letterHeading', 'letterSign', 'letterBody', 'letterBodyText', 'letterTitle', 'letterSalutation', 'letterPS', 'letterDate']
+          };
+          const extraIds = extraIdsByFeature[fKey] || [];
+          const matchesFeatureKey = (k) => {
+            if (!k) return false;
+            if (sectionDomId && (k === sectionDomId || k.startsWith('#' + sectionDomId + ' '))) return true;
+            if (extraIds.includes(k)) return true;
+            if (fKey === 'memorytimeline' && (k.startsWith('timelineText_') || k.startsWith('timelinePill_'))) return true;
+            return false;
+          };
+
+          if (window._serverCustomDomTexts && typeof window._serverCustomDomTexts === 'object') {
+            Object.keys(window._serverCustomDomTexts).forEach(k => {
+              if (matchesFeatureKey(k)) delete window._serverCustomDomTexts[k];
+            });
+          }
+
+          const websiteId = typeof window.getActiveWebsiteId === 'function' ? window.getActiveWebsiteId() : null;
+          const storageKeys = ['greeter_custom_dom_texts'];
+          if (websiteId) storageKeys.push('greeter_custom_dom_texts_' + websiteId);
+
+          storageKeys.forEach(sKey => {
+            [localStorage, sessionStorage].forEach(store => {
+              try {
+                const raw = store.getItem(sKey);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return;
+                let changed = false;
+                Object.keys(parsed).forEach(k => {
+                  if (matchesFeatureKey(k)) {
+                    delete parsed[k];
+                    changed = true;
+                  }
+                });
+                if (changed) store.setItem(sKey, JSON.stringify(parsed));
+              } catch (e) { }
+            });
+          });
+        } catch (e) { }
+      }
       function refreshAll() { debouncedRefreshAll(); }
       function refreshFeatureIfActive(id, userName, text, images, emoji, audio, spotifyEmbedUrl, youtubeEmbedUrl, instagramEmbedUrl, mediaUrl) {
+        clearFeatureDomTextOverrides(id);
         if (activeFeatureStates.get(id)) {
           const doc = getIframeDocument();
           const win = doc ? (document.getElementById("frame")?.contentWindow) : null;
@@ -10319,13 +10443,14 @@
 
               function saveAndRefresh() {
                 const nameVal = getUserName();
-                const configObj = {
+                const prev = customData.get('assembleHeart') || {};
+                const configObj = Object.assign({}, prev, {
                   style: curStyle,
                   pieceCount: curPieceCount,
                   image: curImage,
                   message: curMessage,
                   name: nameVal
-                };
+                });
                 customData.set('assembleHeart', configObj);
                 autoSaveState();
                 refreshFeatureIfActive('assembleHeart', nameVal, configObj, curImage ? [curImage] : []);
@@ -13503,7 +13628,8 @@
             'floatingText', 'letterText', 'scratchMessage', 'musicCustomMessage', 'mainTitle', 'mainSub', 'timelineHeading', 'timelineText', 'timelineQuote', 'quoteText', 'letterHeading', 'letterSign', 'letterBody', 'letterBodyText', 'letterTitle', 'letterSalutation', 'letterPS', 'letterDate', 'diaryBody', 'diarySign', 'cosmicLetterBody', 'cosmicSign', 'letterCosmicHeading', 'reasonsHeading', 'reasonsTitle', 'reasons', 'promisesHeading', 'promisesTitle', 'promises', 'proposalPre', 'proposalQuestion', 'proposalLine1', 'proposalBigQuestion', 'preQuestion', 'bigQuestion', 'yesBtn', 'noBtn', 'yesCosmic', 'noCosmic', 'yesSimple', 'noSimple', 'startForeverBtn', 'celebTitle', 'celebMsg', 'celebTitleSimple', 'celebMsgSimple', 'celTitle', 'celMsg', 'celSubMsg', 'celH', 'celP', 'celClose', 'cosmicCelebTitle', 'cosmicCelebMsg', 'ch1Title', 'ch1Names', 'ch1Big', 'ch1Sub', 'badge', 'bdgTxt', 'tagTxt', 'h1', 'subTxt', 'dearName', 'nameHero', 'heroName', 'nameG', 'nameBl', 'pageTitle', 'subtitle', 'bqText', 'qLine1', 'qBig', 'qName', 'qText', 'questionName', 'questionStatic', 'envHead', 'envSign', 'envBody', 'puzzleMsg', 'ringTapHint', 'fqPrelude', 'fqMain', 'fqName', 'secretMsg', 'secretSign', 'w1', 'w2', 'w3', 'w4', 'storyP', 'msgP', 'wishH', 'wishP', 'wTag', 'secT', 'secS', 'secH', 'memoriesHeading', 'memoriesCosmicHeading', 'mainTitleCosmic', 'mainSubCosmic', 'constellationHeading', 'constellationDesc', 'howHeading', 'introTitle', 'introSub', 'messageText', 'promiseText',
             'timelineText_0', 'timelineText_1', 'timelineText_2', 'timelineText_3', 'timelinePill_0', 'timelinePill_1', 'timelinePill_2', 'timelinePill_3',
             'reasonTitle_0', 'reasonTitle_1', 'reasonTitle_2', 'reasonTitle_3', 'reasonText_0', 'reasonText_1', 'reasonText_2', 'reasonText_3',
-            'promiseText_0', 'promiseText_1', 'promiseText_2', 'promiseText_3', 'tlIcon', 'tlText'
+            'promiseText_0', 'promiseText_1', 'promiseText_2', 'promiseText_3', 'tlIcon', 'tlText',
+            'assemble-heart-title', 'assemble-heart-subtitle', 'assemble-heart-btn-text'
           ];
           trackIds.forEach(id => {
             const el = doc.getElementById(id);
@@ -13516,7 +13642,29 @@
               customDomTexts[el.id] = el.innerHTML;
             }
           });
-          ['.story-top', '.inside-sign', '.inside-message', '.hero-subtitle', '.story-body', '.wish-text'].forEach(sel => {
+          [
+            '.story-top', '.inside-sign', '.inside-message', '.hero-subtitle', '.story-body', '.wish-text',
+            '#magic-reasons-jar-section .mrj-header-title',
+            '#magic-reasons-jar-section .mrj-header-sub',
+            '#magic-reasons-jar-section .mrj-draw-btn',
+            '#magic-assemble-heart-section h3',
+            '#magic-assemble-heart-section p',
+            '#magic-propose-knees-section h2',
+            '#magic-propose-knees-section h3',
+            '#magic-balloon-reveal-section h2',
+            '#magic-balloon-reveal-section p',
+            '#magic-virtual-cake-section h2',
+            '#magic-virtual-cake-section h3',
+            '#magic-virtual-hug-section h2',
+            '#magic-virtual-hug-section h3',
+            '#magic-named-birthday-card-section h2',
+            '#magic-instant-camera-section h2',
+            '#magic-gift-section h2',
+            '#magic-timeline-section h2',
+            '#magic-hug-section h2',
+            '#magic-polaroids-section h2',
+            '#magic-final-surprise-section h2'
+          ].forEach(sel => {
             const el = doc.querySelector(sel);
             if (el && !el.id && el.innerHTML) {
               customDomTexts[sel] = el.innerHTML;
@@ -13661,6 +13809,43 @@
             const existing = customData.get('addMusicSection') || {};
             if (existing.text !== txt) {
               customData.set('addMusicSection', Object.assign({}, existing, { text: txt }));
+              hasChanges = true;
+            }
+          }
+
+          // Assemble The Heart card texts
+          const ahTitleEl = doc.querySelector('#magic-assemble-heart-section #assemble-heart-title, #magic-assemble-heart-section h3');
+          const ahSubEl = doc.querySelector('#magic-assemble-heart-section #assemble-heart-subtitle, #magic-assemble-heart-section p');
+          const ahBtnEl = doc.querySelector('#magic-assemble-heart-section #assemble-heart-btn-text');
+          if (ahTitleEl || ahSubEl || ahBtnEl) {
+            const existingAh = customData.get('assembleHeart') || {};
+            const nextAh = Object.assign({}, existingAh);
+            let ahChanged = false;
+            if (ahTitleEl && ahTitleEl.innerText && ahTitleEl.innerText.trim()) {
+              const tVal = ahTitleEl.innerText.trim();
+              if (nextAh.title !== tVal) { nextAh.title = tVal; ahChanged = true; }
+            }
+            if (ahSubEl && ahSubEl.innerText && ahSubEl.innerText.trim()) {
+              const sVal = ahSubEl.innerText.trim();
+              if (nextAh.subtitle !== sVal) { nextAh.subtitle = sVal; ahChanged = true; }
+            }
+            if (ahBtnEl && ahBtnEl.innerText && ahBtnEl.innerText.trim()) {
+              const bVal = ahBtnEl.innerText.trim();
+              if (nextAh.buttonText !== bVal) { nextAh.buttonText = bVal; ahChanged = true; }
+            }
+            if (ahChanged) {
+              customData.set('assembleHeart', nextAh);
+              hasChanges = true;
+            }
+          }
+
+          // Reasons Jar / Jar of Compliments heading
+          const rjTitleEl = doc.querySelector('#magic-reasons-jar-section .mrj-header-title');
+          if (rjTitleEl && rjTitleEl.innerText && rjTitleEl.innerText.trim()) {
+            const rjVal = rjTitleEl.innerText.trim();
+            const existingRj = customData.get('reasonsJar') || {};
+            if (existingRj.title !== rjVal) {
+              customData.set('reasonsJar', Object.assign({}, existingRj, { title: rjVal }));
               hasChanges = true;
             }
           }
@@ -16844,6 +17029,9 @@
               <div class="checkout-summary-left">
                 <div class="checkout-summary-plan" id="checkoutSummaryPlan"></div>
                 <div class="checkout-summary-sub" id="checkoutSummarySub"></div>
+                <div class="christmas-offer-tag" id="checkoutChristmasTag">
+                  <span>🎄 Christmas Offer · Limited Time</span>
+                </div>
               </div>
               <div class="checkout-summary-right">
                 <div class="checkout-summary-orig-row" id="checkoutSummaryOrigRow" style="display: none;">
@@ -17114,6 +17302,14 @@
             }
             sumFinalEl.textContent = `${symbol}${p}`;
           }
+
+          const isFreeUpdateView = Boolean(paidStatus.isPaid && activePaidPlanKey && planKey === activePaidPlanKey);
+          const xmasTagEl = document.getElementById('checkoutChristmasTag');
+          const xmasRibbonEl = document.getElementById('checkoutChristmasRibbon');
+          const priceBadgeContEl = document.getElementById('priceBadgeContainer');
+          if (xmasTagEl) xmasTagEl.style.display = isFreeUpdateView ? 'none' : 'inline-flex';
+          if (xmasRibbonEl) xmasRibbonEl.style.display = isFreeUpdateView ? 'none' : 'flex';
+          if (priceBadgeContEl) priceBadgeContEl.style.display = isFreeUpdateView ? 'none' : 'block';
 
           if (paidStatus.isPaid && activePaidPlanKey && planKey === activePaidPlanKey) {
             // Free update of current active plan

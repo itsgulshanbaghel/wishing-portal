@@ -13699,8 +13699,9 @@
             const isHi = lang === 'hi';
             const defaultMsg = isHi ? 'मेरे दिल का हर टुकड़ा सिर्फ तुम्हारा है 💖' : 'Every piece of my heart belongs to you, always and forever 💖';
             const loveMsg = cfg.message || defaultMsg;
-            const titleText = cfg.title || (isHi ? '💖 दिल के टुकड़े जोड़ें' : '💖 Assemble My Heart');
-            const subtitleText = isHi ? 'एक टुकड़ा गायब है... छूकर पूरा करें ✨' : 'A piece of my heart is missing... Tap to assemble ✨';
+            const titleText = cfg.title || (isHi ? '💖 दिल के टुकड़े जोड़ें' : '💖 Assemble The Heart');
+            const subtitleText = cfg.subtitle || (isHi ? 'एक टुकड़ा गायब है... छूकर पूरा करें ✨' : 'A piece of my heart is missing... Tap to assemble ✨');
+            const buttonText = cfg.buttonText || (isHi ? 'टुकड़े जोड़ें ✨' : 'Assemble Pieces ✨');
 
             // Inject Butter Styles
             if (!d.getElementById('magic-puzzle-butter-styles')) {
@@ -13824,10 +13825,10 @@
                         <text x="160" y="172" font-size="64" text-anchor="middle" dominant-baseline="middle">💖</text>
                     </svg>
                 </div>
-                <h3 style="margin: 0 0 6px; font-family: 'Playfair Display', Georgia, serif; font-size: 1.42rem; color: #2e1525; font-weight: 700; letter-spacing: 0.2px;">${escapeHtml(titleText)}</h3>
-                <p style="margin: 0 0 18px; font-size: 0.88rem; color: #666; font-weight: 500;">${escapeHtml(subtitleText)}</p>
+                <h3 id="assemble-heart-title" style="margin: 0 0 6px; font-family: 'Playfair Display', Georgia, serif; font-size: 1.42rem; color: #2e1525; font-weight: 700; letter-spacing: 0.2px;">${escapeHtml(titleText)}</h3>
+                <p id="assemble-heart-subtitle" style="margin: 0 0 18px; font-size: 0.88rem; color: #666; font-weight: 500;">${escapeHtml(subtitleText)}</p>
                 <div style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #ff4081 0%, #d81b60 100%); color: #fff; font-size: 0.86rem; font-weight: 700; padding: 10px 24px; border-radius: 25px; box-shadow: 0 6px 20px rgba(216, 27, 96, 0.38); transition: transform 0.2s;">
-                    <span>${isHi ? 'टुकड़े जोड़ें ✨' : 'Assemble Pieces ✨'}</span>
+                    <span id="assemble-heart-btn-text">${escapeHtml(buttonText)}</span>
                 </div>
             `;
 
