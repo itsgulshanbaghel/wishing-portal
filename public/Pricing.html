@@ -14,7 +14,7 @@
 
   <!-- PRIMARY SEO -->
   <title>Pricing Plans — Affordable Celebration Websites | TheGreeter</title>
-  <meta name="description" content="Transparent, one-time pricing for personalized birthday, anniversary, and surprise greeting websites. Starting at ₹79 / $2.99. No recurring subscriptions.">
+  <meta name="description" content="Transparent, one-time pricing for personalized birthday, anniversary, and surprise greeting websites. Starting at ₹99 / $2.99. No recurring subscriptions.">
   <meta name="keywords" content="thegreeter pricing, greeting website cost, birthday website pricing, surprise website plans, digital card cost, cashfree, paypal greeting website">
   <meta name="author" content="TheGreeter">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -1064,11 +1064,11 @@
         One-time payment. Zero subscriptions. Choose how long you want your personalized surprise website to stay live, interactive, and ad-free.
       </p>
       <div id="pricingWelcomeOfferBanner" style="display:none; margin:18px auto 0; max-width:540px; padding:12px 18px; border-radius:16px; background:rgba(16,185,129,0.12); border:1.5px solid rgba(16,185,129,0.38); color:#059669; font-weight:800; font-size:0.92rem; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
-        <span>🎁 25% OFF First Wish Applied!</span>
+        <span>🎁 Up to 20% OFF First Wish Applied!</span>
         <span style="font-size:0.82rem; opacity:0.9;">Ends in <span data-gt-offer-timer>48:00:00</span></span>
       </div>
       <div id="pricingSignInPromoBanner" style="display:none; margin:18px auto 0; max-width:560px; padding:12px 18px; border-radius:16px; background:rgba(123,93,246,0.09); border:1.5px dashed rgba(123,93,246,0.38); font-size:0.9rem; font-weight:700; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
-        <span>🎁 New to TheGreeter? Sign in with Google for <strong>25% OFF</strong> your first wish (48h)!</span>
+        <span>🎁 New to TheGreeter? Sign in with Google for <strong>Up to 20% OFF</strong> your first wish (48h)!</span>
         <button type="button" onclick="window.GreeterAuth && window.GreeterAuth.openSignInModal()" style="padding:7px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#7b5df6,#ff7a2f);color:#fff;font-weight:800;cursor:pointer;">Sign in with Google</button>
       </div>
     </section>
@@ -1088,7 +1088,7 @@
           <div class="price-block">
             <div>
               <span class="price-orig" id="priceStarterOrig">₹199</span>
-              <span class="price-main" id="priceStarterVal">₹79</span>
+              <span class="price-main" id="priceStarterVal">₹99</span>
             </div>
             <div class="price-type" id="priceStarterType">One-time payment • 14 Days active</div>
           </div>
@@ -1644,7 +1644,7 @@
       let foreverPrice = 19.99, foreverOrig = '$34.99';
 
       if (selectedCurrency === 'INR') {
-        starterPrice = 79; starterOrig = '₹199';
+        starterPrice = 99; starterOrig = '₹199';
         proPrice = 149; proOrig = '₹399';
         proPlusPrice = 249; proPlusOrig = '₹599';
         foreverPrice = 399; foreverOrig = '₹999';
@@ -1699,29 +1699,59 @@
         }
       }
 
-      const calcPrice = (val) => isWelcomeEligible && window.GreeterAuth
-        ? window.GreeterAuth.applyDiscountClient(val, selectedCurrency)
+      const getPct = (planKey) => (isWelcomeEligible && window.GreeterAuth?.getWelcomeDiscountPercent)
+        ? window.GreeterAuth.getWelcomeDiscountPercent(planKey, selectedCurrency)
+        : 0;
+      const calcPrice = (val, planKey) => (isWelcomeEligible && window.GreeterAuth && getPct(planKey) > 0)
+        ? window.GreeterAuth.applyDiscountClient(val, selectedCurrency, planKey)
         : val;
 
+      const setCardDiscountPill = (cardId, pct) => {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+        const priceRow = card.querySelector('.price-block > div:first-child');
+        if (!priceRow) return;
+        let badge = priceRow.querySelector('.plan-offer-pill');
+        if (pct > 0) {
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'plan-offer-pill';
+            badge.setAttribute('style', 'display:inline-flex;align-items:center;margin-left:8px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#059669;font-size:0.72rem;font-weight:800;vertical-align:middle;white-space:nowrap;');
+            priceRow.appendChild(badge);
+          }
+          badge.textContent = `${pct}% OFF`;
+        } else if (badge) {
+          badge.remove();
+        }
+      };
+
+      const starterPct = getPct('starter');
       const elStarterVal = document.getElementById('priceStarterVal');
       const elStarterOrig = document.getElementById('priceStarterOrig');
-      if (elStarterVal) elStarterVal.innerText = `${symbol}${starterPrice}`;
-      if (elStarterOrig) elStarterOrig.innerText = starterOrig;
+      if (elStarterVal) elStarterVal.innerText = `${symbol}${calcPrice(starterPrice, 'starter')}`;
+      if (elStarterOrig) elStarterOrig.innerText = starterPct > 0 ? `${symbol}${starterPrice}` : starterOrig;
+      setCardDiscountPill('cardStarter', starterPct);
 
+      const proPct = getPct('pro');
       const elProVal = document.getElementById('priceProVal');
       const elProOrig = document.getElementById('priceProOrig');
-      if (elProVal) elProVal.innerText = `${symbol}${calcPrice(proPrice)}`;
-      if (elProOrig) elProOrig.innerText = isWelcomeEligible ? `${symbol}${proPrice}` : proOrig;
+      if (elProVal) elProVal.innerText = `${symbol}${calcPrice(proPrice, 'pro')}`;
+      if (elProOrig) elProOrig.innerText = proPct > 0 ? `${symbol}${proPrice}` : proOrig;
+      setCardDiscountPill('cardPro', proPct);
 
+      const proPlusPct = getPct('pro_plus');
       const elProPlusVal = document.getElementById('priceProPlusVal');
       const elProPlusOrig = document.getElementById('priceProPlusOrig');
-      if (elProPlusVal) elProPlusVal.innerText = `${symbol}${calcPrice(proPlusPrice)}`;
-      if (elProPlusOrig) elProPlusOrig.innerText = isWelcomeEligible ? `${symbol}${proPlusPrice}` : proPlusOrig;
+      if (elProPlusVal) elProPlusVal.innerText = `${symbol}${calcPrice(proPlusPrice, 'pro_plus')}`;
+      if (elProPlusOrig) elProPlusOrig.innerText = proPlusPct > 0 ? `${symbol}${proPlusPrice}` : proPlusOrig;
+      setCardDiscountPill('cardProPlus', proPlusPct);
 
+      const foreverPct = getPct('forever');
       const elForeverVal = document.getElementById('priceForeverVal');
       const elForeverOrig = document.getElementById('priceForeverOrig');
-      if (elForeverVal) elForeverVal.innerText = `${symbol}${calcPrice(foreverPrice)}`;
-      if (elForeverOrig) elForeverOrig.innerText = isWelcomeEligible ? `${symbol}${foreverPrice}` : foreverOrig;
+      if (elForeverVal) elForeverVal.innerText = `${symbol}${calcPrice(foreverPrice, 'forever')}`;
+      if (elForeverOrig) elForeverOrig.innerText = foreverPct > 0 ? `${symbol}${foreverPrice}` : foreverOrig;
+      setCardDiscountPill('cardForever', foreverPct);
     }
 
     window.addEventListener('greeterAuthChanged', updatePricingUI);

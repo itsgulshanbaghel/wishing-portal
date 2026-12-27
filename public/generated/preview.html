@@ -1286,30 +1286,324 @@
     }
 
     .add-template {
-      margin-top: 16px;
-      padding: 16px 14px;
-      text-align: center;
-      border: 2px dashed var(--card-border);
-      border-radius: 30px;
+      margin-top: 14px;
+      padding: 14px 14px 13px;
+      text-align: left;
+      border: 1px solid rgba(123, 93, 246, 0.22);
+      border-radius: 18px;
       cursor: pointer;
-      font-weight: 600;
-      transition: all 0.2s;
-      color: var(--text-secondary);
-      background: var(--card-bg);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255, 122, 47, 0.1), transparent 55%),
+        radial-gradient(circle at 0% 100%, rgba(123, 93, 246, 0.1), transparent 55%),
+        #ffffff;
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(123, 93, 246, 0.09);
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.dark .add-template {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255, 122, 47, 0.16), transparent 55%),
+        radial-gradient(circle at 0% 100%, rgba(123, 93, 246, 0.2), transparent 55%),
+        #1e1736;
+      border-color: rgba(167, 139, 250, 0.28);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
     }
 
     .add-template:hover {
-      background: rgba(123, 93, 246, 0.2);
-      border-color: var(--accent-solid);
-      color: var(--accent-solid);
+      transform: translateY(-2px);
+      border-color: rgba(123, 93, 246, 0.48);
+      box-shadow: 0 12px 26px rgba(123, 93, 246, 0.18);
+    }
+
+    .add-template-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .add-template-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #7b5df6, #ff7a2f);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+      box-shadow: 0 5px 12px rgba(123, 93, 246, 0.26);
+      margin-top: 1px;
+    }
+
+    .add-template-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .add-template-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .add-template-sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.38;
+      text-wrap: balance;
+    }
+
+    .add-template-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 13px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7b5df6, #ff7a2f);
+      color: #ffffff;
+      font-size: 0.79rem;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(123, 93, 246, 0.22);
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .add-template-cta-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .add-template-cta-label i {
+      font-size: 0.78rem;
+      opacity: 0.95;
+    }
+
+    .add-template:hover .add-template-cta-row {
+      filter: brightness(1.04);
+    }
+
+    .add-template-cta-row .cta-arrow {
+      font-size: 0.72rem;
+      transition: transform 0.2s ease;
+    }
+
+    .add-template:hover .add-template-cta-row .cta-arrow {
+      transform: translateX(3px);
+    }
+
+    .custom-tpl-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 10, 32, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .custom-tpl-modal-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes customTplPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .custom-tpl-modal {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(123, 93, 246, 0.14), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(255, 122, 47, 0.08), transparent 45%);
+      border: 1px solid rgba(123, 93, 246, 0.16);
+      border-radius: 28px;
+      padding: 32px 26px 24px;
+      text-align: center;
+      box-shadow: 0 30px 75px rgba(15, 10, 40, 0.34), 0 6px 20px rgba(123, 93, 246, 0.12);
+      color: #1a1530;
+      overflow: hidden;
+      animation: customTplPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .custom-tpl-modal::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #7b5df6, #ff7a2f);
+    }
+
+    body.dark .custom-tpl-modal {
+      background: #1a1530;
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(123, 93, 246, 0.28), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(255, 122, 47, 0.14), transparent 45%);
+      border-color: rgba(167, 139, 250, 0.26);
+      color: #f4f1ff;
+    }
+
+    .custom-tpl-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(123, 93, 246, 0.12);
+      background: rgba(246, 244, 252, 0.9);
+      color: #5b5277;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      transition: all 0.2s;
+    }
+
+    .custom-tpl-close:hover {
+      background: rgba(123, 93, 246, 0.14);
+      color: #1a1530;
+      transform: rotate(90deg);
+    }
+
+    body.dark .custom-tpl-close {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #d6cff2;
+    }
+
+    .custom-tpl-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #7b5df6, #ff7a2f);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 12px 26px rgba(123, 93, 246, 0.34), 0 0 0 7px rgba(123, 93, 246, 0.08);
+    }
+
+    .custom-tpl-modal h3 {
+      margin: 0 0 8px;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: inherit;
+    }
+
+    .custom-tpl-modal p {
+      margin: 0 auto 22px;
+      max-width: 330px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #5b5472;
+      text-wrap: balance;
+    }
+
+    body.dark .custom-tpl-modal p {
+      color: #c7c0df;
+    }
+
+    .custom-tpl-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .custom-tpl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      border: none;
+    }
+
+    .custom-tpl-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .custom-tpl-btn.primary {
+      background: linear-gradient(135deg, #7b5df6, #ff7a2f);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(123, 93, 246, 0.3);
+    }
+
+    .custom-tpl-btn.primary:hover {
+      box-shadow: 0 14px 26px rgba(123, 93, 246, 0.38);
+    }
+
+    .custom-tpl-btn.instagram {
+      background: #faf9fd;
+      color: #261e40;
+      border: 1.5px solid rgba(123, 93, 246, 0.16);
+      box-shadow: 0 3px 10px rgba(15, 10, 40, 0.04);
+    }
+
+    .custom-tpl-btn.instagram i {
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 1.05rem;
+    }
+
+    .custom-tpl-btn.instagram:hover {
+      background: #f3effc;
+      border-color: rgba(220, 39, 67, 0.35);
+      box-shadow: 0 6px 16px rgba(220, 39, 67, 0.1);
+    }
+
+    body.dark .custom-tpl-btn.instagram {
+      background: rgba(255, 255, 255, 0.06);
+      color: #f4f1ff;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    body.dark .custom-tpl-btn.instagram:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 121, 176, 0.4);
     }
 
     .mobile-continue-btn {
-      display: none;
-    }
-
-    #fileInput {
       display: none;
     }
 
@@ -1803,10 +2097,19 @@
         </div>
         <button id="mobileContinueBtn" class="mobile-continue-btn"><i class="fas fa-check-circle"></i> Select &
           Continue</button>
-        <div class="add-template" id="uploadTemplateBtn">
-          <i class="fas fa-cloud-upload-alt" style="margin-right: 8px;"></i> Upload custom template (.html)
+        <div class="add-template" id="uploadTemplateBtn" role="button" tabindex="0">
+          <div class="add-template-top">
+            <div class="add-template-icon"><i class="fas fa-palette"></i></div>
+            <div class="add-template-body">
+              <span class="add-template-title">Need something more personal?</span>
+              <span class="add-template-sub">We can craft a custom template for your special moment.</span>
+            </div>
+          </div>
+          <div class="add-template-cta-row">
+            <span class="add-template-cta-label"><i class="fas fa-headset"></i> <span>Contact Us</span></span>
+            <i class="fas fa-arrow-right cta-arrow"></i>
+          </div>
         </div>
-        <input type="file" id="fileInput" accept=".html">
       </div>
     </div>
 
@@ -1873,6 +2176,27 @@
         <button class="device-btn-primary" id="deviceContinueBtn">
           <span id="deviceContinueBtnText">Continue on Mobile</span> <i class="fas fa-arrow-right"></i>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="custom-tpl-modal-backdrop" id="customTemplateModal" aria-hidden="true">
+    <div class="custom-tpl-modal" role="dialog" aria-modal="true" aria-labelledby="customTplModalTitle">
+      <button type="button" class="custom-tpl-close" id="closeCustomTplModal" aria-label="Close">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="custom-tpl-icon"><i class="fas fa-palette"></i></div>
+      <h3 id="customTplModalTitle">Need a Custom Template?</h3>
+      <p id="customTplModalDesc">Tell us your idea and we'll craft a more personalized greeting website just for your
+        special moment.</p>
+      <div class="custom-tpl-actions">
+        <a href="/ContactUs" class="custom-tpl-btn primary" id="customTplContactBtn">
+          <i class="fas fa-headset"></i> <span>Contact Us</span>
+        </a>
+        <a href="https://instagram.com/thegreeter.in" target="_blank" rel="noopener noreferrer"
+          class="custom-tpl-btn instagram" id="customTplInstaBtn">
+          <i class="fab fa-instagram"></i> <span>DM on Instagram (@thegreeter.in)</span>
+        </a>
       </div>
     </div>
   </div>
@@ -1965,7 +2289,7 @@
       const translations = {
         en: {
           navHome: "Home", navCreate: "Create", navWhy: "Why Greeter", navPrivacy: "Privacy", navContact: "Contact Us",
-          signin: "Sign in", sidebarTitle: "Template gallery", customizeBtn: "Customize", uploadBtn: "Upload custom template (.html)",
+          signin: "Sign in", sidebarTitle: "Template gallery", customizeBtn: "Customize", uploadBtn: "Need something more personal? Contact Us", uploadSub: "We can craft a custom template for your special moment.", uploadMobile: "Custom template", customTplModalTitle: "Need a Custom Template?", customTplModalDesc: "Tell us your idea and we'll craft a more personalized greeting website just for your special moment.", customTplContactBtn: "Contact Us", customTplInstaBtn: "DM on Instagram (@thegreeter.in)",
           copyright: "© 2026 Greeter · Make every moment magical",
           footer: ["Templates", "Features", "Showcase", "Help", "Privacy"],
           eventChips: ["Birthday", "Proposal", "Anniversary", "Festival", "Sorry", "Thank You"],
@@ -1986,7 +2310,7 @@
         },
         hi: {
           navHome: "होम", navCreate: "सरप्राइज़ बनाएं", navWhy: "Greeter ही क्यों", navPrivacy: "गोपनीयता", navContact: "संपर्क करें",
-          signin: "लॉगिन करें", sidebarTitle: "टेम्पलेट गैलरी", customizeBtn: "अपनी मर्जी से सजाएं", uploadBtn: "कस्टम टेम्पलेट अपलोड करें (.html)",
+          signin: "लॉगिन करें", sidebarTitle: "टेम्पलेट गैलरी", customizeBtn: "अपनी मर्जी से सजाएं", uploadBtn: "और खास डिज़ाइन चाहिए? हमसे संपर्क करें", uploadSub: "हम आपके खास पल के लिए कस्टम टेम्पलेट बना सकते हैं।", uploadMobile: "कस्टम टेम्पलेट", customTplModalTitle: "कस्टम टेम्पलेट चाहिए?", customTplModalDesc: "हमें अपना आइडिया बताएं — हम आपके खास पल के लिए एक पर्सनलाइज़्ड वेबसाइट बना सकते हैं।", customTplContactBtn: "संपर्क करें", customTplInstaBtn: "Instagram पर DM करें (@thegreeter.in)",
           copyright: "© 2026 Greeter · हर पल जादुई बनाएं",
           footer: ["टेम्पलेट", "फीचर्स", "शोकेस", "मदद", "प्राइवेसी"],
           eventChips: ["जन्मदिन", "प्रपोज़ल", "सालगिरह", "त्योहार", "माफ़ी", "धन्यवाद"],
@@ -2021,7 +2345,21 @@
         const mobileTitleSpan = document.getElementById('mobileSidebarTitleText');
         if (mobileTitleSpan) mobileTitleSpan.innerText = t.sidebarTitle;
         document.getElementById('customizeBtn').innerHTML = `<i class="fas fa-paint-brush"></i> ${t.customizeBtn}`;
-        document.getElementById('uploadTemplateBtn').innerHTML = `<i class="fas fa-cloud-upload-alt" style="margin-right: 8px;"></i> ${t.uploadBtn}`;
+        const uploadBtnEl = document.getElementById('uploadTemplateBtn');
+        if (uploadBtnEl) {
+          const isHiUi = currentLang === 'hi';
+          const qText = isHiUi ? 'और खास डिज़ाइन चाहिए?' : 'Need something more personal?';
+          const ctaText = isHiUi ? 'हमसे संपर्क करें' : 'Contact Us';
+          uploadBtnEl.innerHTML = `<div class="add-template-top"><div class="add-template-icon"><i class="fas fa-palette"></i></div><div class="add-template-body"><span class="add-template-title">${qText}</span><span class="add-template-sub">${t.uploadSub}</span></div></div><div class="add-template-cta-row"><span class="add-template-cta-label"><i class="fas fa-headset"></i> <span>${ctaText}</span></span><i class="fas fa-arrow-right cta-arrow"></i></div>`;
+        }
+        const mTitle = document.getElementById('customTplModalTitle');
+        if (mTitle) mTitle.innerText = t.customTplModalTitle;
+        const mDesc = document.getElementById('customTplModalDesc');
+        if (mDesc) mDesc.innerText = t.customTplModalDesc;
+        const mContact = document.querySelector('#customTplContactBtn span');
+        if (mContact) mContact.innerText = t.customTplContactBtn;
+        const mInsta = document.querySelector('#customTplInstaBtn span');
+        if (mInsta) mInsta.innerText = t.customTplInstaBtn;
         document.getElementById('copyrightText').innerText = t.copyright;
         const footerLinkIds = ['footerTemplates', 'footerFeatures', 'footerShowcase', 'footerHelp', 'footerPrivacy'];
         footerLinkIds.forEach((id, idx) => { if (document.getElementById(id)) document.getElementById(id).innerText = t.footer[idx]; });
@@ -2237,16 +2575,16 @@
           card.onclick = (e) => { e.stopPropagation(); selectTemplate(tplPath, card); };
           listContainer.appendChild(card);
         });
-        // Mobile upload placeholder
+        // Mobile custom template request card
         if (window.innerWidth <= 768) {
-          const uploadCard = document.createElement("div");
-          uploadCard.className = "upload-placeholder-card";
-          uploadCard.innerHTML = `<i class="fas fa-cloud-upload-alt"></i><span>Upload template</span>`;
-          uploadCard.onclick = (e) => {
+          const customCard = document.createElement("div");
+          customCard.className = "upload-placeholder-card";
+          customCard.innerHTML = `<i class="fas fa-palette"></i><span>${getLocalizedString('uploadMobile')}</span>`;
+          customCard.onclick = (e) => {
             e.stopPropagation();
-            document.getElementById("fileInput").click();
+            openCustomTemplateModal();
           };
-          listContainer.appendChild(uploadCard);
+          listContainer.appendChild(customCard);
         }
         if (templates.length > 0) selectTemplate(templates[0], listContainer.children[0]);
       }
@@ -2283,20 +2621,6 @@
       document.querySelectorAll('.event-chip').forEach(chip => chip.addEventListener('click', async () => await loadTemplatesForEvent(chip.dataset.event)));
       const inlineSelect = document.getElementById('inlineEventSelect');
       if (inlineSelect) inlineSelect.addEventListener('change', async (e) => await loadTemplatesForEvent(e.target.value));
-      function uploadTemplate() { document.getElementById("fileInput").click(); }
-      document.getElementById("fileInput").addEventListener("change", function (e) {
-        const file = e.target.files[0];
-        if (file && file.name.endsWith(".html")) {
-          file.text().then(content => {
-            const dataUrl = 'data:text/html;base64,' + btoa(content);
-            templates.push(dataUrl);
-            renderTemplates();
-            const newCards = document.querySelectorAll(".template-card");
-            if (newCards.length) selectTemplate(dataUrl, newCards[newCards.length - 1]);
-          }).catch(() => showModal(getLocalizedString('alertUploadInvalid')));
-        } else showModal(getLocalizedString('alertUploadInvalid'));
-        e.target.value = null;
-      });
 
       function proceedToCustomize() {
         if (!selectedTemplate) {
@@ -2329,7 +2653,38 @@
       document.getElementById('customizeBtn').onclick = proceedToCustomize;
       const mobileContinue = document.getElementById('mobileContinueBtn');
       if (mobileContinue) mobileContinue.onclick = proceedToCustomize;
-      document.getElementById('uploadTemplateBtn').onclick = uploadTemplate;
+      function openCustomTemplateModal() {
+        const modal = document.getElementById('customTemplateModal');
+        if (modal) {
+          modal.classList.add('open');
+          modal.setAttribute('aria-hidden', 'false');
+        }
+      }
+      function closeCustomTemplateModal() {
+        const modal = document.getElementById('customTemplateModal');
+        if (modal) {
+          modal.classList.remove('open');
+          modal.setAttribute('aria-hidden', 'true');
+        }
+      }
+      const _closeCustomTplBtn = document.getElementById('closeCustomTplModal');
+      if (_closeCustomTplBtn) _closeCustomTplBtn.addEventListener('click', closeCustomTemplateModal);
+      const _customTplBackdrop = document.getElementById('customTemplateModal');
+      if (_customTplBackdrop) {
+        _customTplBackdrop.addEventListener('click', (e) => {
+          if (e.target === _customTplBackdrop) closeCustomTemplateModal();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeCustomTemplateModal();
+      });
+      document.getElementById('uploadTemplateBtn').onclick = openCustomTemplateModal;
+      document.getElementById('uploadTemplateBtn').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openCustomTemplateModal();
+        }
+      });
       document.getElementById('signinBtn').onclick = () => showModal(getLocalizedString('alertSignin'));
 
       // ---------- SHARE ----------

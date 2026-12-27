@@ -28,8 +28,8 @@
     authenticated: false,
     user: null,
     welcomeOffer: {
-      code: 'WELCOME25',
-      discountPercent: 25,
+      code: 'WELCOME20',
+      discountPercent: 20,
       eligible: false,
       redeemed: false,
       expired: false,
@@ -75,12 +75,28 @@
     return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
   }
 
-  function applyDiscountClient(amount, currency) {
+  function getWelcomeDiscountPercent(plan, currency) {
+    const normPlan = String(plan || '').toLowerCase().trim();
+    const curr = String(currency || 'INR').toUpperCase().trim();
+    if (curr === 'INR') {
+      if (normPlan === 'starter' || normPlan === 'pro') return 10;
+      if (['pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'].includes(normPlan)) return 20;
+      return 0;
+    }
+    if (['pro', 'pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'].includes(normPlan)) return 10;
+    return 0;
+  }
+
+  function applyDiscountClient(amount, currency, plan) {
     const orig = Number(amount || 0);
     if (!orig || orig <= 0) return orig;
-    return String(currency || '').toUpperCase() === 'INR'
-      ? Math.max(1, Math.round(orig * 0.75))
-      : Math.max(0.5, Number((orig * 0.75).toFixed(2)));
+    const curr = String(currency || '').toUpperCase();
+    const pct = plan != null ? getWelcomeDiscountPercent(plan, curr) : 10;
+    if (!pct || pct <= 0) return orig;
+    const multiplier = (100 - pct) / 100;
+    return curr === 'INR'
+      ? Math.max(1, Math.round(orig * multiplier))
+      : Math.max(0.5, Number((orig * multiplier).toFixed(2)));
   }
 
   function injectStyles() {
@@ -673,13 +689,13 @@
     modal.innerHTML = `
       <div class="gt-modal-card" role="dialog" aria-modal="true" aria-labelledby="gtModalTitle">
         <div class="gt-modal-top">
-          <div class="gt-modal-badge" id="gtModalBadge">🎁 25% OFF First Wish · 48h Offer</div>
+          <div class="gt-modal-badge" id="gtModalBadge">🎁 Up to 20% OFF First Wish · 48h Offer</div>
           <button type="button" class="gt-modal-close" id="gtModalCloseBtn" aria-label="Close"><i class="fas fa-times"></i></button>
         </div>
         <h3 class="gt-modal-title" id="gtModalTitle">Sign in to TheGreeter</h3>
         <p class="gt-modal-sub" id="gtModalSub">Save your surprise websites &amp; drafts across every device and unlock your Welcome discount.</p>
         <div class="gt-perks-list" id="gtModalPerks">
-          <div class="gt-perk-row"><span class="gt-perk-icon">✨</span><span id="gtPerk1">Get 25% OFF your first wish (valid 48h)</span></div>
+          <div class="gt-perk-row"><span class="gt-perk-icon">✨</span><span id="gtPerk1">Get up to 20% OFF your first wish (valid 48h)</span></div>
           <div class="gt-perk-row"><span class="gt-perk-icon">☁️</span><span id="gtPerk2">Sync drafts &amp; websites across mobile &amp; laptop</span></div>
           <div class="gt-perk-row"><span class="gt-perk-icon">🔓</span><span id="gtPerk3">Edit anytime without memorizing Edit PINs</span></div>
         </div>
@@ -725,10 +741,10 @@
     const errEl = document.getElementById('gtAuthError');
     if (errEl) errEl.style.display = 'none';
 
-    if (badgeEl) badgeEl.textContent = isHi ? '🎁 पहले सरप्राइज़ पर 25% की छूट · 48h ऑफर' : '🎁 25% OFF First Wish · 48h Offer';
+    if (badgeEl) badgeEl.textContent = isHi ? '🎁 पहले सरप्राइज़ पर 20% तक छूट · 48h ऑफर' : '🎁 Up to 20% OFF First Wish · 48h Offer';
     if (titleEl) titleEl.textContent = opts.title || (isHi ? 'Google से साइन इन करें' : 'Sign in to TheGreeter');
     if (subEl) subEl.textContent = opts.reason || (isHi ? 'अपनी सभी विशिंग वेबसाइट्स और ड्राफ्ट्स हर डिवाइस पर सेव रखें।' : 'Save your surprise websites & drafts across every device and unlock your Welcome discount.');
-    if (p1) p1.textContent = isHi ? 'पहली वेबसाइट पर 25% छूट (48 घंटे मान्य)' : 'Get 25% OFF your first wish (valid 48h)';
+    if (p1) p1.textContent = isHi ? 'पहली वेबसाइट पर 20% तक छूट (48 घंटे मान्य)' : 'Get up to 20% OFF your first wish (valid 48h)';
     if (p2) p2.textContent = isHi ? 'मोबाइल और लैपटॉप पर ड्राफ्ट्स सिंक करें' : 'Sync drafts & websites across mobile & laptop';
     if (p3) p3.textContent = isHi ? 'बिना Edit PIN याद रखे कभी भी एडिट करें' : 'Edit anytime without memorizing Edit PINs';
     if (redirLabel) redirLabel.textContent = isHi ? 'Google से जारी रखें' : 'Continue with Google';
@@ -812,8 +828,8 @@
     state.authenticated = false;
     state.user = null;
     state.welcomeOffer = {
-      code: 'WELCOME25',
-      discountPercent: 25,
+      code: 'WELCOME20',
+      discountPercent: 20,
       eligible: false,
       redeemed: false,
       expired: false,
@@ -881,7 +897,7 @@
       dd.id = 'gtUserDropdown';
 
       const offerBanner = state.welcomeOffer?.eligible
-        ? `<div class="gt-dd-offer"><span>🎁 25% OFF First Wish</span><span data-gt-offer-timer>${formatRemainingTime(state.welcomeOffer.remainingMs)}</span></div>`
+        ? `<div class="gt-dd-offer"><span>🎁 Up to 20% OFF First Wish</span><span data-gt-offer-timer>${formatRemainingTime(state.welcomeOffer.remainingMs)}</span></div>`
         : '';
 
       dd.innerHTML = `
@@ -930,7 +946,7 @@
       btn.id = 'gtOpenSignInBtn';
       btn.title = isHi ? 'साइन इन करें' : 'Sign in';
       btn.setAttribute('aria-label', btn.title);
-      btn.innerHTML = `<svg class="gt-signin-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.5" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="8.7" r="3.8" fill="currentColor"/><path d="M5.6 17.44C6.8 14.9 9.2 14 12 14C14.8 14 17.2 14.9 18.4 17.44A8.4 8.4 0 0 1 5.6 17.44Z" fill="currentColor"/></svg><span>${isHi ? 'साइन इन' : 'Sign in'}</span><span class="gt-offer-dot">25% OFF</span>`;
+      btn.innerHTML = `<svg class="gt-signin-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.5" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="8.7" r="3.8" fill="currentColor"/><path d="M5.6 17.44C6.8 14.9 9.2 14 12 14C14.8 14 17.2 14.9 18.4 17.44A8.4 8.4 0 0 1 5.6 17.44Z" fill="currentColor"/></svg><span>${isHi ? 'साइन इन' : 'Sign in'}</span><span class="gt-offer-dot">Up to 20%</span>`;
       btn.addEventListener('click', () => openSignInModal());
       slot.appendChild(btn);
     }
@@ -1470,6 +1486,7 @@
     signOut,
     refresh: init,
     syncLocalWebsites,
+    getWelcomeDiscountPercent,
     applyDiscountClient,
     formatRemainingTime
   };

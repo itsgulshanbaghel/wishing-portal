@@ -8216,76 +8216,105 @@
         .xmas-stage-frame {
             position: relative;
             border-radius: 26px;
-            min-height: 292px;
-            padding: 20px;
-            background: linear-gradient(180deg, #dff0fe 0%, #f3f9ff 58%, #fff3f2 100%);
-            border: 1.5px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 20px 44px rgba(20, 83, 45, 0.14);
+            min-height: 304px;
+            padding: 24px 20px 18px;
+            background:
+                radial-gradient(circle at 50% 44%, rgba(251, 191, 36, 0.24) 0%, rgba(99, 102, 241, 0.20) 36%, rgba(15, 10, 36, 0.90) 78%),
+                linear-gradient(180deg, rgba(16, 12, 42, 0.72) 0%, rgba(28, 13, 52, 0.86) 100%),
+                url('/assets/newyear/rooftop-fireworks.webp') center / cover no-repeat;
+            border: 1.5px solid rgba(251, 191, 36, 0.42);
+            box-shadow:
+                0 24px 52px rgba(15, 10, 40, 0.34),
+                inset 0 1px 0 rgba(254, 243, 199, 0.32),
+                inset 0 -30px 60px rgba(10, 6, 28, 0.65);
             overflow: hidden;
             display: flex;
             align-items: flex-end;
             justify-content: center;
+            gap: 0;
+        }
+
+        .xmas-stage-frame::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(1.6px 1.6px at 14% 20%, rgba(255, 248, 210, 0.95) 50%, transparent 100%),
+                radial-gradient(1.4px 1.4px at 30% 12%, rgba(253, 224, 71, 0.8) 50%, transparent 100%),
+                radial-gradient(1.8px 1.8px at 78% 26%, rgba(255, 248, 210, 0.9) 50%, transparent 100%),
+                radial-gradient(1.3px 1.3px at 66% 14%, rgba(199, 210, 254, 0.85) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 88% 48%, rgba(253, 224, 71, 0.8) 50%, transparent 100%),
+                radial-gradient(1.3px 1.3px at 20% 56%, rgba(254, 243, 199, 0.7) 50%, transparent 100%);
+            pointer-events: none;
+            z-index: 1;
         }
 
         .xmas-stage-snowhill {
             position: absolute;
-            left: -10%;
-            right: -10%;
-            bottom: -36px;
-            height: 92px;
+            left: -8%;
+            right: -8%;
+            bottom: -42px;
+            height: 98px;
             border-radius: 50% 50% 0 0;
-            background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
-            box-shadow: 0 -6px 20px rgba(148, 163, 184, 0.2);
-            z-index: 1;
+            background: radial-gradient(ellipse at 50% 12%, rgba(251, 191, 36, 0.28) 0%, rgba(49, 23, 86, 0.95) 52%, rgba(15, 10, 34, 0.99) 100%);
+            border-top: 1.5px solid rgba(253, 224, 71, 0.42);
+            box-shadow: 0 -10px 28px rgba(251, 191, 36, 0.16), inset 0 6px 18px rgba(254, 243, 199, 0.14);
+            z-index: 2;
         }
 
         .xmas-stage-sleigh {
-            position: absolute;
-            top: 16px;
-            left: 16px;
-            width: 118px;
+            position: relative;
+            width: 108px;
             height: auto;
-            z-index: 2;
-            filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.16));
+            margin-right: -18px;
+            margin-bottom: 10px;
+            z-index: 4;
+            filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 16px rgba(251, 191, 36, 0.35));
             animation: xmasSpotFloat 4.2s ease-in-out infinite alternate;
         }
 
         .xmas-stage-tree {
             position: relative;
-            width: 185px;
+            width: 148px;
             height: auto;
-            z-index: 3;
-            filter: drop-shadow(0 12px 24px rgba(20, 83, 45, 0.24));
+            margin-bottom: 4px;
+            z-index: 5;
+            filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 26px rgba(253, 224, 71, 0.38));
         }
 
         .xmas-stage-gift {
             position: relative;
-            width: 96px;
+            width: 102px;
             height: auto;
-            margin-left: -14px;
-            margin-bottom: 4px;
+            margin-left: -18px;
+            margin-bottom: 6px;
             z-index: 4;
-            filter: drop-shadow(0 12px 20px rgba(159, 18, 57, 0.24));
+            filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.58)) drop-shadow(0 0 16px rgba(217, 70, 239, 0.25));
         }
 
         .xmas-stage-tag {
             position: absolute;
-            right: 14px;
+            left: 50%;
             top: 14px;
-            z-index: 5;
-            padding: 5px 11px;
+            transform: translateX(-50%);
+            z-index: 6;
+            padding: 5px 14px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid rgba(200, 30, 50, 0.18);
-            color: #14532d;
+            background: rgba(15, 10, 36, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(253, 224, 71, 0.55);
+            color: #fef3c7;
             font-size: 0.72rem;
-            font-weight: 700;
-            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
         }
 
         @keyframes xmasSpotFloat {
-            0% { transform: translateY(0px) translateX(0px); }
-            100% { transform: translateY(-6px) translateX(6px); }
+            0% { transform: translateY(0px) rotate(-2deg); }
+            100% { transform: translateY(-7px) rotate(1deg); }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -8386,16 +8415,19 @@
                 min-height: 44px;
             }
             .xmas-stage-frame {
-                min-height: 245px;
+                min-height: 256px;
+                padding: 24px 12px 16px;
             }
             .xmas-stage-sleigh {
-                width: 92px;
+                width: 82px;
+                margin-right: -14px;
             }
             .xmas-stage-tree {
-                width: 150px;
+                width: 122px;
             }
             .xmas-stage-gift {
-                width: 78px;
+                width: 80px;
+                margin-left: -14px;
             }
         }
 
@@ -8575,11 +8607,11 @@
         <div class="holiday-ribbon-shell">
             <div class="holiday-ribbon-track">
                 <div class="holiday-ribbon-slide is-active" data-theme="theme-xmas">
-                    <span class="holiday-ribbon-pill" id="ribbonPill"><span class="ribbon-long">Christmas 2026</span><span class="ribbon-short">Xmas 2026</span></span>
-                    <span class="holiday-ribbon-copy" id="ribbonCopy"><span class="ribbon-long">New 3D Winter Wonderland template —</span><span class="ribbon-short">3D Winter Card ·</span></span>
+                    <span class="holiday-ribbon-pill" id="ribbonPill"><span class="ribbon-long">New Year 2027</span><span class="ribbon-short">2027 Gala</span></span>
+                    <span class="holiday-ribbon-copy" id="ribbonCopy"><span class="ribbon-long">Happy New Year 2027 — Interactive 3D Gala template</span><span class="ribbon-short">Happy New Year ·</span></span>
                     <div class="holiday-ribbon-actions">
-                        <a href="/create?event=festival&festivalName=Christmas" class="holiday-ribbon-cta" id="ribbonCta"><span class="ribbon-long">Create Yours</span><span class="ribbon-short">Create</span> <span aria-hidden="true">&rarr;</span></a>
-                        <a href="/templates/festival2.html?mode=preview" target="_blank" rel="noopener" class="holiday-ribbon-demo" id="ribbonDemo">Live Demo</a>
+                        <a href="/create?event=festival&festivalName=New%20Year" class="holiday-ribbon-cta" id="ribbonCta"><span class="ribbon-long">Create Yours</span><span class="ribbon-short">Create</span> <span aria-hidden="true">&rarr;</span></a>
+                        <a href="/templates/festival3.html?mode=preview" target="_blank" rel="noopener" class="holiday-ribbon-demo" id="ribbonDemo">Live Demo</a>
                     </div>
                 </div>
                 <div class="holiday-ribbon-slide" data-theme="theme-ig">
@@ -8593,7 +8625,7 @@
             <div class="holiday-ribbon-controls">
                 <button type="button" class="holiday-ribbon-nav" id="ribbonPrevBtn" aria-label="Previous announcement"><i class="fas fa-chevron-left"></i></button>
                 <div class="holiday-ribbon-dots" role="tablist" aria-label="Announcement slides">
-                    <button type="button" class="holiday-ribbon-dot is-active" data-slide="0" aria-label="Show Christmas 2026 announcement" aria-selected="true"></button>
+                    <button type="button" class="holiday-ribbon-dot is-active" data-slide="0" aria-label="Show New Year 2027 announcement" aria-selected="true"></button>
                     <button type="button" class="holiday-ribbon-dot" data-slide="1" aria-label="Show Instagram Giveaway announcement" aria-selected="false"></button>
                 </div>
                 <button type="button" class="holiday-ribbon-nav" id="ribbonNextBtn" aria-label="Next announcement"><i class="fas fa-chevron-right"></i></button>
@@ -8830,23 +8862,23 @@
 
 
 
-                    <div class="mock-card mock-card-christmas" data-event="festival" data-festival="Christmas">
+                    <div class="mock-card mock-card-christmas" data-event="festival" data-festival="New Year">
 
 
 
-                        <span class="mock-card-season-tag" id="mockSeasonTag">Dec 25</span>
+                        <span class="mock-card-season-tag" id="mockSeasonTag">Jan 1</span>
 
 
 
-                        <i class="fas fa-holly-berry" style="color: #c81e32;"></i>
+                        <i class="fas fa-champagne-glasses" style="color: #4f46e5;"></i>
 
 
 
-                        <h4 id="mock4Title">Christmas</h4>
+                        <h4 id="mock4Title">New Year 2027</h4>
 
 
 
-                        <p id="mock4Desc">3D Sleigh, Tree &amp; Gift 🎄</p>
+                        <p id="mock4Desc">Countdown, Fireworks &amp; Gift 🥂</p>
 
 
 
@@ -8867,25 +8899,25 @@
         <!-- SEASONAL HOLIDAY SPOTLIGHT -->
         <section class="xmas-spotlight-section animate-on-scroll" id="xmasSpotlightSection">
             <div>
-                <div class="xmas-spot-pill" id="xmasSpotPill">❄️ SEASONAL SPOTLIGHT · DEC 25</div>
-                <h2 class="xmas-spot-title" id="xmasSpotTitle">Send a <span class="xmas-spot-grad">3D Christmas Card</span> That Comes Alive</h2>
-                <p class="xmas-spot-desc" id="xmasSpotDesc">Skip generic forwarded images. Share a private snowy link with Santa's gliding sleigh, a tree your recipient illuminates branch by branch, and a keepsake message note rising straight out of the velvet gift box.</p>
+                <div class="xmas-spot-pill" id="xmasSpotPill">🎆 NEW YEAR 2027 SPOTLIGHT · JAN 1</div>
+                <h2 class="xmas-spot-title" id="xmasSpotTitle">Send a <span class="xmas-spot-grad">Happy New Year 2027</span> Surprise That Shines</h2>
+                <p class="xmas-spot-desc" id="xmasSpotDesc">Skip generic forwarded images. Share an interactive midnight countdown with a clock your loved one strikes to 12:00, golden fireworks sparks, a wax-sealed time capsule note, and a 3D velvet gift box.</p>
                 <div class="xmas-spot-chips">
-                    <span class="xmas-spot-chip" id="xmasChip1">🛷 3D Sleigh &amp; Snow</span>
-                    <span class="xmas-spot-chip" id="xmasChip2">🎄 5-Blessing Light Tree</span>
-                    <span class="xmas-spot-chip" id="xmasChip3">🎁 Emerging Gift Note</span>
+                    <span class="xmas-spot-chip" id="xmasChip1">🥂 3D Champagne Toast</span>
+                    <span class="xmas-spot-chip" id="xmasChip2">🕛 Midnight Clock Sparks</span>
+                    <span class="xmas-spot-chip" id="xmasChip3">🎁 3D Velvet Gift Box</span>
                     <span class="xmas-spot-chip" id="xmasChip4">⚡ Ready in 60s</span>
                 </div>
                 <div class="xmas-spot-actions">
-                    <a href="/create?event=festival&festivalName=Christmas" class="xmas-spot-btn-primary" id="xmasSpotPrimary">Create Christmas Page <i class="fas fa-arrow-right"></i></a>
-                    <a href="/templates/festival2.html?mode=preview" target="_blank" rel="noopener" class="xmas-spot-btn-secondary" id="xmasSpotSecondary"><i class="fas fa-play-circle" style="color: #c81e32;"></i> Live 3D Demo</a>
+                    <a href="/create?event=festival&festivalName=New%20Year" class="xmas-spot-btn-primary" id="xmasSpotPrimary">Create New Year Page <i class="fas fa-arrow-right"></i></a>
+                    <a href="/templates/festival3.html?mode=preview" target="_blank" rel="noopener" class="xmas-spot-btn-secondary" id="xmasSpotSecondary"><i class="fas fa-play-circle" style="color: #4f46e5;"></i> Live 3D Demo</a>
                 </div>
             </div>
             <div class="xmas-stage-frame" aria-hidden="true">
-                <span class="xmas-stage-tag">✨ Interactive 3D Edition</span>
-                <img src="/assets/christmas/santa-sleigh-3d.webp" alt="3D Santa sleigh illustration" class="xmas-stage-sleigh" loading="lazy" width="118" height="72">
-                <img src="/assets/christmas/tree-3d.webp" alt="3D lit Christmas tree with snowman and penguin" class="xmas-stage-tree" loading="lazy" width="185" height="190">
-                <img src="/assets/christmas/gift-box-3d.webp" alt="3D crimson velvet Christmas gift box" class="xmas-stage-gift" loading="lazy" width="96" height="96">
+                <span class="xmas-stage-tag">✨ New Year 2027 Edition</span>
+                <img src="/assets/newyear/champagne-toast-3d.webp" alt="3D champagne toast 2027" class="xmas-stage-sleigh" loading="lazy" width="110" height="135">
+                <img src="/assets/newyear/midnight-clock-lit-3d.webp" alt="3D illuminated midnight pocket clock" class="xmas-stage-tree" loading="lazy" width="130" height="230">
+                <img src="/assets/newyear/ny-box-3d.webp" alt="3D royal plum velvet gift box" class="xmas-stage-gift" loading="lazy" width="100" height="98">
                 <div class="xmas-stage-snowhill"></div>
             </div>
         </section>
@@ -9950,10 +9982,10 @@
                 nav: ["Home", "Create", "Why Greeter", "Pricing", "Blog", "Contact Us"], signin: "Sign in",
 
                 heroBadge: `<span class="badge-sparkle">✨</span> <span class="badge-text">PERSONALIZED SURPRISE WEBSITES</span>`,
-                ribbonPill: "Christmas 2026",
-                ribbonPillShort: "Xmas 2026",
-                ribbonCopy: "New 3D Winter Wonderland template —",
-                ribbonCopyShort: "3D Winter Card ·",
+                ribbonPill: "New Year 2027",
+                ribbonPillShort: "2027 Gala",
+                ribbonCopy: "Happy New Year 2027 — Interactive 3D Gala template",
+                ribbonCopyShort: "Happy New Year ·",
                 ribbonCta: "Create Yours",
                 ribbonCtaShort: "Create",
                 ribbonDemo: "Live Demo",
@@ -9963,12 +9995,12 @@
                 ribbonIgCopyShort: "Free Starter Pass ·",
                 ribbonIgCta: "Enter Draw",
                 ribbonIgCtaShort: "Enter Draw",
-                mockSeasonTag: "Dec 25",
-                xmasSpotPill: "❄️ SEASONAL SPOTLIGHT · DEC 25",
-                xmasSpotTitle: `Send a <span class="xmas-spot-grad">3D Christmas Card</span> That Comes Alive`,
-                xmasSpotDesc: "Skip generic forwarded images. Share a private snowy link with Santa's gliding sleigh, a tree your recipient illuminates branch by branch, and a keepsake message note rising straight out of the velvet gift box.",
-                xmasChips: ["🛷 3D Sleigh & Snow", "🎄 5-Blessing Light Tree", "🎁 Emerging Gift Note", "⚡ Ready in 60s"],
-                xmasSpotPrimary: "Create Christmas Page",
+                mockSeasonTag: "Jan 1",
+                xmasSpotPill: "🎆 NEW YEAR 2027 SPOTLIGHT · JAN 1",
+                xmasSpotTitle: `Send a <span class="xmas-spot-grad">Happy New Year 2027</span> Surprise That Shines`,
+                xmasSpotDesc: "Skip generic forwarded images. Share an interactive midnight countdown with a clock your loved one strikes to 12:00, golden fireworks sparks, a wax-sealed time capsule note, and a 3D velvet gift box.",
+                xmasChips: ["🥂 3D Champagne Toast", "🕛 Midnight Clock Sparks", "🎁 3D Velvet Gift Box", "⚡ Ready in 60s"],
+                xmasSpotPrimary: "Create New Year Page",
                 xmasSpotSecondary: "Live 3D Demo",
                 igCampPill: "@THEGREETER.IN GIVEAWAY",
                 igCampTitle: "Stand a Chance to Get a Free 14-Day Starter Pass",
@@ -9983,7 +10015,7 @@
 
 
 
-                mockTitles: ["Proposal", "Birthday", "Anniversary", "Christmas"], mockDescs: ["Ask someone for - yes! ✨", "Colorful Balloons 🎈", "Timeline of love💑", "3D Sleigh, Tree & Gift 🎄"],
+                mockTitles: ["Proposal", "Birthday", "Anniversary", "New Year 2027"], mockDescs: ["Ask someone for - yes! ✨", "Colorful Balloons 🎈", "Timeline of love💑", "Countdown, Fireworks & Gift 🥂"],
 
 
 
@@ -10056,10 +10088,10 @@
                 nav: ["होम", "बनाएं", "ग्रीटर क्यों?", "मूल्य (Pricing)", "ब्लॉग", "संपर्क करें"], signin: "लॉगिन करें",
 
                 heroBadge: `<span class="badge-sparkle">✨</span> <span class="badge-text">पर्सनलाइज़्ड सरप्राइज़ वेबसाइट्स</span>`,
-                ribbonPill: "क्रिसमस 2026",
-                ribbonPillShort: "क्रिसमस",
-                ribbonCopy: "नया 3D विंटर वंडरलैंड कार्ड —",
-                ribbonCopyShort: "3D कार्ड ·",
+                ribbonPill: "नया साल 2027",
+                ribbonPillShort: "2027",
+                ribbonCopy: "हैप्पी न्यू ईयर 2027 — इंटरैक्टिव 3D गाला कार्ड",
+                ribbonCopyShort: "हैप्पी न्यू ईयर ·",
                 ribbonCta: "अभी बनाएं",
                 ribbonCtaShort: "बनाएं",
                 ribbonDemo: "डेमो",
@@ -10069,12 +10101,12 @@
                 ribbonIgCopyShort: "Starter ड्रॉ ·",
                 ribbonIgCta: "ड्रॉ में जुड़ें",
                 ribbonIgCtaShort: "जुड़ें",
-                mockSeasonTag: "25 Dec",
-                xmasSpotPill: "❄️ सीज़नल स्पेशल · 25 दिसंबर",
-                xmasSpotTitle: `भेजें एक <span class="xmas-spot-grad">3D क्रिसमस कार्ड</span> जो दिल जीत ले`,
-                xmasSpotDesc: "पुराने फॉरवर्ड फोटो छोड़कर इस बार अपनों को दें एक इंटरैक्टिव क्रिसमस वेबसाइट — उड़ती सांता स्लेज, चमकता ट्री और बॉक्स से निकलता खूबसूरत संदेश।",
-                xmasChips: ["🛷 3D सांता स्लेज", "🎄 चमकता क्रिसमस ट्री", "🎁 गिफ्ट बॉक्स नोट", "⚡ 60 सेकंड में तैयार"],
-                xmasSpotPrimary: "क्रिसमस पेज बनाएं",
+                mockSeasonTag: "1 Jan",
+                xmasSpotPill: "🎆 नया साल 2027 स्पेशल · 1 जनवरी",
+                xmasSpotTitle: `भेजें एक <span class="xmas-spot-grad">हैप्पी न्यू ईयर 2027</span> सरप्राइज़ जो दिल जीत ले`,
+                xmasSpotDesc: "पुराने फॉरवर्ड फोटो छोड़कर इस बार अपनों को दें एक इंटरैक्टिव न्यू ईयर वेबसाइट — लाइव काउंटडाउन, आधी रात की घड़ी, आतिशबाज़ी और 3D वेलवेट गिफ्ट बॉक्स।",
+                xmasChips: ["🥂 3D शैम्पेन टोस्ट", "🕛 मिडनाइट क्लॉक", "🎁 3D गिफ्ट बॉक्स नोट", "⚡ 60 सेकंड में तैयार"],
+                xmasSpotPrimary: "न्यू ईयर पेज बनाएं",
                 xmasSpotSecondary: "लाइव 3D डेमो",
                 igCampPill: "@THEGREETER.IN गिवअवे",
                 igCampTitle: "फ्री 14-Day Starter Pass पाने का मौका पाएं",
@@ -10089,7 +10121,7 @@
 
 
 
-                mockTitles: ["प्रपोज़ल", "जन्मदिन", "सालगिरह", "क्रिसमस"], mockDescs: ["किसी को -हाँ के लिए पूछे ✨", "रंग-बिरंगे गुब्बारे 🎈", "प्यार की टाइमलाइन👩🏻‍❤️‍👨🏻", "3D ट्री, स्लेज और गिफ्ट 🎄"],
+                mockTitles: ["प्रपोज़ल", "जन्मदिन", "सालगिरह", "नया साल 2027"], mockDescs: ["किसी को -हाँ के लिए पूछे ✨", "रंग-बिरंगे गुब्बारे 🎈", "प्यार की टाइमलाइन👩🏻‍❤️‍👨🏻", "काउंटडाउन, आतिशबाज़ी और गिफ्ट 🥂"],
 
 
 
@@ -10211,7 +10243,7 @@
                 });
             }
             if (document.getElementById('xmasSpotPrimary') && t.xmasSpotPrimary) document.getElementById('xmasSpotPrimary').innerHTML = `${t.xmasSpotPrimary} <i class="fas fa-arrow-right"></i>`;
-            if (document.getElementById('xmasSpotSecondary') && t.xmasSpotSecondary) document.getElementById('xmasSpotSecondary').innerHTML = `<i class="fas fa-play-circle" style="color: #c81e32;"></i> ${t.xmasSpotSecondary}`;
+            if (document.getElementById('xmasSpotSecondary') && t.xmasSpotSecondary) document.getElementById('xmasSpotSecondary').innerHTML = `<i class="fas fa-play-circle" style="color: #4f46e5;"></i> ${t.xmasSpotSecondary}`;
             if (document.getElementById('igCampPill') && t.igCampPill) document.getElementById('igCampPill').innerHTML = `<i class="fab fa-instagram"></i> ${t.igCampPill}`;
             if (document.getElementById('igCampTitle') && t.igCampTitle) document.getElementById('igCampTitle').textContent = t.igCampTitle;
             if (document.getElementById('igCampDesc') && t.igCampDesc) document.getElementById('igCampDesc').textContent = t.igCampDesc;

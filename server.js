@@ -1199,7 +1199,7 @@ const PRICING_MAP = {
   // Tier 2: Developing (High Volume)
   IN: {
     currency: 'INR', symbol: '₹', gateway: 'cashfree', paypalCurrency: 'INR', countryName: 'India',
-    plans: { custom_url: { amount: 29, paypalAmount: 29 }, starter: { amount: 79, paypalAmount: 79 }, pro: { amount: 149, paypalAmount: 149 }, pro_plus: { amount: 249, paypalAmount: 249 }, forever: { amount: 399, paypalAmount: 399 } }
+    plans: { custom_url: { amount: 29, paypalAmount: 29 }, starter: { amount: 99, paypalAmount: 99 }, pro: { amount: 149, paypalAmount: 149 }, pro_plus: { amount: 249, paypalAmount: 249 }, forever: { amount: 399, paypalAmount: 399 } }
   },
   PK: {
     currency: 'USD', symbol: '$', gateway: 'paypal', paypalCurrency: 'USD', countryName: 'Pakistan',
@@ -1478,7 +1478,7 @@ async function finalizePaymentSuccess(orderIdOrPayPalId, paymentMethod = 'paypal
       paidAt: new Date().toISOString()
     });
 
-    if (userId && (offerCode === 'WELCOME25' || offerCode === 'WELCOME20')) {
+    if (userId && (offerCode === 'WELCOME10' || offerCode === 'WELCOME25' || offerCode === 'WELCOME20')) {
       await dbMarkWelcomeOfferRedeemed(userId, resolvedOrderId).catch(() => { });
     }
     if (websiteId && userId) {
@@ -2393,7 +2393,7 @@ app.post('/api/payment/create-order', auth.optionalAuthMiddleware, async (req, r
     }
 
     const planMetaForAuth = getPlanMeta(req.body.plan, false);
-    const MAIN_OFFER_PLANS = ['pro', 'pro_plus', 'forever'];
+    const MAIN_OFFER_PLANS = ['starter', 'pro', 'pro_plus', 'forever'];
     let welcomeOfferApplied = false;
     let authUserId = req.authUser?.id || null;
     if (req.authUser && MAIN_OFFER_PLANS.includes(planMetaForAuth.plan)) {
@@ -2415,9 +2415,11 @@ app.post('/api/payment/create-order', auth.optionalAuthMiddleware, async (req, r
       const localPricing = getGeoPrice(req);
       const localCurr = localPricing.currency || 'INR';
       const baseLocalAmount = Number(localPricing.plans?.[planMetaForAuth.plan]?.amount || 149);
-      const localDiscount = welcomeOfferApplied
-        ? auth.applyWelcomeDiscount(baseLocalAmount, localCurr)
-        : { originalAmount: baseLocalAmount, finalAmount: baseLocalAmount, discountAmount: 0 };
+      const localPct = welcomeOfferApplied ? auth.getWelcomeDiscountPercent(planMetaForAuth.plan, localCurr) : 0;
+      const localOfferActive = welcomeOfferApplied && localPct > 0;
+      const localDiscount = localOfferActive
+        ? auth.applyWelcomeDiscount(baseLocalAmount, localCurr, planMetaForAuth.plan)
+        : { originalAmount: baseLocalAmount, finalAmount: baseLocalAmount, discountAmount: 0, discountPercent: 0 };
 
       await d1.savePayment({
         orderId,
@@ -2431,7 +2433,7 @@ app.post('/api/payment/create-order', auth.optionalAuthMiddleware, async (req, r
         amount: 0,
         originalAmount: localDiscount.originalAmount,
         discountAmount: localDiscount.discountAmount,
-        offerCode: welcomeOfferApplied ? 'WELCOME25' : undefined,
+        offerCode: localOfferActive ? 'WELCOME20' : undefined,
         currency: localCurr,
         status: 'PAID',
         paymentMethod: 'localhost'
@@ -2439,7 +2441,7 @@ app.post('/api/payment/create-order', auth.optionalAuthMiddleware, async (req, r
       if (sanitizedSlug) {
         await d1.saveCustomSlug(sanitizedSlug, websiteId);
       }
-      if (welcomeOfferApplied && authUserId) {
+      if (localOfferActive && authUserId) {
         await dbMarkWelcomeOfferRedeemed(authUserId, orderId).catch(() => { });
       }
       if (authUserId && websiteId) {
@@ -2483,7 +2485,7 @@ app.post('/api/payment/create-order', auth.optionalAuthMiddleware, async (req, r
         paymentLink: redirectUrl,
         slug: sanitizedSlug,
         gateway: 'localhost_bypass',
-        offerApplied: welcomeOfferApplied ? 'WELCOME25' : null,
+        offerApplied: localOfferActive ? 'WELCOME20' : null,
         amount: localDiscount.finalAmount,
         originalAmount: localDiscount.originalAmount,
         discountAmount: localDiscount.discountAmount,
@@ -2624,18 +2626,23 @@ app.post('/api/payment/create-order', auth.optionalAuthMiddleware, async (req, r
     const basePaypalAmount = Number(planData.paypalAmount || planData.amount);
     const targetCurrency = isIndiaUser ? 'INR' : (activePricing.paypalCurrency || 'USD');
 
-    const amountCalc = welcomeOfferApplied
-      ? auth.applyWelcomeDiscount(baseAmount, currency)
-      : { originalAmount: baseAmount, finalAmount: baseAmount, discountAmount: 0 };
-    const paypalCalc = welcomeOfferApplied
-      ? auth.applyWelcomeDiscount(basePaypalAmount, targetCurrency)
-      : { originalAmount: basePaypalAmount, finalAmount: basePaypalAmount, discountAmount: 0 };
+    const effectiveOfferPct = welcomeOfferApplied
+      ? auth.getWelcomeDiscountPercent(normPlan, currency)
+      : 0;
+    const isPlanWelcomeEligible = welcomeOfferApplied && effectiveOfferPct > 0;
+
+    const amountCalc = isPlanWelcomeEligible
+      ? auth.applyWelcomeDiscount(baseAmount, currency, normPlan)
+      : { originalAmount: baseAmount, finalAmount: baseAmount, discountAmount: 0, discountPercent: 0 };
+    const paypalCalc = isPlanWelcomeEligible
+      ? auth.applyWelcomeDiscount(basePaypalAmount, targetCurrency, normPlan)
+      : { originalAmount: basePaypalAmount, finalAmount: basePaypalAmount, discountAmount: 0, discountPercent: 0 };
 
     const amount = amountCalc.finalAmount;
     const paypalAmount = paypalCalc.finalAmount;
     const originalAmount = amountCalc.originalAmount;
     const discountAmount = amountCalc.discountAmount;
-    const offerCode = welcomeOfferApplied ? 'WELCOME25' : null;
+    const offerCode = isPlanWelcomeEligible ? 'WELCOME20' : null;
     const orderAmount = amount;
 
     // Upload QR center photo to Supabase Storage if provided as base64

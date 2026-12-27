@@ -4193,72 +4193,6 @@
       line-height: 1.3;
     }
 
-    @keyframes xmasShimmer {
-      0% { transform: translateX(-120%); }
-      100% { transform: translateX(220%); }
-    }
-
-    .christmas-offer-tag {
-      position: relative;
-      overflow: hidden;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      color: #b91c1c;
-      background: linear-gradient(135deg, rgba(254, 226, 226, 0.85) 0%, rgba(254, 243, 199, 0.75) 100%);
-      border: 1px solid rgba(220, 38, 38, 0.25);
-      box-shadow: 0 2px 6px rgba(185, 28, 28, 0.08);
-      line-height: 1.25;
-      white-space: nowrap;
-    }
-
-    .christmas-offer-tag-lg {
-      margin-top: 0;
-      padding: 5px 14px;
-      font-size: 0.8rem;
-      gap: 6px;
-      font-weight: 800;
-      color: #fffbeb;
-      background: linear-gradient(135deg, #be123c 0%, #991b1b 100%);
-      border: 1px solid rgba(251, 191, 36, 0.65);
-      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.22);
-    }
-
-    .christmas-offer-tag-lg::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: 45%;
-      background: linear-gradient(90deg, transparent, rgba(254, 243, 199, 0.28), transparent);
-      transform: translateX(-120%);
-      animation: xmasShimmer 3.8s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .christmas-offer-sparkle {
-      color: #fde68a;
-      font-size: 0.8em;
-      flex-shrink: 0;
-    }
-
-    body.dark .christmas-offer-tag {
-      background: linear-gradient(135deg, rgba(185, 28, 28, 0.24) 0%, rgba(217, 119, 6, 0.18) 100%);
-      border-color: rgba(251, 191, 36, 0.38);
-      color: #fecaca;
-    }
-
-    body.dark .christmas-offer-tag-lg {
-      background: linear-gradient(135deg, rgba(185, 28, 28, 0.88) 0%, rgba(127, 29, 29, 0.92) 100%);
-      border-color: rgba(253, 224, 71, 0.62);
-      color: #fffbeb;
-    }
-
     body.dark .upload-keep-open-pill {
       background: rgba(16, 185, 129, 0.13);
       border-color: rgba(52, 211, 153, 0.3);
@@ -4808,7 +4742,7 @@
 
             <!-- 4-tier pill switcher -->
             <div class="plan-switcher" id="planSwitcher">
-              <button class="plan-pill" data-price="79" data-days="14" data-label="14 Days" data-plan="starter">
+              <button class="plan-pill" data-price="99" data-days="14" data-label="14 Days" data-plan="starter">
                 <span class="pill-check">✓</span>
                 <span class="pill-title"
                   style="font-weight: 800; font-size: 0.82rem; color: var(--text-primary);">Starter</span>
@@ -4859,12 +4793,8 @@
               <div id="customizeWelcomeBanner"
                 style="display:none; margin:0 auto 12px; max-width:520px; padding:10px 14px; border-radius:14px; font-size:0.84rem; font-weight:700; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;">
               </div>
-              <div style="margin-bottom: 8px;" id="priceBadgeContainer">
-                <span class="christmas-offer-tag christmas-offer-tag-lg" id="priceLimitedBadge">
-                  <span class="christmas-offer-sparkle">✦</span>
-                  <span>🎄 Christmas Offer · Limited Time</span>
-                  <span class="christmas-offer-sparkle">❄</span>
-                </span>
+              <div style="margin-bottom: 6px;" id="priceBadgeContainer">
+                <span class="cmp-price-badge" id="priceLimitedBadge">⚡ Limited Offer</span>
               </div>
               <div class="cmp-price-row">
                 <span class="cmp-price-orig" id="priceOrig">₹399</span>
@@ -5545,7 +5475,7 @@
               <ul style="margin-left: 20px; margin-bottom: 15px; list-style-type: disc;">
                 ${listItems}
               </ul>
-              <p style="margin-top: 10px;">इस जादुई बधाई वेबसाइट को बनाने और शेयर करने के लिए कृपया प्रीमियम में अपग्रेड करें (मात्र ₹79 / $2.99 से शुरू)।</p>
+              <p style="margin-top: 10px;">इस जादुई बधाई वेबसाइट को बनाने और शेयर करने के लिए कृपया प्रीमियम में अपग्रेड करें (मात्र ₹99 / $2.99 से शुरू)।</p>
             `;
             payBtnEl.textContent = 'अभी अपग्रेड करें';
             if (cancelBtnEl) cancelBtnEl.textContent = '✏️ वापस जाएं और फीचर्स बदलें';
@@ -8266,7 +8196,8 @@
           const extraIds = extraIdsByFeature[fKey] || [];
           const matchesFeatureKey = (k) => {
             if (!k) return false;
-            if (sectionDomId && (k === sectionDomId || k.startsWith('#' + sectionDomId + ' '))) return true;
+            if (sectionDomId && (k === sectionDomId || k.startsWith('#' + sectionDomId + ' ') || k.startsWith('#' + sectionDomId + '>'))) return true;
+            if (fKey === 'virtualcake' && (k.startsWith('#vc-') || k.includes('#vc-'))) return true;
             if (extraIds.includes(k)) return true;
             if (fKey === 'memorytimeline' && (k.startsWith('timelineText_') || k.startsWith('timelinePill_'))) return true;
             return false;
@@ -11591,9 +11522,6 @@
 
               voiceFileInput.onchange = async (e) => {
                 const file = e.target.files[0];
-                if (!file) return;
-
-                // Auto-activate voiceNote toggle when audio is uploaded
                 autoActivateFeature("voiceNote");
 
                 const MAX_AUDIO_SIZE = 6 * 1024 * 1024; // 6MB limit
@@ -13611,6 +13539,54 @@
         }
       };
 
+      window._liveEditedSelectors = window._liveEditedSelectors || new Map();
+
+      function getEditableSelector(el, doc) {
+        if (!el || !doc || !doc.body || el === doc.body || el === doc.documentElement) return null;
+        if (el.id) return '#' + el.id;
+        const parts = [];
+        let cur = el;
+        while (cur && cur !== doc.body && cur !== doc.documentElement) {
+          if (cur.id) {
+            parts.unshift('#' + cur.id);
+            return parts.join(' > ');
+          }
+          const tag = cur.tagName ? cur.tagName.toLowerCase() : 'div';
+          let idx = 1;
+          let sib = cur.previousElementSibling;
+          while (sib) {
+            if (sib.tagName === cur.tagName) idx++;
+            sib = sib.previousElementSibling;
+          }
+          parts.unshift(`${tag}:nth-of-type(${idx})`);
+          cur = cur.parentElement;
+        }
+        if (cur === doc.body && parts.length) {
+          return 'body > ' + parts.join(' > ');
+        }
+        return null;
+      }
+
+      function recordLiveEditedNode(doc, rawTarget) {
+        if (!doc || !doc.body) return;
+        try {
+          let node = rawTarget;
+          if (!node || node === doc || node === doc.body) {
+            const sel = doc.getSelection ? doc.getSelection() : null;
+            node = sel ? sel.anchorNode : null;
+          }
+          while (node && node.nodeType !== 1) node = node.parentNode;
+          if (!node || node === doc.body || node === doc.documentElement) return;
+          // If user edited inside inline formatting tags (strong, b, i, em, span inside label), climb to the editable block/container if reasonable
+          const editableContainer = node.closest ? node.closest('h1, h2, h3, h4, h5, h6, p, .vc-slice-badge, .vc-slice-label, .vc-wish-title, .vc-wish-desc, .vc-slices-heading, .vc-slices-sub, .vc-subtitle, .vc-ribbon-text, .vc-title-text, .editable, [data-editable]') : null;
+          const targetEl = (editableContainer && editableContainer !== doc.body) ? editableContainer : node;
+          const selStr = getEditableSelector(targetEl, doc);
+          if (selStr && targetEl.innerHTML !== undefined) {
+            window._liveEditedSelectors.set(selStr, targetEl.innerHTML);
+          }
+        } catch (e) { }
+      }
+
       // Synchronize live DOM edits from iframe back into state (userData, customData, etc.)
       function syncDomEditsToState(targetDoc, notify = false) {
         const doc = targetDoc || getIframeDocument();
@@ -13619,9 +13595,20 @@
           let hasChanges = false;
           let currentEventData = getEventData();
           let currentName = getUserName();
+          const websiteId = typeof window.getActiveWebsiteId === 'function' ? window.getActiveWebsiteId() : null;
 
           // 1. Capture and save all custom text nodes by ID and key selectors into greeter_custom_dom_texts
-          const customDomTexts = {};
+          let customDomTexts = {};
+          try {
+            if (window._serverCustomDomTexts && typeof window._serverCustomDomTexts === 'object') {
+              Object.assign(customDomTexts, window._serverCustomDomTexts);
+            } else {
+              const rawPrev = (websiteId && localStorage.getItem('greeter_custom_dom_texts_' + websiteId)) ||
+                localStorage.getItem('greeter_custom_dom_texts') ||
+                sessionStorage.getItem('greeter_custom_dom_texts');
+              if (rawPrev) Object.assign(customDomTexts, JSON.parse(rawPrev));
+            }
+          } catch (e) { }
           const trackIds = [
             'heroTitle', 'nameSub', 'bookTitle', 'insideMsg', 'insideSign',
             'storyTop', 'storyBody', 'wishHead', 'wishText', 'celBtn',
@@ -13670,9 +13657,29 @@
               customDomTexts[sel] = el.innerHTML;
             }
           });
+          if (window._liveEditedSelectors && window._liveEditedSelectors.size > 0) {
+            window._liveEditedSelectors.forEach((cachedHtml, sel) => {
+              try {
+                const liveEl = doc.querySelector(sel);
+                if (liveEl && liveEl.innerHTML !== undefined) {
+                  customDomTexts[sel] = liveEl.innerHTML;
+                  window._liveEditedSelectors.set(sel, liveEl.innerHTML);
+                } else if (cachedHtml !== undefined) {
+                  customDomTexts[sel] = cachedHtml;
+                }
+              } catch (e) { }
+            });
+          }
           try {
-            localStorage.setItem('greeter_custom_dom_texts', JSON.stringify(customDomTexts));
-            sessionStorage.setItem('greeter_custom_dom_texts', JSON.stringify(customDomTexts));
+            const serializedDomTexts = JSON.stringify(customDomTexts);
+            localStorage.setItem('greeter_custom_dom_texts', serializedDomTexts);
+            sessionStorage.setItem('greeter_custom_dom_texts', serializedDomTexts);
+            if (websiteId) {
+              localStorage.setItem('greeter_custom_dom_texts_' + websiteId, serializedDomTexts);
+            }
+            if (window._serverCustomDomTexts && typeof window._serverCustomDomTexts === 'object') {
+              window._serverCustomDomTexts = Object.assign({}, customDomTexts);
+            }
           } catch (e) { }
 
           // 2. Clean Recipient Name Detection with Strict Blacklist & All Template Selectors
@@ -13983,13 +13990,15 @@
             if (!doc._hasLiveEditListener) {
               doc._hasLiveEditListener = true;
               let liveEditDebounceTimer = null;
-              doc.addEventListener('input', () => {
+              doc.addEventListener('input', (ev) => {
+                recordLiveEditedNode(doc, ev ? ev.target : null);
                 if (liveEditDebounceTimer) clearTimeout(liveEditDebounceTimer);
                 liveEditDebounceTimer = setTimeout(() => {
                   syncDomEditsToState(doc, false);
                 }, 300);
               }, { passive: true });
-              doc.addEventListener('focusout', () => {
+              doc.addEventListener('focusout', (ev) => {
+                recordLiveEditedNode(doc, ev ? ev.target : null);
                 syncDomEditsToState(doc, false);
               }, { passive: true });
             }
@@ -17029,9 +17038,6 @@
               <div class="checkout-summary-left">
                 <div class="checkout-summary-plan" id="checkoutSummaryPlan"></div>
                 <div class="checkout-summary-sub" id="checkoutSummarySub"></div>
-                <div class="christmas-offer-tag" id="checkoutChristmasTag">
-                  <span>🎄 Christmas Offer · Limited Time</span>
-                </div>
               </div>
               <div class="checkout-summary-right">
                 <div class="checkout-summary-orig-row" id="checkoutSummaryOrigRow" style="display: none;">
@@ -17117,14 +17123,14 @@
             welcomeBanner.style.background = 'rgba(16, 185, 129, 0.12)';
             welcomeBanner.style.border = '1.5px solid rgba(16, 185, 129, 0.35)';
             welcomeBanner.style.color = '#059669';
-            welcomeBanner.innerHTML = `<span>🎁 <strong>25% OFF First Wish Applied!</strong></span><span style="font-size:0.78rem;">Ends in <span data-gt-offer-timer>${window.GreeterAuth.formatRemainingTime(welcomeOffer.remainingMs)}</span></span>`;
+            welcomeBanner.innerHTML = `<span>🎁 <strong>Up to 20% OFF First Wish Applied!</strong></span><span style="font-size:0.78rem;">Ends in <span data-gt-offer-timer>${window.GreeterAuth.formatRemainingTime(welcomeOffer.remainingMs)}</span></span>`;
           } else if (!paidStatus.isPaid && !window.GreeterAuth?.isSignedIn()) {
             welcomeBanner.style.display = 'inline-flex';
             welcomeBanner.style.background = 'rgba(123, 93, 246, 0.06)';
             welcomeBanner.style.border = '1px solid rgba(123, 93, 246, 0.22)';
             welcomeBanner.style.color = 'var(--text-primary)';
             welcomeBanner.style.padding = '8px 14px';
-            welcomeBanner.innerHTML = `<span>🎁 Sign in with Google for <strong>25% OFF</strong> + sync</span><button type="button" onclick="window.GreeterAuth && window.GreeterAuth.openSignInModal()" style="padding:5px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#7b5df6,#ff7a2f);color:#fff;font-weight:800;font-size:0.75rem;cursor:pointer;white-space:nowrap;">Sign in</button>`;
+            welcomeBanner.innerHTML = `<span>🎁 Sign in with Google for <strong>Up to 20% OFF</strong> + sync</span><button type="button" onclick="window.GreeterAuth && window.GreeterAuth.openSignInModal()" style="padding:5px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#7b5df6,#ff7a2f);color:#fff;font-weight:800;font-size:0.75rem;cursor:pointer;white-space:nowrap;">Sign in</button>`;
           } else {
             welcomeBanner.style.display = 'none';
           }
@@ -17135,7 +17141,7 @@
           let p = 6.99;
           let orig = '$11.99';
           if (selectedCurrency === 'INR') {
-            if (planKey === 'starter') { p = 79; orig = '₹199'; }
+            if (planKey === 'starter') { p = 99; orig = '₹199'; }
             else if (planKey === 'pro') { p = 149; orig = '₹399'; }
             else if (planKey === 'pro_plus') { p = 249; orig = '₹599'; }
             else if (planKey === 'forever') { p = 399; orig = '₹999'; }
@@ -17171,17 +17177,36 @@
             else if (planKey === 'pro_plus') { p = 9.99; orig = '$16.99'; }
             else if (planKey === 'forever') { p = 19.99; orig = '$34.99'; }
           }
-          const isPlanOfferEligible = applyWelcomeDiscount && ['pro', 'pro_plus', 'forever'].includes(planKey);
+          const planDiscountPct = applyWelcomeDiscount && window.GreeterAuth?.getWelcomeDiscountPercent
+            ? window.GreeterAuth.getWelcomeDiscountPercent(planKey, selectedCurrency)
+            : 0;
+          const isPlanOfferEligible = applyWelcomeDiscount && planDiscountPct > 0;
           const finalPrice = isPlanOfferEligible && window.GreeterAuth
-            ? window.GreeterAuth.applyDiscountClient(p, selectedCurrency)
+            ? window.GreeterAuth.applyDiscountClient(p, selectedCurrency, planKey)
             : p;
           const displayOrig = isPlanOfferEligible ? `${symbol}${p}` : orig;
           pill.dataset.computedPrice = finalPrice;
           pill.dataset.computedOrigPrice = displayOrig;
+          pill.dataset.discountPct = isPlanOfferEligible ? String(planDiscountPct) : '0';
           const priceSpan = pill.querySelector('.pill-price');
           if (priceSpan) priceSpan.textContent = `${symbol}${finalPrice}`;
           const origSpan = pill.querySelector('.pill-orig');
           if (origSpan) origSpan.textContent = displayOrig;
+          let discBadge = pill.querySelector('.pill-discount-badge');
+          if (isPlanOfferEligible && !(activePaidPlanKey && planKey === activePaidPlanKey)) {
+            if (!discBadge) {
+              discBadge = document.createElement('span');
+              discBadge.className = 'pill-discount-badge';
+              discBadge.setAttribute('style', 'display:inline-flex;align-items:center;justify-content:center;margin-top:2px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.14);color:#059669;font-size:0.6rem;font-weight:800;letter-spacing:0.2px;white-space:nowrap;');
+              const anchor = origSpan || priceSpan;
+              if (anchor && anchor.parentNode) {
+                anchor.parentNode.insertBefore(discBadge, anchor);
+              }
+            }
+            discBadge.textContent = `${planDiscountPct}% OFF`;
+          } else if (discBadge) {
+            discBadge.remove();
+          }
           const ctaSpan = pill.querySelector('.pill-cta');
           if (ctaSpan) {
             ctaSpan.textContent = pill.classList.contains('sel') ? 'Continue →' : 'Select';
@@ -17279,14 +17304,17 @@
           const sumSaveEl = document.getElementById('checkoutSummarySave');
           const sumFinalEl = document.getElementById('checkoutSummaryFinal');
           if (sumPlanEl && sumFinalEl) {
-            const isDiscountApplied = Boolean(applyWelcomeDiscount && ['pro', 'pro_plus', 'forever'].includes(planKey));
+            const coDiscountPct = applyWelcomeDiscount && window.GreeterAuth?.getWelcomeDiscountPercent
+              ? window.GreeterAuth.getWelcomeDiscountPercent(planKey, selectedCurrency)
+              : 0;
+            const isDiscountApplied = Boolean(applyWelcomeDiscount && coDiscountPct > 0);
             const isUpgradePlan = Boolean(paidStatus.isPaid && activePaidPlanKey && (PLAN_RANKS[planKey] || 0) > (PLAN_RANKS[activePaidPlanKey] || 0));
             sumPlanEl.textContent = isHiCo
               ? `${planTitle} प्लान · ${activePlan.label}`
               : `${planTitle} Plan · ${activePlan.label}`;
             if (sumSubEl) {
               sumSubEl.textContent = isDiscountApplied
-                ? (isHiCo ? '🎁 25% वेलकम छूट लागू' : '🎁 25% First Wish discount')
+                ? (isHiCo ? `🎁 ${coDiscountPct}% वेलकम छूट लागू` : `🎁 ${coDiscountPct}% First Wish discount`)
                 : (isUpgradePlan
                   ? (isHiCo ? 'एक्टिव प्लान अपग्रेड · विज्ञापन-रहित' : 'Plan upgrade · Ad-free')
                   : (isHiCo ? 'तुरंत लाइव · बिना विज्ञापन' : 'Instant activation · 100% Ad-free'));
@@ -17294,7 +17322,7 @@
             if (sumOrigRowEl && sumOrigEl && sumSaveEl) {
               if (isDiscountApplied && orig) {
                 sumOrigEl.textContent = orig;
-                sumSaveEl.textContent = isHiCo ? '25% छूट' : '25% OFF';
+                sumSaveEl.textContent = isHiCo ? `${coDiscountPct}% छूट` : `${coDiscountPct}% OFF`;
                 sumOrigRowEl.style.display = 'inline-flex';
               } else {
                 sumOrigRowEl.style.display = 'none';
@@ -17304,11 +17332,7 @@
           }
 
           const isFreeUpdateView = Boolean(paidStatus.isPaid && activePaidPlanKey && planKey === activePaidPlanKey);
-          const xmasTagEl = document.getElementById('checkoutChristmasTag');
-          const xmasRibbonEl = document.getElementById('checkoutChristmasRibbon');
           const priceBadgeContEl = document.getElementById('priceBadgeContainer');
-          if (xmasTagEl) xmasTagEl.style.display = isFreeUpdateView ? 'none' : 'inline-flex';
-          if (xmasRibbonEl) xmasRibbonEl.style.display = isFreeUpdateView ? 'none' : 'flex';
           if (priceBadgeContEl) priceBadgeContEl.style.display = isFreeUpdateView ? 'none' : 'block';
 
           if (paidStatus.isPaid && activePaidPlanKey && planKey === activePaidPlanKey) {

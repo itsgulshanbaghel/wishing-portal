@@ -258,8 +258,8 @@ async function exchangeGoogleAuthCode({ code, redirectUri }) {
 function computeWelcomeOfferStatus(user, hasPaidBefore = false) {
   if (!user) {
     return {
-      code: 'WELCOME25',
-      discountPercent: 25,
+      code: 'WELCOME20',
+      discountPercent: 20,
       eligible: false,
       redeemed: false,
       expired: false,
@@ -274,8 +274,8 @@ function computeWelcomeOfferStatus(user, hasPaidBefore = false) {
   const eligible = Boolean(!redeemed && !hasPaidBefore && remainingMs > 0);
 
   return {
-    code: 'WELCOME25',
-    discountPercent: 25,
+    code: 'WELCOME20',
+    discountPercent: 20,
     eligible,
     redeemed: redeemed || Boolean(hasPaidBefore),
     expired,
@@ -284,19 +284,36 @@ function computeWelcomeOfferStatus(user, hasPaidBefore = false) {
   };
 }
 
-function applyWelcomeDiscount(amount, currency = 'INR') {
+function getWelcomeDiscountPercent(plan, currency = 'INR') {
+  const normPlan = String(plan || '').toLowerCase().trim();
+  const curr = String(currency || 'INR').toUpperCase().trim();
+  if (curr === 'INR') {
+    if (normPlan === 'starter' || normPlan === 'pro') return 10;
+    if (['pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'].includes(normPlan)) return 20;
+    return 0;
+  }
+  if (['pro', 'pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'].includes(normPlan)) return 10;
+  return 0;
+}
+
+function applyWelcomeDiscount(amount, currency = 'INR', plan = null) {
   const orig = Number(amount || 0);
   if (!orig || orig <= 0) {
-    return { originalAmount: orig, finalAmount: orig, discountAmount: 0 };
+    return { originalAmount: orig, finalAmount: orig, discountAmount: 0, discountPercent: 0 };
   }
   const curr = String(currency || 'INR').toUpperCase();
+  const pct = plan != null ? getWelcomeDiscountPercent(plan, curr) : 10;
+  if (!pct || pct <= 0) {
+    return { originalAmount: orig, finalAmount: orig, discountAmount: 0, discountPercent: 0 };
+  }
+  const multiplier = (100 - pct) / 100;
   const finalAmount = curr === 'INR'
-    ? Math.max(1, Math.round(orig * 0.75))
-    : Math.max(0.5, Number((orig * 0.75).toFixed(2)));
+    ? Math.max(1, Math.round(orig * multiplier))
+    : Math.max(0.5, Number((orig * multiplier).toFixed(2)));
   const discountAmount = curr === 'INR'
     ? Math.max(0, orig - finalAmount)
     : Number(Math.max(0, orig - finalAmount).toFixed(2));
-  return { originalAmount: orig, finalAmount, discountAmount };
+  return { originalAmount: orig, finalAmount, discountAmount, discountPercent: pct };
 }
 
 function optionalAuthMiddleware(req, res, next) {
@@ -350,6 +367,7 @@ module.exports = {
   buildGoogleAuthUrl,
   exchangeGoogleAuthCode,
   computeWelcomeOfferStatus,
+  getWelcomeDiscountPercent,
   applyWelcomeDiscount,
   optionalAuthMiddleware,
   requireAuthMiddleware
