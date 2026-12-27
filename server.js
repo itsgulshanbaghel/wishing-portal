@@ -343,6 +343,127 @@ app.get(['/health', '/api/health'], (req, res) => {
 
 
 
+// ─── Empty/Broken Template HTML Detection & Self-Healing Helpers ─────────────
+const TEMPLATES_DIR = path.join(__dirname, 'public', 'templates');
+
+function isEmptyOrBrokenTemplateHtml(html) {
+  if (!html || typeof html !== 'string') return true;
+  const trimmed = html.trim();
+  if (!trimmed || trimmed.length < 120) return true;
+  if (trimmed.includes('<title>Saving...</title>') && trimmed.length < 500) return true;
+  if (trimmed.includes('Your Website is Ready') || (trimmed.includes('<title>Share Your Surprise') && trimmed.includes('qr-code-styling'))) {
+    return true;
+  }
+  const bodyMatch = trimmed.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+  const bodyInner = bodyMatch ? bodyMatch[1] : trimmed;
+  // Strip script, style, noscript, comments, and empty tags to check for real template markup
+  const cleaned = bodyInner
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\/?(?:div|span|html|head|body)\b[^>]*>/gi, '')
+    .replace(/\s+/g, '')
+    .trim();
+  return cleaned.length < 20;
+}
+
+function resolveTemplateFilePath(templateRef) {
+  if (!templateRef || typeof templateRef !== 'string') return null;
+  const baseName = path.basename(templateRef.trim().replace(/\\/g, '/').replace(/\?.*$/, '').replace(/#.*$/, ''));
+  if (!baseName) return null;
+  const fileName = baseName.toLowerCase().endsWith('.html') ? baseName : `${baseName}.html`;
+  if (!/^[a-z0-9._-]+\.html$/i.test(fileName)) return null;
+  const candidate = path.resolve(TEMPLATES_DIR, fileName);
+  if (!candidate.startsWith(path.resolve(TEMPLATES_DIR) + path.sep)) return null;
+  return fs.existsSync(candidate) ? candidate : null;
+}
+
+function buildMinimalMagicRuntimeScript(configObj) {
+  const safeConfigJson = JSON.stringify(configObj || {}).replace(/<\/script>/gi, '<\\/script>');
+  return [
+    '<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>',
+    '<script src="/assets/js/greeter-lock-screens.js"></script>',
+    '<script src="/features.js?v=1798375000000"></script>',
+    '<script>',
+    '(function(){',
+    '  window.APP_CONFIG = window.APP_CONFIG || {};',
+    `  const config = ${safeConfigJson};`,
+    '  window._magicConfig = config;',
+    '  window.__IS_GENERATED_PAGE__ = true;',
+    '  if (config && config.userData) {',
+    '    try {',
+    '      const uData = Object.assign({}, config.userData, { _fromCreate: false });',
+    '      localStorage.setItem("userData", JSON.stringify(uData));',
+    '      sessionStorage.setItem("userData", JSON.stringify(uData));',
+    '    } catch(e) {}',
+    '  }',
+    '  if (config && config.userName) {',
+    '    try {',
+    '      localStorage.setItem("userName", config.userName);',
+    '      sessionStorage.setItem("userName", config.userName);',
+    '    } catch(e) {}',
+    '  }',
+    '  if (config && config.template) {',
+    '    try { localStorage.setItem("selectedTemplate", config.template); } catch(e) {}',
+    '  }',
+    '})();',
+    '</script>'
+  ].join('\n');
+}
+
+function rebuildHtmlFromTemplate(templateRef, configObj, existingHtml = '') {
+  try {
+    const filePath = resolveTemplateFilePath(templateRef || configObj?.template || configObj?.templateName);
+    if (!filePath) return null;
+    let tplHtml = fs.readFileSync(filePath, 'utf8');
+    if (!tplHtml || tplHtml.trim().length < 200) return null;
+
+    // Reuse existing runtime script block if present and non-empty; otherwise build a clean one
+    let runtimeBlock = '';
+    if (existingHtml && typeof existingHtml === 'string') {
+      const existingBodyMatch = existingHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      const existingBodyInner = existingBodyMatch ? existingBodyMatch[1].trim() : '';
+      if (existingBodyInner && existingBodyInner.includes('<script') && existingBodyInner.includes('window._magicConfig')) {
+        runtimeBlock = existingBodyInner;
+      }
+    }
+    if (!runtimeBlock) {
+      runtimeBlock = `<div>\n${buildMinimalMagicRuntimeScript(configObj)}\n</div>`;
+    }
+
+    const guardHeadSnippet = `<script>
+window.__IS_GENERATED_PAGE__ = true;
+window.applyLanguageAndData = function() {};
+window.applyLanguage = function() {};
+window.applyLang = function() {};
+window.updateLanguage = function() {};
+window.updateUI = function() {};
+window.updateDefaultMemoryCaptions = function() {};
+window.fullUIRefresh = function() {};
+window.refreshLanguage = function() {};
+window.syncLanguage = function() {};
+</script>`;
+
+    if (/<head[^>]*>/i.test(tplHtml)) {
+      tplHtml = tplHtml.replace(/<head[^>]*>/i, (m) => `${m}\n${guardHeadSnippet}\n`);
+    } else {
+      tplHtml = guardHeadSnippet + '\n' + tplHtml;
+    }
+
+    if (/<body[^>]*>/i.test(tplHtml)) {
+      tplHtml = tplHtml.replace(/<body[^>]*>/i, (m) => `${m}\n${runtimeBlock}\n`);
+    } else {
+      tplHtml = tplHtml + '\n' + runtimeBlock;
+    }
+
+    return tplHtml;
+  } catch (err) {
+    console.warn('[Server] rebuildHtmlFromTemplate failed:', err.message);
+    return null;
+  }
+}
+
 // Save shared config + HTML
 app.post('/api/config', auth.optionalAuthMiddleware, async (req, res) => {
   try {
@@ -513,6 +634,38 @@ app.post('/api/config', auth.optionalAuthMiddleware, async (req, res) => {
     const country = countryHeader === 'IN' || countryHeader === 'India' ? 'India' : countryHeader;
     const creatorGeo = { city, country };
 
+    // Empty-HTML protection (NEVER blocks checkout):
+    // 1. If incoming HTML is empty/broken, preserve existing valid HTML from R2 if available.
+    // 2. Otherwise rebuild from the template file on disk.
+    // 3. If rebuild isn't possible, still save the draft with needsHtmlRebuild = true so checkout never fails.
+    let finalHtmlToSave = html;
+    let needsHtmlRebuild = false;
+    if (isEmptyOrBrokenTemplateHtml(finalHtmlToSave)) {
+      let existingHtml = existingRecord?.html;
+      if (!existingHtml || isEmptyOrBrokenTemplateHtml(existingHtml)) {
+        try {
+          const existingR2 = await storage.readWebsiteConfig(id);
+          if (existingR2 && existingR2.html && !isEmptyOrBrokenTemplateHtml(existingR2.html)) {
+            existingHtml = existingR2.html;
+          }
+        } catch (_) {}
+      }
+      if (existingHtml && !isEmptyOrBrokenTemplateHtml(existingHtml)) {
+        console.warn(`[Server] /api/config for ${id}: Incoming HTML was empty/broken — preserving existing valid HTML.`);
+        finalHtmlToSave = existingHtml;
+      } else {
+        const tplRef = config?.template || config?.templateName || req.body.templateName || existingMeta?.templateName;
+        const rebuilt = rebuildHtmlFromTemplate(tplRef, config, finalHtmlToSave);
+        if (rebuilt) {
+          console.warn(`[Server] /api/config for ${id}: Incoming HTML was empty/broken — auto-rebuilt from template "${tplRef}".`);
+          finalHtmlToSave = rebuilt;
+        } else {
+          console.warn(`[Server] /api/config for ${id}: Incoming HTML was empty/broken and template "${tplRef}" could not be rebuilt — saving anyway with needsHtmlRebuild=true.`);
+          needsHtmlRebuild = true;
+        }
+      }
+    }
+
     // Extract metadata for analytics and payment tracking
     const metadata = {
       id,
@@ -529,10 +682,11 @@ app.post('/api/config', auth.optionalAuthMiddleware, async (req, res) => {
       ownerEmail: resolvedOwnerEmail,
       editPinHash: finalPinHash,
       pendingEditPinHash: effectiveIsPremium ? undefined : pendingPinHash,
-      hasEditPin: !!(effectiveIsPremium && finalPinHash)
+      hasEditPin: !!(effectiveIsPremium && finalPinHash),
+      needsHtmlRebuild: needsHtmlRebuild || undefined
     };
 
-    const dataObj = { html, config, metadata };
+    const dataObj = { html: finalHtmlToSave, config, metadata };
     const dataBuffer = Buffer.from(JSON.stringify(dataObj), 'utf8');
 
     // 1 & 2. Save Cloudflare D1 record and Cloudflare R2 JSON in PARALLEL for maximum speed
@@ -700,9 +854,27 @@ app.get('/api/config/:id', async (req, res) => {
       console.warn('[Server] R2 config fetch warning:', r2Err.message);
     }
 
-    if (r2Config && r2Config.html) {
+    if (r2Config && (r2Config.html || r2Config.config)) {
       const isPending = (r2Config.paymentStatus === 'pending_payment' || r2Config.metadata?.paymentStatus === 'pending_payment');
       const isActualPaid = hasConfirmedPayment || (!!r2Config.isPremium && !isPending);
+
+      // Auto-heal empty/broken HTML on read AND persist healed HTML back to R2 in the background
+      if (isEmptyOrBrokenTemplateHtml(r2Config.html)) {
+        const tplRef = r2Config.config?.template || r2Config.config?.templateName || r2Config.metadata?.templateName;
+        const healedHtml = rebuildHtmlFromTemplate(tplRef, r2Config.config, r2Config.html);
+        if (healedHtml) {
+          console.warn(`[Server] GET /api/config/${safeName}: Empty/broken HTML detected — auto-healed from "${tplRef}" and persisting to R2.`);
+          r2Config.html = healedHtml;
+          if (r2Config.metadata && typeof r2Config.metadata === 'object') {
+            delete r2Config.metadata.needsHtmlRebuild;
+          }
+          const persistObj = Object.assign({}, r2Config);
+          const persistBuf = Buffer.from(JSON.stringify(persistObj), 'utf8');
+          storage.uploadMedia(persistBuf, `${safeName}.json`, 'application/json', isActualPaid).catch((pErr) => {
+            console.warn(`[Server] Background R2 heal persist failed for ${safeName}:`, pErr?.message || pErr);
+          });
+        }
+      }
 
       r2Config.isPremium = isActualPaid;
       r2Config.paymentStatus = isActualPaid ? 'paid' : 'pending_payment';
@@ -1581,22 +1753,22 @@ app.get(['/api/payment/detect-price', '/api/geo-pricing'], (req, res) => {
 
 function getPlanMeta(pType, isFreeClaim = false) {
   const norm = (pType || '').toString().toLowerCase().trim();
-  if (norm === 'starter' || norm === '14_days' || norm === '14days' || norm === '7_days' || norm === '7days' || norm.includes('14') || norm.includes('7')) {
-    return { plan: 'starter', planName: '14 Days', planDays: 14 };
+  if (norm === 'starter' || norm === '1_month' || norm === '1month' || norm === '14_days' || norm === '14days' || norm === '7_days' || norm === '7days' || norm.includes('14') || norm.includes('7')) {
+    return { plan: 'starter', planName: '1 Month', planDays: 30 };
   }
-  if (norm === 'pro' || norm === '30_days' || norm === '30days' || norm.includes('30') || norm.includes('month')) {
-    return { plan: 'pro', planName: '30 Days', planDays: 30 };
+  if (norm === 'pro' || norm === '3_months' || norm === '3months' || norm === '90_days' || norm === '90days' || norm === '30_days' || norm === '30days' || norm.includes('90')) {
+    return { plan: 'pro', planName: '3 Months', planDays: 90 };
   }
-  if (norm === 'pro_plus' || norm === 'proplus' || norm === '100_days' || norm === '100days' || norm.includes('100')) {
-    return { plan: 'pro_plus', planName: '100 Days', planDays: 100 };
+  if (norm === 'pro_plus' || norm === 'proplus' || norm === '6_months' || norm === '6months' || norm === '180_days' || norm === '180days' || norm === '100_days' || norm === '100days' || norm.includes('180') || norm.includes('100')) {
+    return { plan: 'pro_plus', planName: '6 Months', planDays: 180 };
   }
   if (norm === 'forever' || norm === 'infinity' || norm === 'lifetime' || norm.includes('forev') || norm.includes('life') || norm.includes('inf')) {
-    return { plan: 'forever', planName: 'Lifetime', planDays: 99999 };
+    return { plan: 'forever', planName: 'Forever', planDays: 99999 };
   }
   if (norm === 'custom_url' || norm === 'custom') {
     return { plan: 'custom_url', planName: 'Custom URL', planDays: 30 };
   }
-  return { plan: norm || 'pro', planName: '30 Days', planDays: 30 };
+  return { plan: norm || 'pro', planName: '3 Months', planDays: 90 };
 }
 
 // ============================================================
@@ -1610,11 +1782,11 @@ function setAuthNoCache(res) {
 
 function getPlanDurationDays(planKey) {
   const norm = String(planKey || '').toLowerCase().trim();
-  if (norm === 'starter') return 14;
-  if (norm === 'pro') return 30;
-  if (norm === 'pro_plus' || norm === 'proplus') return 100;
+  if (norm === 'starter') return 30;
+  if (norm === 'pro') return 90;
+  if (norm === 'pro_plus' || norm === 'proplus') return 180;
   if (norm === 'forever' || norm === 'infinity' || norm === 'lifetime') return 99999;
-  return 30;
+  return 90;
 }
 
 async function dbUpsertGoogleUser(profile) {
@@ -2999,7 +3171,7 @@ app.get('/api/payment/status/:orderId', async (req, res) => {
         websiteId: payment?.websiteId,
         plan: payment?.plan || 'starter',
         planName: payment?.planName || (planKey === 'starter' ? 'Starter Plan' : 'Pro Plan'),
-        planDays: payment?.planDays || (planKey === 'starter' ? 14 : 30),
+        planDays: payment?.planDays || getPlanDurationDays(planKey),
         canClaimFreeCustomUrl,
         slug: payment?.slug,
         amount: payment?.amount,
@@ -3032,7 +3204,7 @@ app.get('/api/payment/status/:orderId', async (req, res) => {
             websiteId: finalized?.websiteId || payment?.websiteId,
             plan: finalized?.plan || payment?.plan || 'starter',
             planName: finalized?.planName || payment?.planName || (planKey === 'starter' ? 'Starter Plan' : 'Pro Plan'),
-            planDays: finalized?.planDays || payment?.planDays || (planKey === 'starter' ? 14 : 30),
+            planDays: finalized?.planDays || payment?.planDays || getPlanDurationDays(planKey),
             canClaimFreeCustomUrl: ['pro', 'pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'].includes(planKey),
             amount: finalized?.amount || payment?.amount,
             currency: finalized?.currency || payment?.currency || 'USD'
@@ -3048,7 +3220,7 @@ app.get('/api/payment/status/:orderId', async (req, res) => {
             websiteId: finalized?.websiteId || payment?.websiteId,
             plan: finalized?.plan || payment?.plan || 'starter',
             planName: finalized?.planName || payment?.planName || (planKey === 'starter' ? 'Starter Plan' : 'Pro Plan'),
-            planDays: finalized?.planDays || payment?.planDays || (planKey === 'starter' ? 14 : 30),
+            planDays: finalized?.planDays || payment?.planDays || getPlanDurationDays(planKey),
             canClaimFreeCustomUrl: ['pro', 'pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'].includes(planKey),
             amount: finalized?.amount || payment?.amount,
             currency: finalized?.currency || payment?.currency || 'USD'
@@ -3088,7 +3260,7 @@ app.get('/api/payment/status/:orderId', async (req, res) => {
               websiteId: finalized?.websiteId || payment?.websiteId,
               plan: finalized?.plan || payment?.plan || 'starter',
               planName: finalized?.planName || payment?.planName || (planKey === 'starter' ? 'Starter Plan' : 'Pro Plan'),
-              planDays: finalized?.planDays || payment?.planDays || (planKey === 'starter' ? 14 : 30),
+              planDays: finalized?.planDays || payment?.planDays || getPlanDurationDays(planKey),
               canClaimFreeCustomUrl: ['pro', 'pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'].includes(planKey),
               amount: finalized?.amount || payment?.amount,
               currency: finalized?.currency || payment?.currency || 'INR'
@@ -3115,7 +3287,7 @@ app.get('/api/payment/status/:orderId', async (req, res) => {
       websiteId: payment?.websiteId,
       plan: payment?.plan || 'starter',
       planName: payment?.planName || (planKey === 'starter' ? 'Starter Plan' : 'Pro Plan'),
-      planDays: payment?.planDays || (planKey === 'starter' ? 14 : 30),
+      planDays: payment?.planDays || getPlanDurationDays(planKey),
       canClaimFreeCustomUrl,
       slug: payment?.slug,
       amount: payment?.amount,
@@ -3147,7 +3319,7 @@ app.get('/api/premium/check/:websiteId', async (req, res) => {
         isPremium = true;
         plan = (paidPayment.plan || 'starter').toLowerCase();
         planName = paidPayment.planName || (plan === 'starter' ? 'Starter Plan' : 'Pro Plan');
-        planDays = paidPayment.planDays || (plan === 'starter' ? 14 : 30);
+        planDays = paidPayment.planDays || getPlanDurationDays(plan);
         paymentId = paidPayment.orderId;
         slug = paidPayment.slug;
       }
@@ -3159,11 +3331,11 @@ app.get('/api/premium/check/:websiteId', async (req, res) => {
         if (recPlan) {
           plan = recPlan;
           planName = d1Record.metadata?.planName || d1Record.planName || (recPlan === 'starter' ? 'Starter Plan' : 'Pro Plan');
-          planDays = d1Record.metadata?.planDays || (plan === 'starter' ? 14 : (plan === 'forever' || plan === 'infinity' ? 99999 : 30));
+          planDays = d1Record.metadata?.planDays || getPlanDurationDays(plan);
         } else if (!paidPayment) {
           plan = 'starter';
           planName = 'Starter Plan';
-          planDays = 14;
+          planDays = 30;
         }
       }
 

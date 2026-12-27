@@ -3711,7 +3711,7 @@
       const step1Card = document.getElementById('step1Card');
       const step2Card = document.getElementById('step2Card');
 
-      let activePlan = { plan: 'pro', price: 6.99, days: 30, label: 'Pro (30 Days)' };
+      let activePlan = { plan: 'pro', price: 6.99, days: 90, label: 'Pro (3 Months)' };
       let selectedCurrency = 'USD';
       let selectedAmount = 6.99;
       let selectedGateway = 'paypal';
@@ -3880,8 +3880,8 @@
         activePlan = {
           plan: 'pro',
           price: proPrice,
-          days: 30,
-          label: 'Pro (30 Days)'
+          days: 90,
+          label: 'Pro (3 Months)'
         };
 
         // Update UI elements safely
@@ -3889,10 +3889,10 @@
         if (priceBigEl) priceBigEl.textContent = `${symbol}${activePlan.price}`;
 
         const pricePeriodEl = document.getElementById('pricePeriod');
-        if (pricePeriodEl) pricePeriodEl.textContent = `for 30 Days`;
+        if (pricePeriodEl) pricePeriodEl.textContent = `for 3 Months`;
 
         const validityChipEl = document.getElementById('validityChip');
-        if (validityChipEl) validityChipEl.innerHTML = `<i class="fas fa-shield-alt"></i> Active 30 Days · Ad-Free`;
+        if (validityChipEl) validityChipEl.innerHTML = `<i class="fas fa-shield-alt"></i> Active 3 Months · Ad-Free`;
 
         const unifiedBtnPriceEl = document.getElementById('unifiedBtnPrice');
         if (unifiedBtnPriceEl) unifiedBtnPriceEl.textContent = `${symbol}${activePlan.price}`;

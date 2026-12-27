@@ -769,10 +769,10 @@ async function purgeExpiredFreeRecords() {
 
 /**
  * Purge expired premium websites after their plan validity + 6-Day Grace Period
- * - Starter: 14 Days validity -> deleted after 20 Days (14 + 6 grace)
- * - Pro: 30 Days validity -> deleted after 36 Days (30 + 6 grace)
- * - Pro+: 100 Days validity -> deleted after 106 Days (100 + 6 grace)
- * - Forever / Lifetime: Permanent (Never deleted)
+ * - Starter: 1 Month (30 Days) validity -> deleted after 36 Days (30 + 6 grace)
+ * - Pro: 3 Months (90 Days) validity -> deleted after 96 Days (90 + 6 grace)
+ * - Pro+: 6 Months (180 Days) validity -> deleted after 186 Days (180 + 6 grace)
+ * - Forever / Infinity / Lifetime: Permanent (Never deleted)
  */
 async function purgeExpiredPremiumRecords(graceDays = 6) {
   await ensureAuthTablesExist();
@@ -805,13 +805,13 @@ async function purgeExpiredPremiumRecords(graceDays = 6) {
       continue;
     }
     
-    let planDays = 30; // default Pro duration
+    let planDays = 90; // default Pro duration (3 Months)
     if (plan === 'starter') {
-      planDays = 14;
-    } else if (plan === 'pro') {
       planDays = 30;
+    } else if (plan === 'pro') {
+      planDays = 90;
     } else if (plan === 'pro_plus' || plan === 'proplus') {
-      planDays = 100;
+      planDays = 180;
     } else if (payment?.planDays && !isNaN(Number(payment.planDays))) {
       planDays = Number(payment.planDays);
     } else if (meta?.planDays && !isNaN(Number(meta.planDays))) {

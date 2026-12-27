@@ -75,11 +75,22 @@
     return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
   }
 
+  const INR_WELCOME_PRICES = {
+    starter: 89,
+    pro: 129,
+    pro_plus: 199,
+    proplus: 199,
+    forever: 319,
+    infinity: 319,
+    lifetime: 319
+  };
+
   function getWelcomeDiscountPercent(plan, currency) {
     const normPlan = String(plan || '').toLowerCase().trim();
     const curr = String(currency || 'INR').toUpperCase().trim();
     if (curr === 'INR') {
-      if (normPlan === 'starter' || normPlan === 'pro') return 10;
+      if (normPlan === 'starter') return 10;
+      if (normPlan === 'pro') return 13;
       if (['pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'].includes(normPlan)) return 20;
       return 0;
     }
@@ -91,8 +102,12 @@
     const orig = Number(amount || 0);
     if (!orig || orig <= 0) return orig;
     const curr = String(currency || '').toUpperCase();
+    const normPlan = plan != null ? String(plan).toLowerCase().trim() : '';
     const pct = plan != null ? getWelcomeDiscountPercent(plan, curr) : 10;
     if (!pct || pct <= 0) return orig;
+    if (curr === 'INR' && normPlan && Object.prototype.hasOwnProperty.call(INR_WELCOME_PRICES, normPlan) && orig > INR_WELCOME_PRICES[normPlan]) {
+      return INR_WELCOME_PRICES[normPlan];
+    }
     const multiplier = (100 - pct) / 100;
     return curr === 'INR'
       ? Math.max(1, Math.round(orig * multiplier))

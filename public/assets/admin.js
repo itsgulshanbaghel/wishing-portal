@@ -1258,13 +1258,13 @@
       } else if (tierVal === 'free') {
         msg = 'No standard/free websites found.';
       } else if (tierVal === 'starter') {
-        msg = 'No websites found with Starter (7 Days) plan.';
+        msg = 'No websites found with Starter (1 Month) plan.';
       } else if (tierVal === 'pro') {
-        msg = 'No websites found with Pro (30 Days) plan.';
+        msg = 'No websites found with Pro (3 Months) plan.';
       } else if (tierVal === 'pro_plus') {
-        msg = 'No websites found with Pro+ (100 Days) plan.';
+        msg = 'No websites found with Pro+ (6 Months) plan.';
       } else if (tierVal === 'forever') {
-        msg = 'No websites found with Infinity (Lifetime) plan.';
+        msg = 'No websites found with Infinity (Forever) plan.';
       } else if (tierVal === 'custom_url') {
         msg = 'No websites found with Custom URL.';
       } else if (cutoff) {
@@ -1298,9 +1298,9 @@
       ${tierVal === 'all' ? `
         ${premiumCount > 0 ? `<span style="background:rgba(255,184,0,0.15); color:var(--gold); padding:2px 10px; border-radius:20px; font-weight:600; font-size:0.75rem; border:1px solid rgba(255,184,0,0.3);"><i class="fas fa-crown"></i> ${premiumCount} Paid</span>` : ''}
         ${pendingCount > 0 ? `<span style="background:rgba(255,159,67,0.15); color:#ff9f43; padding:2px 10px; border-radius:20px; font-weight:600; font-size:0.75rem; border:1px solid rgba(255,159,67,0.3);"><i class="fas fa-hourglass-half"></i> ${pendingCount} Pending</span>` : ''}
-        ${starterCount > 0 ? `<span style="background:rgba(0,194,255,0.1); color:#00c2ff; padding:2px 8px; border-radius:20px; font-size:0.73rem;"><i class="fas fa-bolt"></i> ${starterCount} (Starter 7d)</span>` : ''}
-        ${proCount > 0 ? `<span style="background:rgba(232,58,89,0.12); color:#ff6b81; padding:2px 8px; border-radius:20px; font-size:0.73rem;"><i class="fas fa-fire"></i> ${proCount} (Pro 30d)</span>` : ''}
-        ${proPlusCount > 0 ? `<span style="background:rgba(16,185,129,0.12); color:#10b981; padding:2px 8px; border-radius:20px; font-size:0.73rem;"><i class="fas fa-gem"></i> ${proPlusCount} (Pro+ 100d)</span>` : ''}
+        ${starterCount > 0 ? `<span style="background:rgba(0,194,255,0.1); color:#00c2ff; padding:2px 8px; border-radius:20px; font-size:0.73rem;"><i class="fas fa-bolt"></i> ${starterCount} (Starter 1m)</span>` : ''}
+        ${proCount > 0 ? `<span style="background:rgba(232,58,89,0.12); color:#ff6b81; padding:2px 8px; border-radius:20px; font-size:0.73rem;"><i class="fas fa-fire"></i> ${proCount} (Pro 3m)</span>` : ''}
+        ${proPlusCount > 0 ? `<span style="background:rgba(16,185,129,0.12); color:#10b981; padding:2px 8px; border-radius:20px; font-size:0.73rem;"><i class="fas fa-gem"></i> ${proPlusCount} (Pro+ 6m)</span>` : ''}
         ${foreverCount > 0 ? `<span style="background:rgba(255,184,0,0.15); color:var(--gold); padding:2px 8px; border-radius:20px; font-size:0.73rem;"><i class="fas fa-crown"></i> ${foreverCount} (Infinity)</span>` : ''}
         ${customUrlCount > 0 ? `<span style="background:rgba(46,213,115,0.12); color:#2ed573; padding:2px 8px; border-radius:20px; font-size:0.73rem;"><i class="fas fa-link"></i> ${customUrlCount} (Slug)</span>` : ''}
       ` : ''}
@@ -1328,13 +1328,13 @@
         const pName = w.planName || 'Premium';
 
         if (pKey === 'starter' || pName.includes('Starter') || pName.includes('7')) {
-          planBadgeHtml = `<span class="badge" style="background:rgba(0,194,255,0.18); color:#00c2ff; border:1px solid rgba(0,194,255,0.35); font-size:0.7rem; padding:3px 10px;" title="Starter Plan (7 Days)"><i class="fas fa-bolt"></i> Starter (7d)</span>`;
-        } else if (pKey === 'pro' || (pName.includes('Pro') && !pName.includes('Pro+') && (pName.includes('30') || pName.includes('100')))) {
-          planBadgeHtml = `<span class="badge" style="background:rgba(232,58,89,0.18); color:#ff6b81; border:1px solid rgba(232,58,89,0.35); font-size:0.7rem; padding:3px 10px;" title="Pro Plan (30 Days)"><i class="fas fa-fire"></i> Pro (30d)</span>`;
-        } else if (pKey === 'pro_plus' || pKey === 'proplus' || pName.includes('Pro+') || pName.includes('100 Days')) {
-          planBadgeHtml = `<span class="badge" style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid rgba(16,185,129,0.4); font-size:0.7rem; padding:3px 10px;" title="Pro+ Plan (100 Days)"><i class="fas fa-gem"></i> Pro+ (100d)</span>`;
+          planBadgeHtml = `<span class="badge" style="background:rgba(0,194,255,0.18); color:#00c2ff; border:1px solid rgba(0,194,255,0.35); font-size:0.7rem; padding:3px 10px;" title="Starter Plan (1 Month)"><i class="fas fa-bolt"></i> Starter (1m)</span>`;
+        } else if (pKey === 'pro' || (pName.includes('Pro') && !pName.includes('Pro+') && (pName.includes('30') || pName.includes('90') || pName.includes('3 Month') || pName.includes('100')))) {
+          planBadgeHtml = `<span class="badge" style="background:rgba(232,58,89,0.18); color:#ff6b81; border:1px solid rgba(232,58,89,0.35); font-size:0.7rem; padding:3px 10px;" title="Pro Plan (3 Months)"><i class="fas fa-fire"></i> Pro (3m)</span>`;
+        } else if (pKey === 'pro_plus' || pKey === 'proplus' || pName.includes('Pro+') || pName.includes('100 Days') || pName.includes('180 Days') || pName.includes('6 Month')) {
+          planBadgeHtml = `<span class="badge" style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid rgba(16,185,129,0.4); font-size:0.7rem; padding:3px 10px;" title="Pro+ Plan (6 Months)"><i class="fas fa-gem"></i> Pro+ (6m)</span>`;
         } else if (pKey === 'forever' || pKey === 'infinity' || pName.includes('Forever') || pName.includes('Lifetime') || pName.includes('Infinity')) {
-          planBadgeHtml = `<span class="badge" style="background:rgba(255,184,0,0.22); color:var(--gold); border:1px solid rgba(255,184,0,0.45); font-size:0.7rem; padding:3px 10px;" title="Infinity Plan (Lifetime)"><i class="fas fa-crown"></i> Infinity</span>`;
+          planBadgeHtml = `<span class="badge" style="background:rgba(255,184,0,0.22); color:var(--gold); border:1px solid rgba(255,184,0,0.45); font-size:0.7rem; padding:3px 10px;" title="Infinity Plan (Forever)"><i class="fas fa-crown"></i> Infinity</span>`;
         } else {
           planBadgeHtml = `<span class="badge" style="background:rgba(46,213,115,0.2); color:#2ed573; border:1px solid rgba(46,213,115,0.4); font-size:0.7rem; padding:3px 10px;" title="Custom URL / Premium"><i class="fas fa-link"></i> ${pName}</span>`;
         }
@@ -2474,7 +2474,7 @@
           const tr = document.createElement('tr');
           const date = payment.createdAt ? new Date(payment.createdAt).toLocaleString() : '--';
           const pName = (payment.planName || payment.plan || 'Pro').toUpperCase();
-          const pDays = payment.planDays ? (payment.planDays > 9000 ? 'Lifetime' : `${payment.planDays} Days`) : '30 Days';
+          const pDays = payment.planDays ? (payment.planDays > 9000 ? 'Forever' : (payment.planDays === 30 ? '1 Month' : (payment.planDays === 90 ? '3 Months' : (payment.planDays === 180 ? '6 Months' : `${payment.planDays} Days`)))) : '3 Months';
           const offerBadge = payment.offerCode ? ` <span class="badge badge-green" style="font-size:10px;">${payment.offerCode}</span>` : '';
           const amount = payment.amount != null ? `${payment.currency || 'INR'} ${payment.amount}${offerBadge}` : '--';
           const customerInfo = payment.customerEmail ? `${payment.customerEmail}${payment.customerPhone && payment.customerPhone !== '9999999999' ? `<br><small style="color:var(--text-secondary);">${payment.customerPhone}</small>` : ''}` : '--';

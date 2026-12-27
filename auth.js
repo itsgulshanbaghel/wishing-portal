@@ -284,11 +284,22 @@ function computeWelcomeOfferStatus(user, hasPaidBefore = false) {
   };
 }
 
+const INR_WELCOME_PRICES = {
+  starter: 89,
+  pro: 129,
+  pro_plus: 199,
+  proplus: 199,
+  forever: 319,
+  infinity: 319,
+  lifetime: 319
+};
+
 function getWelcomeDiscountPercent(plan, currency = 'INR') {
   const normPlan = String(plan || '').toLowerCase().trim();
   const curr = String(currency || 'INR').toUpperCase().trim();
   if (curr === 'INR') {
-    if (normPlan === 'starter' || normPlan === 'pro') return 10;
+    if (normPlan === 'starter') return 10;
+    if (normPlan === 'pro') return 13;
     if (['pro_plus', 'proplus', 'forever', 'infinity', 'lifetime'].includes(normPlan)) return 20;
     return 0;
   }
@@ -302,18 +313,25 @@ function applyWelcomeDiscount(amount, currency = 'INR', plan = null) {
     return { originalAmount: orig, finalAmount: orig, discountAmount: 0, discountPercent: 0 };
   }
   const curr = String(currency || 'INR').toUpperCase();
+  const normPlan = plan != null ? String(plan).toLowerCase().trim() : '';
   const pct = plan != null ? getWelcomeDiscountPercent(plan, curr) : 10;
   if (!pct || pct <= 0) {
     return { originalAmount: orig, finalAmount: orig, discountAmount: 0, discountPercent: 0 };
   }
-  const multiplier = (100 - pct) / 100;
-  const finalAmount = curr === 'INR'
-    ? Math.max(1, Math.round(orig * multiplier))
-    : Math.max(0.5, Number((orig * multiplier).toFixed(2)));
+  let finalAmount;
+  if (curr === 'INR' && normPlan && Object.prototype.hasOwnProperty.call(INR_WELCOME_PRICES, normPlan) && orig > INR_WELCOME_PRICES[normPlan]) {
+    finalAmount = INR_WELCOME_PRICES[normPlan];
+  } else {
+    const multiplier = (100 - pct) / 100;
+    finalAmount = curr === 'INR'
+      ? Math.max(1, Math.round(orig * multiplier))
+      : Math.max(0.5, Number((orig * multiplier).toFixed(2)));
+  }
   const discountAmount = curr === 'INR'
     ? Math.max(0, orig - finalAmount)
     : Number(Math.max(0, orig - finalAmount).toFixed(2));
-  return { originalAmount: orig, finalAmount, discountAmount, discountPercent: pct };
+  const actualPct = curr === 'INR' && orig > 0 ? Math.round((discountAmount / orig) * 100) : pct;
+  return { originalAmount: orig, finalAmount, discountAmount, discountPercent: actualPct };
 }
 
 function optionalAuthMiddleware(req, res, next) {

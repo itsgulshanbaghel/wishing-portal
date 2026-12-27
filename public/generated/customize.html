@@ -2877,8 +2877,8 @@
 
     .plan-pill {
       border: 1.5px solid var(--card-border);
-      border-radius: 18px;
-      padding: 18px 8px 12px;
+      border-radius: 16px;
+      padding: 13px 8px 10px;
       cursor: pointer;
       background: var(--bg-secondary);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
@@ -2887,7 +2887,7 @@
       align-items: center;
       position: relative;
       transition: all .22s cubic-bezier(0.34, 1.56, 0.64, 1);
-      gap: 3px;
+      gap: 2px;
     }
 
     .plan-pill:hover {
@@ -2932,12 +2932,12 @@
       text-decoration: line-through;
       opacity: .6;
       line-height: 1;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .pill-cta {
-      margin-top: 8px;
-      padding: 6px 10px;
+      margin-top: 5px;
+      padding: 5px 10px;
       border-radius: 999px;
       font-size: .7rem;
       font-weight: 800;
@@ -2978,6 +2978,7 @@
     .pill-price {
       font-size: 1.3rem;
       font-weight: 900;
+      line-height: 1.1;
       color: var(--text-primary);
     }
 
@@ -4762,52 +4763,52 @@
               </div>
               <div id="cmpSubtitle"
                 style="font-size: 0.88rem; color: var(--text-secondary); font-weight: 500; margin-top: 4px;">
-                Keep the moment alive for 30 Days
+                Keep the moment alive for 3 Months
               </div>
             </div>
 
             <!-- 4-tier pill switcher -->
             <div class="plan-switcher" id="planSwitcher">
-              <button class="plan-pill" data-price="99" data-days="14" data-label="14 Days" data-plan="starter">
+              <button class="plan-pill" data-price="99" data-days="30" data-label="1 Month" data-plan="starter">
                 <span class="pill-check">✓</span>
                 <span class="pill-title"
                   style="font-weight: 800; font-size: 0.82rem; color: var(--text-primary);">Starter</span>
-                <span class="pill-period">14 Days</span>
+                <span class="pill-period">1 Month</span>
                 <span class="pill-orig"></span>
                 <span class="pill-price"></span>
                 <span class="pill-cta">Select</span>
               </button>
 
-              <button class="plan-pill sel" data-price="149" data-days="30" data-label="30 Days" data-plan="pro">
+              <button class="plan-pill sel" data-price="149" data-days="90" data-label="3 Months" data-plan="pro">
                 <span class="pill-check">✓</span>
                 <span class="pill-hot"
                   style="top: -11px; background: linear-gradient(135deg, #7b5df6, #e83a59); font-size: 0.58rem; font-weight: 900; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.4px;">POPULAR</span>
                 <span class="pill-title"
                   style="font-weight: 800; font-size: 0.82rem; color: var(--text-primary);">Pro</span>
-                <span class="pill-period">30 Days</span>
+                <span class="pill-period">3 Months</span>
                 <span class="pill-orig"></span>
                 <span class="pill-price"></span>
                 <span class="pill-cta">Continue →</span>
               </button>
 
-              <button class="plan-pill" data-price="249" data-days="100" data-label="100 Days" data-plan="pro_plus">
+              <button class="plan-pill" data-price="249" data-days="180" data-label="6 Months" data-plan="pro_plus">
                 <span class="pill-check">✓</span>
                 <span class="pill-hot"
                   style="top: -11px; background: linear-gradient(135deg, #10b981, #059669); font-size: 0.58rem; font-weight: 900; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.4px;">BEST
                   VALUE</span>
                 <span class="pill-title"
                   style="font-weight: 800; font-size: 0.82rem; color: var(--text-primary);">Pro+</span>
-                <span class="pill-period">100 Days</span>
+                <span class="pill-period">6 Months</span>
                 <span class="pill-orig"></span>
                 <span class="pill-price"></span>
                 <span class="pill-cta">Select</span>
               </button>
 
-              <button class="plan-pill" data-price="399" data-days="99999" data-label="Lifetime" data-plan="forever">
+              <button class="plan-pill" data-price="399" data-days="99999" data-label="Forever" data-plan="forever">
                 <span class="pill-check">✓</span>
                 <span class="pill-title"
                   style="font-weight: 800; font-size: 0.82rem; color: var(--text-primary);">Infinity</span>
-                <span class="pill-period">Lifetime</span>
+                <span class="pill-period">Forever</span>
                 <span class="pill-orig"></span>
                 <span class="pill-price"></span>
                 <span class="pill-cta">Select</span>
@@ -4825,14 +4826,14 @@
               <div class="cmp-price-row">
                 <span class="cmp-price-orig" id="priceOrig">₹399</span>
                 <span class="cmp-price-big" id="priceBig">₹149</span>
-                <span class="cmp-price-period" id="pricePeriod">for 30 Days</span>
+                <span class="cmp-price-period" id="pricePeriod">for 3 Months</span>
               </div>
               <div style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 500; margin-bottom: 12px;">
                 One-time payment • No subscription • No hidden fees
               </div>
               <span class="validity-chip prem" id="validityChip"
                 style="background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 700; border-radius: 20px; padding: 5px 16px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px;">
-                <i class="fas fa-check-circle" style="color: #10b981;"></i> Active 30 Days · 100% Ad-Free
+                <i class="fas fa-check-circle" style="color: #10b981;"></i> Active 3 Months · 100% Ad-Free
               </span>
             </div>
 
@@ -4854,7 +4855,7 @@
               </li>
               <li class="feat-item star" style="display: flex; align-items: center;">
                 <i class="fas fa-check-circle fi-yes" style="color: #7b5df6;"></i> <span id="featValidityText">📅
-                  Guaranteed Active Hosting for 30 Days</span>
+                  Guaranteed Active Hosting for 3 Months</span>
                 <i class="fas fa-info-circle" style="margin-left: auto; opacity: 0.45; font-size: 0.8rem;"></i>
               </li>
               <li class="feat-item star" id="featCustomUrl" style="align-items: flex-start;">
@@ -5080,7 +5081,7 @@
       aria-labelledby="checkoutModalHeading">
       <div class="checkout-modal-topbar">
         <div class="checkout-plan-pill" id="checkoutModalPlanPill">
-          <i class="fas fa-crown"></i> <span>Pro · 30 Days · ₹149</span>
+          <i class="fas fa-crown"></i> <span>Pro · 3 Months · ₹149</span>
         </div>
         <button type="button" class="checkout-modal-close" id="inlineCheckoutBackBtn" onclick="closeInlineCheckout()"
           aria-label="Close checkout" title="Change plan">
@@ -15590,7 +15591,7 @@
       let selectedGateway = (selectedCurrency === 'INR') ? 'cashfree' : 'paypal';
       window.selectedCurrency = selectedCurrency;
       window.selectedGateway = selectedGateway;
-      let activePlan = { plan: 'pro', price: selectedCurrency === 'INR' ? 149 : 6.99, days: 30, label: '30 Days' };
+      let activePlan = { plan: 'pro', price: selectedCurrency === 'INR' ? 149 : 6.99, days: 90, label: '3 Months' };
 
       function updateGatewayToggleUI() { }
 
@@ -15719,11 +15720,39 @@
             window.toggleEditMode(null, false);
           }
 
-          const doc = getIframeDocument();
+          let doc = getIframeDocument();
           if (!doc) throw new Error('Preview document not available');
           const docUrl = doc.location ? doc.location.href : '';
           if (docUrl.includes('share.html') || (doc.body && doc.body.innerHTML.includes('Your Website is Ready'))) {
             throw new Error('Preview iframe is showing share page instead of template');
+          }
+
+          // Guard against blank/unloaded preview iframe: wait briefly (up to 4s), then proceed regardless so checkout is NEVER blocked
+          const isIframeBodyEmpty = (d) => {
+            if (!d || !d.body) return true;
+            const raw = (d.body.innerHTML || '')
+              .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+              .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+              .replace(/<!--[\s\S]*?-->/g, '')
+              .replace(/<\/?(?:div|span)\b[^>]*>/gi, '')
+              .replace(/\s+/g, '')
+              .trim();
+            return raw.length < 20;
+          };
+          if (isIframeBodyEmpty(doc)) {
+            console.warn('[saveGeneratedPage] Preview iframe looks empty — waiting briefly (max 4s) for template to load...');
+            const waitStart = Date.now();
+            while (Date.now() - waitStart < 4000) {
+              await new Promise(r => setTimeout(r, 250));
+              const refreshedDoc = getIframeDocument();
+              if (refreshedDoc && !isIframeBodyEmpty(refreshedDoc)) {
+                doc = refreshedDoc;
+                break;
+              }
+            }
+            if (isIframeBodyEmpty(doc)) {
+              console.warn('[saveGeneratedPage] Preview iframe still empty after 4s — proceeding so checkout is never interrupted (server will auto-rebuild from template).');
+            }
           }
 
           if (typeof syncDomEditsToState === 'function') {
@@ -17220,7 +17249,7 @@
             if (!discBadge) {
               discBadge = document.createElement('span');
               discBadge.className = 'pill-discount-badge';
-              discBadge.setAttribute('style', 'display:inline-flex;align-items:center;justify-content:center;margin-top:2px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.14);color:#059669;font-size:0.6rem;font-weight:800;letter-spacing:0.2px;white-space:nowrap;');
+              discBadge.setAttribute('style', 'display:inline-flex;align-items:center;justify-content:center;margin-top:1px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.14);color:#059669;font-size:0.58rem;font-weight:800;letter-spacing:0.2px;line-height:1.2;white-space:nowrap;');
               const anchor = origSpan || priceSpan;
               if (anchor && anchor.parentNode) {
                 anchor.parentNode.insertBefore(discBadge, anchor);
@@ -17282,21 +17311,22 @@
           const orig = selectedPill.dataset.computedOrigPrice || '';
           activePlan = { plan: planKey, price: p, days: +selectedPill.dataset.days, label: selectedPill.dataset.label };
 
+          const isForeverPlan = activePlan.days > 9000 || /forever|lifetime/i.test(activePlan.label || '');
           const pBig = document.getElementById('priceBig');
           const pPeriod = document.getElementById('pricePeriod');
           const pOrig = document.getElementById('priceOrig');
           if (pBig) pBig.textContent = `${symbol}${p}`;
-          if (pPeriod) pPeriod.textContent = `for ${activePlan.label}`;
+          if (pPeriod) pPeriod.textContent = isForeverPlan ? 'Forever' : `for ${activePlan.label}`;
           if (pOrig) {
             pOrig.textContent = orig;
             pOrig.style.display = orig ? 'inline' : 'none';
           }
 
           const cmpSub = document.getElementById('cmpSubtitle');
-          if (cmpSub) cmpSub.textContent = `Keep the moment alive for ${activePlan.label}`;
+          if (cmpSub) cmpSub.textContent = isForeverPlan ? 'Keep the moment alive Forever' : `Keep the moment alive for ${activePlan.label}`;
 
           const featValidityText = document.getElementById('featValidityText');
-          if (featValidityText) featValidityText.textContent = `📅 Guaranteed Active Hosting for ${activePlan.label}`;
+          if (featValidityText) featValidityText.textContent = isForeverPlan ? '📅 Guaranteed Active Hosting Forever' : `📅 Guaranteed Active Hosting for ${activePlan.label}`;
 
           const planTitle = PLAN_DISPLAY_NAMES[planKey] || 'Pro';
           const finalPayBtn = document.getElementById('finalPayBtn');
@@ -18175,15 +18205,45 @@
           window.welcomeFinished = !initialActiveMap.get('welcomeTyping');
 
           const isCorruptShareHtml = typeof storedHtml === 'string' && (storedHtml.includes('Your Website is Ready') || (storedHtml.includes('<title>Share Your Surprise') && storedHtml.includes('qr-code-styling')));
+          const isEmptyTemplateHtml = (rawHtml) => {
+            if (!rawHtml || typeof rawHtml !== 'string') return true;
+            const bodyMatch = rawHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+            const bodyInner = bodyMatch ? bodyMatch[1] : rawHtml;
+            const stripped = bodyInner
+              .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+              .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+              .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, '')
+              .replace(/<!--[\s\S]*?-->/g, '')
+              .replace(/<\/?(?:div|span|html|head|body)\b[^>]*>/gi, '')
+              .replace(/\s+/g, '')
+              .trim();
+            return stripped.length < 20;
+          };
 
-          if (isCorruptShareHtml || !storedHtml) {
-            console.warn('[applySharedView] Stored HTML contains share UI artifact. Auto-recovering template...');
+          if (isCorruptShareHtml || isEmptyTemplateHtml(storedHtml)) {
+            console.warn('[applySharedView] Stored HTML is empty or corrupted. Auto-recovering template...');
             const templateName = cfgObj.template || cfgObj.templateName || localStorage.getItem('selectedTemplate') || 'birthday1';
-            const cleanTp = String(templateName).replace(/^\/?templates\//, '').replace(/\.html$/, '');
+            const cleanTp = String(templateName).replace(/\\/g, '/').replace(/\?.*$/, '').replace(/#.*$/, '').split('/').pop().replace(/\.html$/i, '') || 'birthday1';
             try {
-              const tpRes = await fetch(`/templates/${cleanTp}.html`);
+              const tpRes = await fetch(`/templates/${encodeURIComponent(cleanTp)}.html`);
               if (tpRes.ok) {
-                storedHtml = await tpRes.text();
+                let recoveredTpl = await tpRes.text();
+                // Preserve existing runtime <script> block if the empty stored HTML had one
+                const origBodyMatch = (typeof storedHtml === 'string') ? storedHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i) : null;
+                const origBodyInner = origBodyMatch ? origBodyMatch[1].trim() : '';
+                let runtimeSnippet = '';
+                if (origBodyInner && origBodyInner.includes('<script') && origBodyInner.includes('window._magicConfig')) {
+                  runtimeSnippet = origBodyInner;
+                } else {
+                  const cfgJson = JSON.stringify(cfgObj || {}).replace(/<\/script>/gi, '<\\/script>');
+                  runtimeSnippet = '<div><scr' + 'ipt src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></scr' + 'ipt><scr' + 'ipt src="/assets/js/greeter-lock-screens.js"></scr' + 'ipt><scr' + 'ipt src="/features.js?v=1798375000000"></scr' + 'ipt><scr' + 'ipt>window._magicConfig=' + cfgJson + ';window.__IS_GENERATED_PAGE__=true;</scr' + 'ipt></div>';
+                }
+                if (/<body[^>]*>/i.test(recoveredTpl)) {
+                  recoveredTpl = recoveredTpl.replace(/<body[^>]*>/i, (m) => m + '\n' + runtimeSnippet + '\n');
+                } else {
+                  recoveredTpl = recoveredTpl + '\n' + runtimeSnippet;
+                }
+                storedHtml = recoveredTpl;
               }
             } catch (e) {
               console.error('Template recovery fetch failed:', e);
