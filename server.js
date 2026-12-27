@@ -2246,8 +2246,8 @@ async function notifyIgGiveawayWinner(entry, req) {
   if (entry?.email && typeof health.sendTransactionalEmail === 'function') {
     const mailRes = await health.sendTransactionalEmail({
       to: entry.email,
-      subject: '🎉 Your Free 14-Day Starter Pass on TheGreeter is Unlocked!',
-      text: `Hi @${entry.instagramHandle || 'Creator'},\n\nGreat news — your Instagram entry was approved!\n\nYou now have 1 Free 14-Day Starter Pass ready on your Google account (${entry.email}).\n\nHow to activate:\n1. Open ${origin}/instagram-giveaway or ${origin}/dashboard\n2. Sign in with Google (${entry.email})\n3. Create or select any wish website and click "Activate Free Starter (14 Days)"\n\nThank you for following @thegreeter.in!\n— Team TheGreeter`
+      subject: '🎉 Your Free 1-Month Starter Pass on TheGreeter is Unlocked!',
+      text: `Hi @${entry.instagramHandle || 'Creator'},\n\nGreat news — your Instagram entry was approved!\n\nYou now have 1 Free 1-Month Starter Pass ready on your Google account (${entry.email}).\n\nHow to activate:\n1. Open ${origin}/instagram-giveaway or ${origin}/dashboard\n2. Sign in with Google (${entry.email})\n3. Create or select any wish website and click "Activate Free Starter (1 Month)"\n\nThank you for following @thegreeter.in!\n— Team TheGreeter`
     });
     emailSent = Boolean(mailRes?.sent);
   }
@@ -2380,8 +2380,8 @@ app.post('/api/ig-campaign/redeem', auth.requireAuthMiddleware, async (req, res)
     const finalized = await finalizePaymentSuccess(orderId, 'instagram_giveaway', null, {
       websiteId,
       plan: 'starter',
-      planName: '14 Days',
-      planDays: 14,
+      planName: '1 Month',
+      planDays: 30,
       amount: 0,
       currency: 'INR',
       offerCode: 'IG_GIVEAWAY',
@@ -2400,7 +2400,7 @@ app.post('/api/ig-campaign/redeem', auth.requireAuthMiddleware, async (req, res)
       success: true,
       websiteId,
       plan: 'starter',
-      planDays: 14,
+      planDays: 30,
       orderId: finalized.orderId,
       redirectUrl: `/generated/share.html?view=${encodeURIComponent(websiteId)}&payment=success`
     });

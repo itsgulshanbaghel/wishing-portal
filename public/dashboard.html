@@ -355,7 +355,7 @@
 
       <div id="igPassBanner" class="offer-banner" style="display:none; background:linear-gradient(135deg, rgba(221, 42, 123, 0.10), rgba(16, 185, 129, 0.14)); border-color:rgba(16, 185, 129, 0.48);">
         <div>
-          <div id="igPassBannerTitle" style="font-weight:800; font-size:1.04rem;"><i class="fab fa-instagram" style="color:#dd2a7b;"></i> Instagram Winner · 1 Free 14-Day Starter Pass Ready!</div>
+          <div id="igPassBannerTitle" style="font-weight:800; font-size:1.04rem;"><i class="fab fa-instagram" style="color:#dd2a7b;"></i> Instagram Winner · 1 Free 1-Month Starter Pass Ready!</div>
           <p id="igPassBannerSub" style="font-size:0.86rem; color:var(--text-secondary); margin-top:4px;">Click "Activate Starter Free" on any unpaid website below, or create a new one.</p>
         </div>
         <div class="offer-actions">
@@ -679,7 +679,7 @@
             const igActivateBtnHtml = hasApprovedIgPass
               ? `<div class="site-actions" style="grid-template-columns: 1fr;">
                   <button type="button" class="primary" style="background:linear-gradient(135deg,#10b981,#059669); box-shadow:0 8px 20px rgba(16,185,129,0.28);" data-redeem-ig-id="${esc(w.id)}">
-                    <i class="fas fa-gift"></i> ${currentLang === 'hi' ? 'फ्री Starter पास एक्टिवेट करें (14 दिन)' : 'Activate Free Starter (14 Days)'}
+                    <i class="fas fa-gift"></i> ${currentLang === 'hi' ? 'फ्री Starter पास एक्टिवेट करें (1 महीना)' : 'Activate Free Starter (1 Month)'}
                   </button>
                  </div>`
               : '';
@@ -715,10 +715,10 @@
             `;
           }
           const badge = `<span class="badge badge-pro">${esc((w.planName || w.plan || 'PRO').toUpperCase())}</span>`;
-          let validityText = '👑 Lifetime';
+          let validityText = '👑 Forever';
           let validityClass = '';
           if (w.isLifetime) {
-            validityText = '👑 Lifetime';
+            validityText = '👑 Forever';
           } else if (w.isExpired) {
             validityText = '⚠️ Expired';
             validityClass = ' is-expired';
@@ -1166,8 +1166,8 @@
             igBanner.style.display = hasApproved ? 'flex' : 'none';
             if (hasApproved && document.getElementById('igPassBannerTitle')) {
               document.getElementById('igPassBannerTitle').innerHTML = currentLang === 'hi'
-                ? `<i class="fab fa-instagram" style="color:#dd2a7b;"></i> Instagram विनर (@${esc(igEntry.instagramHandle)}) · 1 फ्री 14-Day Starter पास तैयार!`
-                : `<i class="fab fa-instagram" style="color:#dd2a7b;"></i> Instagram Winner (@${esc(igEntry.instagramHandle)}) · 1 Free 14-Day Starter Pass Ready!`;
+                ? `<i class="fab fa-instagram" style="color:#dd2a7b;"></i> Instagram विनर (@${esc(igEntry.instagramHandle)}) · 1 फ्री 1-Month Starter पास तैयार!`
+                : `<i class="fab fa-instagram" style="color:#dd2a7b;"></i> Instagram Winner (@${esc(igEntry.instagramHandle)}) · 1 Free 1-Month Starter Pass Ready!`;
             }
           }
 
