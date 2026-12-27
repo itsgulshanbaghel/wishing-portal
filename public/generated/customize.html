@@ -54,7 +54,7 @@
   </script>
   <script src="/assets/config.js?v=24"></script>
   <script src="/assets/js/greeter-lock-screens.js"></script>
-  <script src="/features.js?v=1797650000000"></script>
+  <script src="/features.js?v=1798375000000"></script>
 
   <style>
     /* ---------- MEDIA / ANIMATION THEME PRESET SELECTOR ---------- */
@@ -3370,10 +3370,23 @@
     }
 
     @keyframes checkoutShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      55% { transform: translateX(5px); }
-      80% { transform: translateX(-3px); }
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-5px);
+      }
+
+      55% {
+        transform: translateX(5px);
+      }
+
+      80% {
+        transform: translateX(-3px);
+      }
     }
 
     .checkout-shake {
@@ -4059,14 +4072,27 @@
     }
 
     @keyframes stepBadgePulse {
-      0% { box-shadow: 0 0 0 0 rgba(123, 93, 246, 0.36); }
-      70% { box-shadow: 0 0 0 7px rgba(123, 93, 246, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(123, 93, 246, 0); }
+      0% {
+        box-shadow: 0 0 0 0 rgba(123, 93, 246, 0.36);
+      }
+
+      70% {
+        box-shadow: 0 0 0 7px rgba(123, 93, 246, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(123, 93, 246, 0);
+      }
     }
 
     @keyframes progressSheen {
-      0% { transform: translateX(-120%); }
-      100% { transform: translateX(220%); }
+      0% {
+        transform: translateX(-120%);
+      }
+
+      100% {
+        transform: translateX(220%);
+      }
     }
 
     .upload-step-row.is-active .upload-step-badge {
@@ -5056,8 +5082,8 @@
         <div class="checkout-plan-pill" id="checkoutModalPlanPill">
           <i class="fas fa-crown"></i> <span>Pro · 30 Days · ₹149</span>
         </div>
-        <button type="button" class="checkout-modal-close" id="inlineCheckoutBackBtn"
-          onclick="closeInlineCheckout()" aria-label="Close checkout" title="Change plan">
+        <button type="button" class="checkout-modal-close" id="inlineCheckoutBackBtn" onclick="closeInlineCheckout()"
+          aria-label="Close checkout" title="Change plan">
           <i class="fas fa-times"></i>
         </button>
       </div>
@@ -5101,12 +5127,10 @@
                 class="fas fa-asterisk" style="font-size: 0.55rem;"></i> Required</span>
           </div>
           <div style="position: relative;">
-            <input type="password" id="checkoutEditPin" required minlength="4" maxlength="6"
-              pattern="[0-9]{4,6}" inputmode="numeric" placeholder="Create a 4–6 digit PIN"
-              autocomplete="new-password"
+            <input type="password" id="checkoutEditPin" required minlength="4" maxlength="6" pattern="[0-9]{4,6}"
+              inputmode="numeric" placeholder="Create a 4–6 digit PIN" autocomplete="new-password"
               style="width: 100%; box-sizing: border-box; padding: 12px 42px 12px 14px; border-radius: 12px; border: 1.5px solid var(--card-border); background: var(--bg-primary); color: var(--text-primary); font-size: 0.95rem; letter-spacing: 2px;">
-            <button type="button" id="toggleCheckoutPinBtn"
-              onclick="togglePinVisibility('checkoutEditPin', this)"
+            <button type="button" id="toggleCheckoutPinBtn" onclick="togglePinVisibility('checkoutEditPin', this)"
               style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 10; background: none; border: none; cursor: pointer; color: var(--text-secondary); padding: 8px; font-size: 0.95rem; display: flex; align-items: center; justify-content: center;"
               title="Show/Hide PIN" aria-label="Toggle PIN visibility">
               <i class="fas fa-eye" style="pointer-events: none;"></i>
@@ -5135,8 +5159,7 @@
       <!-- Payment Support Line (Indian & International) -->
       <div id="intlContactSupportContainer" style="display: block; margin-top: 12px; text-align: center;">
         <p style="font-size: 0.84rem; color: var(--text-secondary, #94a3b8); margin: 0; font-weight: 500;">
-          Need help with payment? <button type="button" id="intlContactUsBtn"
-            onclick="window.openIntlPaymentModal()"
+          Need help with payment? <button type="button" id="intlContactUsBtn" onclick="window.openIntlPaymentModal()"
             style="background: none; border: none; padding: 2px 4px; color: #7b5df6; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: inherit; font-family: inherit; transition: opacity 0.2s;"
             onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Contact us</button>
         </p>
@@ -7829,7 +7852,7 @@
           }
         });
         if (typeof window._syncCurtainPanelUI === 'function') {
-          try { window._syncCurtainPanelUI(); } catch (e) {}
+          try { window._syncCurtainPanelUI(); } catch (e) { }
         }
       }
 
@@ -9174,11 +9197,11 @@
               const crOpts = (customText && typeof customText === 'object' && !Array.isArray(customText))
                 ? Object.assign({}, curData, { occasion: evData.event || '', festivalName: evData.festivalName || '' }, customText)
                 : Object.assign({}, curData, {
-                    occasion: evData.event || '',
-                    festivalName: evData.festivalName || '',
-                    ...(typeof customText === 'string' && customText ? { text: customText } : {}),
-                    ...(typeof customEmoji === 'string' && customEmoji ? { emoji: customEmoji } : {})
-                  });
+                  occasion: evData.event || '',
+                  festivalName: evData.festivalName || '',
+                  ...(typeof customText === 'string' && customText ? { text: customText } : {}),
+                  ...(typeof customEmoji === 'string' && customEmoji ? { emoji: customEmoji } : {})
+                });
               feature.enable(doc, win, userName, crOpts, images, crOpts.emoji || customEmoji || '', audio, mediaUrl);
             }
             else if (id === "welcomeTyping") feature.enable(doc, win, userName, customText, images, customEmoji, audio, mediaUrl);
@@ -15819,7 +15842,7 @@
           const magicRaw = window._magicRaw || '';
           const magicRuntime = `
 <scr` + `ipt src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></scr` + `ipt>
-<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1795901000000"></scr` + `ipt>
+<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1798375000000"></scr` + `ipt>
 <scr` + `ipt>
 (function() {
   window.APP_CONFIG = window.APP_CONFIG || {};
@@ -18238,7 +18261,7 @@
             // Inject early bootstrap runtime into storedHtml before document.write
             const bootstrapScript = `
 <scr` + `ipt src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></scr` + `ipt>
-<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1795901000000"></scr` + `ipt>
+<scr` + `ipt src="/assets/js/greeter-lock-screens.js"></scr` + `ipt>\n<scr` + `ipt src="/features.js?v=1798375000000"></scr` + `ipt>
 <scr` + `ipt>
 (function() {
   window.APP_CONFIG = window.APP_CONFIG || {};

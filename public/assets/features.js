@@ -1030,7 +1030,7 @@
                         }
                         #magic-fireworks-canvas { height: 300px !important; }
                         #gift-box-emoji { font-size: 5rem !important; }
-                        .magic-scratch-card { width: 220px !important; height: 220px !important; }
+                        .magic-scratch-card { max-width: min(260px, 100%) !important; max-height: 280px !important; }
                     }
 
                     @media (max-width: 480px) {
@@ -1840,33 +1840,72 @@
                     return typeof def === 'function' ? def(evData.event) : (def || "You're a Star!");
                 };
                 const contentItems = hasImages ? validScratchImages : [customText || getDef()];
+                const cardEntries = [];
+                let appliedRatio = false;
+                const drawScratchOverlay = (canvas, ctx) => {
+                    ctx.globalCompositeOperation = "source-over";
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height); grad.addColorStop(0, "#ff6ec7"); grad.addColorStop(0.5, "#ff9a44"); grad.addColorStop(1, "#7873f5");
+                    ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = "#ffffff20";
+                    for (let i = 0; i < 50; i++) { ctx.beginPath(); ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 20, 0, 2 * Math.PI); ctx.fill(); }
+                    const fontSize = Math.max(26, Math.min(44, Math.round(Math.min(canvas.width, canvas.height) * 0.095)));
+                    ctx.fillStyle = "#fff"; ctx.font = "bold " + fontSize + "px Poppins"; ctx.textAlign = "center"; ctx.fillText("SCRATCH ME!", canvas.width / 2, canvas.height / 2 + Math.round(fontSize * 0.35));
+                };
+                const applyUniformCardShape = (natW, natH) => {
+                    if (appliedRatio || !natW || !natH) return;
+                    appliedRatio = true;
+                    const clampedRatio = Math.max(0.6, Math.min(1.8, natW / natH));
+                    const targetWidth = clampedRatio >= 1
+                        ? Math.min(360, Math.round(260 * Math.sqrt(clampedRatio)))
+                        : Math.min(300, Math.round(270 * Math.sqrt(clampedRatio)));
+                    const canvasW = 500;
+                    const canvasH = Math.max(220, Math.round(canvasW / clampedRatio));
+                    cardEntries.forEach((entry) => {
+                        entry.cardDiv.style.width = "min(" + targetWidth + "px, 100%)";
+                        entry.cardDiv.style.height = "auto";
+                        entry.cardDiv.style.aspectRatio = String(clampedRatio);
+                        if (!entry.started && !entry.scratched) {
+                            entry.canvas.width = canvasW;
+                            entry.canvas.height = canvasH;
+                            drawScratchOverlay(entry.canvas, entry.ctx);
+                        }
+                    });
+                };
                 contentItems.forEach((item, idx) => {
                     const cardDiv = d.createElement("div");
                     cardDiv.className = "magic-scratch-card";
-                    cardDiv.style.cssText = "width: clamp(240px, 26vw, 300px); height: clamp(240px, 26vw, 300px); background: #1a1025; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); position: relative; overflow: hidden; transition: width 0.3s, height 0.3s;";
+                    cardDiv.style.cssText = "width: clamp(240px, 26vw, 300px); max-width: 100%; aspect-ratio: 1 / 1; background: #1a1025; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); position: relative; overflow: hidden; transition: width 0.3s, height 0.3s;";
                     const canvas = d.createElement("canvas"); canvas.width = 500; canvas.height = 500; canvas.style.cssText = "width:100%; height:100%; cursor: pointer; display: block; position:absolute; top:0; left:0; z-index:2;";
-                    const bgContent = d.createElement("div"); bgContent.style.cssText = "position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; background:#1a1025; padding:15px; text-align:center; overflow:hidden;";
+                    const bgContent = d.createElement("div"); bgContent.style.cssText = "position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; background:#1a1025; padding:8px; text-align:center; overflow:hidden;";
+                    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+                    const entry = { cardDiv, canvas, ctx, started: false, scratched: false };
+                    cardEntries.push(entry);
                     if (hasImages) {
                         const img = d.createElement("img");
-                        img.src = item;
+                        img.style.cssText = "max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; border-radius:10px;";
+                        if (idx === 0) {
+                            img.onload = () => applyUniformCardShape(img.naturalWidth, img.naturalHeight);
+                        }
                         img.onerror = () => { img.onerror = null; img.src = fallbackScratchPhotos[idx % fallbackScratchPhotos.length]; };
-                        img.style.cssText = "width:100%; height:100%; object-fit:cover; border-radius:10px;";
+                        img.src = item;
+                        if (idx === 0 && img.complete && img.naturalWidth && img.naturalHeight) {
+                            applyUniformCardShape(img.naturalWidth, img.naturalHeight);
+                        }
                         bgContent.appendChild(img);
                     }
                     else { const p = d.createElement("p"); p.innerText = item; p.style.cssText = "color:#fff; font-size:18px; font-weight:bold; font-family:'Poppins', sans-serif;"; bgContent.appendChild(p); }
                     cardDiv.appendChild(bgContent); cardDiv.appendChild(canvas);
                     const audio = d.createElement('audio'); audio.src = '/assets/sounds/scratch.mp3'; audio.preload = 'auto'; audio.loop = true; audio.volume = 0.3; cardDiv.appendChild(audio);
-                    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-                    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height); grad.addColorStop(0, "#ff6ec7"); grad.addColorStop(0.5, "#ff9a44"); grad.addColorStop(1, "#7873f5");
-                    ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = "#ffffff20";
-                    for (let i = 0; i < 50; i++) { ctx.beginPath(); ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 20, 0, 2 * Math.PI); ctx.fill(); }
-                    ctx.fillStyle = "#fff"; ctx.font = "bold 40px Poppins"; ctx.textAlign = "center"; ctx.fillText("SCRATCH ME!", canvas.width / 2, canvas.height / 2 + 15);
+                    if (canvas.width === 500 && canvas.height === 500) {
+                        drawScratchOverlay(canvas, ctx);
+                    }
                     let scratched = false, drawing = false, lastX = 0, lastY = 0, audioPlaying = false;
                     const scratch = (x, y) => {
-                        ctx.globalCompositeOperation = "destination-out"; ctx.lineWidth = 80; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke(); lastX = x; lastY = y;
+                        entry.started = true;
+                        ctx.globalCompositeOperation = "destination-out"; ctx.lineWidth = Math.max(50, Math.round(Math.min(canvas.width, canvas.height) * 0.16)); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke(); lastX = x; lastY = y;
                         if (!scratched) {
                             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data; let transparent = 0; for (let i = 3; i < imgData.length; i += 4) if (imgData[i] === 0) transparent++;
-                            if (transparent / (canvas.width * canvas.height) > 0.6) { scratched = true; audio.pause(); audioPlaying = false; canvas.style.transition = "opacity 0.6s"; canvas.style.opacity = "0"; setTimeout(() => canvas.remove(), 600); }
+                            if (transparent / (canvas.width * canvas.height) > 0.6) { scratched = true; entry.scratched = true; audio.pause(); audioPlaying = false; canvas.style.transition = "opacity 0.6s"; canvas.style.opacity = "0"; setTimeout(() => canvas.remove(), 600); }
                         }
                     };
                     const onStart = (e) => {
