@@ -4107,7 +4107,7 @@
                 body.magic-curtain-decor-active > .page,
                 body.magic-curtain-decor-active > main,
                 body.magic-curtain-decor-active > section:not([id^="magic-"]),
-                body.magic-curtain-decor-active > div:not([id^="magic-"]):not(.float-party):not(.surprise-toast) {
+                body.magic-curtain-decor-active > div:not([id^="magic-"]):not(.float-party):not(.surprise-toast):not(.colorDrop):not(.flower):not(.heart):not(.butterfly):not(.controls):not(.bomb):not(.flash):not(.balloon):not(.petal):not(.sparkle):not(.confetti):not([style*="position:fixed"]):not([style*="position: fixed"]) {
                     width: 100% !important;
                     max-width: 100% !important;
                     padding-left: 10px !important;
@@ -4167,6 +4167,19 @@
                 z-index: 2147483001 !important;
                 overflow: hidden !important;
                 box-sizing: border-box !important;
+            }
+            #magic-concert-stage-frame canvas,
+            #magic-concert-bottom-footer canvas {
+                position: static !important;
+                top: auto !important;
+                left: auto !important;
+                right: auto !important;
+                bottom: auto !important;
+                z-index: auto !important;
+                width: 100% !important;
+                height: 100% !important;
+                display: block !important;
+                pointer-events: none !important;
             }
         `;
         d.body.classList.add('magic-curtain-decor-active');
