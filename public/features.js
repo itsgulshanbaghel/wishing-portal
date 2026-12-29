@@ -6178,18 +6178,27 @@
                 const lang = (w && w.currentLang) || (typeof window !== 'undefined' && window.currentLang) || 'en';
                 const isHi = lang === 'hi';
 
-                if (!d.getElementById('magic-gift-styles')) {
-                    const s = d.createElement('style');
+                let s = d.getElementById('magic-gift-styles');
+                if (!s) {
+                    s = d.createElement('style');
                     s.id = 'magic-gift-styles';
+                    (d.head || d.body)?.appendChild(s);
+                }
+                if (!s.dataset.mgbV4) {
+                    s.dataset.mgbV4 = '1';
                     s.textContent = `
                         #magic-gift-section {
-                            padding: clamp(24px, 3.5vw, 38px) clamp(16px, 2.5vw, 24px);
+                            padding: clamp(28px, 4vw, 42px) clamp(18px, 3vw, 30px);
                             text-align: center;
-                            background: transparent;
-                            border: none;
+                            background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.97) 0%, rgba(255, 244, 247, 0.94) 58%, rgba(253, 232, 238, 0.9) 100%);
+                            border: 1.5px solid rgba(251, 191, 36, 0.5);
+                            border-radius: 30px;
+                            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25), 0 0 38px rgba(251, 191, 36, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+                            backdrop-filter: blur(12px);
+                            -webkit-backdrop-filter: blur(12px);
                             margin: clamp(1.5rem, 2.5vw, 2.2rem) auto;
                             width: 94%;
-                            max-width: 620px;
+                            max-width: 560px;
                             box-sizing: border-box;
                             align-self: center;
                             position: relative;
@@ -6197,8 +6206,8 @@
                         }
                         .mgb-box {
                             position: relative;
-                            width: min(250px, 70vw);
-                            margin: 44px auto 0;
+                            width: min(240px, 68vw);
+                            margin: 56px auto 0;
                             cursor: pointer;
                             user-select: none;
                             -webkit-tap-highlight-color: transparent;
@@ -6216,7 +6225,7 @@
                             display: block;
                             position: relative;
                             z-index: 2;
-                            filter: drop-shadow(0 18px 32px rgba(159, 18, 57, 0.24));
+                            filter: drop-shadow(0 16px 28px rgba(159, 18, 57, 0.22));
                         }
                         .mgb-front {
                             position: absolute;
@@ -6233,43 +6242,43 @@
                             width: 100%;
                             height: 100%;
                             object-fit: contain;
-                            z-index: 5;
+                            z-index: 6;
                             pointer-events: none;
-                            transform-origin: center center;
+                            transform-origin: center 30%;
                             transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
                         }
                         .mgb-box.open { animation: none; cursor: default; }
                         .mgb-box.open .mgb-lid {
                             z-index: 1;
-                            transform: translateY(-42px) translateX(18%) rotate(16deg) scale(0.76);
+                            transform: translateY(-56px) translateX(25%) rotate(19deg) scale(0.72);
                             filter: drop-shadow(0 12px 18px rgba(159, 18, 57, 0.18));
                             animation: mgbLidRest 3.2s ease-in-out 0.85s infinite alternate;
                         }
                         @keyframes mgbLidRest {
-                            0% { transform: translateY(-42px) translateX(18%) rotate(16deg) scale(0.76); }
-                            100% { transform: translateY(-48px) translateX(18%) rotate(17.5deg) scale(0.76); }
+                            0% { transform: translateY(-56px) translateX(25%) rotate(19deg) scale(0.72); }
+                            100% { transform: translateY(-62px) translateX(25%) rotate(20.5deg) scale(0.72); }
                         }
                         .mgb-burst {
                             position: absolute;
                             left: 50%;
-                            top: 42%;
-                            width: 190px;
-                            height: 170px;
-                            transform: translate(-50%, -45%) scale(0.2);
+                            top: 34%;
+                            width: 170px;
+                            height: 140px;
+                            transform: translate(-50%, -40%) scale(0.2);
                             opacity: 0;
-                            z-index: 3;
+                            z-index: 5;
                             pointer-events: none;
                             transition: transform 0.75s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.55s ease;
                         }
                         .mgb-box.open .mgb-burst {
                             opacity: 1;
-                            transform: translate(-50%, -72%) scale(1);
+                            transform: translate(-50%, -74%) scale(1);
                         }
                         .mgb-beam {
                             position: absolute;
                             inset: 0;
-                            background: radial-gradient(ellipse at 50% 80%, rgba(254, 240, 138, 0.92) 0%, rgba(251, 191, 36, 0.45) 42%, transparent 74%);
-                            filter: blur(8px);
+                            background: radial-gradient(ellipse 65% 70% at 50% 82%, rgba(254, 240, 138, 0.85) 0%, rgba(251, 191, 36, 0.35) 45%, transparent 75%);
+                            filter: blur(10px);
                             animation: mgbBeamPulse 2.2s ease-in-out infinite alternate;
                         }
                         @keyframes mgbBeamPulse {
@@ -6327,28 +6336,40 @@
                         }
                         .mgb-reveal-card {
                             display: none;
+                            position: relative;
+                            z-index: 10;
                             width: 100%;
-                            max-width: 440px;
-                            margin: 18px auto 0;
-                            padding: 22px 20px;
-                            border-radius: 24px;
-                            background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 244, 247, 0.94) 100%);
-                            border: 1.5px solid rgba(251, 191, 36, 0.45);
-                            box-shadow: 0 16px 38px rgba(159, 18, 57, 0.1), 0 2px 10px rgba(0, 0, 0, 0.04);
-                            backdrop-filter: blur(8px);
+                            max-width: 420px;
+                            margin: 16px auto 0;
+                            padding: 24px 26px;
+                            border-radius: 26px;
+                            background: linear-gradient(155deg, rgba(255, 250, 246, 0.96) 0%, rgba(255, 238, 244, 0.95) 100%);
+                            border: 1.5px solid rgba(251, 191, 36, 0.55);
+                            box-shadow: 0 20px 44px rgba(159, 18, 57, 0.14), 0 0 28px rgba(251, 191, 36, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+                            backdrop-filter: blur(10px);
                             box-sizing: border-box;
+                            overflow: hidden;
                             animation: giftRevealPop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+                        }
+                        .mgb-reveal-card::before {
+                            content: '';
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            right: 0;
+                            height: 4px;
+                            background: linear-gradient(90deg, #e11d48, #fbbf24, #e11d48);
                         }
                         .mgb-emerging-gift {
                             position: absolute;
                             left: 50%;
-                            top: 42%;
+                            top: 32%;
                             width: min(176px, 50vw);
-                            z-index: 3;
+                            z-index: 5;
                             opacity: 0;
                             pointer-events: none;
                             will-change: transform, opacity;
-                            transform: translate3d(-50%, 24px, 0) scale(0.32);
+                            transform: translate3d(-50%, 16px, 0) scale(0.28);
                         }
                         .mgb-emerging-gift.animate {
                             animation: mgbEmergeArc 1.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -6356,28 +6377,23 @@
                         @keyframes mgbEmergeArc {
                             0% {
                                 opacity: 0;
-                                z-index: 3;
-                                transform: translate3d(-50%, 26px, 0) scale(0.32) rotate(-3deg);
+                                transform: translate3d(-50%, 18px, 0) scale(0.28) rotate(-3deg);
                             }
                             28% {
                                 opacity: 1;
-                                z-index: 3;
-                                transform: translate3d(-50%, -68px, 0) scale(0.84) rotate(0deg);
+                                transform: translate3d(-50%, -56px, 0) scale(0.84) rotate(0deg);
                             }
                             62% {
                                 opacity: 1;
-                                z-index: 8;
-                                transform: translate3d(-50%, -118px, 0) scale(1.04) rotate(0deg);
+                                transform: translate3d(-50%, -108px, 0) scale(1.04) rotate(0deg);
                             }
                             82% {
                                 opacity: 0.92;
-                                z-index: 8;
-                                transform: translate3d(-50%, -106px, 0) scale(1.06) rotate(0deg);
+                                transform: translate3d(-50%, -96px, 0) scale(1.06) rotate(0deg);
                             }
                             100% {
                                 opacity: 0;
-                                z-index: 8;
-                                transform: translate3d(-50%, -56px, 0) scale(1.08) rotate(0deg);
+                                transform: translate3d(-50%, -48px, 0) scale(1.08) rotate(0deg);
                             }
                         }
                         @keyframes giftRevealPop {
@@ -6385,7 +6401,6 @@
                             100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
                         }
                     `;
-                    (d.head || d.body)?.appendChild(s);
                 }
 
                 const section = d.createElement("section");
@@ -6393,7 +6408,7 @@
 
                 const title = d.createElement("h2");
                 title.innerText = "\uD83C\uDF81 " + (isHi ? "\u0916\u093e\u0938 \u0924\u094b\u0939\u092b\u093e" : "Special Gift");
-                title.style.cssText = "font-family: 'Great Vibes', cursive; font-size: clamp(1.9rem, 3.2vw, 2.5rem); color: #e83a59; margin: 0 0 6px;";
+                title.style.cssText = "position: relative; z-index: 12; font-family: 'Great Vibes', cursive; font-size: clamp(1.9rem, 3.2vw, 2.5rem); color: #e83a59; margin: 0 0 12px;";
                 section.appendChild(title);
 
                 const giftBox = d.createElement("div");
@@ -6510,10 +6525,13 @@
 
                     setTimeout(() => {
                         revealDiv.style.display = "block";
-                        if (window.canvasConfetti) window.canvasConfetti({ particleCount: 150, spread: 80, origin: { y: 0.7 } });
+                        const fireConfetti = window.canvasConfetti || window.confetti;
+                        if (typeof fireConfetti === 'function') fireConfetti({ particleCount: 150, spread: 80, origin: { y: 0.7 } });
                     }, 920);
                 };
 
+                promptEl.style.cursor = "pointer";
+                promptEl.addEventListener("click", handleOpen);
                 giftBox.addEventListener("click", handleOpen);
                 giftBox.addEventListener("keydown", (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
