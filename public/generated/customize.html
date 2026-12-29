@@ -13844,11 +13844,13 @@
             }
           }
 
-          // Assemble The Heart card texts
-          const ahTitleEl = doc.querySelector('#magic-assemble-heart-section #assemble-heart-title, #magic-assemble-heart-section h3');
+          // Assemble The Heart card texts & reveal modal message
+          const ahTitleEl = doc.querySelector('#magic-assemble-heart-section #assemble-heart-title, #magic-assemble-heart-section #assemble-heart-completed-title, #magic-assemble-heart-section h3');
           const ahSubEl = doc.querySelector('#magic-assemble-heart-section #assemble-heart-subtitle, #magic-assemble-heart-section p');
           const ahBtnEl = doc.querySelector('#magic-assemble-heart-section #assemble-heart-btn-text');
-          if (ahTitleEl || ahSubEl || ahBtnEl) {
+          const ahRevealMsgEl = doc.querySelector('#assemble-heart-reveal-msg');
+          const ahCardMsgEl = doc.querySelector('#assemble-heart-card-msg');
+          if (ahTitleEl || ahSubEl || ahBtnEl || ahRevealMsgEl || ahCardMsgEl) {
             const existingAh = customData.get('assembleHeart') || {};
             const nextAh = Object.assign({}, existingAh);
             let ahChanged = false;
@@ -13863,6 +13865,35 @@
             if (ahBtnEl && ahBtnEl.innerText && ahBtnEl.innerText.trim()) {
               const bVal = ahBtnEl.innerText.trim();
               if (nextAh.buttonText !== bVal) { nextAh.buttonText = bVal; ahChanged = true; }
+            }
+            const stripQuotes = (s) => {
+              let out = String(s || '').trim();
+              if ((out.startsWith('"') && out.endsWith('"')) || (out.startsWith('“') && out.endsWith('”'))) {
+                out = out.slice(1, -1).trim();
+              }
+              return out;
+            };
+            const revealVal = ahRevealMsgEl ? stripQuotes(ahRevealMsgEl.innerText) : '';
+            const cardVal = ahCardMsgEl ? stripQuotes(ahCardMsgEl.innerText) : '';
+            let latestMsg = null;
+            if (revealVal && revealVal !== nextAh.message) {
+              latestMsg = revealVal;
+              if (ahCardMsgEl && cardVal !== revealVal) {
+                ahCardMsgEl.textContent = `"${revealVal}"`;
+              }
+            } else if (cardVal && cardVal !== nextAh.message) {
+              latestMsg = cardVal;
+              if (ahRevealMsgEl && revealVal !== cardVal) {
+                ahRevealMsgEl.textContent = `"${cardVal}"`;
+              }
+            }
+            if (latestMsg) {
+              nextAh.message = latestMsg;
+              ahChanged = true;
+              const panelMsgArea = document.querySelector('#toggle-assembleHeart + .custom-panel .puzzle-compact-panel textarea');
+              if (panelMsgArea && panelMsgArea.value !== latestMsg) {
+                panelMsgArea.value = latestMsg;
+              }
             }
             if (ahChanged) {
               customData.set('assembleHeart', nextAh);

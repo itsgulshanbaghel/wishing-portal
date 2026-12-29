@@ -14039,8 +14039,8 @@
                     <div id="magic-heart-reveal-modal" style="display: none; position: absolute; inset: 0; background: rgba(12, 6, 22, 0.88); z-index: 25; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(12px);">
                         <div style="background: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(255,242,248,0.98) 100%); width: 92%; max-width: 380px; border-radius: 28px; padding: 28px 22px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1.5px rgba(255,215,0,0.5); position: relative; animation: butterPulse 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);">
                             <div style="font-size: 3rem; margin-bottom: 8px; animation: butterHeartBeat 1.8s infinite ease-in-out;">💖</div>
-                            <h3 style="margin: 0 0 10px; font-family: 'Playfair Display', serif; font-size: 1.55rem; color: #d81b60; font-weight: 700;">${isHi ? 'दिल मुकम्मल हुआ!' : 'Heart Restored!'}</h3>
-                            <div style="font-size: 1.1rem; line-height: 1.5; color: #2c2c2c; margin-bottom: 18px; font-weight: 600; font-family: 'Caveat', cursive, sans-serif;">
+                            <h3 id="assemble-heart-reveal-title" style="margin: 0 0 10px; font-family: 'Playfair Display', serif; font-size: 1.55rem; color: #d81b60; font-weight: 700;">${isHi ? 'दिल मुकम्मल हुआ!' : 'Heart Restored!'}</h3>
+                            <div id="assemble-heart-reveal-msg" style="font-size: 1.1rem; line-height: 1.5; color: #2c2c2c; margin-bottom: 18px; font-weight: 600; font-family: 'Caveat', cursive, sans-serif;">
                                 "${escapeHtml(loveMsg)}"
                             </div>
                             <div style="font-size: 0.86rem; color: #777; margin-bottom: 20px; font-weight: 600;">
@@ -14431,13 +14431,13 @@
                         </div>
 
                         <!-- Romantic Title -->
-                        <h3 style="margin: 0 0 6px; font-family: 'Playfair Display', Georgia, serif; font-size: 1.48rem; color: #2e1525; font-weight: 700; letter-spacing: 0.2px;">
+                        <h3 id="assemble-heart-completed-title" style="margin: 0 0 6px; font-family: 'Playfair Display', Georgia, serif; font-size: 1.48rem; color: #2e1525; font-weight: 700; letter-spacing: 0.2px;">
                             ${escapeHtml(titleText)}
                         </h3>
 
                         <!-- Romantic Frosted Love Note Quote Container -->
                         <div style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 242, 248, 0.7) 100%); border: 1px solid rgba(255, 182, 193, 0.4); border-radius: 20px; padding: 14px 20px; margin: 12px auto 14px; max-width: 380px; box-shadow: 0 4px 18px rgba(216, 27, 96, 0.05); position: relative;">
-                            <div style="font-family: 'Caveat', cursive, sans-serif; font-size: 1.28rem; line-height: 1.5; color: #2e1525; font-weight: 600;">
+                            <div id="assemble-heart-card-msg" style="font-family: 'Caveat', cursive, sans-serif; font-size: 1.28rem; line-height: 1.5; color: #2e1525; font-weight: 600;">
                                 "${escapeHtml(loveMsg)}"
                             </div>
                         </div>
