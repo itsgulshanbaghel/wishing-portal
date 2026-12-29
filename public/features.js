@@ -4015,7 +4015,7 @@
                 const AudioCtx = (w && (w.AudioContext || w.webkitAudioContext)) || window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
-                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                if (ctx.state === 'suspended') ctx.resume().catch(() => { });
                 const base = ctx.currentTime + 0.02;
                 [72, 76, 79, 84, 88].forEach((m, idx) => {
                     const osc = ctx.createOscillator(), g = ctx.createGain();
@@ -4028,7 +4028,7 @@
                     osc.connect(g); g.connect(ctx.destination);
                     osc.start(t0); osc.stop(t0 + 0.60);
                 });
-                setTimeout(() => { try { ctx.close(); } catch (e) {} }, 900);
+                setTimeout(() => { try { ctx.close(); } catch (e) { } }, 900);
             } catch (e) { }
         };
 
@@ -4607,7 +4607,7 @@
                             sfxMaster.connect(audioCtx.destination);
                             audioCtx._comp = comp;
                         }
-                        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => { });
                         return audioCtx;
                     } catch (e) { return null; }
                 };
@@ -5086,9 +5086,9 @@
                     const badgeY = cy - vh * (isLandscape ? 0.285 : (isSquare ? 0.275 : 0.258));
                     const word1Y = cy - vh * (isLandscape ? 0.180 : (isSquare ? 0.172 : 0.165));
                     const word2Y = cy - vh * (isLandscape ? 0.055 : (isSquare ? 0.055 : 0.062));
-                    const nameY  = cy + vh * (isLandscape ? 0.115 : (isSquare ? 0.105 : 0.092));
-                    const divY   = cy + vh * (isLandscape ? 0.242 : (isSquare ? 0.228 : 0.208));
-                    const footY  = cy + vh * (isLandscape ? 0.312 : (isSquare ? 0.295 : 0.270));
+                    const nameY = cy + vh * (isLandscape ? 0.115 : (isSquare ? 0.105 : 0.092));
+                    const divY = cy + vh * (isLandscape ? 0.242 : (isSquare ? 0.228 : 0.208));
+                    const footY = cy + vh * (isLandscape ? 0.312 : (isSquare ? 0.295 : 0.270));
 
                     const pillAlpha = kit.easeOutCubic(kit.clamp01((pShow - 0.32) / 0.12));
                     const crownScale = (isLandscape ? 0.96 : 0.88) * kit.easeOutBack(kit.clamp01((pShow - 0.30) / 0.14));
@@ -5427,7 +5427,7 @@
                     #magic-welcome-typing-root h1,
                     .magic-welcome-title {
                         font-family: 'Great Vibes', cursive !important;
-                        font-size: clamp(2.4rem, 8vw, 4.8rem) !important;
+                        font-size: clamp(1.9rem, 7.5vw, 4.4rem) !important;
                         color: #ffffff !important;
                         -webkit-text-fill-color: #ffffff !important;
                         background: none !important;
@@ -5437,9 +5437,12 @@
                         margin-bottom: 15px !important;
                         margin-top: 0 !important;
                         animation: none !important;
-                        line-height: 1.2 !important;
+                        line-height: 1.25 !important;
                         letter-spacing: normal !important;
                         transform: none !important;
+                        max-width: 100% !important;
+                        word-wrap: break-word !important;
+                        overflow-wrap: break-word !important;
                     }
                     #magic-welcome-typing-root p,
                     #magic-typing-welcome-msg {
@@ -5504,12 +5507,42 @@
                 }
                 d.body.classList.add('magic-noscroll');
 
+                const WELCOME_BG_THEMES = {
+                    crimson: { bg: 'radial-gradient(circle at center, #6a0000, #2a0000)', titleColor: '#ffffff', msgColor: '#ffd700' },
+                    midnight: { bg: 'radial-gradient(circle at center, #2d1b69, #0f0724)', titleColor: '#ffffff', msgColor: '#fde68a' },
+                    rose: { bg: 'radial-gradient(circle at center, #9d174d, #4c0519)', titleColor: '#ffffff', msgColor: '#fbcfe8' },
+                    emerald: { bg: 'radial-gradient(circle at center, #065f46, #022c22)', titleColor: '#ffffff', msgColor: '#fde68a' },
+                    sunset: { bg: 'radial-gradient(circle at center, #9a3412, #431407)', titleColor: '#ffffff', msgColor: '#fed7aa' },
+                    pastel: { bg: 'radial-gradient(circle at center, #fff5f7, #ffe4ea)', titleColor: '#881337', msgColor: '#be123c' }
+                };
+                let wStyleCfg = {};
+                if (customEmoji && typeof customEmoji === 'object') {
+                    wStyleCfg = customEmoji;
+                } else if (typeof customEmoji === 'string' && customEmoji.trim().startsWith('{')) {
+                    try { wStyleCfg = JSON.parse(customEmoji); } catch (e) { wStyleCfg = {}; }
+                }
+                const wTheme = WELCOME_BG_THEMES[wStyleCfg.bgTheme] || WELCOME_BG_THEMES.crimson;
+                const effectiveBg = wStyleCfg.customBg
+                    ? `radial-gradient(circle at center, ${wStyleCfg.customBg}, color-mix(in srgb, ${wStyleCfg.customBg} 45%, #000000))`
+                    : wTheme.bg;
+                const effectiveTitleColor = wStyleCfg.titleColor || wTheme.titleColor;
+                const effectiveMsgColor = wStyleCfg.msgColor || wTheme.msgColor;
+                const customHeadingText = (wStyleCfg.titleText && String(wStyleCfg.titleText).trim()) ? String(wStyleCfg.titleText).trim() : '';
+                const WELCOME_FONTS = {
+                    cursive: "'Great Vibes', cursive",
+                    serif: "'Playfair Display', Georgia, serif",
+                    modern: "'Outfit', 'Poppins', sans-serif",
+                    handwritten: "'Caveat', cursive"
+                };
+                const effectiveTitleFont = WELCOME_FONTS[wStyleCfg.fontStyle] || WELCOME_FONTS.cursive;
+                const charDelayMs = 95;
+
                 const startTyping = () => {
                     const overlay = d.createElement("div");
                     overlay.id = "magic-welcome-typing-root";
-                    overlay.style.cssText = `position: fixed; inset: 0; background: radial-gradient(circle at center, #6a0000, #2a0000); z-index: 2147483646; pointer-events: ${inCurtainStage ? 'auto' : 'none'}; transition: opacity 1.0s ease; opacity: 1;`;
+                    overlay.style.cssText = `position: fixed; inset: 0; background: ${effectiveBg}; z-index: 2147483646; pointer-events: ${inCurtainStage ? 'auto' : 'none'}; transition: opacity 1.0s ease; opacity: 1;`;
                     const container = d.createElement("div");
-                    container.style.cssText = "position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; transform: scale(0.5); opacity: 0; transition: transform 4s ease, opacity 4s ease;";
+                    container.style.cssText = "position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px 22px; box-sizing: border-box; max-width: 100%; overflow: hidden; transform: scale(0.84); opacity: 0; transition: transform 3.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 2.6s ease;";
 
                     let msgText = customText;
                     if (!msgText) {
@@ -5527,10 +5560,13 @@
                         if (mediaSource.match(/\.(webm|mp4|mov)$/i)) {
                             mediaHtml = `<div class="magic-welcome-media-wrap" style="margin-bottom: clamp(12px, 2.5vh, 20px); display: flex; justify-content: center; align-items: center; width: 100%;"><video class="magic-welcome-media" src="${escapeHtml(mediaSource)}" autoplay loop muted playsinline webkit-playsinline preload="auto" style="width: min(94vw, 560px); height: auto; max-height: clamp(200px, 35vh, 400px); object-fit: contain; filter: drop-shadow(0 0 40px rgba(255,122,47,0.55)); pointer-events: none; will-change: transform; transform: translateZ(0); backface-visibility: hidden; animation: magicHeartBeat 3s infinite ease-in-out;"></video></div>`;
                         } else {
-                            mediaHtml = `<div class="magic-welcome-media-wrap" style="margin-bottom: clamp(12px, 2.5vh, 20px); display: flex; justify-content: center; align-items: center; width: 100%;"><img class="magic-welcome-media" src="${escapeHtml(mediaSource)}" alt="Welcome animation" style="width: min(94vw, 520px); height: auto; max-height: clamp(190px, 33vh, 360px); object-fit: contain; filter: drop-shadow(0 0 40px rgba(255,122,47,0.55)); pointer-events: none; animation: magicHeartBeat 3s infinite ease-in-out;" /></div>`;
+                            mediaHtml = `<div class="magic-welcome-media-wrap" style="margin-bottom: clamp(12px, 2.5vh, 20px); display: flex; justify-content: center; align-items: center; width: 100%;"><img class="magic-welcome-media" src="${escapeHtml(mediaSource)}" alt="Welcome animation" style="width: auto; max-width: min(86vw, 360px); height: auto; max-height: clamp(180px, 34vh, 320px); display: block; border-radius: 20px; border: 3px solid rgba(255,255,255,0.88); box-shadow: 0 16px 42px rgba(0,0,0,0.38), 0 0 26px rgba(255,215,0,0.22); pointer-events: none; animation: magicHeartBeat 3s infinite ease-in-out;" /></div>`;
                         }
                     }
-                    container.innerHTML = mediaHtml + `<h1 class="magic-welcome-title" style="font-family: 'Great Vibes', cursive !important; font-size: clamp(2.4rem, 8vw, 4.8rem) !important; color: #fff !important; -webkit-text-fill-color: #ffffff !important; background: none !important; -webkit-background-clip: initial !important; background-clip: initial !important; animation: none !important; text-shadow: 0 0 20px rgba(255,255,255,0.5); margin-bottom: 15px; line-height: 1.2;">Welcome ${escapeHtml(userName)} <span class="magic-emoji">\uD83D\uDC96</span></h1><p id="magic-typing-welcome-msg" style="margin-top: 15px; font-size: clamp(1.3rem, 4.5vw, 2rem); color: #ffd700 !important; -webkit-text-fill-color: #ffd700 !important; background: none !important; -webkit-background-clip: initial !important; background-clip: initial !important; animation: none !important; text-shadow: 0 0 10px rgba(255,215,0,0.3); font-family: 'Poppins', sans-serif;"></p>`;
+                    const headingHtml = customHeadingText
+                        ? escapeHtml(customHeadingText)
+                        : `Welcome ${escapeHtml(userName)} <span class="magic-emoji">\uD83D\uDC96</span>`;
+                    container.innerHTML = mediaHtml + `<h1 class="magic-welcome-title" style="font-family: ${effectiveTitleFont} !important; font-size: clamp(1.9rem, 7.5vw, 4.4rem) !important; color: ${effectiveTitleColor} !important; -webkit-text-fill-color: ${effectiveTitleColor} !important; background: none !important; -webkit-background-clip: initial !important; background-clip: initial !important; animation: none !important; text-shadow: 0 0 20px rgba(0,0,0,0.25); margin-bottom: 14px; line-height: 1.25; max-width: 100%; word-wrap: break-word;">${headingHtml}</h1><p id="magic-typing-welcome-msg" style="margin: 12px auto 0; max-width: 92vw; font-size: clamp(1.05rem, 4vw, 1.85rem); line-height: 1.45; color: ${effectiveMsgColor} !important; -webkit-text-fill-color: ${effectiveMsgColor} !important; background: none !important; -webkit-background-clip: initial !important; background-clip: initial !important; animation: none !important; text-shadow: 0 0 10px rgba(0,0,0,0.2); font-family: 'Poppins', sans-serif; word-wrap: break-word; overflow-wrap: break-word;"></p>`;
                     overlay.appendChild(container);
                     overlay.style.cursor = "pointer";
                     overlay.title = (window.currentLang === 'hi') ? "आगे बढ़ने के लिए टैप करें" : "Tap anywhere to continue";
@@ -5574,7 +5610,7 @@
 
                     setTimeout(() => {
                         if (finished) return;
-                        container.style.transform = "scale(1.2)";
+                        container.style.transform = "scale(1)";
                         container.style.opacity = "1";
 
                         const chars = Array.from(String(msgText || ''));
@@ -5614,11 +5650,11 @@
                                 stopWelcomeTypingAudio();
                                 setTimeout(finishWelcome, 4500); // Generous 4.5s post-typing screen time
                             }
-                        }, 65);
+                        }, charDelayMs);
                         overlay._typingIv = iv;
 
                         // Fail-safe: Guarantee welcome message unfreezes after ample reading duration
-                        const maxWelcomeDuration = Math.max(9500, (chars.length * 65) + 5000);
+                        const maxWelcomeDuration = Math.max(9500, (chars.length * charDelayMs) + 5000);
                         setTimeout(finishWelcome, maxWelcomeDuration);
                     }, 100);
 
@@ -6138,64 +6174,358 @@
         giftBoxOpen: {
             enable(d, w, userName, customText, images) {
                 if (d.getElementById("magic-gift-section")) return;
-                const section = d.createElement("section"); section.id = "magic-gift-section"; section.style.cssText = "padding: clamp(20px, 3vw, 32px) clamp(16px, 2.5vw, 24px); text-align: center; background: linear-gradient(145deg, rgba(255,215,0,0.1), rgba(255,100,0,0.05)); border-radius: clamp(20px, 2.5vw, 32px); margin: clamp(1.5rem, 2.5vw, 2.2rem) auto; width: 92%; max-width: 560px; box-sizing: border-box; align-self: center;";
-                const title = d.createElement("h2"); title.innerText = "\uD83C\uDF81 " + (window.currentLang === 'hi' ? "\u0916\u093e\u0938 \u0924\u094b\u0939\u092b\u093e" : "Special Gift"); title.style.fontFamily = "'Great Vibes', cursive"; title.style.fontSize = "clamp(1.8rem, 3vw, 2.4rem)"; title.style.color = "#ffd700";
+                injectFontsIfNeeded(d);
+                const lang = (w && w.currentLang) || (typeof window !== 'undefined' && window.currentLang) || 'en';
+                const isHi = lang === 'hi';
+
+                if (!d.getElementById('magic-gift-styles')) {
+                    const s = d.createElement('style');
+                    s.id = 'magic-gift-styles';
+                    s.textContent = `
+                        #magic-gift-section {
+                            padding: clamp(24px, 3.5vw, 38px) clamp(16px, 2.5vw, 24px);
+                            text-align: center;
+                            background: transparent;
+                            border: none;
+                            margin: clamp(1.5rem, 2.5vw, 2.2rem) auto;
+                            width: 94%;
+                            max-width: 620px;
+                            box-sizing: border-box;
+                            align-self: center;
+                            position: relative;
+                            overflow: visible;
+                        }
+                        .mgb-box {
+                            position: relative;
+                            width: min(250px, 70vw);
+                            margin: 44px auto 0;
+                            cursor: pointer;
+                            user-select: none;
+                            -webkit-tap-highlight-color: transparent;
+                            animation: mgbFloat 3s ease-in-out infinite;
+                            transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                        }
+                        .mgb-box:hover:not(.open) { transform: scale(1.04); }
+                        @keyframes mgbFloat {
+                            0%, 100% { transform: translateY(0) rotate(-0.8deg); }
+                            50% { transform: translateY(-9px) rotate(0.8deg); }
+                        }
+                        .mgb-base {
+                            width: 100%;
+                            height: auto;
+                            display: block;
+                            position: relative;
+                            z-index: 2;
+                            filter: drop-shadow(0 18px 32px rgba(159, 18, 57, 0.24));
+                        }
+                        .mgb-front {
+                            position: absolute;
+                            inset: 0;
+                            width: 100%;
+                            height: 100%;
+                            object-fit: contain;
+                            z-index: 4;
+                            pointer-events: none;
+                        }
+                        .mgb-lid {
+                            position: absolute;
+                            inset: 0;
+                            width: 100%;
+                            height: 100%;
+                            object-fit: contain;
+                            z-index: 5;
+                            pointer-events: none;
+                            transform-origin: center center;
+                            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+                        }
+                        .mgb-box.open { animation: none; cursor: default; }
+                        .mgb-box.open .mgb-lid {
+                            z-index: 1;
+                            transform: translateY(-42px) translateX(18%) rotate(16deg) scale(0.76);
+                            filter: drop-shadow(0 12px 18px rgba(159, 18, 57, 0.18));
+                            animation: mgbLidRest 3.2s ease-in-out 0.85s infinite alternate;
+                        }
+                        @keyframes mgbLidRest {
+                            0% { transform: translateY(-42px) translateX(18%) rotate(16deg) scale(0.76); }
+                            100% { transform: translateY(-48px) translateX(18%) rotate(17.5deg) scale(0.76); }
+                        }
+                        .mgb-burst {
+                            position: absolute;
+                            left: 50%;
+                            top: 42%;
+                            width: 190px;
+                            height: 170px;
+                            transform: translate(-50%, -45%) scale(0.2);
+                            opacity: 0;
+                            z-index: 3;
+                            pointer-events: none;
+                            transition: transform 0.75s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.55s ease;
+                        }
+                        .mgb-box.open .mgb-burst {
+                            opacity: 1;
+                            transform: translate(-50%, -72%) scale(1);
+                        }
+                        .mgb-beam {
+                            position: absolute;
+                            inset: 0;
+                            background: radial-gradient(ellipse at 50% 80%, rgba(254, 240, 138, 0.92) 0%, rgba(251, 191, 36, 0.45) 42%, transparent 74%);
+                            filter: blur(8px);
+                            animation: mgbBeamPulse 2.2s ease-in-out infinite alternate;
+                        }
+                        @keyframes mgbBeamPulse {
+                            0% { opacity: 0.72; transform: scale(0.94); }
+                            100% { opacity: 1; transform: scale(1.08); }
+                        }
+                        .mgb-pop-item {
+                            position: absolute;
+                            font-size: 1.55rem;
+                            filter: drop-shadow(0 6px 12px rgba(217, 119, 6, 0.35));
+                            animation: mgbFloatItem 2.4s ease-in-out infinite alternate;
+                        }
+                        .mgb-pop-item:nth-child(2) { left: 16%; top: 34%; animation-delay: 0.1s; font-size: 1.35rem; }
+                        .mgb-pop-item:nth-child(3) { left: 45%; top: 10%; animation-delay: 0.35s; font-size: 1.95rem; }
+                        .mgb-pop-item:nth-child(4) { right: 14%; top: 30%; animation-delay: 0.6s; font-size: 1.45rem; }
+                        .mgb-pop-item:nth-child(5) { left: 30%; top: 52%; animation-delay: 0.8s; font-size: 1.3rem; }
+                        .mgb-pop-item:nth-child(6) { right: 28%; top: 50%; animation-delay: 0.45s; font-size: 1.3rem; }
+                        @keyframes mgbFloatItem {
+                            0% { transform: translateY(4px) rotate(-6deg); }
+                            100% { transform: translateY(-10px) rotate(6deg); }
+                        }
+                        .mgb-rising-note {
+                            position: absolute;
+                            left: 50%;
+                            top: 38%;
+                            width: min(220px, 66vw);
+                            padding: 14px 16px;
+                            border-radius: 16px;
+                            background: linear-gradient(160deg, #fffdf8 0%, #fff2ec 100%);
+                            border: 2px solid #f59e0b;
+                            box-shadow: 0 18px 40px rgba(200, 30, 50, 0.24), 0 0 26px rgba(251, 191, 36, 0.55);
+                            text-align: center;
+                            z-index: 3;
+                            opacity: 0;
+                            pointer-events: none;
+                            transform: translate(-50%, 16px) scale(0.32) rotate(-4deg);
+                            transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+                        }
+                        .mgb-rising-note.is-emerging {
+                            opacity: 1;
+                            z-index: 8;
+                            transform: translate(-50%, -138px) scale(0.98) rotate(-2deg);
+                        }
+                        .mgb-rising-note.is-landing {
+                            opacity: 0;
+                            z-index: 8;
+                            transform: translate(-50%, -30px) scale(1.12) rotate(0deg);
+                            transition: transform 0.55s ease, opacity 0.45s ease;
+                        }
+                        .mgb-prompt {
+                            margin-top: 14px;
+                            font-size: 0.94rem;
+                            font-weight: 700;
+                            color: #d97706;
+                        }
+                        .mgb-reveal-card {
+                            display: none;
+                            width: 100%;
+                            max-width: 440px;
+                            margin: 18px auto 0;
+                            padding: 22px 20px;
+                            border-radius: 24px;
+                            background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 244, 247, 0.94) 100%);
+                            border: 1.5px solid rgba(251, 191, 36, 0.45);
+                            box-shadow: 0 16px 38px rgba(159, 18, 57, 0.1), 0 2px 10px rgba(0, 0, 0, 0.04);
+                            backdrop-filter: blur(8px);
+                            box-sizing: border-box;
+                            animation: giftRevealPop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+                        }
+                        .mgb-emerging-gift {
+                            position: absolute;
+                            left: 50%;
+                            top: 42%;
+                            width: min(176px, 50vw);
+                            z-index: 3;
+                            opacity: 0;
+                            pointer-events: none;
+                            will-change: transform, opacity;
+                            transform: translate3d(-50%, 24px, 0) scale(0.32);
+                        }
+                        .mgb-emerging-gift.animate {
+                            animation: mgbEmergeArc 1.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+                        }
+                        @keyframes mgbEmergeArc {
+                            0% {
+                                opacity: 0;
+                                z-index: 3;
+                                transform: translate3d(-50%, 26px, 0) scale(0.32) rotate(-3deg);
+                            }
+                            28% {
+                                opacity: 1;
+                                z-index: 3;
+                                transform: translate3d(-50%, -68px, 0) scale(0.84) rotate(0deg);
+                            }
+                            62% {
+                                opacity: 1;
+                                z-index: 8;
+                                transform: translate3d(-50%, -118px, 0) scale(1.04) rotate(0deg);
+                            }
+                            82% {
+                                opacity: 0.92;
+                                z-index: 8;
+                                transform: translate3d(-50%, -106px, 0) scale(1.06) rotate(0deg);
+                            }
+                            100% {
+                                opacity: 0;
+                                z-index: 8;
+                                transform: translate3d(-50%, -56px, 0) scale(1.08) rotate(0deg);
+                            }
+                        }
+                        @keyframes giftRevealPop {
+                            0% { transform: translate3d(0, -10px, 0) scale(0.95); opacity: 0; }
+                            100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+                        }
+                    `;
+                    (d.head || d.body)?.appendChild(s);
+                }
+
+                const section = d.createElement("section");
+                section.id = "magic-gift-section";
+
+                const title = d.createElement("h2");
+                title.innerText = "\uD83C\uDF81 " + (isHi ? "\u0916\u093e\u0938 \u0924\u094b\u0939\u092b\u093e" : "Special Gift");
+                title.style.cssText = "font-family: 'Great Vibes', cursive; font-size: clamp(1.9rem, 3.2vw, 2.5rem); color: #e83a59; margin: 0 0 6px;";
                 section.appendChild(title);
-                const giftContainer = d.createElement("div"); giftContainer.id = "gift-container"; giftContainer.style.cursor = "pointer";
-                giftContainer.innerHTML = `<div id="gift-box-emoji" style="font-size: 7rem; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">\uD83C\uDF81</div><p style="margin-top: 15px; font-weight:bold; color:#ffd700;">\u2728 Click to unlock the magic \u2728</p>`;
-                section.appendChild(giftContainer);
+
+                const giftBox = d.createElement("div");
+                giftBox.id = "gift-container";
+                giftBox.className = "mgb-box";
+                giftBox.setAttribute("role", "button");
+                giftBox.setAttribute("tabindex", "0");
+                giftBox.setAttribute("aria-label", "Tap to unwrap gift box");
+                giftBox.innerHTML = `
+                    <img src="/assets/christmas/gift-base-3d.webp" alt="" class="mgb-base" draggable="false">
+                    <div class="mgb-burst" aria-hidden="true">
+                        <div class="mgb-beam"></div>
+                        <span class="mgb-pop-item">✨</span>
+                        <span class="mgb-pop-item">🌟</span>
+                        <span class="mgb-pop-item">💖</span>
+                        <span class="mgb-pop-item">🎁</span>
+                        <span class="mgb-pop-item">🎉</span>
+                    </div>
+                    <img src="/assets/christmas/gift-front-3d.webp" alt="" class="mgb-front" draggable="false">
+                    <img src="/assets/christmas/gift-lid-3d.webp" alt="" class="mgb-lid" draggable="false">
+                `;
+                section.appendChild(giftBox);
+
+                const promptEl = d.createElement("div");
+                promptEl.className = "mgb-prompt";
+                promptEl.innerText = isHi ? "✨ जादू देखने के लिए गिफ्ट बॉक्स पर टैप करें ✨" : "✨ Tap the Velvet Gift Box to Unwrap ✨";
+                section.appendChild(promptEl);
+
                 const giftAudio = d.createElement('audio');
                 giftAudio.src = '/assets/sounds/gift-box.mp3';
                 giftAudio.volume = 0.5;
                 giftAudio.preload = 'auto';
                 giftAudio.style.display = 'none';
                 d.body.appendChild(giftAudio);
-                if (!d.getElementById('magic-gift-styles')) {
-                    const s = d.createElement('style'); s.id = 'magic-gift-styles';
-                    s.textContent = `#gift-box-emoji { animation: giftWobble 2s infinite ease-in-out; } @keyframes giftWobble { 0%,100%{transform:rotate(0) scale(1);} 25%{transform:rotate(-8deg) scale(1.1);} 75%{transform:rotate(8deg) scale(1.1);} }`;
-                    d.head.appendChild(s);
-                }
-                const revealDiv = d.createElement("div"); revealDiv.id = "gift-reveal"; revealDiv.style.display = "none"; revealDiv.style.marginTop = "20px";
-                section.appendChild(revealDiv); insertSectionBeforeFinal(d, section); scrollToElement(d, section);
-                const handleOpen = () => {
-                    giftAudio.currentTime = 0; giftAudio.play().catch(e => console.log('Gift audio failed:', e)); setTimeout(() => { giftContainer.style.display = "none"; revealDiv.style.display = "block"; revealDiv.style.animation = "giftRevealPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)"; }, 100);
-                    if (!d.getElementById('gift-reveal-key')) { const s = d.createElement('style'); s.id = 'gift-reveal-key'; s.textContent = '@keyframes giftRevealPop{from{transform:scale(0.5);opacity:0;}to{transform:scale(1);opacity:1;}}'; d.head.appendChild(s); }
-                    const fallbackGiftPhotos = getRandomFallbackPngs(2);
-                    let validGiftImgs = [];
-                    const isGeneratedGift = Boolean(
-                        (typeof w !== 'undefined' && w.__IS_GENERATED_PAGE__) ||
-                        (typeof window !== 'undefined' && window.__IS_GENERATED_PAGE__)
-                    );
-                    if (images && Array.isArray(images) && images.length > 0) {
-                        if (isGeneratedGift) {
-                            const cleaned = images.filter(src => src && typeof src === 'string' && !src.startsWith('blob:'));
-                            validGiftImgs = cleaned.length > 0 ? cleaned : [];
-                        } else {
-                            validGiftImgs = images.filter(src => src && typeof src === 'string' && src.trim() !== '');
-                        }
-                        if (validGiftImgs.length === 0 && images.length > 0) {
-                            validGiftImgs = fallbackGiftPhotos;
-                        }
+
+                const revealDiv = d.createElement("div");
+                revealDiv.id = "gift-reveal";
+                revealDiv.className = "mgb-reveal-card";
+                section.appendChild(revealDiv);
+
+                insertSectionBeforeFinal(d, section);
+                scrollToElement(d, section);
+
+                const fallbackGiftPhotos = getRandomFallbackPngs(2);
+                let validGiftImgs = [];
+                const isGeneratedGift = Boolean(
+                    (typeof w !== 'undefined' && w.__IS_GENERATED_PAGE__) ||
+                    (typeof window !== 'undefined' && window.__IS_GENERATED_PAGE__)
+                );
+                if (images && Array.isArray(images) && images.length > 0) {
+                    if (isGeneratedGift) {
+                        const cleaned = images.filter(src => src && typeof src === 'string' && !src.startsWith('blob:'));
+                        validGiftImgs = cleaned.length > 0 ? cleaned : [];
+                    } else {
+                        validGiftImgs = images.filter(src => src && typeof src === 'string' && src.trim() !== '');
                     }
+                    if (validGiftImgs.length === 0 && images.length > 0) {
+                        validGiftImgs = fallbackGiftPhotos;
+                    }
+                }
+
+                // Inject emerging preview element inside box (between base z:2 and front z:4)
+                const emergingEl = d.createElement('div');
+                emergingEl.className = 'mgb-emerging-gift';
+                if (validGiftImgs && validGiftImgs.length > 0) {
+                    const eImg = d.createElement('img');
+                    eImg.src = validGiftImgs[0];
+                    eImg.alt = '';
+                    eImg.style.cssText = 'width: 100%; height: auto; max-height: 155px; object-fit: contain; border-radius: 14px; border: 3px solid #fbbf24; box-shadow: 0 14px 32px rgba(0,0,0,0.28), 0 0 22px rgba(251,191,36,0.55); background: #fff; display: block;';
+                    eImg.onerror = () => { eImg.onerror = null; eImg.src = fallbackGiftPhotos[0]; };
+                    emergingEl.appendChild(eImg);
+                } else {
+                    emergingEl.innerHTML = `<div style="padding: 12px 14px; border-radius: 14px; background: linear-gradient(160deg,#fffdf8,#fff2ec); border: 2px solid #f59e0b; box-shadow: 0 14px 30px rgba(200,30,50,0.22), 0 0 22px rgba(251,191,36,0.5); font-family: 'Great Vibes', cursive; font-size: 1.25rem; color: #be123c;">✨ 🎁 ✨</div>`;
+                }
+                const frontImgEl = giftBox.querySelector('.mgb-front');
+                if (frontImgEl) giftBox.insertBefore(emergingEl, frontImgEl);
+                else giftBox.appendChild(emergingEl);
+
+                let opened = false;
+                const handleOpen = () => {
+                    if (opened) return;
+                    opened = true;
+                    giftAudio.currentTime = 0;
+                    giftAudio.play().catch(e => console.log('Gift audio failed:', e));
+
+                    giftBox.classList.add('open');
+                    promptEl.style.display = 'none';
+
+                    // Single continuous GPU-composited arc out of the box
+                    requestAnimationFrame(() => {
+                        setTimeout(() => emergingEl.classList.add('animate'), 140);
+                    });
+                    setTimeout(() => { emergingEl.style.display = 'none'; }, 1360);
 
                     if (validGiftImgs && validGiftImgs.length > 0) {
-                        const gallery = d.createElement("div"); gallery.style.cssText = "display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;";
+                        const gallery = d.createElement("div");
+                        gallery.style.cssText = "display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;";
                         validGiftImgs.forEach((src, gIdx) => {
                             const img = d.createElement("img");
                             img.src = src;
-                            img.style.cssText = "max-width: 200px; max-height: 200px; object-fit: contain; border-radius: 20px; border: 4px solid gold; box-shadow:0 10px 20px rgba(0,0,0,0.2);";
+                            img.style.cssText = "width: 100%; max-width: 260px; height: auto; max-height: 300px; object-fit: contain; border-radius: 16px; border: 3px solid #fbbf24; box-shadow: 0 10px 24px rgba(0,0,0,0.16); background: rgba(255,255,255,0.8);";
                             img.onerror = () => { img.onerror = null; img.src = fallbackGiftPhotos[gIdx % fallbackGiftPhotos.length]; };
                             gallery.appendChild(img);
                         });
                         revealDiv.appendChild(gallery);
                     } else {
-                        const msg = d.createElement("p"); msg.innerText = customText || (window.currentLang === 'hi' ? window.translations.hi.defaultGiftBoxOpen : window.translations.en.defaultGiftBoxOpen); msg.style.fontSize = "1.8rem"; msg.style.color = "#ffb347"; msg.style.fontFamily = "'Great Vibes', cursive"; revealDiv.appendChild(msg);
+                        const msg = d.createElement("p");
+                        const defGift = (window.translations && window.translations[lang]?.defaultGiftBoxOpen);
+                        const defStr = typeof defGift === 'function' ? defGift((window.getEventData ? window.getEventData() : {}).event) : (defGift || "🎁 A special gift for you 🎁");
+                        msg.innerText = customText || defStr;
+                        msg.style.cssText = "font-size: 1.75rem; color: #be123c; font-family: 'Great Vibes', cursive; margin: 0;";
+                        revealDiv.appendChild(msg);
                     }
-                    if (window.canvasConfetti) window.canvasConfetti({ particleCount: 150, spread: 80, origin: { y: 0.7 } });
+
+                    setTimeout(() => {
+                        revealDiv.style.display = "block";
+                        if (window.canvasConfetti) window.canvasConfetti({ particleCount: 150, spread: 80, origin: { y: 0.7 } });
+                    }, 920);
                 };
-                giftContainer.addEventListener("click", handleOpen); return {};
+
+                giftBox.addEventListener("click", handleOpen);
+                giftBox.addEventListener("keydown", (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleOpen();
+                    }
+                });
+                return {};
             },
-            disable(d) { d?.getElementById("magic-gift-section")?.remove(); }
+            disable(d) {
+                d?.getElementById("magic-gift-section")?.remove();
+            }
         },
 
         textFormation: {
@@ -6447,29 +6777,174 @@
                     const def = trans.defaultMemoryTimeline;
                     return typeof def === 'function' ? def(evData.event) : (def || "Memories");
                 };
-                const milestones = customText ? customText.split(',') : getDef().split(',');
-                const fallbackTimelinePhotos = getRandomFallbackPngs(milestones.length || 4);
-                milestones.forEach((m, i) => {
+                const defaultMilestones = getDef().split(',').map(s => s.trim()).filter(Boolean);
+                const rawMilestones = customText ? customText.split(',').map(s => s.trim()).filter(Boolean) : defaultMilestones;
+                const imgList = Array.isArray(images) ? images : [];
+                const totalCards = Math.max(rawMilestones.length, imgList.length);
+                const fallbackTimelinePhotos = getRandomFallbackPngs(totalCards || 4);
+
+                const openTimelineLightbox = (startIdx, cardEntries) => {
+                    const oldLb = d.getElementById('magic-timeline-lightbox');
+                    if (oldLb) oldLb.remove();
+                    let curIdx = startIdx;
+
+                    if (!d.getElementById('magic-timeline-lightbox-styles')) {
+                        const lbSt = d.createElement('style');
+                        lbSt.id = 'magic-timeline-lightbox-styles';
+                        lbSt.textContent = `
+                            #magic-timeline-lightbox {
+                                position: fixed; inset: 0; z-index: 2147483647;
+                                background: rgba(10, 6, 18, 0.92);
+                                backdrop-filter: blur(12px);
+                                display: flex; flex-direction: column;
+                                align-items: center; justify-content: center;
+                                padding: 16px; box-sizing: border-box;
+                                user-select: none;
+                            }
+                            .mtl-nav-btn {
+                                width: 46px !important; height: 46px !important; min-width: 46px !important;
+                                padding: 0 !important; margin: 0 !important; flex: 0 0 46px !important;
+                                border-radius: 50% !important;
+                                border: 1.5px solid rgba(255,255,255,0.45) !important;
+                                background: rgba(20, 14, 34, 0.82) !important;
+                                backdrop-filter: blur(8px);
+                                color: #ffffff !important; cursor: pointer;
+                                font-family: Arial, Helvetica, sans-serif !important;
+                                font-size: 24px !important; font-weight: 700 !important; line-height: 1 !important;
+                                display: inline-flex !important; align-items: center !important; justify-content: center !important;
+                                box-shadow: 0 6px 20px rgba(0,0,0,0.45) !important;
+                                transition: transform 0.16s ease, background 0.16s ease;
+                                -webkit-tap-highlight-color: transparent;
+                            }
+                            .mtl-nav-btn:hover { background: rgba(123, 93, 246, 0.85); transform: scale(1.08); }
+                            .mtl-nav-btn:active { transform: scale(0.94); }
+                            .mtl-side-prev { position: fixed; left: 18px; top: 50%; transform: translateY(-50%); z-index: 3; }
+                            .mtl-side-prev:hover { transform: translateY(-50%) scale(1.08); }
+                            .mtl-side-next { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 3; }
+                            .mtl-side-next:hover { transform: translateY(-50%) scale(1.08); }
+                            .mtl-mobile-bar { display: none; align-items: center; justify-content: center; gap: 18px; margin-top: 12px; }
+                            .mtl-counter {
+                                font-size: 0.84rem; font-weight: 800; color: rgba(255,255,255,0.9);
+                                background: rgba(255,255,255,0.14); padding: 5px 14px; border-radius: 999px;
+                                letter-spacing: 0.5px;
+                            }
+                            @media (max-width: 639px) {
+                                .mtl-side-prev, .mtl-side-next { display: none !important; }
+                                .mtl-mobile-bar { display: flex !important; }
+                            }
+                        `;
+                        (d.head || d.body)?.appendChild(lbSt);
+                    }
+
+                    const lb = d.createElement('div');
+                    lb.id = 'magic-timeline-lightbox';
+
+                    const prevIcon = '&#8249;';
+                    const nextIcon = '&#8250;';
+
+                    lb.innerHTML = `
+                        <button type="button" id="mtl-close" class="mtl-nav-btn" aria-label="Close" style="position:fixed; top:16px; right:16px; width:44px !important; height:44px !important; min-width:44px !important; z-index:4; font-size:24px !important;">&times;</button>
+                        ${cardEntries.length > 1 ? `<button type="button" class="mtl-nav-btn mtl-side-prev" data-mtl-prev aria-label="Previous">${prevIcon}</button>` : ''}
+                        <div style="display:flex; align-items:center; justify-content:center; max-width:calc(100vw - 32px); max-height:74vh;">
+                            <img id="mtl-img" src="" alt="" style="max-width:min(90vw, 960px); max-height:74vh; width:auto; height:auto; object-fit:contain; border-radius:16px; box-shadow:0 16px 48px rgba(0,0,0,0.55); border:3px solid rgba(255,255,255,0.88);"/>
+                        </div>
+                        ${cardEntries.length > 1 ? `<button type="button" class="mtl-nav-btn mtl-side-next" data-mtl-next aria-label="Next">${nextIcon}</button>` : ''}
+                        <div id="mtl-caption" style="margin-top:12px; color:#fff; font-size:1.02rem; font-weight:700; text-align:center; text-shadow:0 2px 8px rgba(0,0,0,0.5);"></div>
+                        ${cardEntries.length > 1 ? `
+                            <div class="mtl-mobile-bar">
+                                <button type="button" class="mtl-nav-btn" data-mtl-prev aria-label="Previous">${prevIcon}</button>
+                                <span class="mtl-counter" id="mtl-counter-mob"></span>
+                                <button type="button" class="mtl-nav-btn" data-mtl-next aria-label="Next">${nextIcon}</button>
+                            </div>
+                        ` : ''}
+                    `;
+
+                    const lbImg = lb.querySelector('#mtl-img');
+                    const lbCap = lb.querySelector('#mtl-caption');
+                    const mobCounter = lb.querySelector('#mtl-counter-mob');
+                    const renderSlide = () => {
+                        const entry = cardEntries[curIdx];
+                        if (!entry) return;
+                        lbImg.src = entry.src;
+                        lbCap.textContent = entry.caption ? `✨ ${entry.caption} ✨` : '';
+                        if (mobCounter) mobCounter.textContent = `${curIdx + 1} / ${cardEntries.length}`;
+                    };
+                    renderSlide();
+
+                    const goPrev = (ev) => { if (ev) ev.stopPropagation(); curIdx = (curIdx - 1 + cardEntries.length) % cardEntries.length; renderSlide(); };
+                    const goNext = (ev) => { if (ev) ev.stopPropagation(); curIdx = (curIdx + 1) % cardEntries.length; renderSlide(); };
+
+                    const onKeyDown = (ev) => {
+                        if (!d.body.contains(lb)) { (w || window).removeEventListener('keydown', onKeyDown); return; }
+                        if (ev.key === 'Escape') closeLb();
+                        else if (ev.key === 'ArrowLeft' && cardEntries.length > 1) goPrev();
+                        else if (ev.key === 'ArrowRight' && cardEntries.length > 1) goNext();
+                    };
+                    const closeLb = () => {
+                        (w || window).removeEventListener('keydown', onKeyDown);
+                        lb.remove();
+                    };
+
+                    lb.querySelector('#mtl-close').onclick = closeLb;
+                    lb.onclick = (ev) => { if (ev.target === lb) closeLb(); };
+                    lb.querySelectorAll('[data-mtl-prev]').forEach(b => { b.onclick = goPrev; });
+                    lb.querySelectorAll('[data-mtl-next]').forEach(b => { b.onclick = goNext; });
+
+                    // Touch swipe support on mobile
+                    let touchStartX = 0;
+                    lbImg.addEventListener('touchstart', (ev) => { touchStartX = ev.changedTouches[0].clientX; }, { passive: true });
+                    lbImg.addEventListener('touchend', (ev) => {
+                        if (cardEntries.length <= 1) return;
+                        const dx = ev.changedTouches[0].clientX - touchStartX;
+                        if (Math.abs(dx) > 40) { if (dx > 0) goPrev(); else goNext(); }
+                    }, { passive: true });
+
+                    (w || window).addEventListener('keydown', onKeyDown);
+                    d.body.appendChild(lb);
+                };
+
+                const photoEntries = [];
+                for (let i = 0; i < totalCards; i++) {
+                    const fallbackCaption = rawMilestones.length > 0 ? rawMilestones[rawMilestones.length - 1] : (defaultMilestones[i] || (lang === 'hi' ? `यादें #${i + 1}` : `Memory #${i + 1}`));
+                    const m = rawMilestones[i] || fallbackCaption;
                     const card = d.createElement("div");
                     card.className = "magic-timeline-card";
-                    card.style.cssText = "min-width: clamp(240px, 24vw, 320px); flex-shrink: 0; background: linear-gradient(145deg,#fffbf0,#ffe0c0); border-radius: 32px; padding: clamp(20px, 2.5vw, 32px); text-align: center; scroll-snap-align: center; color: #5a2e1e; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid rgba(0,0,0,0.05); transition: all 0.3s;";
+                    card.style.cssText = "min-width: clamp(240px, 24vw, 320px); max-width: 340px; flex-shrink: 0; background: linear-gradient(145deg,#fffbf0,#ffe0c0); border-radius: 32px; padding: clamp(20px, 2.5vw, 32px); text-align: center; scroll-snap-align: center; color: #5a2e1e; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid rgba(0,0,0,0.05); transition: all 0.3s; align-self: flex-start;";
                     card.innerHTML = `<strong style="font-size:1.3rem; display:block; margin-bottom:8px;">✨ ${escapeHtml(m)} ✨</strong><span style="font-size:0.95rem; opacity:0.8;">❤️ ${escapeHtml(userName)}</span>`;
 
-                    let rawSrc = images?.[i];
+                    let rawSrc = imgList[i];
                     if (rawSrc && typeof rawSrc === 'string' && rawSrc.startsWith('blob:') && typeof window !== 'undefined' && window.__IS_GENERATED_PAGE__) {
                         rawSrc = fallbackTimelinePhotos[i % fallbackTimelinePhotos.length];
                     }
                     if (rawSrc) {
+                        const photoIdx = photoEntries.length;
+                        photoEntries.push({ src: rawSrc, caption: m });
                         const img = d.createElement("img");
                         img.src = rawSrc;
-                        img.onerror = () => { img.onerror = null; img.src = fallbackTimelinePhotos[i % fallbackTimelinePhotos.length]; };
-                        img.style.cssText = "width: 100%; height: clamp(160px, 18vw, 220px); object-fit: cover; border-radius: 20px; margin-top: 15px; border: 4px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1);";
+                        img.title = lang === 'hi' ? 'पूरी तस्वीर देखने के लिए क्लिक करें' : 'Click to view full photo';
+                        img.onerror = () => {
+                            img.onerror = null;
+                            const fb = fallbackTimelinePhotos[i % fallbackTimelinePhotos.length];
+                            img.src = fb;
+                            photoEntries[photoIdx].src = fb;
+                        };
+                        img.style.cssText = "width: 100%; height: auto; max-height: 360px; object-fit: contain; display: block; background: rgba(255,255,255,0.6); border-radius: 20px; margin-top: 15px; border: 4px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: zoom-in; transition: transform 0.2s ease;";
+                        img.onmouseenter = () => { img.style.transform = "scale(1.02)"; };
+                        img.onmouseleave = () => { img.style.transform = "scale(1)"; };
+                        img.onclick = (ev) => {
+                            ev.stopPropagation();
+                            openTimelineLightbox(photoIdx, photoEntries);
+                        };
                         card.appendChild(img);
                     }
                     wrap.appendChild(card);
-                }); return {};
+                }
+                return {};
             },
-            disable(d) { d?.getElementById("magic-timeline-section")?.remove(); }
+            disable(d) {
+                d?.getElementById("magic-timeline-section")?.remove();
+                d?.getElementById("magic-timeline-lightbox")?.remove();
+            }
         },
 
         heartsOnScroll: {
@@ -6817,7 +7292,7 @@
                     setTimeout(updateScrollHint, 120);
                 };
                 const close = () => {
-                    try { audio.pause(); } catch (_) {}
+                    try { audio.pause(); } catch (_) { }
                     d.removeEventListener('keydown', escHandler);
                     modal.style.opacity = "0";
                     card.style.transform = "translateY(24px)";
@@ -12123,7 +12598,7 @@
         }
     };
 
-    
+
     // ══════════════════════════════════════════════════════════════════
     // 🎈 BALLOON MESSAGE REVEAL – Interactive Pop & Secret Words
     // ══════════════════════════════════════════════════════════════════
@@ -12149,7 +12624,7 @@
 
             const style = cfg.style || (emoji === 'glossy' ? 'glossy' : 'kawaii');
             const count = Math.max(3, Math.min(6, parseInt(cfg.count, 10) || 4));
-            
+
             // Proper grammatically complete default sentences by balloon count
             const DEFAULT_SENTENCES_BY_COUNT = {
                 3: { words: ['You', 'Are', 'Special'], banner: 'You Are Special 💖' },
@@ -12160,15 +12635,15 @@
 
             const defObj = DEFAULT_SENTENCES_BY_COUNT[count] || DEFAULT_SENTENCES_BY_COUNT[4];
             const defaultIcons = ['💖', '✨', '🌸', '⭐', '💫', '🎀'];
-            
+
             let words;
             if (Array.isArray(cfg.words) && cfg.words.length === count &&
                 cfg.words.join(' ').toLowerCase() !== 'you are so' &&
                 !cfg.words.join(' ').toLowerCase().includes('special love')) {
                 words = cfg.words.slice(0, count);
             } else if (Array.isArray(cfg.words) && cfg.words.length > 0 &&
-                       cfg.words.join(' ').toLowerCase() !== 'you are so' &&
-                       !cfg.words.join(' ').toLowerCase().includes('special love')) {
+                cfg.words.join(' ').toLowerCase() !== 'you are so' &&
+                !cfg.words.join(' ').toLowerCase().includes('special love')) {
                 words = cfg.words.slice(0, count);
                 while (words.length < count) {
                     words.push(defObj.words[words.length] || 'Special');
@@ -12186,7 +12661,7 @@
 
             const headerTitle = cfg.title || 'Pop Every Balloon!';
             const headerSubtitle = cfg.subtitle || 'A secret word hides inside each one ✨';
-            
+
             let bannerText = cfg.banner;
             if (!bannerText || bannerText.includes('You Are So 💖') || bannerText.includes('special love')) {
                 bannerText = defObj.banner;
@@ -12802,13 +13277,13 @@
                     try {
                         if (popSound) {
                             popSound.currentTime = 0;
-                            popSound.play().catch(() => {});
+                            popSound.play().catch(() => { });
                         }
-                    } catch (err) {}
+                    } catch (err) { }
 
                     // Spawn particles
-                    const themeObj = style === 'glossy' 
-                        ? glossyPresets[idx % glossyPresets.length] 
+                    const themeObj = style === 'glossy'
+                        ? glossyPresets[idx % glossyPresets.length]
                         : kawaiiPresets[idx % kawaiiPresets.length];
                     spawnParticles(slot, e.clientX, e.clientY, themeObj.cardColor);
 
@@ -12838,9 +13313,9 @@
                                 try {
                                     if (finalSound) {
                                         finalSound.currentTime = 0;
-                                        finalSound.play().catch(() => {});
+                                        finalSound.play().catch(() => { });
                                     }
-                                } catch (e) {}
+                                } catch (e) { }
 
                                 triggerCelebrationConfetti();
                                 if (celebrationWrap) {
@@ -13695,7 +14170,7 @@
         }
     };
 
-// ══════════════════════════════════════════════════════════════════
+    // ══════════════════════════════════════════════════════════════════
     // 💖 ASSEMBLE THE HEART – Ultra-Smooth Butter UI Edition
     // ══════════════════════════════════════════════════════════════════
     featureMap.assembleHeart = {
@@ -13858,7 +14333,7 @@
                     if (!AC) return;
                     if (!targetWin.__puzzleAC) targetWin.__puzzleAC = new AC();
                     const ac = targetWin.__puzzleAC;
-                    if (ac.state === 'suspended') ac.resume().catch(() => {});
+                    if (ac.state === 'suspended') ac.resume().catch(() => { });
                     const freqs = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
                     const f = freqs[Math.min(step, freqs.length - 1)];
                     const now = ac.currentTime;
@@ -13883,7 +14358,7 @@
                     osc2.start(now);
                     osc1.stop(now + 0.9);
                     osc2.stop(now + 0.8);
-                } catch (e) {}
+                } catch (e) { }
             };
 
             let heartbeatInterval = null;
@@ -13904,7 +14379,7 @@
                     if (!AC) return;
                     if (!targetWin.__puzzleAC) targetWin.__puzzleAC = new AC();
                     const ac = targetWin.__puzzleAC;
-                    if (ac.state === 'suspended') ac.resume().catch(() => {});
+                    if (ac.state === 'suspended') ac.resume().catch(() => { });
                     const now = ac.currentTime;
 
                     // Lub (first thump @ 0.12s) and Dub (second thump @ 0.65s) synced with 2s butterHeartBeat
@@ -13939,9 +14414,9 @@
 
                     // Subtle romantic haptic heartbeat pulse on supported mobile devices
                     if (navigator.vibrate) {
-                        try { navigator.vibrate([35, 120, 25]); } catch(e) {}
+                        try { navigator.vibrate([35, 120, 25]); } catch (e) { }
                     }
-                } catch (e) {}
+                } catch (e) { }
             };
 
             card.onclick = () => {
@@ -14074,12 +14549,12 @@
                 };
                 gate.querySelector('#magic-heart-close-gate').onclick = closeGate;
                 gate.querySelector('#magic-heart-reveal-close').onclick = closeGate;
-                    const backToHeartBtn = gate.querySelector('#magic-heart-modal-back-btn');
-                    if (backToHeartBtn) {
-                        backToHeartBtn.onclick = () => {
-                            revealModal.style.display = 'none';
-                        };
-                    }
+                const backToHeartBtn = gate.querySelector('#magic-heart-modal-back-btn');
+                if (backToHeartBtn) {
+                    backToHeartBtn.onclick = () => {
+                        revealModal.style.display = 'none';
+                    };
+                }
 
                 // Crop each piece's tray SVG tightly (164x164 viewBox) and scale smoothly up to 1:1 slot size on drag
                 const pieceViewBoxes = pieceCount === 6
@@ -14125,10 +14600,10 @@
                             </linearGradient>
                         </defs>
                         <g clip-path="url(#${clipId})">
-                            ${hasPhoto 
-                                ? `<image href="${targetImg}" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice" />`
-                                : `<rect x="0" y="0" width="320" height="320" fill="url(#butterGemGrad-${idx})" />`
-                            }
+                            ${hasPhoto
+                            ? `<image href="${targetImg}" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice" />`
+                            : `<rect x="0" y="0" width="320" height="320" fill="url(#butterGemGrad-${idx})" />`
+                        }
                         </g>
                         <!-- Delicate Golden Shard Edge -->
                         <path d="${pathD}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" />
@@ -14195,7 +14670,7 @@
                             if (typeof e.pointerId === 'number' && pieceEl.setPointerCapture) {
                                 pieceEl.setPointerCapture(e.pointerId);
                             }
-                        } catch (_) {}
+                        } catch (_) { }
 
                         const onPointerMove = (ev) => {
                             if (!isDragging) return;
@@ -14221,7 +14696,7 @@
                                 if (typeof e.pointerId === 'number' && pieceEl.hasPointerCapture?.(e.pointerId)) {
                                     pieceEl.releasePointerCapture(e.pointerId);
                                 }
-                            } catch (_) {}
+                            } catch (_) { }
                         };
 
                         const onPointerUp = () => {
@@ -14322,14 +14797,14 @@
                             </linearGradient>
                         </defs>
                         <g clip-path="url(#butter-full-heart)">
-                            ${hasPhoto 
-                                ? `<image href="${targetImg}" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice" />`
-                                : `<rect x="0" y="0" width="320" height="320" fill="url(#${climaxGemCore})" />
+                            ${hasPhoto
+                            ? `<image href="${targetImg}" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice" />`
+                            : `<rect x="0" y="0" width="320" height="320" fill="url(#${climaxGemCore})" />
                                    <rect x="0" y="0" width="320" height="320" fill="url(#${climaxGemSheen})" />
                                    ${paths.map(p => `<path d="${p}" fill="none" stroke="rgba(255, 255, 255, 0.38)" stroke-width="1.4" />`).join('')}
                                    <ellipse cx="105" cy="95" rx="36" ry="18" transform="rotate(-30 105 95)" fill="rgba(255, 255, 255, 0.4)" />
                                    <text x="160" y="172" font-size="44" text-anchor="middle" dominant-baseline="middle" filter="drop-shadow(0 3px 12px rgba(0,0,0,0.4))">💖</text>`
-                            }
+                        }
                         </g>
                     `;
                     snappedCont.appendChild(fullSvg);
@@ -14412,14 +14887,14 @@
                                     </linearGradient>
                                 </defs>
                                 <g clip-path="url(#${uniqueCardClip})">
-                                    ${hasPhoto 
-                                        ? `<image href="${targetImg}" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice" />`
-                                        : `<rect x="0" y="0" width="320" height="320" fill="url(#${uniqueCardGemCore})" />
+                                    ${hasPhoto
+                            ? `<image href="${targetImg}" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice" />`
+                            : `<rect x="0" y="0" width="320" height="320" fill="url(#${uniqueCardGemCore})" />
                                            <rect x="0" y="0" width="320" height="320" fill="url(#${uniqueCardGemSheen})" />
                                            ${paths.map(p => `<path d="${p}" fill="none" stroke="rgba(255, 255, 255, 0.38)" stroke-width="1.4" />`).join('')}
                                            <ellipse cx="105" cy="95" rx="36" ry="18" transform="rotate(-30 105 95)" fill="rgba(255, 255, 255, 0.4)" />
                                            <text x="160" y="172" font-size="44" text-anchor="middle" dominant-baseline="middle" filter="drop-shadow(0 3px 12px rgba(0,0,0,0.4))">💖</text>`
-                                    }
+                        }
                                 </g>
 
                                 <!-- Inner Delicate Bevel -->
@@ -14527,7 +15002,7 @@
             injectFontsIfNeeded(d);
 
             // Clean up any prior instance & WebGL context before re-mounting
-            try { featureMap.proposeOnKnees.disable(d); } catch (_) {}
+            try { featureMap.proposeOnKnees.disable(d); } catch (_) { }
 
             if (!d.getElementById('magic-pk-fonts')) {
                 const fl = d.createElement('link');
@@ -14674,7 +15149,7 @@
                     if (!AC) return;
                     if (!targetWin.__pkAudioCtx) targetWin.__pkAudioCtx = new AC();
                     const ac = targetWin.__pkAudioCtx;
-                    if (ac.state === 'suspended') ac.resume().catch(() => {});
+                    if (ac.state === 'suspended') ac.resume().catch(() => { });
                     const notes = kind === 'yes'
                         ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
                         : [440, 554.37, 659.25, 880];
@@ -14690,7 +15165,7 @@
                         osc.connect(gain); gain.connect(ac.destination);
                         osc.start(now); osc.stop(now + 0.72);
                     });
-                } catch (_) {}
+                } catch (_) { }
             };
 
             const loadThree = () => {
@@ -14702,7 +15177,7 @@
             };
 
             const mountPropose3DStage = async (viewportEl) => {
-                if (activeRendererDispose) { try { activeRendererDispose(); } catch (_) {} activeRendererDispose = null; }
+                if (activeRendererDispose) { try { activeRendererDispose(); } catch (_) { } activeRendererDispose = null; }
                 let cancelled = false;
                 let rafId = 0;
                 let renderer = null;
@@ -14712,10 +15187,10 @@
                 const cleanup = () => {
                     cancelled = true;
                     if (rafId) cancelAnimationFrame(rafId);
-                    if (ro) try { ro.disconnect(); } catch (_) {}
-                    if (removePtrListeners) try { removePtrListeners(); } catch (_) {}
+                    if (ro) try { ro.disconnect(); } catch (_) { }
+                    if (removePtrListeners) try { removePtrListeners(); } catch (_) { }
                     if (renderer) {
-                        try { renderer.dispose(); } catch (_) {}
+                        try { renderer.dispose(); } catch (_) { }
                     }
                     viewportEl.innerHTML = '<span class="pk-hint">✨ Drag to orbit 3D · Lakefront Pavilion</span>';
                 };
@@ -14755,9 +15230,9 @@
 
                 const scene = new THREE.Scene();
                 const MOOD_PRESETS = {
-                    golden:   { top: '#4b6ca1', mid: '#d89872', hor: '#f5cc94', sun: '#ffd08f', sunI: 2.1, hemiS: '#ffe2bd', hemiG: '#4f5e3b', pavI: 1.3 },
+                    golden: { top: '#4b6ca1', mid: '#d89872', hor: '#f5cc94', sun: '#ffd08f', sunI: 2.1, hemiS: '#ffe2bd', hemiG: '#4f5e3b', pavI: 1.3 },
                     twilight: { top: '#0e1535', mid: '#2a225a', hor: '#663f76', sun: '#9ab4ff', sunI: 1.05, hemiS: '#7b8bd4', hemiG: '#202636', pavI: 2.1 },
-                    sunny:    { top: '#4688db', mid: '#8bc3f5', hor: '#d9edff', sun: '#fff8ea', sunI: 2.3, hemiS: '#d8eeff', hemiG: '#586d42', pavI: 0.4 }
+                    sunny: { top: '#4688db', mid: '#8bc3f5', hor: '#d9edff', sun: '#fff8ea', sunI: 2.3, hemiS: '#d8eeff', hemiG: '#586d42', pavI: 0.4 }
                 };
                 const mp = MOOD_PRESETS[mood] || MOOD_PRESETS.sunny;
 
@@ -15409,7 +15884,7 @@
                         scene.add(m);
                         const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
                         const v = spd * (0.5 + Math.random() * 0.7);
-                        particles.push({ m, vx: Math.sin(ph)*Math.cos(th)*v, vy: Math.cos(ph)*v + 2.0, vz: Math.sin(ph)*Math.sin(th)*v, life: 1.6, max: 1.6 });
+                        particles.push({ m, vx: Math.sin(ph) * Math.cos(th) * v, vy: Math.cos(ph) * v + 2.0, vz: Math.sin(ph) * Math.sin(th) * v, life: 1.6, max: 1.6 });
                     }
                 };
 
@@ -15425,13 +15900,13 @@
 
                     if (stage === 'standing') {
                         if (isProp) { lSX = -0.24; lSZ = 0.52; lEX = -0.25; }
-                        else        { rSX = -0.24; rSZ = -0.52; rEX = -0.25; }
+                        else { rSX = -0.24; rSZ = -0.52; rEX = -0.25; }
                         rig.faceCtrl.setState('normal', (t % 4.1) > 3.94 ? 1 : 0, 0.35);
                     } else if (stage === 'kneeling') {
                         if (isProp) {
                             py = 0.28; tP = 0.08;
                             lHX = -1.25; lKX = 1.25;
-                            rHX = 0.12;  rKX = 1.42;
+                            rHX = 0.12; rKX = 1.42;
                             rSX = -1.32; rSZ = 0.14; rEX = -0.32;
                             lSX = -0.58; lSZ = -0.22; lEX = -1.25;
                             hP = -0.22;
@@ -15440,7 +15915,7 @@
                         } else {
                             tP = 0.04;
                             lSX = -0.92; lSZ = -0.24; lEX = -1.32;
-                            rSX = -0.92; rSZ =  0.24; rEX = -1.32;
+                            rSX = -0.92; rSZ = 0.24; rEX = -1.32;
                             hP = 0.16;
                             rig.faceCtrl.setState('blush', ((t + 1.3) % 3.7) > 3.54 ? 1 : 0, 0.85);
                         }
@@ -15637,7 +16112,7 @@
 
             const closeFullscreen = () => {
                 if (!overlayEl) return;
-                if (activeRendererDispose) { try { activeRendererDispose(); } catch (_) {} activeRendererDispose = null; }
+                if (activeRendererDispose) { try { activeRendererDispose(); } catch (_) { } activeRendererDispose = null; }
                 overlayEl.remove();
                 overlayEl = null;
                 mountPropose3DStage(inlineViewport);
@@ -15666,7 +16141,7 @@
             card.querySelector('#pk-expand-btn').onclick = openFullscreen;
 
             section.__proposeCleanup = () => {
-                if (activeRendererDispose) { try { activeRendererDispose(); } catch (_) {} activeRendererDispose = null; }
+                if (activeRendererDispose) { try { activeRendererDispose(); } catch (_) { } activeRendererDispose = null; }
                 if (overlayEl) { overlayEl.remove(); overlayEl = null; }
             };
 
@@ -15682,7 +16157,7 @@
             if (!d) return;
             const sec = d.getElementById('magic-propose-knees-section');
             if (sec && typeof sec.__proposeCleanup === 'function') {
-                try { sec.__proposeCleanup(); } catch (_) {}
+                try { sec.__proposeCleanup(); } catch (_) { }
             }
             sec?.remove();
             d.getElementById('magic-pk-overlay')?.remove();
@@ -15771,6 +16246,5 @@
 
     return featureMap;
 })();
-
 
 

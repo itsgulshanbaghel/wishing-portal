@@ -9022,6 +9022,9 @@
           headerTitle = isHi ? '🎨 काउंटडाउन थीम चुनें (Themes)' : '🎨 Choose Countdown Theme';
           headerIcon = 'fas fa-palette';
         } else if (featureId === 'welcomeTyping') {
+          const noneP = MEDIA_PRESETS.find(p => p.id === 'none');
+          const restP = MEDIA_PRESETS.filter(p => p.id !== 'none');
+          presets = noneP ? [noneP, ...restP] : MEDIA_PRESETS;
           defaultUrl = DEFAULT_WELCOME_MEDIA;
         } else if (featureId === 'finalSurprise') {
           presets = FINAL_SURPRISE_PRESETS;
@@ -9268,7 +9271,7 @@
           pausePanelPresetVideos(openPanelId);
           openPanelId.style.display = "none";
           const parentRow = openPanelId.previousElementSibling;
-          if (parentRow?.querySelector('.chevron')) parentRow.querySelector('.chevron').innerText = parentRow.classList.contains('active') ? "▲" : "▼";
+          if (parentRow?.querySelector('.chevron')) parentRow.querySelector('.chevron').innerText = "▼";
           openPanelId = null;
         }
       }
@@ -10832,15 +10835,319 @@
               textarea.value = (existingText !== undefined && existingText !== null) ? existingText : def;
               customPanel.appendChild(textarea);
               if (id === "welcomeTyping") {
+                const existingWelcome = customData.get('welcomeTyping') || {};
+                let wCfg = {};
+                if (existingWelcome.emoji && typeof existingWelcome.emoji === 'string' && existingWelcome.emoji.trim().startsWith('{')) {
+                  try { wCfg = JSON.parse(existingWelcome.emoji); } catch (e) { wCfg = {}; }
+                } else if (existingWelcome.emoji && typeof existingWelcome.emoji === 'object') {
+                  wCfg = Object.assign({}, existingWelcome.emoji);
+                }
+
+                const syncWelcomeStyle = () => {
+                  const ex = customData.get('welcomeTyping') || {};
+                  ex.emoji = JSON.stringify(wCfg);
+                  if (textarea) ex.text = textarea.value;
+                  customData.set('welcomeTyping', ex);
+                  if (activeFeatureStates.get('welcomeTyping')) {
+                    window.welcomeFinished = false;
+                    applyFeature('welcomeTyping', false);
+                    debouncedRefreshAll();
+                  }
+                  autoSaveState();
+                };
+
+                const wBox = document.createElement('div');
+                wBox.style.cssText = 'background:#ffffff; border:1px solid rgba(123,93,246,0.16); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px; box-shadow:0 3px 10px rgba(123,93,246,0.05);';
+
+                const makeSection = (titleStr) => {
+                  const sec = document.createElement('div');
+                  sec.style.cssText = 'display:flex; flex-direction:column; gap:5px; padding-top:6px; border-top:1px solid rgba(123,93,246,0.09);';
+                  const lbl = document.createElement('div');
+                  lbl.style.cssText = 'font-size:0.65rem; font-weight:800; color:#7b5df6; text-transform:uppercase; letter-spacing:0.45px;';
+                  lbl.innerText = titleStr;
+                  sec.appendChild(lbl);
+                  return sec;
+                };
+
+                // SECTION 1: TEXT & HEADING (no top border on first)
+                const secText = makeSection(currentLang === 'hi' ? 'शीर्षक और संदेश' : 'Heading & Message');
+                secText.style.paddingTop = '0';
+                secText.style.borderTop = 'none';
+                const hInp = document.createElement('input');
+                hInp.type = 'text';
+                hInp.value = wCfg.titleText || '';
+                hInp.placeholder = currentLang === 'hi' ? 'शीर्षक (वैकल्पिक): Welcome!' : 'Heading (optional), e.g. Welcome!';
+                hInp.style.cssText = 'width:100%; box-sizing:border-box; padding:6px 10px; border-radius:8px; border:1px solid rgba(0,0,0,0.11); font-size:0.77rem; font-weight:600; color:#333; background:#f9f9fc;';
+                hInp.oninput = () => { wCfg.titleText = hInp.value; syncWelcomeStyle(); };
+                secText.appendChild(hInp);
+
+                // Move main typing message textarea inside Section 1 (compact height)
+                if (textarea && textarea.parentNode === customPanel) {
+                  customPanel.removeChild(textarea);
+                  textarea.style.cssText = 'width:100%; box-sizing:border-box; padding:6px 10px; border-radius:8px; border:1px solid rgba(0,0,0,0.11); font-size:0.77rem; font-weight:600; color:#333; background:#f9f9fc; min-height:38px; height:40px; resize:none; font-family:inherit; margin:0; line-height:1.35;';
+                  secText.appendChild(textarea);
+                }
+                wBox.appendChild(secText);
+
+                // SECTION 2: COLORS & THEME
+                const secColors = makeSection(currentLang === 'hi' ? 'बैकग्राउंड व टेक्स्ट रंग' : 'Colors');
+
+                const BG_OPTS = [
+                  { id: 'crimson', label: 'Crimson', swatch: 'radial-gradient(circle, #6a0000, #2a0000)', tCol: '#ffffff', mCol: '#ffd700' },
+                  { id: 'midnight', label: 'Midnight', swatch: 'radial-gradient(circle, #2d1b69, #0f0724)', tCol: '#ffffff', mCol: '#fde68a' },
+                  { id: 'rose', label: 'Rose', swatch: 'radial-gradient(circle, #9d174d, #4c0519)', tCol: '#ffffff', mCol: '#fbcfe8' },
+                  { id: 'emerald', label: 'Emerald', swatch: 'radial-gradient(circle, #065f46, #022c22)', tCol: '#ffffff', mCol: '#fde68a' },
+                  { id: 'sunset', label: 'Sunset', swatch: 'radial-gradient(circle, #9a3412, #431407)', tCol: '#ffffff', mCol: '#fed7aa' },
+                  { id: 'pastel', label: 'Blush', swatch: 'radial-gradient(circle, #fff5f7, #ffe4ea)', tCol: '#881337', mCol: '#be123c' }
+                ];
+
+                const swatchesRow = document.createElement('div');
+                swatchesRow.style.cssText = 'display:flex; align-items:center; gap:7px; flex-wrap:wrap;';
+                BG_OPTS.forEach(opt => {
+                  const sw = document.createElement('button');
+                  sw.type = 'button';
+                  sw.title = opt.label;
+                  const isAct = (!wCfg.customBg && (wCfg.bgTheme || 'crimson') === opt.id);
+                  sw.style.cssText = `width:25px; height:25px; border-radius:50%; background:${opt.swatch}; cursor:pointer; padding:0; transition:transform 0.15s; border:2px solid ${isAct ? '#7b5df6' : 'rgba(0,0,0,0.18)'}; box-shadow:${isAct ? '0 0 0 2px rgba(123,93,246,0.35)' : 'none'};`;
+                  sw.onclick = (e) => {
+                    e.stopPropagation();
+                    wCfg.bgTheme = opt.id;
+                    wCfg.customBg = '';
+                    wCfg.titleColor = opt.tCol;
+                    wCfg.msgColor = opt.mCol;
+                    tColDot.style.background = opt.tCol;
+                    mColDot.style.background = opt.mCol;
+                    tColInp.value = opt.tCol;
+                    mColInp.value = opt.mCol;
+                    Array.from(swatchesRow.querySelectorAll('button')).forEach(b => {
+                      b.style.borderColor = 'rgba(0,0,0,0.18)';
+                      b.style.boxShadow = 'none';
+                    });
+                    customBgLabel.style.borderColor = 'rgba(0,0,0,0.15)';
+                    customBgLabel.style.boxShadow = 'none';
+                    sw.style.borderColor = '#7b5df6';
+                    sw.style.boxShadow = '0 0 0 2px rgba(123,93,246,0.35)';
+                    syncWelcomeStyle();
+                  };
+                  swatchesRow.appendChild(sw);
+                });
+
+                const customBgLabel = document.createElement('label');
+                customBgLabel.title = currentLang === 'hi' ? 'कस्टम बैकग्राउंड रंग' : 'Custom Background Color';
+                customBgLabel.style.cssText = `position:relative; display:inline-flex; align-items:center; gap:4px; padding:3px 9px; height:25px; box-sizing:border-box; border-radius:999px; cursor:pointer; font-size:0.69rem; font-weight:800; color:#444; background:#ffffff; border:1.5px solid ${wCfg.customBg ? '#7b5df6' : 'rgba(0,0,0,0.14)'}; box-shadow:${wCfg.customBg ? '0 0 0 2px rgba(123,93,246,0.28)' : 'none'};`;
+                const rainbowDot = document.createElement('span');
+                rainbowDot.style.cssText = `width:12px; height:12px; border-radius:50%; background:${wCfg.customBg || 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)'}; border:1px solid rgba(0,0,0,0.15); flex-shrink:0;`;
+                const customBgTxt = document.createElement('span');
+                customBgTxt.innerText = currentLang === 'hi' ? 'कस्टम' : 'Custom';
+                const customBgPicker = document.createElement('input');
+                customBgPicker.type = 'color';
+                customBgPicker.value = wCfg.customBg || '#6a0000';
+                customBgPicker.style.cssText = 'position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;';
+                customBgPicker.oninput = () => {
+                  wCfg.customBg = customBgPicker.value;
+                  rainbowDot.style.background = customBgPicker.value;
+                  Array.from(swatchesRow.querySelectorAll('button')).forEach(b => {
+                    b.style.borderColor = 'rgba(0,0,0,0.18)';
+                    b.style.boxShadow = 'none';
+                  });
+                  customBgLabel.style.borderColor = '#7b5df6';
+                  customBgLabel.style.boxShadow = '0 0 0 2px rgba(123,93,246,0.28)';
+                  syncWelcomeStyle();
+                };
+                customBgLabel.appendChild(rainbowDot);
+                customBgLabel.appendChild(customBgTxt);
+                customBgLabel.appendChild(customBgPicker);
+                swatchesRow.appendChild(customBgLabel);
+                secColors.appendChild(swatchesRow);
+
+                const textColorsRow = document.createElement('div');
+                textColorsRow.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:7px;';
+
+                const makeColorField = (labelTxt, initVal, onChange) => {
+                  const wrap = document.createElement('label');
+                  wrap.style.cssText = 'position:relative; display:flex; align-items:center; justify-content:space-between; gap:6px; background:#f8f7fc; padding:6px 10px; border-radius:10px; border:1px solid rgba(0,0,0,0.06); font-size:0.71rem; font-weight:700; color:#444; cursor:pointer; white-space:nowrap;';
+                  const sp = document.createElement('span');
+                  sp.innerText = labelTxt;
+                  const dot = document.createElement('span');
+                  dot.style.cssText = `width:17px; height:17px; border-radius:50%; background:${initVal}; border:1.5px solid rgba(0,0,0,0.2); box-shadow:0 1px 3px rgba(0,0,0,0.12); flex-shrink:0;`;
+                  const inp = document.createElement('input');
+                  inp.type = 'color';
+                  inp.value = initVal;
+                  inp.style.cssText = 'position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;';
+                  inp.oninput = () => { dot.style.background = inp.value; onChange(inp.value); };
+                  wrap.appendChild(sp);
+                  wrap.appendChild(dot);
+                  wrap.appendChild(inp);
+                  return { wrap, inp, dot };
+                };
+
+                const tField = makeColorField(currentLang === 'hi' ? 'शीर्षक रंग' : 'Title Color', wCfg.titleColor || '#ffffff', (val) => {
+                  wCfg.titleColor = val;
+                  syncWelcomeStyle();
+                });
+                const mField = makeColorField(currentLang === 'hi' ? 'संदेश रंग' : 'Message Color', wCfg.msgColor || '#ffd700', (val) => {
+                  wCfg.msgColor = val;
+                  syncWelcomeStyle();
+                });
+                const tColInp = tField.inp, tColDot = tField.dot;
+                const mColInp = mField.inp, mColDot = mField.dot;
+                textColorsRow.appendChild(tField.wrap);
+                textColorsRow.appendChild(mField.wrap);
+                secColors.appendChild(textColorsRow);
+                wBox.appendChild(secColors);
+
+                // SECTION 3: TYPOGRAPHY (Font)
+                const secStyle = makeSection(currentLang === 'hi' ? 'फॉन्ट स्टाइल' : 'Heading Font');
+
+                const FONT_OPTS = [
+                  { id: 'cursive', label: '✨ Cursive', ff: "'Great Vibes', cursive", fs: '0.88rem' },
+                  { id: 'serif', label: '📖 Serif', ff: "'Playfair Display', Georgia, serif", fs: '0.73rem' },
+                  { id: 'modern', label: '💎 Modern', ff: "'Outfit', sans-serif", fs: '0.71rem' },
+                  { id: 'handwritten', label: '🎀 Script', ff: "'Caveat', cursive", fs: '0.86rem' }
+                ];
+                const fontRow = document.createElement('div');
+                fontRow.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit, minmax(72px, 1fr)); gap:6px;';
+                const curFont = wCfg.fontStyle || 'cursive';
+                FONT_OPTS.forEach(opt => {
+                  const fb = document.createElement('button');
+                  fb.type = 'button';
+                  fb.innerText = opt.label;
+                  const act = curFont === opt.id;
+                  fb.style.cssText = `display:inline-flex; align-items:center; justify-content:center; gap:3px; white-space:nowrap; padding:6px 5px; font-family:${opt.ff}; font-size:${opt.fs}; font-weight:700; border-radius:9px; cursor:pointer; transition:all 0.15s; border:1.5px solid ` +
+                    (act ? '#7b5df6; background:#f5f3ff; color:#7b5df6; box-shadow:0 2px 6px rgba(123,93,246,0.16);' : 'rgba(0,0,0,0.08); background:#f9f9fc; color:#555;');
+                  fb.onclick = (e) => {
+                    e.stopPropagation();
+                    wCfg.fontStyle = opt.id;
+                    Array.from(fontRow.children).forEach(c => {
+                      c.style.borderColor = 'rgba(0,0,0,0.06)'; c.style.color = '#555'; c.style.boxShadow = 'none';
+                    });
+                    fb.style.borderColor = '#7b5df6'; fb.style.color = '#7b5df6'; fb.style.boxShadow = '0 1px 4px rgba(123,93,246,0.16)';
+                    syncWelcomeStyle();
+                  };
+                  fontRow.appendChild(fb);
+                });
+                secStyle.appendChild(fontRow);
+                wBox.appendChild(secStyle);
+
+                // SECTION 4: VISUAL ANIMATION OR CUSTOM PHOTO (None first, themes, Upload Photo at end)
+                const secMedia = makeSection(currentLang === 'hi' ? 'विज़ुअल एनीमेशन या फोटो' : 'Visual Animation or Photo');
+
+                const welcomeFileInp = document.createElement('input');
+                welcomeFileInp.type = 'file';
+                welcomeFileInp.accept = 'image/*';
+                welcomeFileInp.style.display = 'none';
+
                 const welcomeMediaWrap = createMediaPresetSelector('welcomeTyping', customData.get('welcomeTyping')?.mediaUrl || '', (selUrl) => {
                   const ex = customData.get('welcomeTyping') || {};
                   ex.mediaUrl = selUrl;
+                  ex.images = [];
                   customData.set('welcomeTyping', ex);
-                  const nameVal = getUserName();
-                  refreshFeatureIfActive('welcomeTyping', nameVal, (ex.text !== undefined ? ex.text : textarea.value), ex.images, ex.emoji, ex.audio, "", "", "", selUrl);
+                  updateUploadCardState('');
+                  if (activeFeatureStates.get('welcomeTyping')) {
+                    window.welcomeFinished = false;
+                    applyFeature('welcomeTyping', false);
+                    debouncedRefreshAll();
+                  }
                   autoSaveState();
                 });
-                customPanel.appendChild(welcomeMediaWrap);
+
+                const innerHdr = welcomeMediaWrap.querySelector('.media-preset-header');
+                if (innerHdr) innerHdr.style.display = 'none';
+                welcomeMediaWrap.style.cssText = 'margin:0; padding:0; border:none; background:transparent; box-shadow:none;';
+
+                const mediaGrid = welcomeMediaWrap.querySelector('.media-preset-grid');
+                if (mediaGrid) {
+                  mediaGrid.style.padding = '4px 3px 6px';
+                }
+                const uploadCard = document.createElement('div');
+                uploadCard.className = 'media-preset-card';
+                uploadCard.style.position = 'relative';
+
+                const updateUploadCardState = (imgSrc) => {
+                  const isCustomImg = Boolean(imgSrc && !/\.(webm|mp4|mov)(\?|$)/i.test(imgSrc) && !String(imgSrc).includes('/assets/media/') && imgSrc !== 'none');
+                  uploadCard.classList.toggle('active', isCustomImg);
+                  if (isCustomImg) {
+                    uploadCard.innerHTML = `
+                      <span class="media-preset-active-check"><i class="fas fa-check"></i></span>
+                      <button type="button" class="w-rm-photo" title="Remove" style="position:absolute; top:5px; left:5px; z-index:4; border:1.5px solid #fff; background:#ef4444; color:#fff; width:19px; height:19px; border-radius:50%; font-size:11px; font-weight:900; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,0.28);">&times;</button>
+                      <div class="media-preset-thumb-wrap" style="background:#f8f7fc;"><img src="${imgSrc}" style="width:100%; height:100%; object-fit:contain; border-radius:6px;" /></div>
+                      <div class="media-preset-name">${currentLang === 'hi' ? 'कस्टम फोटो' : 'Custom Photo'}</div>
+                    `;
+                    const rmBtn = uploadCard.querySelector('.w-rm-photo');
+                    if (rmBtn) {
+                      rmBtn.onclick = (ev) => {
+                        ev.stopPropagation();
+                        const ex = customData.get('welcomeTyping') || {};
+                        ex.mediaUrl = DEFAULT_WELCOME_MEDIA;
+                        ex.images = [];
+                        customData.set('welcomeTyping', ex);
+                        updateUploadCardState('');
+                        if (mediaGrid) {
+                          mediaGrid.querySelectorAll('.media-preset-card').forEach(c => c.classList.remove('active'));
+                          const defCard = mediaGrid.children[1];
+                          if (defCard) defCard.classList.add('active');
+                        }
+                        if (activeFeatureStates.get('welcomeTyping')) {
+                          window.welcomeFinished = false;
+                          applyFeature('welcomeTyping', false);
+                          debouncedRefreshAll();
+                        }
+                        autoSaveState();
+                      };
+                    }
+                  } else {
+                    uploadCard.innerHTML = `
+                      <div class="media-preset-thumb-wrap" style="display:flex; align-items:center; justify-content:center; background:rgba(123,93,246,0.08); border:1.5px dashed rgba(123,93,246,0.45); border-radius:8px;">
+                        <span style="font-size:1.5rem;">📷</span>
+                      </div>
+                      <div class="media-preset-name" style="color:#7b5df6;">${currentLang === 'hi' ? 'अपलोड फोटो' : 'Upload Photo'}</div>
+                    `;
+                  }
+                };
+
+                uploadCard.onclick = (e) => {
+                  e.stopPropagation();
+                  welcomeFileInp.click();
+                };
+
+                welcomeFileInp.onchange = async (e) => {
+                  const file = e.target.files && e.target.files[0];
+                  if (!file) return;
+                  try {
+                    const comp = (typeof compressImageIfNeeded === 'function') ? await compressImageIfNeeded(file) : file;
+                    const blobUrl = URL.createObjectURL(comp);
+                    if (typeof MediaStorageManager !== 'undefined' && MediaStorageManager.savePendingMedia) {
+                      await MediaStorageManager.savePendingMedia(blobUrl, comp, { featureId: 'welcomeTyping', name: file.name });
+                    }
+                    const ex = customData.get('welcomeTyping') || {};
+                    ex.mediaUrl = blobUrl;
+                    ex.images = [blobUrl];
+                    customData.set('welcomeTyping', ex);
+                    if (mediaGrid) mediaGrid.querySelectorAll('.media-preset-card').forEach(c => c.classList.remove('active'));
+                    updateUploadCardState(blobUrl);
+                    if (activeFeatureStates.get('welcomeTyping')) {
+                      window.welcomeFinished = false;
+                      applyFeature('welcomeTyping', false);
+                      debouncedRefreshAll();
+                    }
+                    autoSaveState();
+                  } catch (err) {
+                    console.error('[welcomeTyping] photo upload error:', err);
+                  } finally {
+                    welcomeFileInp.value = '';
+                  }
+                };
+
+                if (mediaGrid) {
+                  mediaGrid.appendChild(uploadCard);
+                }
+                updateUploadCardState(customData.get('welcomeTyping')?.mediaUrl || (customData.get('welcomeTyping')?.images?.[0] || ''));
+
+                secMedia.appendChild(welcomeFileInp);
+                secMedia.appendChild(welcomeMediaWrap);
+                wBox.appendChild(secMedia);
+
+                customPanel.appendChild(wBox);
               } else if (id === "finalSurprise") {
                 const finalMediaWrap = createMediaPresetSelector('finalSurprise', customData.get('finalSurprise')?.mediaUrl || '', (selUrl) => {
                   const ex = customData.get('finalSurprise') || {};
@@ -10861,7 +11168,13 @@
                   window.lockUnlocked = false;
                 }
                 const nameVal = getUserName();
-                refreshFeatureIfActive(id, nameVal, ex.text, ex.images, ex.emoji, ex.audio, ex.spotifyEmbedUrl, ex.youtubeEmbedUrl, ex.instagramEmbedUrl, ex.mediaUrl);
+                if (id === 'welcomeTyping' && activeFeatureStates.get('welcomeTyping')) {
+                  window.welcomeFinished = false;
+                  applyFeature('welcomeTyping', false);
+                  debouncedRefreshAll();
+                } else {
+                  refreshFeatureIfActive(id, nameVal, ex.text, ex.images, ex.emoji, ex.audio, ex.spotifyEmbedUrl, ex.youtubeEmbedUrl, ex.instagramEmbedUrl, ex.mediaUrl);
+                }
                 autoSaveState();
               });
             }
@@ -12866,10 +13179,22 @@
             }
             if (customPanel) { customPanel.style.display = "none"; grid.appendChild(toggleRow); grid.appendChild(customPanel); }
             else { grid.appendChild(toggleRow); }
+            const closeOtherPanelPreservingScroll = () => {
+              if (!openPanelId || openPanelId === customPanel) return;
+              const scrollCont = document.getElementById("categoriesContainer");
+              const prevTop = toggleRow.getBoundingClientRect().top;
+              closeOpenPanel();
+              if (scrollCont) {
+                const newTop = toggleRow.getBoundingClientRect().top;
+                if (Math.abs(newTop - prevTop) > 1) {
+                  scrollCont.scrollTop += (newTop - prevTop);
+                }
+              }
+            };
             if (chevron) {
               chevron.onclick = (e) => {
                 e.stopPropagation();
-                if (openPanelId && openPanelId !== customPanel) closeOpenPanel();
+                closeOtherPanelPreservingScroll();
                 const panelVisible = customPanel.style.display !== "block";
                 customPanel.style.display = panelVisible ? "block" : "none";
                 chevron.innerText = panelVisible ? "▲" : "▼";
@@ -13025,7 +13350,7 @@
                   applyFeature(id, true, nameVal, customText, images, emojiVal, audio);
                 }
               }
-              if (openPanelId && openPanelId !== customPanel) closeOpenPanel();
+              closeOtherPanelPreservingScroll();
               adjustIframePadding(activeFeatureStates);
               autoSaveState();
             };
