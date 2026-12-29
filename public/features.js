@@ -5682,7 +5682,13 @@
                 const title = d.createElement("h2");
                 const lang = window.currentLang || 'en';
                 const trans = (window.translations && window.translations[lang]) ? window.translations[lang] : {};
-                title.innerText = (lang === 'hi' ? "\u0906\u0924\u093f\u0936\u092c\u093e\u091c\u0940 \u091f\u0947\u0915\u094d\u0938\u094d\u091f" : "Fireworks Text");
+                const fwDomTexts = (w && w._magicConfig && w._magicConfig.customDomTexts) || (typeof window !== 'undefined' && window._magicConfig && window._magicConfig.customDomTexts) || null;
+                const customFwHeading = fwDomTexts && (fwDomTexts['#magic-fireworks-section > h2:nth-of-type(1)'] || fwDomTexts['#magic-fireworks-section h2']);
+                if (customFwHeading) {
+                    title.innerHTML = customFwHeading;
+                } else {
+                    title.innerText = (lang === 'hi' ? "\u0906\u0924\u093f\u0936\u092c\u093e\u091c\u0940 \u091f\u0947\u0915\u094d\u0938\u094d\u091f" : "Fireworks Text");
+                }
                 title.style.fontFamily = "'Great Vibes', cursive"; title.style.fontSize = "clamp(2.2rem, 4vw, 3.2rem)"; title.style.color = "#ff7a2f";
                 section.appendChild(title);
                 const canvas = d.createElement("canvas");
@@ -11962,6 +11968,19 @@
                 } else {
                     insertSectionBeforeFinal(d, section);
                 }
+
+                // Apply any saved customDomTexts overrides for virtualCake / vc-slices-wrapper
+                try {
+                    const vcDomTexts = (w && w._magicConfig && w._magicConfig.customDomTexts) || (typeof window !== 'undefined' && window._magicConfig && window._magicConfig.customDomTexts) || null;
+                    if (vcDomTexts && typeof vcDomTexts === 'object') {
+                        Object.entries(vcDomTexts).forEach(([sel, val]) => {
+                            if ((sel.startsWith('#vc-') || sel.startsWith('#magic-virtual-cake-section')) && typeof val === 'string') {
+                                const targetEl = d.querySelector(sel);
+                                if (targetEl) targetEl.innerHTML = val;
+                            }
+                        });
+                    }
+                } catch (e) { }
 
                 // Ambient floating petals
                 (function createAmbientPetals() {
