@@ -279,7 +279,7 @@ app.get('/api/media-proxy', async (req, res) => {
   }
 });
 
-app.use(express.json({ limit: '10mb' })); // Reduced from 100mb to 10mb
+app.use(express.json({ limit: '25mb' })); // Raised to accommodate large edited pages without 413 failures
 
 
 
@@ -609,7 +609,9 @@ app.post('/api/config', auth.optionalAuthMiddleware, async (req, res) => {
     const resolvedPlan = paidPlan || (existingMeta && existingMeta.plan) || null;
     const PRO_FEATURES = ['virtualCake', 'virtualHug', 'addMusicSection', 'proposeOnKnees'];
     const activeFeaturesList = (config && Array.isArray(config.activeFeatures))
-      ? config.activeFeatures.map(f => Array.isArray(f) ? f[0] : f)
+      ? config.activeFeatures
+          .filter(f => Array.isArray(f) ? f[1] === true : Boolean(f))
+          .map(f => Array.isArray(f) ? f[0] : f)
       : (config && config.features && Array.isArray(config.features) ? config.features : []);
     const activeProFeatures = activeFeaturesList.filter(f => PRO_FEATURES.includes(f));
 

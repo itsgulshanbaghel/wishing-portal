@@ -209,9 +209,12 @@ export default {
             console.log(`[Worker] Attempting proxy to: ${backendUrl}`);
 
             const controller = new AbortController();
-            // Allow 22s for media uploads on slower mobile connections; 8.5s for fast API failover
+            // Allow 25s for free-update config saves, 22s for media uploads, and 8.5s for fast API/checkout failover
             const isUploadRoute = path.startsWith('/api/upload-');
-            const backendTimeoutMs = isUploadRoute ? 22000 : 8500;
+            const isFreeUpdateConfigRoute = request.method === 'POST'
+              && path === '/api/config'
+              && url.searchParams.get('saveMode') === 'free-update';
+            const backendTimeoutMs = isFreeUpdateConfigRoute ? 25000 : (isUploadRoute ? 22000 : 8500);
             const timeoutId = setTimeout(() => controller.abort(), backendTimeoutMs);
 
             const res = await fetch(backendUrl, {

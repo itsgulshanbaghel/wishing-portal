@@ -5320,8 +5320,11 @@
         Couldn't Save Just Yet
       </h3>
       <div class="modal-message" id="saveErrorModalMsg"
-        style="font-size: 0.94rem; line-height: 1.6; margin-bottom: 24px; color: var(--text-secondary);">
+        style="font-size: 0.94rem; line-height: 1.6; margin-bottom: 12px; color: var(--text-secondary);">
         Something got in the way while saving your page. Your changes are still here — please try again in a moment.
+      </div>
+      <div id="saveErrorModalDetail"
+        style="display: none; font-size: 0.78rem; line-height: 1.45; margin-bottom: 18px; padding: 8px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.06); color: var(--text-secondary); word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">
       </div>
       <div class="modal-buttons" style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
         <button class="modal-button" id="saveErrorRetryBtn" type="button"
@@ -5387,6 +5390,7 @@
         if (!saveErrorModal) return;
         const titleEl = document.getElementById('saveErrorModalTitle');
         const msgEl = document.getElementById('saveErrorModalMsg');
+        const detailEl = document.getElementById('saveErrorModalDetail');
         const opts = (optsOrDetail && typeof optsOrDetail === 'object') ? optsOrDetail : { detail: optsOrDetail };
         if (opts.detail) {
           console.warn('[SaveErrorModal] Cause:', opts.detail);
@@ -5396,6 +5400,16 @@
         }
         if (msgEl) {
           msgEl.textContent = opts.message || "Something got in the way while saving your page. Your changes are still here — please try again in a moment.";
+        }
+        if (detailEl) {
+          const detailText = opts.detail ? String(opts.detail).trim() : '';
+          if (detailText) {
+            detailEl.textContent = 'Reason: ' + detailText;
+            detailEl.style.display = 'block';
+          } else {
+            detailEl.textContent = '';
+            detailEl.style.display = 'none';
+          }
         }
         saveErrorModal.classList.add('show');
       };
@@ -5429,6 +5443,7 @@
           saveErrorRetryBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Retrying...</span>';
 
           try {
+            window.closeSaveErrorModal();
             if (typeof window.handleFinalPay === 'function') {
               await window.handleFinalPay();
             }
@@ -16673,7 +16688,11 @@
           const configTimeoutMs = (opts && typeof opts.saveTimeoutMs === 'number')
             ? opts.saveTimeoutMs
             : (isPremium ? 30000 : 15000);
-          const response = await fetchWithTimeout(`${apiBaseUrl}/api/config`, {
+          const isFreeUpdateSave = Boolean((opts && opts.progressMode === 'free-update') || isPremium);
+          const configUrl = isFreeUpdateSave
+            ? `${apiBaseUrl}/api/config?saveMode=free-update`
+            : `${apiBaseUrl}/api/config`;
+          const response = await fetchWithTimeout(configUrl, {
             method: 'POST',
             credentials: 'include',
             headers: {
@@ -16698,7 +16717,9 @@
                 if (typeof window.showPinUnlockModal === 'function') {
                   window.showPinUnlockModal(websiteId);
                 }
-                throw new Error(errData.error || 'Edit PIN required to save changes to this website.');
+                const pinErr = new Error(errData.error || 'Edit PIN required to save changes to this website.');
+                pinErr.handledByModal = true;
+                throw pinErr;
               }
               if (errData.code === 'PLAN_UPGRADE_REQUIRED') {
                 if (typeof showFeatureNoticeModal === 'function') {
@@ -16709,7 +16730,9 @@
                     true
                   );
                 }
-                throw new Error(errData.error || 'Plan upgrade to Pro required.');
+                const upgradeErr = new Error(errData.error || 'Plan upgrade to Pro required.');
+                upgradeErr.handledByModal = true;
+                throw upgradeErr;
               }
             }
             throw new Error(errData.error || errData.message || `Server returned ${response.status}`);
@@ -16769,7 +16792,7 @@
           if (keepProgressOpen && !(opts && opts.keepOpenOnError)) {
             hideProgressPopup();
           }
-          return { success: false, error: err.message };
+          return { success: false, error: err.message, handledByModal: Boolean(err && err.handledByModal) };
         }
       }
 
@@ -16890,6 +16913,9 @@
               if (btn) {
                 btn.innerHTML = originalText || 'Pay Securely';
                 btn.disabled = false;
+              }
+              if (saveRes && saveRes.handledByModal) {
+                return; // PIN unlock or upgrade notice modal is already displayed
               }
               if (typeof window.showSaveErrorModal === 'function') {
                 window.showSaveErrorModal(saveRes && saveRes.error ? saveRes.error : '');
