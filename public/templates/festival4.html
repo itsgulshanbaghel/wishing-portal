@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon_io/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon_io/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon_io/android-chrome-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon_io/android-chrome-512x512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon_io/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon_io/site.webmanifest">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>🌹 Happy New Year 2027 · Midnight With You · TheGreeter.in</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js" defer></script>
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --wine-deep: #11030a;
+      --wine-mid: #230715;
+      --wine-soft: #3a0f24;
+      --wine-glow: #4f132f;
+      --rose-gold: #f5b7a5;
+      --rose-gold-bright: #ffe0d3;
+      --blush: #fda4af;
+      --crimson: #e11d48;
+      --gold: #fcd34d;
+      --cream: #fff5f5;
+      --muted: #f1c6d0;
+      --glass-bg: rgba(38, 10, 24, 0.62);
+      --glass-border: rgba(245, 183, 165, 0.28);
+      --shadow-lux: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 42px rgba(244, 114, 182, 0.14);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(225, 29, 72, 0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 50% at 15% 45%, rgba(245, 183, 165, 0.12) 0%, transparent 62%),
+        radial-gradient(ellipse 65% 48% at 88% 75%, rgba(244, 114, 182, 0.15) 0%, transparent 65%),
+        linear-gradient(180deg, var(--wine-deep) 0%, var(--wine-mid) 36%, var(--wine-soft) 72%, var(--wine-deep) 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    a,
+    [role="button"] {
+      touch-action: manipulation;
+    }
+
+    /* Animated subtle bokeh glow orbs */
+    .bokeh-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bokeh-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(48px);
+      opacity: 0.24;
+      animation: bokehDrift 18s ease-in-out infinite alternate;
+    }
+
+    .bokeh-orb:nth-child(1) {
+      width: 340px;
+      height: 340px;
+      top: -60px;
+      left: -60px;
+      background: #fb7185;
+      animation-duration: 19s;
+    }
+
+    .bokeh-orb:nth-child(2) {
+      width: 280px;
+      height: 280px;
+      top: 32%;
+      right: -70px;
+      background: #f5b7a5;
+      animation-duration: 23s;
+      animation-delay: -6s;
+    }
+
+    .bokeh-orb:nth-child(3) {
+      width: 360px;
+      height: 360px;
+      bottom: -80px;
+      left: 22%;
+      background: #be123c;
+      animation-duration: 21s;
+      animation-delay: -10s;
+    }
+
+    @keyframes bokehDrift {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(36px, -28px) scale(1.14);
+      }
+    }
+
+    /* Fullscreen Romance Canvas (Petals + Stars + Heart Fireworks + Cursor Trail) */
+    #romanceCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    /* Floating Hint Pill */
+    .sky-hint {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(25, 6, 16, 0.55);
+      border: 1px solid rgba(245, 183, 165, 0.25);
+      backdrop-filter: blur(10px);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--rose-gold-bright);
+      pointer-events: none;
+      opacity: 0.9;
+      white-space: nowrap;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Right Chapter Dots */
+    #dotNav {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 60;
+    }
+
+    .dot-item {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 224, 211, 0.18);
+      border: 1.5px solid rgba(245, 183, 165, 0.55);
+      cursor: pointer;
+      transition: all 0.35s ease;
+    }
+
+    .dot-item.active {
+      background: var(--blush);
+      border-color: #fff;
+      transform: scale(1.42);
+      box-shadow: 0 0 14px rgba(253, 164, 175, 0.9);
+    }
+
+    @media (max-width: 640px) {
+      #dotNav {
+        display: none;
+      }
+    }
+
+    /* Chapters */
+    .chapter {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 76px 18px 56px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1), transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .chapter.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Eyebrow Badge */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(245, 183, 165, 0.12);
+      border: 1px solid rgba(245, 183, 165, 0.34);
+      color: var(--rose-gold-bright);
+      font-size: 0.72rem;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 24px rgba(225, 29, 72, 0.16);
+    }
+
+    /* Glass Velvet Card */
+    .velvet-card {
+      width: min(760px, 100%);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 30px;
+      padding: 36px 26px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-lux);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .velvet-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255, 224, 211, 0.35), transparent 45%, rgba(253, 164, 175, 0.3));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Chapter 1: Hero Crest */
+    .crest-wrap {
+      width: min(220px, 56vw);
+      height: min(220px, 56vw);
+      margin: 4px auto 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crest-halo {
+      position: absolute;
+      inset: 10%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 164, 175, 0.38) 0%, rgba(225, 29, 72, 0.12) 52%, transparent 74%);
+      filter: blur(18px);
+      animation: haloPulse 3.6s ease-in-out infinite;
+    }
+
+    @keyframes haloPulse {
+
+      0%,
+      100% {
+        transform: scale(0.92);
+        opacity: 0.72;
+      }
+
+      50% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+    }
+
+    .crest-svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 12px 26px rgba(225, 29, 72, 0.35));
+    }
+
+    .ring-spin {
+      transform-origin: 110px 110px;
+      animation: slowSpin 24s linear infinite;
+    }
+
+    .ring-spin-rev {
+      transform-origin: 110px 110px;
+      animation: slowSpin 34s linear infinite reverse;
+    }
+
+    @keyframes slowSpin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .heart-beat {
+      transform-origin: 110px 112px;
+      animation: heartBeat 2.1s ease-in-out infinite;
+    }
+
+    @keyframes heartBeat {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      14% {
+        transform: scale(1.1);
+      }
+
+      28% {
+        transform: scale(1);
+      }
+
+      42% {
+        transform: scale(1.07);
+      }
+
+      60% {
+        transform: scale(1);
+      }
+    }
+
+    .hero-prefix {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.65rem, 4.8vw, 2.8rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--rose-gold-bright);
+      line-height: 1.2;
+    }
+
+    .hero-name-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.3rem, 11vw, 6.2rem);
+      font-weight: 400;
+      line-height: 1.12;
+      padding: 6px 14px;
+      background: linear-gradient(135deg, #fff5f5 0%, #ffd5c2 35%, #fda4af 68%, #f5b7a5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(251, 113, 133, 0.36));
+      word-break: break-word;
+    }
+
+    .hero-from-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 4px auto 10px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 245, 245, 0.08);
+      border: 1px solid rgba(253, 164, 175, 0.3);
+      color: var(--rose-gold-bright);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .hero-sub {
+      max-width: 590px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.02rem, 2.6vw, 1.24rem);
+      line-height: 1.65;
+      color: var(--muted);
+      margin: 6px auto 22px;
+    }
+
+    /* Countdown Tiles */
+    .countdown-strip {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 0 auto 24px;
+    }
+
+    .cd-tile {
+      min-width: 68px;
+      padding: 12px 10px;
+      border-radius: 18px;
+      background: rgba(255, 245, 245, 0.06);
+      border: 1px solid rgba(245, 183, 165, 0.28);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
+    }
+
+    .cd-num {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+      font-weight: 700;
+      color: var(--rose-gold-bright);
+      line-height: 1.1;
+    }
+
+    .cd-lbl {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .countdown-arrived {
+      display: none;
+      margin: 0 auto 22px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.35), rgba(245, 183, 165, 0.28));
+      border: 1px solid rgba(255, 224, 211, 0.48);
+      color: #fff5f5;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      box-shadow: 0 10px 28px rgba(225, 29, 72, 0.28);
+    }
+
+    /* Buttons */
+    .btn-rose {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 240, 235, 0.48);
+      background: linear-gradient(135deg, #be123c 0%, #e11d48 45%, #f59e8b 100%);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(225, 29, 72, 0.42), 0 0 24px rgba(245, 183, 165, 0.22);
+      overflow: hidden;
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .btn-rose::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: skewX(-24deg);
+      animation: btnShimmer 4.2s ease-in-out infinite;
+    }
+
+    @keyframes btnShimmer {
+
+      0%,
+      70% {
+        left: -120%;
+      }
+
+      100% {
+        left: 160%;
+      }
+    }
+
+    .btn-rose:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 16px 38px rgba(225, 29, 72, 0.56);
+    }
+
+    .btn-rose:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-outline-rose {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 183, 165, 0.45);
+      background: rgba(255, 245, 245, 0.06);
+      color: var(--rose-gold-bright);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-outline-rose:hover {
+      background: rgba(245, 183, 165, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .scroll-hint {
+      margin-top: 26px;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 211, 0.72);
+      cursor: pointer;
+      animation: gentleBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleBounce {
+
+      0%,
+      100% {
+        transform: translateY(0);
+        opacity: 0.65;
+      }
+
+      50% {
+        transform: translateY(7px);
+        opacity: 1;
+      }
+    }
+
+    /* Section Headings */
+    .section-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.75rem, 4.8vw, 2.55rem);
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.22;
+      margin-bottom: 10px;
+    }
+
+    .section-sub {
+      max-width: 540px;
+      margin: 0 auto 22px;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    /* Chapter 2: Heart Constellation */
+    .constellation-box {
+      width: min(440px, 100%);
+      margin: 0 auto 16px;
+      position: relative;
+    }
+
+    .constellation-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .heart-bloom {
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    .heart-bloom.stage-1 {
+      opacity: 0.14;
+    }
+
+    .heart-bloom.stage-2 {
+      opacity: 0.28;
+    }
+
+    .heart-bloom.stage-3 {
+      opacity: 0.44;
+    }
+
+    .heart-bloom.stage-4 {
+      opacity: 0.6;
+    }
+
+    .heart-bloom.stage-5 {
+      opacity: 0.78;
+    }
+
+    .heart-bloom.stage-6 {
+      opacity: 1;
+      animation: bloomPulse 2.4s ease-in-out infinite alternate;
+    }
+
+    /* Heart Formation Celebration Animations */
+    .heart-ripple {
+      fill: none;
+      stroke: url(#roseGoldLine);
+      stroke-width: 2.5;
+      opacity: 0;
+      transform-origin: 200px 155px;
+      pointer-events: none;
+    }
+
+    .constellation-svg.formed .heart-ripple.r1 {
+      animation: heartWave 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .constellation-svg.formed .heart-ripple.r2 {
+      animation: heartWave 2.1s cubic-bezier(0.16, 1, 0.3, 1) 0.42s forwards;
+    }
+
+    @keyframes heartWave {
+      0% {
+        transform: scale(0.96);
+        opacity: 0.9;
+        stroke-width: 3.6;
+      }
+
+      100% {
+        transform: scale(1.42);
+        opacity: 0;
+        stroke-width: 0.5;
+      }
+    }
+
+    .heart-guide {
+      transition: opacity 0.6s ease;
+    }
+
+    .constellation-svg.formed .heart-guide {
+      opacity: 0;
+    }
+
+    .constellation-svg.formed {
+      animation: heartConstellationBeat 2.8s ease-in-out 0.6s infinite;
+    }
+
+    @keyframes heartConstellationBeat {
+
+      0%,
+      100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 0 rgba(251, 113, 133, 0));
+      }
+
+      12% {
+        transform: scale(1.045);
+        filter: drop-shadow(0 0 22px rgba(251, 113, 133, 0.48));
+      }
+
+      24% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.18));
+      }
+
+      36% {
+        transform: scale(1.03);
+        filter: drop-shadow(0 0 18px rgba(253, 164, 175, 0.4));
+      }
+
+      52% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 0 rgba(251, 113, 133, 0));
+      }
+    }
+
+    .inner-spark {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      pointer-events: none;
+    }
+
+    .constellation-svg.formed .inner-spark {
+      animation: sparkRise 2.8s ease-in-out infinite;
+    }
+
+    .constellation-svg.formed .inner-spark:nth-child(2n) {
+      animation-delay: 0.45s;
+      animation-duration: 3.1s;
+    }
+
+    .constellation-svg.formed .inner-spark:nth-child(3n) {
+      animation-delay: 0.9s;
+      animation-duration: 2.4s;
+    }
+
+    .constellation-svg.formed .inner-spark:nth-child(4n) {
+      animation-delay: 1.35s;
+      animation-duration: 2.9s;
+    }
+
+    @keyframes sparkRise {
+      0% {
+        opacity: 0;
+        transform: translateY(6px) scale(0.45);
+      }
+
+      38% {
+        opacity: 0.95;
+        transform: translateY(-2px) scale(1.15);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.3);
+      }
+    }
+
+    /* Inner Medallion Rim & Center Cursive Reveal */
+    .heart-inner-rim {
+      fill: none;
+      stroke: rgba(255, 224, 211, 0.34);
+      stroke-width: 1;
+      stroke-dasharray: 3 5;
+      opacity: 0;
+      transform: scale(0.72);
+      transform-origin: 200px 160px;
+      transition: opacity 0.9s ease 0.25s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+      pointer-events: none;
+    }
+
+    .constellation-svg.formed .heart-inner-rim {
+      opacity: 1;
+      transform: scale(0.84);
+    }
+
+    .heart-center-reveal {
+      opacity: 0;
+      transform: translateY(10px) scale(0.88);
+      transform-origin: 200px 175px;
+      transition: opacity 0.85s ease 0.35s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+      pointer-events: none;
+    }
+
+    .constellation-svg.formed .heart-center-reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @keyframes bloomPulse {
+      0% {
+        opacity: 0.78;
+        transform: scale(0.99);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1.015);
+      }
+    }
+
+    .c-line {
+      fill: none;
+      stroke: rgba(245, 183, 165, 0.16);
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 340;
+      stroke-dashoffset: 340;
+      transition: stroke-dashoffset 0.95s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.5s ease;
+    }
+
+    .c-line.lit {
+      fill: none;
+      stroke: url(#roseGoldLine);
+      stroke-dashoffset: 0;
+      filter: drop-shadow(0 0 5px rgba(253, 164, 175, 0.52));
+    }
+
+    .c-node {
+      cursor: pointer;
+    }
+
+    .c-node-halo {
+      fill: url(#nodeGlowGrad);
+      opacity: 0.45;
+      transition: opacity 0.4s ease, transform 0.28s ease;
+      transform-origin: 0px 0px;
+    }
+
+    .c-node:hover .c-node-halo {
+      transform: scale(1.28);
+      opacity: 0.8;
+    }
+
+    .c-node.lit .c-node-halo {
+      fill: url(#nodeGlowGradLit);
+      opacity: 0.72;
+      animation: nodePulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes nodePulse {
+
+      0%,
+      100% {
+        opacity: 0.62;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .c-star-core {
+      fill: rgba(255, 224, 211, 0.55);
+      stroke: rgba(255, 245, 245, 0.85);
+      stroke-width: 0.8;
+      transition: fill 0.35s ease, transform 0.28s ease;
+      transform-origin: 0px 0px;
+    }
+
+    .c-node:hover .c-star-core {
+      transform: scale(1.24) rotate(12deg);
+    }
+
+    .c-node.lit .c-star-core {
+      fill: #ffece6;
+      filter: drop-shadow(0 0 6px rgba(253, 164, 175, 0.55));
+      transform: scale(1.14);
+    }
+
+    .promise-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin: 12px auto 18px;
+    }
+
+    .promise-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(255, 245, 245, 0.06);
+      border: 1px solid rgba(245, 183, 165, 0.28);
+      color: var(--rose-gold-bright);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.28s ease;
+    }
+
+    .promise-pill.lit {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.42), rgba(245, 183, 165, 0.32));
+      border-color: rgba(255, 224, 211, 0.7);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .promise-quote {
+      min-height: 62px;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: rgba(17, 3, 10, 0.48);
+      border: 1px solid rgba(245, 183, 165, 0.2);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Chapter 3: Wax-Sealed Love Envelope */
+    .envelope-wrap {
+      width: min(560px, 100%);
+      margin: 0 auto 38px;
+      perspective: 1200px;
+    }
+
+    .love-envelope {
+      position: relative;
+      background: linear-gradient(155deg, #4b1228 0%, #2b0917 100%);
+      border: 1px solid rgba(245, 183, 165, 0.38);
+      border-radius: 26px;
+      box-shadow: var(--shadow-lux);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .love-envelope:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 32px 76px rgba(0, 0, 0, 0.6), 0 0 42px rgba(253, 164, 175, 0.25);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 130px;
+      background: linear-gradient(180deg, rgba(245, 183, 165, 0.2), transparent);
+      clip-path: polygon(0 0, 100% 0, 50% 82%);
+      border-top: 1px solid rgba(255, 224, 211, 0.25);
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .love-envelope.open .envelope-flap {
+      transform: rotateX(165deg);
+      opacity: 0;
+    }
+
+    .envelope-sealed-view {
+      position: relative;
+      z-index: 4;
+      padding: 56px 26px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: opacity 0.45s ease, max-height 0.6s ease, padding 0.6s ease;
+      max-height: 360px;
+    }
+
+    .love-envelope.open .envelope-sealed-view {
+      opacity: 0;
+      max-height: 0;
+      padding: 0 26px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .wax-seal-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 224, 211, 0.72);
+      background: radial-gradient(circle at 32% 30%, #fb7185 0%, #be123c 58%, #881337 100%);
+      color: #fff5f5;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 28px rgba(251, 113, 133, 0.55);
+      animation: sealPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes sealPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.08);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 38px rgba(253, 164, 175, 0.8);
+      }
+    }
+
+    .envelope-sealed-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--rose-gold-bright);
+    }
+
+    .envelope-sealed-hint {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .envelope-letter-view {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      padding: 0 28px;
+      text-align: left;
+      background: linear-gradient(180deg, #fff7f5 0%, #fdecef 100%);
+      color: #3d1222;
+      transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease 0.2s, padding 0.6s ease;
+    }
+
+    .love-envelope.open .envelope-letter-view {
+      max-height: 1200px;
+      opacity: 1;
+      padding: 36px 30px 34px;
+    }
+
+    .letter-accent-line {
+      height: 3px;
+      width: 68px;
+      background: linear-gradient(90deg, #be123c, #f5b7a5);
+      border-radius: 99px;
+      margin-bottom: 18px;
+    }
+
+    .story-top {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.15rem;
+      color: #9f1239;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .story-body {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.08rem;
+      line-height: 1.85;
+      color: #421426;
+      margin-bottom: 18px;
+    }
+
+    .story-sig {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.95rem;
+      color: #be123c;
+      text-align: right;
+    }
+
+    /* Polaroid Memories Gallery */
+    .memories-wrap {
+      width: min(820px, 100%);
+      margin: 8px auto 0;
+    }
+
+    .memories-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      color: var(--rose-gold-bright);
+      margin-bottom: 20px;
+    }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 20px;
+      padding: 6px;
+    }
+
+    .polaroid-card {
+      position: relative;
+      background: #fff9f7;
+      color: #4b152a;
+      padding: 12px 12px 34px;
+      border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .polaroid-card:nth-child(odd) {
+      transform: rotate(-2deg);
+    }
+
+    .polaroid-card:nth-child(even) {
+      transform: rotate(2deg);
+    }
+
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-8px) scale(1.03);
+      box-shadow: 0 26px 52px rgba(0, 0, 0, 0.52), 0 0 24px rgba(253, 164, 175, 0.3);
+      z-index: 5;
+    }
+
+    .polaroid-card::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 68px;
+      height: 20px;
+      background: rgba(253, 214, 199, 0.65);
+      border-radius: 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    .polaroid-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+    }
+
+    .polaroid-cap {
+      margin-top: 12px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.96rem;
+      color: #6b1d39;
+    }
+
+    /* Chapter 4: Hold-My-Heart Midnight Strike */
+    .heart-meter-wrap {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      margin: 14px auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .meter-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .meter-track {
+      fill: none;
+      stroke: rgba(245, 183, 165, 0.18);
+      stroke-width: 7;
+    }
+
+    .meter-progress {
+      fill: none;
+      stroke: url(#roseMeterGrad);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 471;
+      stroke-dashoffset: 471;
+      transition: stroke-dashoffset 0.12s linear;
+    }
+
+    .heart-hold-btn {
+      position: relative;
+      z-index: 2;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 224, 211, 0.55);
+      background: radial-gradient(circle at 35% 30%, #fb7185 0%, #be123c 62%, #6d0b28 100%);
+      color: #fff;
+      font-size: 3.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: 0 16px 40px rgba(225, 29, 72, 0.45), inset 0 0 22px rgba(255, 255, 255, 0.2);
+      transition: transform 0.18s ease, box-shadow 0.25s ease;
+    }
+
+    .heart-hold-btn:active,
+    .heart-hold-btn.holding {
+      transform: scale(0.94);
+      box-shadow: 0 10px 30px rgba(225, 29, 72, 0.7), 0 0 54px rgba(253, 164, 175, 0.75);
+    }
+
+    .heart-hold-btn.unlocked {
+      background: radial-gradient(circle at 35% 30%, #ffe0d3 0%, #f43f5e 60%, #9f1239 100%);
+      animation: heartBeat 1.9s ease-in-out infinite;
+    }
+
+    .hold-status {
+      font-size: 0.9rem;
+      color: var(--rose-gold-bright);
+      letter-spacing: 0.04em;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .finale-wish-card {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(20px) scale(0.96);
+      transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, transform 0.7s ease, margin 0.6s ease, padding 0.6s ease;
+      padding: 0 26px;
+      margin-top: 0;
+    }
+
+    .finale-wish-card.revealed {
+      max-height: 900px;
+      opacity: 1;
+      overflow: visible;
+      transform: translateY(0) scale(1);
+      padding: 32px 24px 28px;
+      margin-top: 14px;
+    }
+
+    .wish-text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.06rem, 2.8vw, 1.26rem);
+      line-height: 1.75;
+      color: var(--cream);
+      margin: 12px auto 22px;
+      max-width: 560px;
+    }
+
+    #sections-container {
+      width: min(760px, 100%);
+      margin: 26px auto 0;
+    }
+
+    .love-footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 26px 18px 42px;
+      font-size: 0.76rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 211, 0.65);
+    }
+
+    /* Lightbox */
+    .ny-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(12, 2, 7, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .ny-lightbox.is-open {
+      display: flex;
+    }
+
+    .ny-lightbox img {
+      max-width: min(92vw, 920px);
+      max-height: 84vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+      border: 2px solid rgba(245, 183, 165, 0.4);
+    }
+
+    .ny-lightbox-close {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 224, 211, 0.4);
+      background: rgba(255, 245, 245, 0.12);
+      color: #fff;
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+
+    /* Demo Preview Floating CTA (shown only in standalone preview mode) */
+    .demo-cta-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 7px 7px 20px;
+      border-radius: 999px;
+      background: rgba(255, 248, 245, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 0 28px rgba(244, 63, 94, 0.35);
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+    }
+
+    .demo-cta-bar.show {
+      display: inline-flex;
+    }
+
+    .demo-cta-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #360b1f;
+    }
+
+    .demo-cta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e11d48 0%, #f43f5e 52%, #f59e0b 100%);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.42);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .demo-cta-link:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.55);
+    }
+
+    @media (max-width: 480px) {
+      .demo-cta-label { display: none; }
+      .demo-cta-bar { padding: 6px; }
+      .demo-cta-link { padding: 10px 20px; font-size: 0.84rem; }
+    }
+
+    @media (max-width: 560px) {
+      .velvet-card {
+        padding: 28px 18px;
+        border-radius: 24px;
+      }
+
+      .cd-tile {
+        min-width: 60px;
+        padding: 10px 8px;
+      }
+
+      .love-envelope.open .envelope-letter-view {
+        padding: 28px 20px 26px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .bokeh-orb,
+      .crest-halo,
+      .ring-spin,
+      .ring-spin-rev,
+      .heart-beat,
+      .wax-seal-btn,
+      .scroll-hint,
+      .btn-rose::after,
+      .heart-hold-btn.unlocked {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bokeh-layer" aria-hidden="true">
+    <div class="bokeh-orb"></div>
+    <div class="bokeh-orb"></div>
+    <div class="bokeh-orb"></div>
+  </div>
+  <canvas id="romanceCanvas" aria-hidden="true"></canvas>
+
+  <div class="sky-hint" id="skyHint">✨ Tap anywhere in the sky for heart fireworks</div>
+
+  <nav id="dotNav" aria-label="Chapter navigation">
+    <div class="dot-item active" data-target="ch1" title="Midnight With You"></div>
+    <div class="dot-item" data-target="ch2" title="Our 5 Promises"></div>
+    <div class="dot-item" data-target="ch3" title="Love Letter"></div>
+    <div class="dot-item" data-target="ch4" title="Midnight Wish"></div>
+  </nav>
+
+  <!-- CHAPTER 1: ROMANTIC OPENING -->
+  <section class="chapter visible" id="ch1">
+    <div class="eyebrow" id="badge">🌹 Happy New Year 2027 · With All My Love</div>
+
+    <div class="crest-wrap" aria-hidden="true">
+      <div class="crest-halo"></div>
+      <svg class="crest-svg" viewBox="0 0 220 220" fill="none">
+        <defs>
+          <linearGradient id="rgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff5f5" />
+            <stop offset="45%" stop-color="#f5b7a5" />
+            <stop offset="100%" stop-color="#fb7185" />
+          </linearGradient>
+          <radialGradient id="heartCore" cx="38%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffe4e6" />
+            <stop offset="45%" stop-color="#fb7185" />
+            <stop offset="100%" stop-color="#be123c" />
+          </radialGradient>
+        </defs>
+        <g class="ring-spin">
+          <circle cx="110" cy="110" r="96" stroke="url(#rgGrad)" stroke-width="1.4" stroke-dasharray="6 9"
+            opacity="0.72" />
+          <circle cx="110" cy="14" r="3.5" fill="#ffe0d3" />
+          <circle cx="206" cy="110" r="2.8" fill="#fda4af" />
+          <circle cx="110" cy="206" r="3.2" fill="#fcd34d" />
+          <circle cx="14" cy="110" r="2.8" fill="#ffe0d3" />
+        </g>
+        <g class="ring-spin-rev">
+          <ellipse cx="110" cy="110" rx="82" ry="74" stroke="url(#rgGrad)" stroke-width="1.2" opacity="0.45" />
+          <path d="M180 58 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#fff5f5" opacity="0.9" />
+          <path d="M44 166 l2.5 5.5 5.5 2.5 -5.5 2.5 -2.5 5.5 -2.5 -5.5 -5.5 -2.5 5.5 -2.5z" fill="#fcd34d"
+            opacity="0.85" />
+        </g>
+        <g class="heart-beat">
+          <path
+            d="M110 156 C110 156 58 124 58 88 C58 70 72 58 88 58 C98 58 106 64 110 73 C114 64 122 58 132 58 C148 58 162 70 162 88 C162 124 110 156 110 156 Z"
+            fill="url(#heartCore)" stroke="rgba(255,245,245,0.72)" stroke-width="2" />
+          <path d="M84 74 C76 74 71 80 71 88" stroke="rgba(255,255,255,0.6)" stroke-width="3" stroke-linecap="round" />
+        </g>
+        <text x="110" y="191" text-anchor="middle" fill="#ffe0d3" font-family="Playfair Display, serif" font-size="14"
+          letter-spacing="4" font-weight="600">2027</text>
+      </svg>
+    </div>
+
+    <h1 class="hero-prefix" id="heroTitle">Happy New Year 2027,</h1>
+    <div class="hero-name-script recipient-name" id="heroName">My Favorite Person</div>
+    <div class="hero-from-badge" id="heroFromLine" style="display: none;"></div>
+    <p class="hero-sub" id="subtitle">If I had to live every midnight again, I would still find my way straight to you.
+      Here is to another year of us.</p>
+
+    <div class="countdown-strip" id="nyCountdownStrip" aria-label="Countdown to 2027">
+      <div class="cd-tile"><span class="cd-num" id="cdDays">00</span><span class="cd-lbl">Days</span></div>
+      <div class="cd-tile"><span class="cd-num" id="cdHours">00</span><span class="cd-lbl">Hours</span></div>
+      <div class="cd-tile"><span class="cd-num" id="cdMins">00</span><span class="cd-lbl">Mins</span></div>
+      <div class="cd-tile"><span class="cd-num" id="cdSecs">00</span><span class="cd-lbl">Secs</span></div>
+    </div>
+    <div class="countdown-arrived" id="nyCountdownArrived">💖 HAPPY 2027, MY LOVE · ANOTHER YEAR OF US ✨</div>
+
+    <button type="button" class="btn-rose" id="heroCtaBtn">
+      <span id="heroCtaText">🌹 Enter Our Midnight Story</span>
+    </button>
+
+    <div class="scroll-hint" id="scrollHint">▼ Scroll to Light Our Heart ▼</div>
+  </section>
+
+  <!-- CHAPTER 2: INTERACTIVE HEART CONSTELLATION -->
+  <section class="chapter" id="ch2">
+    <div class="velvet-card">
+      <div class="eyebrow">✨ Written In The Stars · 2027</div>
+      <h2 class="section-heading">Light Our Six Promises</h2>
+      <p class="section-sub">Tap each star below to draw our constellation into a glowing heart for the year ahead.</p>
+
+      <div class="constellation-box">
+        <svg class="constellation-svg" viewBox="0 0 400 320" aria-label="Heart Constellation">
+          <defs>
+            <linearGradient id="roseGoldLine" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff5f5" />
+              <stop offset="40%" stop-color="#fda4af" />
+              <stop offset="100%" stop-color="#fcd34d" />
+            </linearGradient>
+            <radialGradient id="heartBloomGrad" cx="50%" cy="46%" r="54%">
+              <stop offset="0%" stop-color="rgba(251,113,133,0.42)" />
+              <stop offset="55%" stop-color="rgba(245,183,165,0.16)" />
+              <stop offset="100%" stop-color="rgba(245,183,165,0)" />
+            </radialGradient>
+            <radialGradient id="nodeGlowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(255,224,211,0.52)" />
+              <stop offset="48%" stop-color="rgba(253,164,175,0.2)" />
+              <stop offset="100%" stop-color="rgba(253,164,175,0)" />
+            </radialGradient>
+            <radialGradient id="nodeGlowGradLit" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(255,236,230,0.52)" />
+              <stop offset="40%" stop-color="rgba(253,164,175,0.24)" />
+              <stop offset="72%" stop-color="rgba(251,113,133,0.06)" />
+              <stop offset="100%" stop-color="rgba(251,113,133,0)" />
+            </radialGradient>
+          </defs>
+
+          <!-- Soft inner glowing heart bloom -->
+          <path id="heartBloom" class="heart-bloom" style="transform-origin: 200px 160px;"
+            d="M200 264 C150 228 84 182 84 120 C84 78 118 56 152 56 C176 56 192 70 200 90 C208 70 224 56 248 56 C282 56 316 78 316 120 C316 182 250 228 200 264 Z"
+            fill="url(#heartBloomGrad)" />
+
+          <!-- Shockwave ripples on formation -->
+          <path class="heart-ripple r1"
+            d="M200 264 C150 228 84 182 84 120 C84 78 118 56 152 56 C176 56 192 70 200 90 C208 70 224 56 248 56 C282 56 316 78 316 120 C316 182 250 228 200 264 Z" />
+          <path class="heart-ripple r2"
+            d="M200 264 C150 228 84 182 84 120 C84 78 118 56 152 56 C176 56 192 70 200 90 C208 70 224 56 248 56 C282 56 316 78 316 120 C316 182 250 228 200 264 Z" />
+
+          <!-- Delicate dashed heart guide -->
+          <path class="heart-guide"
+            d="M200 264 C150 228 84 182 84 120 C84 78 118 56 152 56 C176 56 192 70 200 90 C208 70 224 56 248 56 C282 56 316 78 316 120 C316 182 250 228 200 264 Z"
+            stroke="rgba(245,183,165,0.2)" stroke-width="1.3" stroke-dasharray="4 7" fill="none" />
+
+          <!-- Smooth curved heart segments -->
+          <path id="cLine-0" class="c-line" fill="none" d="M200 90 C190 68 166 55 138 59" />
+          <path id="cLine-1" class="c-line" fill="none" d="M138 59 C104 64 84 90 84 122 C84 127 85 133 86 138" />
+          <path id="cLine-2" class="c-line" fill="none" d="M86 138 C94 188 148 228 200 264" />
+          <path id="cLine-3" class="c-line" fill="none" d="M200 264 C252 228 306 188 314 138" />
+          <path id="cLine-4" class="c-line" fill="none" d="M314 138 C315 133 316 127 316 122 C316 90 296 64 262 59" />
+          <path id="cLine-5" class="c-line" fill="none" d="M262 59 C234 55 210 68 200 90" />
+
+          <!-- Center romantic reveal when heart forms (clean & airy) -->
+          <g class="heart-center-reveal" aria-hidden="true">
+            <text x="200" y="174" text-anchor="middle" fill="url(#roseGoldLine)" font-family="Great Vibes, cursive"
+              font-size="37" style="filter: drop-shadow(0 3px 10px rgba(251,113,133,0.4));">Always You</text>
+            <line x1="164" y1="194" x2="236" y2="194" stroke="rgba(255,224,211,0.34)" stroke-width="0.9"
+              stroke-linecap="round" />
+            <text x="200" y="210" text-anchor="middle" fill="rgba(255,224,211,0.8)"
+              font-family="Plus Jakarta Sans, sans-serif" font-size="7.2" font-weight="600" letter-spacing="2.8">HAPPY
+              NEW YEAR 2027</text>
+          </g>
+
+          <!-- Four delicate sparkles placed cleanly outside the text zone -->
+          <g aria-hidden="true">
+            <path class="inner-spark" d="M126 122 l1.6 -4.5 1.6 4.5 4.5 1.6 -4.5 1.6 -1.6 4.5 -1.6 -4.5 -4.5 -1.6z"
+              fill="#ffe0d3" />
+            <path class="inner-spark" d="M274 122 l1.6 -4.5 1.6 4.5 4.5 1.6 -4.5 1.6 -1.6 4.5 -1.6 -4.5 -4.5 -1.6z"
+              fill="#fcd34d" />
+            <path class="inner-spark" d="M156 218 l1.3 -3.8 1.3 3.8 3.8 1.3 -3.8 1.3 -1.3 3.8 -1.3 -3.8 -3.8 -1.3z"
+              fill="#fda4af" />
+            <path class="inner-spark" d="M244 218 l1.3 -3.8 1.3 3.8 3.8 1.3 -3.8 1.3 -1.3 3.8 -1.3 -3.8 -3.8 -1.3z"
+              fill="#fff5f5" />
+          </g>
+
+          <!-- Interactive 4-point star nodes -->
+          <g class="c-node" data-idx="0" transform="translate(200, 90)">
+            <circle class="c-node-halo" r="30" />
+            <path class="c-star-core" d="M0 -13 L3.6 -3.6 L13 0 L3.6 3.6 L0 13 L-3.6 3.6 L-13 0 L-3.6 -3.6 Z" />
+            <text y="33" text-anchor="middle" fill="#ffe0d3" font-size="11.5" font-weight="700"
+              letter-spacing="0.4">Forever</text>
+          </g>
+          <g class="c-node" data-idx="1" transform="translate(138, 59)">
+            <circle class="c-node-halo" r="30" />
+            <path class="c-star-core" d="M0 -13 L3.6 -3.6 L13 0 L3.6 3.6 L0 13 L-3.6 3.6 L-13 0 L-3.6 -3.6 Z" />
+            <text y="-23" text-anchor="middle" fill="#ffe0d3" font-size="11.5" font-weight="700"
+              letter-spacing="0.4">Laughter</text>
+          </g>
+          <g class="c-node" data-idx="2" transform="translate(86, 138)">
+            <circle class="c-node-halo" r="30" />
+            <path class="c-star-core" d="M0 -13 L3.6 -3.6 L13 0 L3.6 3.6 L0 13 L-3.6 3.6 L-13 0 L-3.6 -3.6 Z" />
+            <text x="-20" y="4" text-anchor="end" fill="#ffe0d3" font-size="11.5" font-weight="700"
+              letter-spacing="0.4">Adventures</text>
+          </g>
+          <g class="c-node" data-idx="3" transform="translate(200, 264)">
+            <circle class="c-node-halo" r="32" />
+            <path class="c-star-core" d="M0 -14 L3.8 -3.8 L14 0 L3.8 3.8 L0 14 L-3.8 3.8 L-14 0 L-3.8 -3.8 Z" />
+            <text y="32" text-anchor="middle" fill="#ffe0d3" font-size="11.5" font-weight="700"
+              letter-spacing="0.4">Warmth</text>
+          </g>
+          <g class="c-node" data-idx="4" transform="translate(314, 138)">
+            <circle class="c-node-halo" r="30" />
+            <path class="c-star-core" d="M0 -13 L3.6 -3.6 L13 0 L3.6 3.6 L0 13 L-3.6 3.6 L-13 0 L-3.6 -3.6 Z" />
+            <text x="20" y="4" text-anchor="start" fill="#ffe0d3" font-size="11.5" font-weight="700"
+              letter-spacing="0.4">Magic</text>
+          </g>
+          <g class="c-node" data-idx="5" transform="translate(262, 59)">
+            <circle class="c-node-halo" r="30" />
+            <path class="c-star-core" d="M0 -13 L3.6 -3.6 L13 0 L3.6 3.6 L0 13 L-3.6 3.6 L-13 0 L-3.6 -3.6 Z" />
+            <text y="-23" text-anchor="middle" fill="#ffe0d3" font-size="11.5" font-weight="700"
+              letter-spacing="0.4">Trust</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="promise-pills" id="promisePills"></div>
+
+      <div class="promise-quote" id="promiseQuote">✨ Tap a star or promise above to illuminate our first vow for 2027...
+      </div>
+
+      <button type="button" class="btn-outline-rose" id="lightAllBtn">💖 Light Every Star at Once</button>
+    </div>
+  </section>
+
+  <!-- CHAPTER 3: WAX-SEALED LOVE LETTER & POLAROIDS -->
+  <section class="chapter" id="ch3">
+    <div class="eyebrow">💌 For Your Eyes Only · Midnight Letter</div>
+    <h2 class="section-heading" style="margin-bottom: 22px;">A Love Note Sealed for 2027</h2>
+
+    <div class="envelope-wrap">
+      <div class="love-envelope" id="secretEnvelope" role="button" tabindex="0"
+        aria-label="Open wax-sealed love letter">
+        <div class="envelope-flap" aria-hidden="true"></div>
+        <div class="envelope-sealed-view">
+          <button type="button" class="wax-seal-btn" id="waxSealBtn" aria-label="Break heart wax seal">💌</button>
+          <div class="envelope-sealed-title">A Sealed Note for My Love</div>
+          <div class="envelope-sealed-hint">Tap the crimson wax seal to unfold my New Year letter</div>
+        </div>
+        <div class="envelope-letter-view">
+          <div class="letter-accent-line"></div>
+          <div class="story-top" id="storyTop">My Dearest Love,</div>
+          <div class="story-body" id="storyBody">Every season feels softer, brighter, and infinitely more meaningful
+            simply because you are in it. As the clock turns into 2027, my favorite promise is simple: I want to hold
+            your hand through every ordinary morning, every wild dream, and every midnight yet to come.</div>
+          <div class="story-sig" id="storySig">Forever yours in 2027 ❤️</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="memories-wrap">
+      <h3 class="memories-heading">Snapshots Into Our Next Chapter</h3>
+      <div id="gallery" class="polaroid-grid"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 4: HOLD MY HEART MIDNIGHT FINALE -->
+  <section class="chapter" id="ch4">
+    <div class="velvet-card">
+      <div class="eyebrow">🎆 Midnight Finale · Strike 12:00</div>
+      <h2 class="section-heading">Unlock Our 2027 Wish</h2>
+      <p class="section-sub">Press &amp; hold the glowing heart (or tap repeatedly) to fill the midnight ring and burst
+        heart fireworks across the sky.</p>
+
+      <div class="heart-meter-wrap">
+        <svg class="meter-svg" viewBox="0 0 170 170" aria-hidden="true">
+          <defs>
+            <linearGradient id="roseMeterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffe0d3" />
+              <stop offset="50%" stop-color="#fb7185" />
+              <stop offset="100%" stop-color="#fcd34d" />
+            </linearGradient>
+          </defs>
+          <circle class="meter-track" cx="85" cy="85" r="75" />
+          <circle class="meter-progress" id="meterProgress" cx="85" cy="85" r="75" />
+        </svg>
+        <button type="button" class="heart-hold-btn" id="heartHoldBtn" aria-label="Hold heart to unlock New Year wish">
+          <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"
+            style="filter: drop-shadow(0 4px 12px rgba(255,255,255,0.35));">
+            <path
+              d="M32 54 C32 54 10 39 10 23 C10 15 16.5 9.5 24 9.5 C28.5 9.5 31 12.2 32 15.2 C33 12.2 35.5 9.5 40 9.5 C47.5 9.5 54 15 54 23 C54 39 32 54 32 54 Z"
+              fill="#fff5f5" />
+            <path d="M21 16 C17 16 14.5 18.8 14.5 22.5" stroke="rgba(251,113,133,0.45)" stroke-width="2.5"
+              stroke-linecap="round" fill="none" />
+          </svg>
+        </button>
+      </div>
+      <div class="hold-status" id="holdStatus">Hold the heart for a moment... (0%)</div>
+
+      <div class="finale-wish-card" id="wishCard">
+        <h3 class="section-heading" id="wishHead" style="font-size: clamp(1.55rem, 4.2vw, 2.2rem);">Happy New Year 2027,
+          My Love</h3>
+        <p class="wish-text" id="wishText">May our love grow deeper, our laughter louder, and our memories brighter with
+          every passing day of 2027. Thank you for being my home.</p>
+        <button type="button" class="btn-rose" id="celBtn">🎆 Burst Heart Fireworks Again</button>
+      </div>
+    </div>
+
+    <div id="sections-container"></div>
+  </section>
+
+  <footer class="love-footer">🌹 HAPPY NEW YEAR 2027 · MADE WITH LOVE &amp; STARLIGHT 🌹</footer>
+
+  <div class="demo-cta-bar" id="demoCtaBar" role="complementary" aria-label="Create your own New Year website">
+    <span class="demo-cta-label">✨ Love this template?</span>
+    <a class="demo-cta-link" href="/create?event=festival&festivalName=New%20Year&mood=romantic">Create Yours →</a>
+  </div>
+
+  <div class="ny-lightbox" id="nyLightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+    <button type="button" class="ny-lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+    <img src="" alt="Romantic keepsake preview" id="lightboxImg">
+  </div>
+
+  <script>
+    (function () {
+      const IS_GENERATED = Boolean(window.__IS_GENERATED_PAGE__);
+      const urlParams = new URLSearchParams(window.location.search);
+
+      const PROMISES = [
+        { icon: '💞', label: 'Forever', msg: '💞 I promise to keep choosing you in all the big milestones and all the quiet Tuesdays of 2027.' },
+        { icon: '😄', label: 'Laughter', msg: '😄 I promise more spontaneous late-night talks, silly jokes, and photos where we cannot stop smiling.' },
+        { icon: '🗺️', label: 'Adventures', msg: '🗺️ I promise new sunsets, coffee stops, and little escapes that turn into our favorite stories.' },
+        { icon: '🕯️', label: 'Warmth', msg: '🕯️ I promise to always be your safest place to rest whenever the world feels a little too loud.' },
+        { icon: '✨', label: 'Magic', msg: '✨ I promise to never stop noticing how extraordinarily lucky I am to love someone like you.' },
+        { icon: '🤍', label: 'Trust', msg: '🤍 I promise honesty, patience, and holding your hand through every single high and low of 2027.' }
+      ];
+
+      const DEFAULT_CARDS = [
+        { src: '/assets/newyear/rose-rooftop-fireworks.jpg', cap: 'Midnight skies with you ✨' },
+        { src: '/assets/newyear/rose-sparklers-hands.jpg', cap: 'Our spark into 2027 🌹' },
+        { src: '/assets/newyear/rose-champagne-dawn.jpg', cap: 'First sunrise of our year 🥂' }
+      ];
+
+      function readUserData() {
+        try { return JSON.parse(localStorage.getItem('userData') || '{}') || {}; } catch (e) { return {}; }
+      }
+
+      function resolvePersonalization() {
+        const ud = readUserData();
+        const cfgName = (window._magicConfig && window._magicConfig.userName) ? String(window._magicConfig.userName).trim() : '';
+        const pName = urlParams.get('name') ? decodeURIComponent(urlParams.get('name')).trim() : '';
+        const pSender = urlParams.get('sender') ? decodeURIComponent(urlParams.get('sender')).trim() : '';
+        const pRole = urlParams.get('role');
+
+        let role = ud.festivalNameRole || pRole || '';
+        const recipient = (ud.recipientName || '').trim();
+        const sender = (ud.senderName || pSender || '').trim();
+        const primary = pName || recipient || (ud.name || '').trim() || cfgName;
+
+        if (role !== 'sender' && role !== 'recipient') {
+          if (recipient) role = 'recipient';
+          else if (sender && !recipient && !pName) role = 'sender';
+          else role = 'recipient';
+        }
+        return { ud, role, primary, recipient, sender };
+      }
+
+      const litSet = new Set();
+
+      function renderPromisePills() {
+        const row = document.getElementById('promisePills');
+        if (!row) return;
+        row.innerHTML = '';
+        PROMISES.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'promise-pill' + (litSet.has(idx) ? ' lit' : '');
+          btn.dataset.idx = String(idx);
+          btn.innerHTML = `<span>${p.icon}</span><span>${p.label}</span>`;
+          btn.addEventListener('click', () => lightPromise(idx));
+          row.appendChild(btn);
+        });
+      }
+
+      function renderGallery(ud) {
+        const gallery = document.getElementById('gallery');
+        if (!gallery) return;
+        if (IS_GENERATED && gallery.querySelectorAll('img').length > 0) return;
+
+        let items = [];
+        if (Array.isArray(ud.photos) && ud.photos.length) {
+          items = ud.photos.filter(Boolean).map((src, i) => ({ src, cap: `Our Memory #${i + 1} ❤️` }));
+        } else if (Array.isArray(ud.memories) && ud.memories.some(m => m && (m.img || m.src))) {
+          items = ud.memories.filter(m => m && (m.img || m.src)).map((m, i) => ({ src: m.img || m.src, cap: m.text || `Our Memory #${i + 1}` }));
+        } else {
+          items = DEFAULT_CARDS;
+        }
+
+        gallery.innerHTML = '';
+        items.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'polaroid-card';
+          card.innerHTML = `<img src="${item.src}" alt="${item.cap}" loading="lazy"><div class="polaroid-cap">${item.cap}</div>`;
+          gallery.appendChild(card);
+        });
+      }
+
+      function applyLanguageAndData() {
+        const { ud, role, primary, recipient, sender } = resolvePersonalization();
+
+        if (!IS_GENERATED) {
+          const displayName = primary || 'My Favorite Person';
+          const isSenderRole = role === 'sender';
+
+          const titleEl = document.getElementById('heroTitle');
+          const nameEl = document.getElementById('heroName');
+          if (titleEl) titleEl.textContent = isSenderRole ? 'Happy New Year 2027 · With Love From' : 'Happy New Year 2027,';
+          if (nameEl) nameEl.textContent = isSenderRole ? (sender || displayName) : (recipient || displayName);
+
+          const fromLine = document.getElementById('heroFromLine');
+          if (fromLine) {
+            if (isSenderRole && recipient && recipient !== sender) {
+              fromLine.textContent = `🌹 Sent with love to ${recipient}`;
+              fromLine.style.display = 'inline-flex';
+            } else if (!isSenderRole && sender && sender !== recipient) {
+              fromLine.textContent = `🌹 Forever yours, ${sender}`;
+              fromLine.style.display = 'inline-flex';
+            } else {
+              fromLine.style.display = 'none';
+            }
+          }
+
+          const storyTopEl = document.getElementById('storyTop');
+          if (storyTopEl) {
+            storyTopEl.textContent = (!isSenderRole && (recipient || primary))
+              ? `My Dearest ${recipient || primary},`
+              : 'My Dearest Love,';
+          }
+
+          const storyEl = document.getElementById('storyBody');
+          if (storyEl && ud.story && ud.story.trim()) {
+            storyEl.innerHTML = ud.story.trim().replace(/\n/g, '<br>');
+          }
+
+          const sigEl = document.getElementById('storySig');
+          if (sigEl) {
+            if (sender && sender !== displayName) sigEl.textContent = `Forever yours, ${sender} ❤️`;
+            else if (isSenderRole && primary) sigEl.textContent = `Forever yours, ${primary} ❤️`;
+          }
+
+          const wishEl = document.getElementById('wishText');
+          if (wishEl && ud.wishes && ud.wishes.trim()) {
+            wishEl.innerHTML = ud.wishes.trim().replace(/\n/g, '<br>');
+          }
+        }
+
+        renderPromisePills();
+        renderGallery(ud);
+      }
+
+      if (!IS_GENERATED) {
+        window.applyLanguageAndData = applyLanguageAndData;
+      }
+
+      // Live Countdown to Jan 1, 2027
+      (function startCountdown() {
+        const targetTime = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+        const strip = document.getElementById('nyCountdownStrip');
+        const arrived = document.getElementById('nyCountdownArrived');
+        const dEl = document.getElementById('cdDays');
+        const hEl = document.getElementById('cdHours');
+        const mEl = document.getElementById('cdMins');
+        const sEl = document.getElementById('cdSecs');
+        if (!strip || !dEl || !hEl || !mEl || !sEl) return;
+
+        function pad(n) { return String(Math.max(0, n)).padStart(2, '0'); }
+        function tick() {
+          const diff = targetTime - Date.now();
+          if (diff <= 0) {
+            strip.style.display = 'none';
+            if (arrived) arrived.style.display = 'inline-block';
+            return;
+          }
+          const t = Math.floor(diff / 1000);
+          dEl.textContent = pad(Math.floor(t / 86400));
+          hEl.textContent = pad(Math.floor((t % 86400) / 3600));
+          mEl.textContent = pad(Math.floor((t % 3600) / 60));
+          sEl.textContent = pad(t % 60);
+        }
+        tick();
+        setInterval(tick, 1000);
+      })();
+
+      // Romantic Music-Box Audio
+      let audioCtx = null;
+      function playNote(freq, dur = 0.7, vol = 0.036) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => { });
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.05);
+        } catch (e) { }
+      }
+      function playChord(freqs = [523.25, 659.25, 783.99, 987.77]) {
+        freqs.forEach((f, i) => setTimeout(() => playNote(f, 0.8, 0.034), i * 85));
+      }
+
+      function burstConfetti(grand = false) {
+        if (typeof window.confetti !== 'function') return;
+        const colors = ['#fb7185', '#ffe0d3', '#fcd34d', '#f5b7a5', '#ffffff'];
+        try {
+          window.confetti({ particleCount: grand ? 90 : 45, spread: 78, origin: { y: 0.6 }, colors });
+          if (grand) {
+            setTimeout(() => {
+              window.confetti({ particleCount: 55, angle: 60, spread: 60, origin: { x: 0.08, y: 0.72 }, colors });
+              window.confetti({ particleCount: 55, angle: 120, spread: 60, origin: { x: 0.92, y: 0.72 }, colors });
+            }, 220);
+          }
+        } catch (e) { }
+      }
+
+      // Romantic Canvas: Rose Petals + Twinkling Stars + Heart Fireworks + Sparkle Trail
+      const canvasApi = (function initCanvas() {
+        const canvas = document.getElementById('romanceCanvas');
+        if (!canvas || !canvas.getContext) return { heartBurst: () => { }, salvo: () => { } };
+        const ctx = canvas.getContext('2d');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let W = 0, H = 0, dpr = 1;
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = window.innerWidth;
+          H = window.innerHeight;
+          canvas.width = Math.max(1, Math.floor(W * dpr));
+          canvas.height = Math.max(1, Math.floor(H * dpr));
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const stars = Array.from({ length: 68 }, () => ({
+          x: Math.random() * (W || 1200),
+          y: Math.random() * (H || 800),
+          r: 0.8 + Math.random() * 1.8,
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.35 ? '#ffe0d3' : '#fda4af'
+        }));
+
+        const petals = Array.from({ length: reduced ? 0 : 22 }, () => ({
+          x: Math.random() * (W || 1200),
+          y: Math.random() * (H || 800),
+          sz: 5 + Math.random() * 7,
+          vy: 0.55 + Math.random() * 0.9,
+          vx: (Math.random() - 0.5) * 0.4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.025,
+          sway: Math.random() * Math.PI * 2,
+          alpha: 0.32 + Math.random() * 0.42,
+          color: Math.random() > 0.4 ? '#fb7185' : '#fda4af'
+        }));
+
+        const sparks = [];
+        const COLORS = ['#ffe0d3', '#fda4af', '#fb7185', '#fcd34d', '#ffffff'];
+
+        function heartBurst(px, py, scale = 1) {
+          if (reduced) return;
+          const cx = px !== undefined ? px : W * (0.25 + Math.random() * 0.5);
+          const cy = py !== undefined ? py : H * (0.18 + Math.random() * 0.34);
+          const baseCol = COLORS[Math.floor(Math.random() * COLORS.length)];
+          const count = 38;
+          for (let i = 0; i < count; i++) {
+            const t = (Math.PI * 2 * i) / count;
+            // Parametric heart curve
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            const speed = (0.16 + Math.random() * 0.04) * scale;
+            sparks.push({
+              x: cx, y: cy,
+              vx: hx * speed,
+              vy: hy * speed,
+              r: 1.8 + Math.random() * 1.4,
+              alpha: 1,
+              decay: 0.012 + Math.random() * 0.008,
+              color: i % 3 === 0 ? '#fff5f5' : baseCol,
+              heart: false
+            });
+          }
+          if (sparks.length > 380) sparks.splice(0, sparks.length - 380);
+        }
+
+        function salvo() {
+          if (reduced) return;
+          heartBurst(W * 0.3, H * 0.28, 1.05);
+          setTimeout(() => heartBurst(W * 0.7, H * 0.25, 1.05), 240);
+          setTimeout(() => heartBurst(W * 0.5, H * 0.22, 1.3), 480);
+        }
+
+        function addTrail(x, y) {
+          if (reduced) return;
+          sparks.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: -0.5 - Math.random() * 0.7,
+            r: 2 + Math.random() * 1.6,
+            alpha: 0.85,
+            decay: 0.032,
+            color: Math.random() > 0.5 ? '#ffe0d3' : '#fda4af',
+            heart: Math.random() > 0.78
+          });
+        }
+
+        let lastTrail = 0;
+        window.addEventListener('pointermove', (e) => {
+          const now = Date.now();
+          if (now - lastTrail > 48) {
+            lastTrail = now;
+            addTrail(e.clientX, e.clientY);
+          }
+        }, { passive: true });
+
+        window.addEventListener('pointerdown', (e) => {
+          if (e.target && e.target.closest('button, a, input, [role="button"], .polaroid-card')) return;
+          heartBurst(e.clientX, e.clientY, 0.95);
+          playNote(523.25 + Math.random() * 260, 0.45, 0.025);
+          const hint = document.getElementById('skyHint');
+          if (hint) hint.style.opacity = '0';
+        });
+
+        function drawPetal(p) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.moveTo(0, -p.sz);
+          ctx.bezierCurveTo(p.sz * 0.9, -p.sz * 0.5, p.sz * 0.8, p.sz * 0.8, 0, p.sz);
+          ctx.bezierCurveTo(-p.sz * 0.8, p.sz * 0.8, -p.sz * 0.9, -p.sz * 0.5, 0, -p.sz);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function tick(now) {
+          requestAnimationFrame(tick);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+
+          // Twinkling stars
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            const tw = 0.4 + 0.6 * Math.sin(now * 0.0022 + s.phase);
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.globalAlpha = 0.22 + tw * 0.6;
+            ctx.fill();
+          }
+
+          // Falling rose petals
+          for (let i = 0; i < petals.length; i++) {
+            const p = petals[i];
+            p.y += p.vy;
+            p.x += p.vx + Math.sin(now * 0.0014 + p.sway) * 0.45;
+            p.rot += p.vrot;
+            if (p.y > H + 20) {
+              p.y = -20;
+              p.x = Math.random() * W;
+            }
+            drawPetal(p);
+          }
+
+          // Sparks & Heart fireworks
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vy += 0.025;
+            s.vx *= 0.985;
+            s.alpha -= s.decay;
+            if (s.alpha <= 0) { sparks.splice(i, 1); continue; }
+            ctx.globalAlpha = Math.max(0, s.alpha);
+            ctx.fillStyle = s.color;
+            if (s.heart) {
+              ctx.font = '10px serif';
+              ctx.fillText('❤', s.x - 4, s.y + 4);
+            } else {
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(tick);
+        if (!reduced) {
+          setTimeout(() => heartBurst(W * 0.22, H * 0.24, 0.95), 450);
+          setTimeout(() => heartBurst(W * 0.78, H * 0.22, 0.95), 900);
+        }
+        return { heartBurst, salvo };
+      })();
+
+      // Chapter 1 CTA
+      document.getElementById('heroCtaBtn')?.addEventListener('click', () => {
+        playChord();
+        canvasApi.salvo();
+        burstConfetti(false);
+        document.getElementById('ch2')?.scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('scrollHint')?.addEventListener('click', () => {
+        document.getElementById('ch2')?.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Chapter 2 Heart Constellation
+      const SCALE = [440, 493.88, 554.37, 659.25, 880];
+      function lightPromise(idx) {
+        const p = PROMISES[idx];
+        if (!p) return;
+        litSet.add(idx);
+        document.querySelector(`.c-node[data-idx="${idx}"]`)?.classList.add('lit');
+        document.getElementById(`cLine-${idx}`)?.classList.add('lit');
+        document.querySelector(`.promise-pill[data-idx="${idx}"]`)?.classList.add('lit');
+        const bloom = document.getElementById('heartBloom');
+        if (bloom) bloom.setAttribute('class', `heart-bloom stage-${Math.min(6, litSet.size)}`);
+        playNote(SCALE[idx % SCALE.length], 0.75, 0.042);
+
+        const qEl = document.getElementById('promiseQuote');
+        if (litSet.size >= PROMISES.length) {
+          const svgEl = document.querySelector('.constellation-svg');
+          if (svgEl) {
+            svgEl.classList.remove('formed');
+            void svgEl.offsetWidth; // restart wave cleanly on replay
+            setTimeout(() => svgEl.classList.add('formed'), 120);
+          }
+          if (qEl) qEl.textContent = '💖 Our heart constellation is complete — Happy New Year 2027, My Love! ✨';
+          playChord([523.25, 659.25, 783.99, 1046.5]);
+          setTimeout(() => {
+            canvasApi.salvo();
+            burstConfetti(true);
+          }, 260);
+        } else if (qEl) {
+          qEl.textContent = p.msg;
+          canvasApi.heartBurst(undefined, undefined, 0.85);
+        }
+      }
+
+      document.querySelectorAll('.c-node').forEach(node => {
+        node.addEventListener('click', () => {
+          lightPromise(Number(node.dataset.idx));
+        });
+      });
+
+      document.getElementById('lightAllBtn')?.addEventListener('click', () => {
+        PROMISES.forEach((_, idx) => setTimeout(() => lightPromise(idx), idx * 140));
+      });
+
+      // Chapter 3 Envelope
+      const secretEnvelope = document.getElementById('secretEnvelope');
+      function openEnvelope() {
+        if (!secretEnvelope || secretEnvelope.classList.contains('open')) return;
+        secretEnvelope.classList.add('open');
+        playChord([440, 554.37, 659.25, 880]);
+        canvasApi.heartBurst(window.innerWidth * 0.5, window.innerHeight * 0.3, 1.15);
+      }
+      if (secretEnvelope) {
+        secretEnvelope.addEventListener('click', (e) => {
+          if (e.target && e.target.isContentEditable) return;
+          openEnvelope();
+        });
+        secretEnvelope.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); }
+        });
+      }
+
+      // Lightbox
+      const lightbox = document.getElementById('nyLightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      document.getElementById('gallery')?.addEventListener('click', (e) => {
+        const img = e.target.closest('.polaroid-card')?.querySelector('img') || (e.target.tagName === 'IMG' ? e.target : null);
+        if (img && img.src && lightbox && lightboxImg) {
+          lightboxImg.src = img.src;
+          lightbox.classList.add('is-open');
+        }
+      });
+      lightbox?.addEventListener('click', (e) => {
+        if (e.target === lightbox || e.target.id === 'lightboxClose') lightbox.classList.remove('is-open');
+      });
+
+      // Chapter 4 Press-and-Hold Heart Meter
+      const holdBtn = document.getElementById('heartHoldBtn');
+      const meter = document.getElementById('meterProgress');
+      const holdStatus = document.getElementById('holdStatus');
+      const wishCard = document.getElementById('wishCard');
+      const CIRC = 471;
+      let progress = 0;
+      let holding = false;
+      let unlocked = false;
+      let holdTimer = null;
+
+      function updateMeter() {
+        if (meter) meter.style.strokeDashoffset = String(CIRC * (1 - progress / 100));
+        if (!unlocked && holdStatus) {
+          holdStatus.textContent = progress > 0
+            ? `Filling our midnight wish... (${Math.round(progress)}%)`
+            : 'Hold the heart for a moment... (0%)';
+        }
+      }
+
+      function unlockWish() {
+        if (unlocked) return;
+        unlocked = true;
+        progress = 100;
+        updateMeter();
+        if (holdBtn) {
+          holdBtn.classList.remove('holding');
+          holdBtn.classList.add('unlocked');
+          holdBtn.innerHTML = '<svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" style="filter: drop-shadow(0 4px 16px rgba(255,230,211,0.75));"><path d="M32 54 C32 54 10 39 10 23 C10 15 16.5 9.5 24 9.5 C28.5 9.5 31 12.2 32 15.2 C33 12.2 35.5 9.5 40 9.5 C47.5 9.5 54 15 54 23 C54 39 32 54 32 54 Z" fill="#fff5f5"/><circle cx="48" cy="14" r="2.6" fill="#fcd34d"/><circle cx="15" cy="14" r="2" fill="#ffe0d3"/></svg>';
+        }
+        if (holdStatus) holdStatus.textContent = '✨ Midnight struck — Happy New Year 2027, My Love! ✨';
+        if (wishCard) wishCard.classList.add('revealed');
+        playChord([523.25, 659.25, 783.99, 1046.5]);
+        canvasApi.salvo();
+        burstConfetti(true);
+      }
+
+      function tickHold() {
+        if (unlocked) return;
+        if (holding) {
+          progress = Math.min(100, progress + 3.2);
+          updateMeter();
+          if (progress >= 100) { unlockWish(); return; }
+        } else if (progress > 0) {
+          progress = Math.max(0, progress - 0.9);
+          updateMeter();
+        }
+        holdTimer = requestAnimationFrame(tickHold);
+      }
+
+      if (holdBtn) {
+        const startHold = (e) => {
+          if (unlocked) { canvasApi.salvo(); burstConfetti(true); playChord(); return; }
+          if (e.type === 'pointerdown') e.preventDefault();
+          holding = true;
+          holdBtn.classList.add('holding');
+          progress = Math.min(100, progress + 12); // Also supports quick repeated taps!
+          updateMeter();
+          playNote(392 + progress * 4.5, 0.35, 0.032);
+          if (progress >= 100) unlockWish();
+        };
+        const endHold = () => {
+          holding = false;
+          holdBtn.classList.remove('holding');
+        };
+        holdBtn.addEventListener('pointerdown', startHold);
+        window.addEventListener('pointerup', endHold);
+        window.addEventListener('pointercancel', endHold);
+        holdBtn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            progress = Math.min(100, progress + 25);
+            updateMeter();
+            if (progress >= 100) unlockWish();
+          }
+        });
+        holdTimer = requestAnimationFrame(tickHold);
+      }
+
+      document.getElementById('celBtn')?.addEventListener('click', () => {
+        playChord();
+        canvasApi.salvo();
+        burstConfetti(true);
+      });
+
+      // Scroll Reveal & Dot Nav
+      const chapters = Array.from(document.querySelectorAll('.chapter'));
+      const dots = Array.from(document.querySelectorAll('.dot-item'));
+      function updateDot(id) {
+        dots.forEach(d => d.classList.toggle('active', d.dataset.target === id));
+      }
+      dots.forEach(d => d.addEventListener('click', () => {
+        document.getElementById(d.dataset.target)?.scrollIntoView({ behavior: 'smooth' });
+      }));
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              updateDot(entry.target.id);
+            }
+          });
+        }, { threshold: 0.14 });
+        chapters.forEach(c => obs.observe(c));
+      } else {
+        chapters.forEach(c => c.classList.add('visible'));
+      }
+
+      applyLanguageAndData();
+
+      // Show floating CTA only in standalone demo tab (never in preview/customize iframes or generated sites)
+      if (!IS_GENERATED && window.self === window.top && urlParams.get('mode') === 'preview') {
+        const cta = document.getElementById('demoCtaBar');
+        if (cta) cta.classList.add('show');
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'userData') applyLanguageAndData();
+      });
+    })();
+  </script>
+  <script src="/assets/content-protection.js"></script>
+</body>
+
+</html>

@@ -2457,11 +2457,14 @@
               regular.unshift(xmasTpl);
             }
           } else if (/new\s*year|newyear|2027|नया\s*साल|नव\s*वर्ष/i.test(festCtx)) {
-            const nyIdx = regular.findIndex(p => /(?:^|\/)festival3\.html$/i.test(p));
-            if (nyIdx > 0) {
-              const [nyTpl] = regular.splice(nyIdx, 1);
-              regular.unshift(nyTpl);
-            }
+            ['festival3.html', 'festival5.html', 'festival4.html'].forEach(fileName => {
+              const rx = new RegExp(`(?:^|/)${fileName.replace('.', '\\.')}$`, 'i');
+              const nyIdx = regular.findIndex(p => rx.test(p));
+              if (nyIdx > 0) {
+                const [nyTpl] = regular.splice(nyIdx, 1);
+                regular.unshift(nyTpl);
+              }
+            });
           }
         }
         templatesList.push(...regular, ...featured);

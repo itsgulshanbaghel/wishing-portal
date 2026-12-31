@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon_io/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon_io/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon_io/android-chrome-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon_io/android-chrome-512x512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon_io/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/favicon_io/site.webmanifest">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>🌙 Happy New Year 2027 · Midnight Serenade · TheGreeter.in</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js" defer></script>
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --plum-deep: #0b0618;
+      --plum-mid: #160c2e;
+      --plum-royal: #251348;
+      --plum-horizon: #31174d;
+      --pearl: #faf4ff;
+      --champagne: #f8e7c9;
+      --gold: #f6c978;
+      --lilac: #d8b4fe;
+      --blush: #f9a8d4;
+      --muted: #d6c8eb;
+      --glass-bg: rgba(25, 14, 52, 0.58);
+      --glass-border: rgba(246, 201, 120, 0.28);
+      --shadow-dream: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 44px rgba(192, 132, 252, 0.16);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse 75% 50% at 50% 0%, rgba(192, 132, 252, 0.2) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 45% at 12% 45%, rgba(246, 201, 120, 0.12) 0%, transparent 62%),
+        radial-gradient(ellipse 65% 48% at 88% 72%, rgba(249, 168, 212, 0.16) 0%, transparent 65%),
+        linear-gradient(180deg, var(--plum-deep) 0%, var(--plum-mid) 36%, var(--plum-royal) 72%, var(--plum-horizon) 100%);
+      color: var(--pearl);
+      min-height: 100vh;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    a,
+    [role="button"] {
+      touch-action: manipulation;
+    }
+
+    /* Soft Diagonal Moonbeams */
+    .moonbeams {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .beam {
+      position: absolute;
+      top: -20%;
+      width: 28vw;
+      height: 140%;
+      background: linear-gradient(180deg, rgba(248, 231, 201, 0.08) 0%, rgba(216, 180, 254, 0.03) 55%, transparent 100%);
+      transform: rotate(24deg);
+      filter: blur(28px);
+      animation: beamSway 18s ease-in-out infinite alternate;
+    }
+
+    .beam.b1 {
+      left: 8%;
+      animation-duration: 21s;
+    }
+
+    .beam.b2 {
+      right: 12%;
+      width: 22vw;
+      animation-duration: 25s;
+      animation-delay: -6s;
+    }
+
+    @keyframes beamSway {
+      0% {
+        transform: rotate(22deg) translateX(-18px);
+        opacity: 0.65;
+      }
+
+      100% {
+        transform: rotate(26deg) translateX(24px);
+        opacity: 1;
+      }
+    }
+
+    /* Fullscreen Fireflies & Sparkle Canvas */
+    #serenadeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    /* Sky Hint Pill */
+    .sky-hint {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(16, 9, 34, 0.62);
+      border: 1px solid rgba(246, 201, 120, 0.28);
+      backdrop-filter: blur(10px);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--champagne);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Right Chapter Dots */
+    #dotNav {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 60;
+    }
+
+    .dot-item {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(250, 244, 255, 0.18);
+      border: 1.5px solid rgba(246, 201, 120, 0.55);
+      cursor: pointer;
+      transition: all 0.35s ease;
+    }
+
+    .dot-item.active {
+      background: var(--gold);
+      border-color: #fff;
+      transform: scale(1.42);
+      box-shadow: 0 0 14px rgba(246, 201, 120, 0.9);
+    }
+
+    @media (max-width: 640px) {
+      #dotNav {
+        display: none;
+      }
+    }
+
+    /* Chapters */
+    .chapter {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 76px 18px 56px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1), transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .chapter.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(216, 180, 254, 0.11);
+      border: 1px solid rgba(246, 201, 120, 0.34);
+      color: var(--champagne);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 24px rgba(192, 132, 252, 0.16);
+    }
+
+    .dream-card {
+      width: min(760px, 100%);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 30px;
+      padding: 36px 26px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-dream);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Chapter 1: Hero Crescent Moon & Hanging Stars SVG */
+    .moon-stage {
+      width: min(215px, 56vw);
+      margin: 4px auto 14px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .moon-halo {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(246, 201, 120, 0.36) 0%, rgba(216, 180, 254, 0.18) 52%, transparent 74%);
+      filter: blur(22px);
+      animation: moonPulse 3.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes moonPulse {
+      0% {
+        transform: scale(0.92);
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+    }
+
+    .moon-svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: auto;
+      animation: moonFloat 5.2s ease-in-out infinite;
+      filter: drop-shadow(0 16px 32px rgba(246, 201, 120, 0.34));
+    }
+
+    @keyframes moonFloat {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(-2deg);
+      }
+
+      50% {
+        transform: translateY(-12px) rotate(2deg);
+      }
+    }
+
+    .star-sway {
+      transform-origin: top center;
+      animation: sway 3.4s ease-in-out infinite alternate;
+    }
+
+    .star-sway.s2 {
+      animation-delay: -1.3s;
+      animation-duration: 4.1s;
+    }
+
+    @keyframes sway {
+      0% {
+        transform: rotate(-6deg);
+      }
+
+      100% {
+        transform: rotate(6deg);
+      }
+    }
+
+    .hero-prefix {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.85rem, 5.2vw, 3rem);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--champagne);
+      line-height: 1.15;
+    }
+
+    .hero-name-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.3rem, 11vw, 6.2rem);
+      font-weight: 400;
+      line-height: 1.12;
+      padding: 6px 14px;
+      background: linear-gradient(135deg, #fffaf5 0%, #f8e7c9 35%, #e9d5ff 68%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(216, 180, 254, 0.38));
+      word-break: break-word;
+    }
+
+    .hero-from-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 4px auto 10px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(250, 244, 255, 0.08);
+      border: 1px solid rgba(246, 201, 120, 0.32);
+      color: var(--champagne);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .hero-sub {
+      max-width: 590px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.12rem, 2.8vw, 1.36rem);
+      line-height: 1.65;
+      color: var(--muted);
+      margin: 6px auto 22px;
+    }
+
+    /* Countdown Tiles */
+    .countdown-strip {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 0 auto 24px;
+    }
+
+    .cd-tile {
+      min-width: 68px;
+      padding: 12px 10px;
+      border-radius: 18px;
+      background: rgba(250, 244, 255, 0.07);
+      border: 1px solid rgba(246, 201, 120, 0.3);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    .cd-num {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.5rem, 3.8vw, 2rem);
+      font-weight: 700;
+      color: var(--champagne);
+      line-height: 1.05;
+    }
+
+    .cd-lbl {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .countdown-arrived {
+      display: none;
+      margin: 0 auto 22px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.28), rgba(246, 201, 120, 0.24));
+      border: 1px solid rgba(248, 231, 201, 0.52);
+      color: var(--pearl);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    /* Buttons */
+    .btn-pearl {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 250, 240, 0.55);
+      background: linear-gradient(135deg, #f6c978 0%, #f9a8d4 52%, #c084fc 100%);
+      color: #1c0b30;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(192, 132, 252, 0.36), 0 0 26px rgba(246, 201, 120, 0.24);
+      overflow: hidden;
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .btn-pearl:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 16px 40px rgba(246, 201, 120, 0.48);
+    }
+
+    .btn-pearl:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-ghost-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 201, 120, 0.42);
+      background: rgba(250, 244, 255, 0.07);
+      color: var(--champagne);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-ghost-gold:hover {
+      background: rgba(246, 201, 120, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .scroll-hint {
+      margin-top: 26px;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(248, 231, 201, 0.74);
+      cursor: pointer;
+      animation: gentleBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleBounce {
+
+      0%,
+      100% {
+        transform: translateY(0);
+        opacity: 0.65;
+      }
+
+      50% {
+        transform: translateY(7px);
+        opacity: 1;
+      }
+    }
+
+    .section-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.9rem, 5vw, 2.7rem);
+      font-weight: 700;
+      color: var(--pearl);
+      line-height: 1.18;
+      margin-bottom: 10px;
+    }
+
+    .section-sub {
+      max-width: 540px;
+      margin: 0 auto 20px;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    /* Chapter 2: 3D Flip Keepsake Love Cards */
+    .chapter-progress {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(246, 201, 120, 0.11);
+      border: 1px solid rgba(246, 201, 120, 0.3);
+      color: var(--champagne);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0 auto 22px;
+      width: min(640px, 100%);
+    }
+
+    @media (max-width: 520px) {
+      .flip-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .flip-card {
+      perspective: 1000px;
+      height: 178px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      padding: 20px 18px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1px solid rgba(246, 201, 120, 0.32);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    .flip-front {
+      background: linear-gradient(145deg, rgba(50, 26, 86, 0.88) 0%, rgba(28, 15, 54, 0.92) 100%);
+      gap: 8px;
+    }
+
+    .flip-front:hover {
+      border-color: rgba(248, 231, 201, 0.7);
+    }
+
+    .flip-icon {
+      font-size: 2rem;
+      filter: drop-shadow(0 4px 12px rgba(246, 201, 120, 0.4));
+    }
+
+    .flip-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--champagne);
+    }
+
+    .flip-tap {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--lilac);
+      opacity: 0.85;
+    }
+
+    .flip-back {
+      background: linear-gradient(145deg, #fffaf3 0%, #f5ebff 100%);
+      color: #2c1442;
+      transform: rotateY(180deg);
+      border-color: rgba(246, 201, 120, 0.7);
+    }
+
+    .flip-back-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #9333ea;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .flip-back-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.12rem;
+      line-height: 1.48;
+      color: #2e1045;
+    }
+
+    /* Chapter 3: Interactive Music-Box Vinyl + Letter + Gallery */
+    .vinyl-widget {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 22px;
+      border-radius: 999px;
+      background: rgba(20, 11, 42, 0.76);
+      border: 1px solid rgba(246, 201, 120, 0.34);
+      backdrop-filter: blur(14px);
+      margin: 0 auto 28px;
+      width: min(440px, 100%);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .vinyl-widget:hover {
+      transform: translateY(-2px);
+      border-color: rgba(246, 201, 120, 0.65);
+    }
+
+    .vinyl-disc {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background:
+        radial-gradient(circle at center, #f6c978 0%, #f6c978 14%, #1f1135 15%, #110820 38%, #3b1d60 40%, #110820 42%, #110820 100%);
+      border: 2px solid rgba(248, 231, 201, 0.45);
+      box-shadow: 0 0 18px rgba(216, 180, 254, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .vinyl-disc.playing {
+      animation: spinVinyl 4s linear infinite;
+    }
+
+    @keyframes spinVinyl {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .vinyl-info {
+      text-align: left;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vinyl-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--champagne);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vinyl-sub {
+      font-size: 0.78rem;
+      color: var(--lilac);
+    }
+
+    .vinyl-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 231, 201, 0.5);
+      background: linear-gradient(135deg, #f6c978, #f9a8d4);
+      color: #1f0e34;
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Sealed Pearl Letter */
+    .scroll-wrap {
+      width: min(580px, 100%);
+      margin: 0 auto 38px;
+    }
+
+    .pearl-envelope {
+      position: relative;
+      background: linear-gradient(155deg, rgba(44, 24, 78, 0.9) 0%, rgba(24, 13, 46, 0.94) 100%);
+      border: 1px solid rgba(246, 201, 120, 0.36);
+      border-radius: 26px;
+      box-shadow: var(--shadow-dream);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .pearl-envelope:hover {
+      transform: translateY(-3px);
+    }
+
+    .sealed-view {
+      padding: 50px 24px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-height: 360px;
+      transition: max-height 0.6s ease, opacity 0.45s ease, padding 0.6s ease;
+    }
+
+    .pearl-envelope.open .sealed-view {
+      max-height: 0;
+      opacity: 0;
+      padding: 0 24px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .pearl-seal {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 250, 240, 0.78);
+      background: radial-gradient(circle at 32% 28%, #fffaf0 0%, #e9d5ff 48%, #a855f7 100%);
+      color: #2e1045;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 0 32px rgba(216, 180, 254, 0.58);
+      animation: sealGlow 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes sealGlow {
+      0% {
+        transform: scale(1);
+      }
+
+      100% {
+        transform: scale(1.08);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 42px rgba(246, 201, 120, 0.75);
+      }
+    }
+
+    .letter-view {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      padding: 0 28px;
+      text-align: left;
+      background: linear-gradient(180deg, #fffaf5 0%, #f5edff 100%);
+      color: #29133d;
+      transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease 0.2s, padding 0.6s ease;
+    }
+
+    .pearl-envelope.open .letter-view {
+      max-height: 1200px;
+      opacity: 1;
+      padding: 36px 30px 34px;
+    }
+
+    .story-top {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.25rem;
+      color: #7e22ce;
+      margin-bottom: 10px;
+      line-height: 1.15;
+    }
+
+    .story-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      line-height: 1.8;
+      color: #2d1445;
+      margin-bottom: 18px;
+    }
+
+    .story-sig {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2rem;
+      color: #9333ea;
+      text-align: right;
+    }
+
+    /* Gallery */
+    .memories-wrap {
+      width: min(820px, 100%);
+      margin: 8px auto 0;
+    }
+
+    .memories-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      color: var(--champagne);
+      margin-bottom: 18px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .dream-photo-card {
+      background: rgba(24, 14, 48, 0.74);
+      border: 1px solid rgba(246, 201, 120, 0.28);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .dream-photo-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(246, 201, 120, 0.65);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52), 0 0 26px rgba(216, 180, 254, 0.28);
+    }
+
+    .dream-photo-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+    }
+
+    .dream-photo-cap {
+      padding: 12px 14px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--champagne);
+    }
+
+    /* Chapter 4: Shimmering Champagne Bubble Finale */
+    .bubble-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 12px auto 10px;
+    }
+
+    .champagne-bubble {
+      width: 162px;
+      height: 162px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 250, 240, 0.6);
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.72) 0%, rgba(248, 231, 201, 0.26) 24%, rgba(216, 180, 254, 0.22) 56%, rgba(249, 168, 212, 0.35) 100%);
+      box-shadow:
+        0 0 46px rgba(216, 180, 254, 0.38),
+        0 0 78px rgba(246, 201, 120, 0.2),
+        inset 0 0 28px rgba(255, 255, 255, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--pearl);
+      animation: bubbleFloat 4s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .champagne-bubble:hover {
+      transform: scale(1.07);
+    }
+
+    .champagne-bubble.popped {
+      transform: scale(1.45);
+      opacity: 0;
+      pointer-events: none;
+      height: 0;
+      width: 0;
+      margin: 0;
+      border: 0;
+    }
+
+    @keyframes bubbleFloat {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1);
+      }
+
+      50% {
+        transform: translateY(-10px) scale(1.03);
+      }
+    }
+
+    .bubble-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fffaf5;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .finale-wish-card {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(18px) scale(0.96);
+      transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, transform 0.7s ease, padding 0.6s ease;
+      padding: 0 18px;
+    }
+
+    .finale-wish-card.revealed {
+      max-height: 900px;
+      opacity: 1;
+      overflow: visible;
+      transform: translateY(0) scale(1);
+      padding: 20px 18px 24px;
+    }
+
+    .wish-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.18rem, 3vw, 1.42rem);
+      line-height: 1.72;
+      color: var(--pearl);
+      margin: 10px auto 22px;
+      max-width: 560px;
+    }
+
+    #sections-container {
+      width: min(760px, 100%);
+      margin: 26px auto 0;
+    }
+
+    .dream-footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 24px 18px 42px;
+      font-size: 0.76rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(248, 231, 201, 0.68);
+    }
+
+    /* Lightbox */
+    .ny-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(11, 6, 24, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .ny-lightbox.is-open {
+      display: flex;
+    }
+
+    .ny-lightbox img {
+      max-width: min(92vw, 920px);
+      max-height: 84vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+      border: 2px solid rgba(246, 201, 120, 0.4);
+    }
+
+    .ny-lightbox-close {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 231, 201, 0.4);
+      background: rgba(250, 244, 255, 0.12);
+      color: #fff;
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+
+    /* Demo Preview Floating CTA (shown only in standalone preview mode) */
+    .demo-cta-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 7px 7px 20px;
+      border-radius: 999px;
+      background: rgba(252, 249, 255, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 0 28px rgba(123, 93, 246, 0.38);
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+    }
+
+    .demo-cta-bar.show {
+      display: inline-flex;
+    }
+
+    .demo-cta-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1f1135;
+    }
+
+    .demo-cta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #7b5df6 0%, #c026d3 54%, #f59e0b 100%);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(123, 93, 246, 0.44);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .demo-cta-link:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 10px 24px rgba(246, 201, 120, 0.5);
+    }
+
+    @media (max-width: 480px) {
+      .demo-cta-label {
+        display: none;
+      }
+
+      .demo-cta-bar {
+        padding: 6px;
+      }
+
+      .demo-cta-link {
+        padding: 10px 20px;
+        font-size: 0.84rem;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .dream-card {
+        padding: 28px 18px;
+        border-radius: 24px;
+      }
+
+      .cd-tile {
+        min-width: 60px;
+        padding: 10px 8px;
+      }
+
+      .pearl-envelope.open .letter-view {
+        padding: 28px 20px 26px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .beam,
+      .moon-halo,
+      .moon-svg,
+      .star-sway,
+      .pearl-seal,
+      .champagne-bubble,
+      .scroll-hint,
+      .vinyl-disc.playing {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="moonbeams" aria-hidden="true">
+    <div class="beam b1"></div>
+    <div class="beam b2"></div>
+  </div>
+  <canvas id="serenadeCanvas" aria-hidden="true"></canvas>
+
+  <div class="sky-hint" id="skyHint">✨ Tap anywhere in the night sky for golden stardust bursts</div>
+
+  <nav id="dotNav" aria-label="Chapter navigation">
+    <div class="dot-item active" data-target="ch1" title="Midnight Serenade"></div>
+    <div class="dot-item" data-target="ch2" title="4 Love Chapters"></div>
+    <div class="dot-item" data-target="ch3" title="Our Song & Letter"></div>
+    <div class="dot-item" data-target="ch4" title="Champagne Wish"></div>
+  </nav>
+
+  <!-- CHAPTER 1: MOONLIGHT SERENADE HERO -->
+  <section class="chapter visible" id="ch1">
+    <div class="eyebrow" id="badge">🌙 Happy New Year 2027 · Midnight Serenade</div>
+
+    <div class="moon-stage" aria-hidden="true">
+      <div class="moon-halo"></div>
+      <svg class="moon-svg" viewBox="0 0 220 220" fill="none">
+        <defs>
+          <linearGradient id="moonGrad" x1="20%" y1="10%" x2="85%" y2="90%">
+            <stop offset="0%" stop-color="#fffaf0" />
+            <stop offset="48%" stop-color="#f8e7c9" />
+            <stop offset="100%" stop-color="#d8b4fe" />
+          </linearGradient>
+        </defs>
+        <!-- Outer delicate halo ring -->
+        <circle cx="110" cy="110" r="94" stroke="rgba(246,201,120,0.28)" stroke-width="1.2" stroke-dasharray="4 8" />
+        <!-- Hanging golden stars -->
+        <g class="star-sway">
+          <line x1="146" y1="68" x2="146" y2="112" stroke="rgba(248,231,201,0.65)" stroke-width="1.2" />
+          <path d="M146 112 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#f6c978" />
+        </g>
+        <g class="star-sway s2">
+          <line x1="168" y1="90" x2="168" y2="144" stroke="rgba(249,168,212,0.65)" stroke-width="1.1" />
+          <path d="M168 144 l2.5 5.5 5.5 2.5 -5.5 2.5 -2.5 5.5 -2.5 -5.5 -5.5 -2.5 5.5 -2.5z" fill="#f9a8d4" />
+        </g>
+        <!-- Crescent Moon -->
+        <path d="M138 36 A74 74 0 1 0 176 154 A58 58 0 1 1 138 36 Z" fill="url(#moonGrad)" />
+        <!-- Sparkles -->
+        <path d="M58 58 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#fffaf0" opacity="0.9" />
+        <circle cx="76" cy="40" r="2.2" fill="#f6c978" />
+        <circle cx="44" cy="126" r="2" fill="#d8b4fe" />
+      </svg>
+    </div>
+
+    <h1 class="hero-prefix" id="heroTitle">Happy New Year 2027,</h1>
+    <div class="hero-name-script recipient-name" id="heroName">My Dearest</div>
+    <div class="hero-from-badge" id="heroFromLine" style="display: none;"></div>
+    <p class="hero-sub" id="subtitle">Under this quiet lavender sky, every falling sparkle is a toast to the peace,
+      laughter, and magic we will share in 2027.</p>
+
+    <div class="countdown-strip" id="nyCountdownStrip" aria-label="Countdown to 2027">
+      <div class="cd-tile"><span class="cd-num" id="cdDays">00</span><span class="cd-lbl">Days</span></div>
+      <div class="cd-tile"><span class="cd-num" id="cdHours">00</span><span class="cd-lbl">Hours</span></div>
+      <div class="cd-tile"><span class="cd-num" id="cdMins">00</span><span class="cd-lbl">Mins</span></div>
+      <div class="cd-tile"><span class="cd-num" id="cdSecs">00</span><span class="cd-lbl">Secs</span></div>
+    </div>
+    <div class="countdown-arrived" id="nyCountdownArrived">🌙 2027 HAS ARRIVED · CHEERS UNDER THE STARS ✨</div>
+
+    <button type="button" class="btn-pearl" id="heroCtaBtn">
+      <span id="heroCtaText">✨ Begin Our Midnight Waltz</span>
+    </button>
+
+    <div class="scroll-hint" id="scrollHint">▼ Scroll to Turn Our 4 Chapters ▼</div>
+  </section>
+
+  <!-- CHAPTER 2: 3D FLIP LOVE CHAPTERS -->
+  <section class="chapter" id="ch2">
+    <div class="dream-card">
+      <div class="eyebrow">💫 Our Midnight Keepsakes</div>
+      <h2 class="section-heading">Four Love Notes for 2027</h2>
+      <p class="section-sub">Tap each card below to flip it open and reveal a quiet promise written just for you.</p>
+
+      <div class="chapter-progress" id="chapterProgress">✨ 0 / 4 Notes Revealed</div>
+
+      <div class="flip-grid" id="flipGrid">
+        <div class="flip-card" data-idx="0" role="button" tabindex="0" aria-label="Flip card What I Adore">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span class="flip-icon">🌙</span>
+              <div class="flip-title">What I Adore</div>
+              <span class="flip-tap">Tap to flip</span>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="flip-back-title">What I Adore</div>
+              <p class="flip-back-text">The effortless way your smile turns ordinary minutes into my favorite memories.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" data-idx="1" role="button" tabindex="0" aria-label="Flip card Favorite Memory">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span class="flip-icon">🥂</span>
+              <div class="flip-title">Favorite Feeling</div>
+              <span class="flip-tap">Tap to flip</span>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="flip-back-title">Favorite Feeling</div>
+              <p class="flip-back-text">Knowing that no matter how busy the world gets, I always have you in my corner.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" data-idx="2" role="button" tabindex="0" aria-label="Flip card My Wish For Us">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span class="flip-icon">✨</span>
+              <div class="flip-title">My Wish For Us</div>
+              <span class="flip-tap">Tap to flip</span>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="flip-back-title">My Wish For Us</div>
+              <p class="flip-back-text">Gentle mornings, late-night drives, bold new adventures, and laughter that never
+                fades.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" data-idx="3" role="button" tabindex="0" aria-label="Flip card My 2027 Promise">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span class="flip-icon">💍</span>
+              <div class="flip-title">My 2027 Promise</div>
+              <span class="flip-tap">Tap to flip</span>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="flip-back-title">My 2027 Promise</div>
+              <p class="flip-back-text">To listen deeply, love you loudly, and celebrate every single dream you chase
+                this year.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-ghost-gold" id="flipAllBtn">💫 Reveal All Four Notes</button>
+    </div>
+  </section>
+
+  <!-- CHAPTER 3: SEALED LETTER & GALLERY -->
+  <section class="chapter" id="ch3">
+    <div class="eyebrow">💌 For Your Eyes Only</div>
+    <h2 class="section-heading" style="margin-bottom: 22px;">A Letter Sealed for 2027</h2>
+
+    <div class="scroll-wrap">
+      <div class="pearl-envelope" id="secretEnvelope" role="button" tabindex="0" aria-label="Open pearl-sealed letter">
+        <div class="sealed-view">
+          <div class="pearl-seal">✉️</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.65rem;font-weight:700;color:var(--champagne);">
+            A Pearl-Sealed 2027 Letter</div>
+          <div style="font-size:0.88rem;color:var(--muted);">Tap the lilac seal to unfold my message for you</div>
+        </div>
+        <div class="letter-view">
+          <div class="story-top" id="storyTop">My Dearest,</div>
+          <div class="story-body" id="storyBody">Thank you for being the calm in my chaos, the sparkle in my evenings,
+            and the best part of the year behind us. As 2027 begins, I only want more slow dances, more shared dreams,
+            and more memories with you by my side.</div>
+          <div class="story-sig" id="storySig">Yours under the stars · 2027 🌙✨</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="memories-wrap">
+      <h3 class="memories-heading">Golden Moments Into 2027</h3>
+      <div id="gallery" class="gallery-grid"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 4: CHAMPAGNE BUBBLE FINALE -->
+  <section class="chapter" id="ch4">
+    <div class="dream-card">
+      <div class="eyebrow">🥂 Midnight Finale</div>
+      <h2 class="section-heading">Pop Our Midnight Toast</h2>
+      <p class="section-sub">Tap the shimmering champagne bubble below to burst it into golden stardust and reveal your
+        New Year wish.</p>
+
+      <div class="bubble-stage">
+        <button type="button" class="champagne-bubble" id="champagneBubble" aria-label="Pop champagne bubble">
+          <span style="font-size: 2.3rem;">🥂</span>
+          <span class="bubble-label">Tap to Toast</span>
+        </button>
+      </div>
+
+      <div class="finale-wish-card" id="wishCard">
+        <h3 class="section-heading" id="wishHead"
+          style="font-size: clamp(1.7rem, 4.4vw, 2.35rem); color: var(--champagne);">Cheers to Us in 2027</h3>
+        <p class="wish-text" id="wishText">May this new year wrap you in warmth, fulfill your quietest wishes, and keep
+          our hearts dancing under the brightest skies.</p>
+        <button type="button" class="btn-pearl" id="celBtn">✨ Sparkle &amp; Toast Again</button>
+      </div>
+    </div>
+
+    <div id="sections-container"></div>
+  </section>
+
+  <footer class="dream-footer">🌙 HAPPY NEW YEAR 2027 · LOVE, STARLIGHT &amp; MAGIC 🌙</footer>
+
+  <div class="demo-cta-bar" id="demoCtaBar" role="complementary" aria-label="Create your own New Year website">
+    <span class="demo-cta-label">✨ Love this template?</span>
+    <a class="demo-cta-link" href="/create?event=festival&festivalName=New%20Year&mood=romantic">Create Yours →</a>
+  </div>
+
+  <div class="ny-lightbox" id="nyLightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+    <button type="button" class="ny-lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+    <img src="" alt="New Year keepsake preview" id="lightboxImg">
+  </div>
+
+  <script>
+    (function () {
+      const IS_GENERATED = Boolean(window.__IS_GENERATED_PAGE__);
+      const urlParams = new URLSearchParams(window.location.search);
+
+      const DEFAULT_CARDS = [
+        { src: '/assets/newyear/lavender-moonlit-balcony.jpg', cap: '✨ Moonlight & fireworks over calm water' },
+        { src: '/assets/newyear/lavender-midnight-dance.jpg', cap: '🌙 Slow dancing under the fairy lights' },
+        { src: '/assets/newyear/lavender-pearl-dawn.jpg', cap: '🌅 Our first quiet morning of 2027' }
+      ];
+
+      function readUserData() {
+        try { return JSON.parse(localStorage.getItem('userData') || '{}') || {}; } catch (e) { return {}; }
+      }
+
+      function resolvePersonalization() {
+        const ud = readUserData();
+        const cfgName = (window._magicConfig && window._magicConfig.userName) ? String(window._magicConfig.userName).trim() : '';
+        const pName = urlParams.get('name') ? decodeURIComponent(urlParams.get('name')).trim() : '';
+        const pSender = urlParams.get('sender') ? decodeURIComponent(urlParams.get('sender')).trim() : '';
+        const pRole = urlParams.get('role');
+
+        let role = ud.festivalNameRole || pRole || '';
+        const recipient = (ud.recipientName || '').trim();
+        const sender = (ud.senderName || pSender || '').trim();
+        const primary = pName || recipient || (ud.name || '').trim() || cfgName;
+
+        if (role !== 'sender' && role !== 'recipient') {
+          if (recipient) role = 'recipient';
+          else if (sender && !recipient && !pName) role = 'sender';
+          else role = 'recipient';
+        }
+        return { ud, role, primary, recipient, sender };
+      }
+
+      function renderGallery(ud) {
+        const gallery = document.getElementById('gallery');
+        if (!gallery) return;
+        if (IS_GENERATED && gallery.querySelectorAll('img').length > 0) return;
+
+        let items = [];
+        if (Array.isArray(ud.photos) && ud.photos.length) {
+          items = ud.photos.filter(Boolean).map((src, i) => ({ src, cap: `🌙 Memory #${i + 1}` }));
+        } else if (Array.isArray(ud.memories) && ud.memories.some(m => m && (m.img || m.src))) {
+          items = ud.memories.filter(m => m && (m.img || m.src)).map((m, i) => ({ src: m.img || m.src, cap: m.text || `🌙 Memory #${i + 1}` }));
+        } else {
+          items = DEFAULT_CARDS;
+        }
+
+        gallery.innerHTML = '';
+        items.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'dream-photo-card';
+          card.innerHTML = `<img src="${item.src}" alt="${item.cap}" loading="lazy"><div class="dream-photo-cap">${item.cap}</div>`;
+          gallery.appendChild(card);
+        });
+      }
+
+      function applyLanguageAndData() {
+        const { ud, role, primary, recipient, sender } = resolvePersonalization();
+
+        if (!IS_GENERATED) {
+          const displayName = primary || 'My Dearest';
+          const isSenderRole = role === 'sender';
+
+          const titleEl = document.getElementById('heroTitle');
+          const nameEl = document.getElementById('heroName');
+          if (titleEl) titleEl.textContent = isSenderRole ? 'Happy New Year 2027 · From' : 'Happy New Year 2027,';
+          if (nameEl) nameEl.textContent = isSenderRole ? (sender || displayName) : (recipient || displayName);
+
+          const fromLine = document.getElementById('heroFromLine');
+          if (fromLine) {
+            if (isSenderRole && recipient && recipient !== sender) {
+              fromLine.textContent = `🌙 Wishing you magic, ${recipient}`;
+              fromLine.style.display = 'inline-flex';
+            } else if (!isSenderRole && sender && sender !== recipient) {
+              fromLine.textContent = `🌙 With love from ${sender}`;
+              fromLine.style.display = 'inline-flex';
+            } else {
+              fromLine.style.display = 'none';
+            }
+          }
+
+          const storyTopEl = document.getElementById('storyTop');
+          if (storyTopEl) {
+            storyTopEl.textContent = (!isSenderRole && (recipient || primary))
+              ? `My Dearest ${recipient || primary},`
+              : 'My Dearest,';
+          }
+
+          const storyEl = document.getElementById('storyBody');
+          if (storyEl && ud.story && ud.story.trim()) {
+            storyEl.innerHTML = ud.story.trim().replace(/\n/g, '<br>');
+          }
+
+          const sigEl = document.getElementById('storySig');
+          if (sigEl) {
+            if (sender && sender !== displayName) sigEl.textContent = `Yours under the stars, ${sender} 🌙✨`;
+            else if (isSenderRole && primary) sigEl.textContent = `Yours under the stars, ${primary} 🌙✨`;
+          }
+
+          const wishEl = document.getElementById('wishText');
+          if (wishEl && ud.wishes && ud.wishes.trim()) {
+            wishEl.innerHTML = ud.wishes.trim().replace(/\n/g, '<br>');
+          }
+        }
+
+        renderGallery(ud);
+      }
+
+      if (!IS_GENERATED) window.applyLanguageAndData = applyLanguageAndData;
+
+      // Live Countdown to Jan 1, 2027
+      (function startCountdown() {
+        const targetTime = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+        const strip = document.getElementById('nyCountdownStrip');
+        const arrived = document.getElementById('nyCountdownArrived');
+        const dEl = document.getElementById('cdDays');
+        const hEl = document.getElementById('cdHours');
+        const mEl = document.getElementById('cdMins');
+        const sEl = document.getElementById('cdSecs');
+        if (!strip || !dEl || !hEl || !mEl || !sEl) return;
+        const pad = n => String(Math.max(0, n)).padStart(2, '0');
+        function tick() {
+          const diff = targetTime - Date.now();
+          if (diff <= 0) { strip.style.display = 'none'; if (arrived) arrived.style.display = 'inline-block'; return; }
+          const t = Math.floor(diff / 1000);
+          dEl.textContent = pad(Math.floor(t / 86400));
+          hEl.textContent = pad(Math.floor((t % 86400) / 3600));
+          mEl.textContent = pad(Math.floor((t % 3600) / 60));
+          sEl.textContent = pad(t % 60);
+        }
+        tick();
+        setInterval(tick, 1000);
+      })();
+
+      // Web Audio Romantic Music-Box & Chimes
+      let audioCtx = null;
+      function ensureAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => { });
+        return audioCtx;
+      }
+
+      function playChime(freq, dur = 0.85, vol = 0.036) {
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.05);
+        } catch (e) { }
+      }
+
+      function playArpeggio(freqs = [523.25, 659.25, 783.99, 987.77, 1046.5]) {
+        freqs.forEach((f, i) => setTimeout(() => playChime(f, 0.9, 0.032), i * 85));
+      }
+
+      function burstConfetti(grand = false) {
+        if (typeof window.confetti !== 'function') return;
+        const colors = ['#f6c978', '#e9d5ff', '#f9a8d4', '#fffaf5', '#c084fc'];
+        try {
+          window.confetti({ particleCount: grand ? 90 : 48, spread: 80, origin: { y: 0.58 }, colors });
+          if (grand) {
+            setTimeout(() => {
+              window.confetti({ particleCount: 55, angle: 60, spread: 58, origin: { x: 0.08, y: 0.7 }, colors });
+              window.confetti({ particleCount: 55, angle: 120, spread: 58, origin: { x: 0.92, y: 0.7 }, colors });
+            }, 220);
+          }
+        } catch (e) { }
+      }
+
+      // Canvas: Drifting Golden Fireflies + Twinkling Lilac Stars + Sparkle Rings
+      const skyApi = (function initCanvas() {
+        const canvas = document.getElementById('serenadeCanvas');
+        if (!canvas || !canvas.getContext) return { sparkleBurst: () => { } };
+        const ctx = canvas.getContext('2d');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let W = 0, H = 0, dpr = 1;
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = window.innerWidth;
+          H = window.innerHeight;
+          canvas.width = Math.max(1, Math.floor(W * dpr));
+          canvas.height = Math.max(1, Math.floor(H * dpr));
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const stars = Array.from({ length: 82 }, () => ({
+          x: Math.random() * (W || 1200),
+          y: Math.random() * (H || 800),
+          r: 0.7 + Math.random() * 1.6,
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.45 ? '#fffaf0' : '#e9d5ff'
+        }));
+
+        const fireflies = Array.from({ length: reduced ? 6 : 24 }, () => ({
+          x: Math.random() * (W || 1200),
+          y: Math.random() * (H || 800),
+          r: 1.8 + Math.random() * 2.6,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: -(0.18 + Math.random() * 0.35),
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.35 ? '#f6c978' : '#f9a8d4'
+        }));
+
+        const bursts = [];
+        const rings = [];
+
+        function sparkleBurst(px, py) {
+          if (reduced) return;
+          const cx = px !== undefined ? px : W * (0.2 + Math.random() * 0.6);
+          const cy = py !== undefined ? py : H * (0.18 + Math.random() * 0.45);
+          rings.push({ x: cx, y: cy, r: 8, alpha: 0.85, color: '#f8e7c9' });
+          const COLS = ['#f6c978', '#e9d5ff', '#f9a8d4', '#fffaf5'];
+          for (let i = 0; i < 28; i++) {
+            const ang = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.2;
+            const spd = 1.4 + Math.random() * 3.4;
+            bursts.push({
+              x: cx, y: cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              r: 1.4 + Math.random() * 1.8,
+              alpha: 1,
+              decay: 0.016 + Math.random() * 0.012,
+              color: COLS[i % COLS.length]
+            });
+          }
+          if (bursts.length > 340) bursts.splice(0, bursts.length - 340);
+        }
+
+        window.addEventListener('pointerdown', (e) => {
+          if (e.target && e.target.closest('button, a, [role="button"], .dream-photo-card, .flip-card')) return;
+          sparkleBurst(e.clientX, e.clientY);
+          playChime(587.33 + Math.random() * 320, 0.55, 0.025);
+          const hint = document.getElementById('skyHint');
+          if (hint) hint.style.opacity = '0';
+        });
+
+        function tick(now) {
+          requestAnimationFrame(tick);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+
+          // Twinkling stars
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            const tw = 0.3 + 0.7 * Math.sin(now * 0.002 + s.phase);
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.globalAlpha = 0.22 + tw * 0.6;
+            ctx.fill();
+          }
+
+          // Floating fireflies with soft halos
+          for (let i = 0; i < fireflies.length; i++) {
+            const f = fireflies[i];
+            if (!reduced) {
+              f.x += f.vx + Math.sin(now * 0.0012 + f.phase) * 0.35;
+              f.y += f.vy;
+              if (f.y < -20) { f.y = H + 20; f.x = Math.random() * W; }
+              if (f.x < -20) f.x = W + 20;
+              if (f.x > W + 20) f.x = -20;
+            }
+            const glow = 0.45 + 0.55 * Math.sin(now * 0.003 + f.phase);
+            const g = ctx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, f.r * 6);
+            g.addColorStop(0, f.color);
+            g.addColorStop(1, 'rgba(246,201,120,0)');
+            ctx.globalAlpha = 0.35 * glow;
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r * 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = 0.85 * glow;
+            ctx.fillStyle = '#fffaf5';
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r * 0.65, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Expanding sparkle rings
+          for (let i = rings.length - 1; i >= 0; i--) {
+            const rg = rings[i];
+            rg.r += 2.6;
+            rg.alpha -= 0.022;
+            if (rg.alpha <= 0) { rings.splice(i, 1); continue; }
+            ctx.globalAlpha = Math.max(0, rg.alpha);
+            ctx.strokeStyle = rg.color;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Sparkle burst particles
+          for (let i = bursts.length - 1; i >= 0; i--) {
+            const p = bursts[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.022;
+            p.vx *= 0.985;
+            p.alpha -= p.decay;
+            if (p.alpha <= 0) { bursts.splice(i, 1); continue; }
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(tick);
+        return { sparkleBurst };
+      })();
+
+      // Chapter 1 CTA
+      document.getElementById('heroCtaBtn')?.addEventListener('click', () => {
+        playArpeggio();
+        skyApi.sparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.42);
+        burstConfetti(false);
+        document.getElementById('ch2')?.scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('scrollHint')?.addEventListener('click', () => {
+        document.getElementById('ch2')?.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Chapter 2 Flip Keepsake Cards
+      const flippedSet = new Set();
+      const progressEl = document.getElementById('chapterProgress');
+      const flipCards = Array.from(document.querySelectorAll('.flip-card'));
+
+      function flipOne(card, forceOpen = false) {
+        const idx = card.dataset.idx;
+        if (forceOpen) card.classList.add('flipped');
+        else card.classList.toggle('flipped');
+        if (card.classList.contains('flipped')) {
+          flippedSet.add(idx);
+          const rect = card.getBoundingClientRect();
+          skyApi.sparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          playChime(523.25 + Number(idx) * 90, 0.75, 0.036);
+        }
+        if (progressEl) {
+          progressEl.textContent = flippedSet.size >= flipCards.length
+            ? '💫 All 4 Love Notes Revealed — Happy 2027!'
+            : `✨ ${flippedSet.size} / ${flipCards.length} Notes Revealed`;
+        }
+        if (flippedSet.size >= flipCards.length && forceOpen) {
+          burstConfetti(true);
+        }
+      }
+
+      flipCards.forEach(card => {
+        card.addEventListener('click', () => flipOne(card, false));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipOne(card, false); }
+        });
+      });
+
+      document.getElementById('flipAllBtn')?.addEventListener('click', () => {
+        flipCards.forEach((c, i) => setTimeout(() => flipOne(c, true), i * 160));
+        playArpeggio();
+      });
+
+      // Chapter 3 Sealed Pearl Letter
+      const secretEnvelope = document.getElementById('secretEnvelope');
+      function openLetter() {
+        if (!secretEnvelope || secretEnvelope.classList.contains('open')) return;
+        secretEnvelope.classList.add('open');
+        playArpeggio([440, 554.37, 659.25, 880]);
+        skyApi.sparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.45);
+      }
+      if (secretEnvelope) {
+        secretEnvelope.addEventListener('click', (e) => {
+          if (e.target && e.target.isContentEditable) return;
+          openLetter();
+        });
+        secretEnvelope.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLetter(); }
+        });
+      }
+
+      // Lightbox
+      const lightbox = document.getElementById('nyLightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      document.getElementById('gallery')?.addEventListener('click', (e) => {
+        const img = e.target.closest('.dream-photo-card')?.querySelector('img') || (e.target.tagName === 'IMG' ? e.target : null);
+        if (img && img.src && lightbox && lightboxImg) {
+          lightboxImg.src = img.src;
+          lightbox.classList.add('is-open');
+        }
+      });
+      lightbox?.addEventListener('click', (e) => {
+        if (e.target === lightbox || e.target.id === 'lightboxClose') lightbox.classList.remove('is-open');
+      });
+
+      // Chapter 4 Champagne Bubble Pop Finale
+      const bubble = document.getElementById('champagneBubble');
+      const wishCard = document.getElementById('wishCard');
+      bubble?.addEventListener('click', () => {
+        const r = bubble.getBoundingClientRect();
+        skyApi.sparkleBurst(r.left + r.width / 2, r.top + r.height / 2);
+        setTimeout(() => skyApi.sparkleBurst(window.innerWidth * 0.3, window.innerHeight * 0.35), 220);
+        setTimeout(() => skyApi.sparkleBurst(window.innerWidth * 0.7, window.innerHeight * 0.35), 440);
+        bubble.classList.add('popped');
+        if (wishCard) wishCard.classList.add('revealed');
+        playArpeggio([523.25, 659.25, 783.99, 1046.5, 1318.5]);
+        burstConfetti(true);
+      });
+      document.getElementById('celBtn')?.addEventListener('click', () => {
+        skyApi.sparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.4);
+        playArpeggio();
+        burstConfetti(true);
+      });
+
+      // Scroll Reveal & Dot Nav
+      const chapters = Array.from(document.querySelectorAll('.chapter'));
+      const dots = Array.from(document.querySelectorAll('.dot-item'));
+      function updateDot(id) {
+        dots.forEach(d => d.classList.toggle('active', d.dataset.target === id));
+      }
+      dots.forEach(d => d.addEventListener('click', () => {
+        document.getElementById(d.dataset.target)?.scrollIntoView({ behavior: 'smooth' });
+      }));
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              updateDot(entry.target.id);
+            }
+          });
+        }, { threshold: 0.14 });
+        chapters.forEach(c => obs.observe(c));
+      } else {
+        chapters.forEach(c => c.classList.add('visible'));
+      }
+
+      applyLanguageAndData();
+
+      // Show floating CTA only in standalone demo tab (never in preview/customize iframes or generated sites)
+      if (!IS_GENERATED && window.self === window.top && urlParams.get('mode') === 'preview') {
+        const cta = document.getElementById('demoCtaBar');
+        if (cta) cta.classList.add('show');
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'userData') applyLanguageAndData();
+      });
+    })();
+  </script>
+  <script src="/assets/content-protection.js"></script>
+</body>
+
+</html>

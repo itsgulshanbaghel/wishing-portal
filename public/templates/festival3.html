@@ -1097,6 +1097,63 @@
       }
     }
 
+    /* Demo Preview Floating CTA (shown only in standalone preview mode) */
+    .demo-cta-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 7px 7px 20px;
+      border-radius: 999px;
+      background: rgba(255, 252, 245, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 0 28px rgba(245, 197, 66, 0.34);
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+    }
+
+    .demo-cta-bar.show {
+      display: inline-flex;
+    }
+
+    .demo-cta-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #161838;
+    }
+
+    .demo-cta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4f46e5 0%, #9333ea 52%, #d97706 100%);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.42);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .demo-cta-link:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.56);
+    }
+
+    @media (max-width: 480px) {
+      .demo-cta-label { display: none; }
+      .demo-cta-bar { padding: 6px; }
+      .demo-cta-link { padding: 10px 20px; font-size: 0.84rem; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .toast-3d-img,
       .gift-box,
@@ -1265,6 +1322,11 @@
   </section>
 
   <footer class="ny-footer" id="footerText">✨ HAPPY NEW YEAR 2027 · CHEERS, LIGHT &amp; NEW BEGINNINGS ✨</footer>
+
+  <div class="demo-cta-bar" id="demoCtaBar" role="complementary" aria-label="Create your own New Year website">
+    <span class="demo-cta-label">✨ Love this template?</span>
+    <a class="demo-cta-link" href="/create?event=festival&festivalName=New%20Year&mood=happy">Create Yours →</a>
+  </div>
 
   <div class="ny-lightbox" id="nyLightbox" role="dialog" aria-modal="true" aria-label="Image preview">
     <button type="button" class="ny-lightbox-close" id="lightboxClose" aria-label="Close">×</button>
@@ -1824,6 +1886,12 @@
       }, { passive: true });
 
       applyLanguageAndData();
+
+      // Show floating CTA only in standalone demo tab (never in preview/customize iframes or generated sites)
+      if (!IS_GENERATED && window.self === window.top && urlParams.get('mode') === 'preview') {
+        const cta = document.getElementById('demoCtaBar');
+        if (cta) cta.classList.add('show');
+      }
 
       window.addEventListener('storage', (e) => {
         if (e.key === 'userData') applyLanguageAndData();
