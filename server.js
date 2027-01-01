@@ -2560,7 +2560,9 @@ app.post('/api/payment/create-order', auth.optionalAuthMiddleware, async (req, r
     const isLocalhost = host.includes('localhost') || host.includes('127.0.0.1') || process.env.NODE_ENV === 'development';
 
     if (!websiteId || typeof websiteId !== 'string') {
-      websiteId = 'site_' + Date.now();
+      websiteId = 'site' + Date.now();
+    } else {
+      websiteId = websiteId.replace(/[^a-z0-9]/gi, '') || ('site' + Date.now());
     }
     if (!slug || typeof slug !== 'string') {
       slug = 'wish-' + Math.random().toString(36).substring(2, 8);
