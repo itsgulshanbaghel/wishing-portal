@@ -8914,26 +8914,42 @@
                     <a href="/templates/festival5.html?mode=preview" target="_blank" rel="noopener" class="xmas-spot-btn-secondary"><i class="fas fa-moon" style="color: #7b5df6;"></i> Serenade Demo</a>
                 </div>
             </div>
-            <div class="xmas-stage-frame" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 22px 24px;background:radial-gradient(circle at 50% 44%,rgba(244,63,94,0.24),transparent 54%),radial-gradient(circle at 16% 24%,rgba(192,132,252,0.18),transparent 46%),radial-gradient(circle at 86% 24%,rgba(245,197,66,0.18),transparent 48%),linear-gradient(160deg,#0f0720 0%,#1a0d32 50%,#1d091b 100%);overflow:hidden;">
+            <style>
+                .ny-fan-deck { display:flex; align-items:center; justify-content:center; width:100%; max-width:520px; z-index:3; padding:8px 0 4px; }
+                .ny-fan-side { position:relative; flex:1 1 0; aspect-ratio:4/3; border-radius:15px; overflow:hidden; box-shadow:0 16px 34px rgba(0,0,0,0.52); opacity:0.94; transition:transform 0.32s ease, opacity 0.32s ease; text-decoration:none; display:block; z-index:2; }
+                .ny-fan-side.left { border:1.5px solid rgba(216,180,254,0.5); transform:rotate(-7deg) translateY(10px); margin-right:-14px; }
+                .ny-fan-side.right { border:1.5px solid rgba(253,230,138,0.5); transform:rotate(7deg) translateY(10px); margin-left:-14px; }
+                .ny-fan-center { position:relative; flex:1.36 1 0; transform:translateY(-8px); z-index:5; transition:transform 0.32s ease; }
+                .ny-fan-center-link { position:relative; width:100%; aspect-ratio:4/3; border-radius:18px; overflow:hidden; border:2px solid rgba(255,214,205,0.9); box-shadow:0 24px 52px rgba(0,0,0,0.68),0 0 38px rgba(244,63,94,0.34); text-decoration:none; display:block; }
+                .ny-fan-pop-badge { position:absolute; top:-11px; left:50%; transform:translateX(-50%); z-index:6; padding:3px 11px; border-radius:999px; background:linear-gradient(135deg,#e11d48,#f59e0b); color:#fff; font-size:0.6rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; white-space:nowrap; box-shadow:0 4px 14px rgba(225,29,72,0.52); pointer-events:none; }
+                .ny-fan-cap-side { position:absolute; inset:auto 0 0 0; padding:20px 6px 8px; background:linear-gradient(180deg,transparent,rgba(10,6,20,0.92)); font-size:0.68rem; font-weight:700; text-align:center; white-space:nowrap; }
+                .ny-fan-cap-center { position:absolute; inset:auto 0 0 0; padding:24px 8px 9px; background:linear-gradient(180deg,transparent,rgba(24,5,14,0.94)); color:#fff5f5; font-size:0.78rem; font-weight:800; letter-spacing:0.01em; text-align:center; white-space:nowrap; }
+                @media (max-width: 640px) {
+                    .ny-fan-deck { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:12px 0 4px; max-width:100%; }
+                    .ny-fan-center { grid-column:1 / -1; order:-1; transform:none; margin:0; }
+                    .ny-fan-center-link { aspect-ratio:16/10; border-radius:16px; }
+                    .ny-fan-side.left, .ny-fan-side.right { transform:none; margin:0; opacity:1; border-radius:13px; aspect-ratio:4/3; }
+                    .ny-fan-cap-side { font-size:0.72rem; padding:18px 6px 7px; }
+                    .ny-fan-cap-center { font-size:0.86rem; padding:24px 10px 10px; }
+                }
+            </style>
+            <div class="xmas-stage-frame" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px 16px 22px;background:radial-gradient(circle at 50% 44%,rgba(244,63,94,0.24),transparent 54%),radial-gradient(circle at 16% 24%,rgba(192,132,252,0.18),transparent 46%),radial-gradient(circle at 86% 24%,rgba(245,197,66,0.18),transparent 48%),linear-gradient(160deg,#0f0720 0%,#1a0d32 50%,#1d091b 100%);overflow:hidden;">
                 <span class="xmas-stage-tag" style="position:static;transform:none;margin:0;z-index:4;padding:6px 16px;font-size:0.76rem;letter-spacing:0.04em;background:rgba(16,9,32,0.72);border:1px solid rgba(253,230,138,0.42);box-shadow:0 8px 22px rgba(0,0,0,0.38);">✨ New Year 2027 · 3 Editions</span>
-                <div style="display:flex;align-items:center;justify-content:center;width:100%;max-width:520px;z-index:3;padding:6px 0 4px;">
-                    <a href="/templates/festival5.html?mode=preview" target="_blank" rel="noopener" title="Preview Midnight Serenade"
-                       style="position:relative;flex:1 1 0;aspect-ratio:4/3;border-radius:15px;overflow:hidden;border:1.5px solid rgba(216,180,254,0.5);box-shadow:0 16px 34px rgba(0,0,0,0.52);transform:rotate(-7deg) translateY(10px);margin-right:-14px;opacity:0.94;transition:transform 0.32s ease,opacity 0.32s ease,z-index 0.1s;text-decoration:none;display:block;z-index:2;">
+                <div class="ny-fan-deck">
+                    <a class="ny-fan-side left" href="/templates/festival5.html?mode=preview" target="_blank" rel="noopener" title="Preview Midnight Serenade">
                         <img src="/assets/newyear/lavender-moonlit-balcony.jpg" alt="Midnight Serenade template preview" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
-                        <span style="position:absolute;inset:auto 0 0 0;padding:20px 6px 8px;background:linear-gradient(180deg,transparent,rgba(10,6,20,0.92));color:#f3e8ff;font-size:0.68rem;font-weight:700;text-align:center;white-space:nowrap;">🌙 Serenade</span>
+                        <span class="ny-fan-cap-side" style="color:#f3e8ff;">🌙 Serenade</span>
                     </a>
-                    <div style="position:relative;flex:1.36 1 0;transform:translateY(-8px);z-index:5;transition:transform 0.32s ease;">
-                        <span style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:6;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#e11d48,#f59e0b);color:#fff;font-size:0.6rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 4px 14px rgba(225,29,72,0.52);pointer-events:none;">♥ Most Popular</span>
-                        <a href="/templates/festival4.html?mode=preview" target="_blank" rel="noopener" title="Preview Midnight With You"
-                           style="position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;border:2px solid rgba(255,214,205,0.9);box-shadow:0 24px 52px rgba(0,0,0,0.68),0 0 38px rgba(244,63,94,0.34);text-decoration:none;display:block;">
+                    <div class="ny-fan-center">
+                        <span class="ny-fan-pop-badge">♥ Most Popular</span>
+                        <a class="ny-fan-center-link" href="/templates/festival4.html?mode=preview" target="_blank" rel="noopener" title="Preview Midnight With You">
                             <img src="/assets/newyear/rose-rooftop-fireworks.jpg" alt="Midnight With You template preview" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
-                            <span style="position:absolute;inset:auto 0 0 0;padding:24px 8px 9px;background:linear-gradient(180deg,transparent,rgba(24,5,14,0.94));color:#fff5f5;font-size:0.78rem;font-weight:800;letter-spacing:0.01em;text-align:center;white-space:nowrap;">🌹 Midnight With You</span>
+                            <span class="ny-fan-cap-center">🌹 Midnight With You</span>
                         </a>
                     </div>
-                    <a href="/templates/festival3.html?mode=preview" target="_blank" rel="noopener" title="Preview Starlight Gala"
-                       style="position:relative;flex:1 1 0;aspect-ratio:4/3;border-radius:15px;overflow:hidden;border:1.5px solid rgba(253,230,138,0.5);box-shadow:0 16px 34px rgba(0,0,0,0.52);transform:rotate(7deg) translateY(10px);margin-left:-14px;opacity:0.94;transition:transform 0.32s ease,opacity 0.32s ease,z-index 0.1s;text-decoration:none;display:block;z-index:2;">
+                    <a class="ny-fan-side right" href="/templates/festival3.html?mode=preview" target="_blank" rel="noopener" title="Preview Starlight Gala">
                         <img src="/assets/newyear/rooftop-fireworks.webp" alt="Starlight Gala template preview" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
-                        <span style="position:absolute;inset:auto 0 0 0;padding:20px 6px 8px;background:linear-gradient(180deg,transparent,rgba(10,6,20,0.92));color:#fef3c7;font-size:0.68rem;font-weight:700;text-align:center;white-space:nowrap;">🥂 Starlight Gala</span>
+                        <span class="ny-fan-cap-side" style="color:#fef3c7;">🥂 Starlight Gala</span>
                     </a>
                 </div>
                 <span style="font-size:0.72rem;font-weight:600;letter-spacing:0.04em;color:rgba(248,231,201,0.72);z-index:4;">Tap any card to preview live ↗</span>

@@ -511,6 +511,15 @@
       text-overflow: ellipsis;
     }
 
+    @media (max-width: 640px) {
+      .ny-fan-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .ny-mini-card:nth-child(1),
+      .ny-mini-card:nth-child(2),
+      .ny-mini-card:nth-child(3) { transform: none; max-width: none; }
+      .ny-mini-card:nth-child(2) { grid-column: 1 / -1; order: -1; aspect-ratio: 16 / 10; }
+      .ny-mini-cap { font-size: 0.72rem; }
+    }
+
     .xmas-thumb-stage img {
       height: auto;
       position: relative;
